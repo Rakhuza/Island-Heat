@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Roda todos os testes automáticos sem abrir janela.
+# Uso: GODOT=/caminho/para/godot testes/rodar_todos.sh
+# (no Windows, rode pelo Git Bash: GODOT="/c/Godot/Godot_v4.7.1-stable_win64_console.exe" testes/rodar_todos.sh)
+#
+# Tempos de referência do piloto automático (Jolt, Godot 4.7.1, 120 fps fixos).
+# Se uma mudança que não era de física alterar um tempo além da tolerância,
+# alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
+set -u
+cd "$(dirname "$0")/.."
+GODOT="${GODOT:-godot}"
+TOLERANCIA=1.0
+REFERENCIAS=(
+	"asfalto 0 50.56"
+	"asfalto 1 57.09"
+	"terra 0 66.47"
+	"terra 1 46.86"
+)
+falhas=0
+
+"$GODOT" --headless --path . --import >/dev/null 2>&1
+
+for linha in "${REFERENCIAS[@]}"; do
+	read -r rota prep ref <<<"$linha"
+	saida=$("$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" prep="$prep" 2>&1)
+	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
+	if [[ -z "$tempo" ]]; then
+		echo "FALHA  autopiloto $rota/prep $prep: não terminou"
+		grep -E "TIMEOUT|ERROR" <<<"$saida" | head -5
+		falhas=$((falhas + 1))
+		continue
+	fi
+	if awk -v t="$tempo" -v r="$ref" -v tol="$TOLERANCIA" 'BEGIN { d = t - r; if (d < 0) d = -d; exit !(d <= tol) }'; then
+		echo "ok     autopiloto $rota/prep $prep: $tempo s (referência $ref s)"
+	else
+		echo "FALHA  autopiloto $rota/prep $prep: $tempo s (referência $ref s, tolerância $TOLERANCIA s)"
+		falhas=$((falhas + 1))
+	fi
+done
+
+if "$GODOT" --headless --path . --fixed-fps 120 res://testes/fluxo_corrida.tscn 2>&1 | grep -q "FLUXO OK"; then
+	echo "ok     fluxo da corrida"
+else
+	echo "FALHA  fluxo da corrida"
+	falhas=$((falhas + 1))
+fi
+
+saida=$("$GODOT" --headless --path . --fixed-fps 120 res://testes/ferramentas/teste_re.tscn 2>&1)
+if grep -q "FALHA" <<<"$saida" || ! grep -q "ré engatou" <<<"$saida"; then
+	echo "FALHA  freio e ré"
+	falhas=$((falhas + 1))
+else
+	echo "ok     freio e ré"
+fi
+
+echo
+if [[ $falhas -eq 0 ]]; then
+	echo "Todos os testes passaram."
+else
+	echo "$falhas teste(s) falharam."
+fi
+exit $falhas

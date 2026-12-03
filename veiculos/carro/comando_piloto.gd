@@ -1,0 +1,19 @@
+class_name ComandoPiloto
+extends RefCounted
+## O que o piloto pede ao carro num quadro de física.
+## Quem preenche é um ControladorPiloto (jogador, IA, teste, replay, rede).
+
+## 0 a 1.
+var acelerar := 0.0
+## 0 a 1. Parado, segurar o freio engata a ré.
+var frear := 0.0
+## -1 (esquerda) a 1 (direita).
+var direcao := 0.0
+var freio_de_mao := false
+
+
+func zerar() -> void:
+	acelerar = 0.0
+	frear = 0.0
+	direcao = 0.0
+	freio_de_mao = false
