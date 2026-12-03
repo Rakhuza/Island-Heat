@@ -24,13 +24,17 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 
 - **Garagem**, no fim de uma rua de bairro, com prédios e postes.
 - **Rodovia da serra** em viaduto. As ruas passam por baixo, sem acesso a ela.
+- **Trevo**: a avenida ao norte da garagem segue para leste até uma alça que sobe para a rodovia. Pelas regras da ilha, só avenidas têm acesso às rodovias. A rodovia ainda termina em barreiras nas duas pontas.
+- **Posto do trevo**, ao lado da alça: cobertura, bombas e loja. À noite é o ponto de encontro.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
 
 O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo registra o melhor tempo de cada combinação de rota e preparação.
 
-**Rival:** o Dimas larga ao seu lado num Kaizen Hayate branco e vai sempre pela Estrada antiga. Ele chega ao mirante em cerca de 59 s; para ganhar dele é preciso escolher bem a rota e a preparação. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
+**Relógio:** a hora anda sozinha (um dia do jogo dura 24 minutos) e muda o céu, o sol, a lua e os postes. A sessão começa às 18h30. Parado na garagem, H passa uma hora.
+
+**Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Kaizen Hayate branco. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 59 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
 
 ### Controles
 
@@ -43,6 +47,8 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Reposicionar na estrada | R | Y |
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
+| Falar (parado num encontro) | E | B |
+| Esperar uma hora (parado na garagem) | H | LB |
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
@@ -81,13 +87,14 @@ O código é dividido por sistema. Cada pasta tem um dono e conversa com as outr
 
 ```
 main.tscn / main.gd           monta a sessão e liga os sistemas
-core/                         autoloads: Controles, Eventos (sinais globais), Salvamento
+core/                         autoloads: Controles, Eventos (sinais globais), Salvamento, Relogio
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/dados/               ModeloCarro, Preparacao, modelos/*.tres e preparacoes/*.tres
-mundo/                        pisos e trechos (sudeste_capital: graybox gerado em código)
+mundo/                        pisos, ciclo de dia e noite e trechos (sudeste_capital: graybox gerado em código)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
+encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmera de perseguição
 ui/                           HUD e painel de resultado
 testes/                       piloto automático, fluxo da corrida e ferramentas
@@ -101,7 +108,9 @@ ferramentas/blender/          scripts do Blender que geram os modelos (fora do p
 
 **Pisos:** cada estrada é um `StaticBody3D` com o metadado `piso` (constantes em `mundo/pisos.gd`: `asfalto`, `terra`, `grama` ou `paralelepipedo`). O carro lê esse metadado em cada roda. Para o paralelepípedo da vila da serra, basta criar uma estrada com `piso = Pisos.PARALELEPIPEDO`.
 
-**Recordes** ficam salvos em `user://save.json` (no Windows, `%APPDATA%\Godot\app_userdata\Island Heat - Prototipo\`).
+**Encontros** são dados (`encontros/dados/*.tres`, recurso `Encontro`): marcador do trecho, horário, desafiante, carros figurantes e falas.
+
+**Recordes e progresso** ficam salvos em `user://save.json` (no Windows, `%APPDATA%\Godot\app_userdata\Island Heat - Prototipo\`).
 
 ### Carros e pilotos
 
@@ -128,11 +137,13 @@ Cada preparação vence na sua rota, e a melhor rota depende da preparação, qu
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, fluxo da corrida e freio e ré) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, trevo, fluxo da corrida com o encontro, e freio e ré) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh
 ```
+
+Os testes não gravam nada no save do jogo.
 
 No Windows, pelo Git Bash, use o executável `_console.exe` da Godot. Para um teste só:
 
@@ -142,8 +153,7 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 ### Próximos passos sugeridos
 
-- Encontro perto do trevo, onde o Dimas desafia o jogador.
-- Trevo de acesso à rodovia pela avenida.
 - Modelos 3D do Montana Tropeiro e do Kaizen Hayate.
+- Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
 - Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.

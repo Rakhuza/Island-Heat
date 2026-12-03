@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 Controles="*res://core/controles.gd"
 Eventos="*res://core/eventos.gd"
 Salvamento="*res://core/salvamento.gd"
+Relogio="*res://core/relogio.gd"
 
 [display]
 

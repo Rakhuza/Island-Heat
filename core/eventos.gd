@@ -9,3 +9,5 @@ signal aviso(texto: String)
 signal corrida_iniciada(evento: EventoCorrida)
 ## Uma corrida terminou. Chaves: evento, rota, preparacao, tempo.
 signal corrida_terminada(resultado: Dictionary)
+## A hora do jogo mudou (a cada minuto do jogo).
+signal hora_mudou(hora: float)

@@ -1,39 +1,55 @@
 extends Node3D
-## Cena principal do protótipo. Monta a sessão (trecho, carro, piloto, câmera,
-## corrida, HUD) e liga os sistemas entre si. As regras ficam em cada sistema;
-## aqui só ficam as ligações e as ações do jogador que atravessam sistemas
-## (trocar preparação, voltar à garagem).
+## Cena principal do protótipo. Monta a sessão (trecho, céu, carro, câmera,
+## corrida, encontro, HUD) e liga os sistemas entre si. As regras ficam em
+## cada sistema; aqui só ficam as ligações, o progresso da sessão e as ações
+## do jogador que atravessam sistemas (trocar preparação, voltar à garagem,
+## esperar, falar).
 
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
 const EVENTO := preload("res://corridas/eventos/sprint_garagem_mirante.tres")
 const MODELO_JOGADOR := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
-const RIVAL := preload("res://pilotos/elenco/dimas.tres")
+const ENCONTROS: Array[Encontro] = [preload("res://encontros/dados/posto_do_trevo.tres")]
+## Seção do salvamento com o progresso: {"rivais": [ids dos pilotos desafiados]}.
+const SECAO_PROGRESSO := "progresso"
 
-## Desligue para jogar (ou testar) sozinho.
+## Desligue para jogar (ou testar) sem rivais.
 @export var com_rival := true
+## Para testes: põe na prova todos os desafiantes dos encontros, sem precisar
+## falar com eles antes.
+@export var forcar_rivais := false
 
 var preparacoes: Array[Preparacao] = []
 var indice_prep := 0
 var recordes := Recordes.new()
+var progresso: Dictionary = {}
 
 var trecho: Trecho
 var carro: Carro
+## Primeiro rival na prova (null enquanto ninguém foi desafiado).
 var rival: Carro
+var rivais: Array[Carro] = []
+var encontros: Array[PontoEncontro] = []
 var camera: CameraPerseguicao
 var corrida: GerenciadorCorrida
 var resgate: Resgate
 var hud: Hud
+var ciclo: CicloDiaNoite
 var painel: PainelResultado
 
 
 func _ready() -> void:
 	preparacoes = Preparacao.carregar_todas()
 	recordes.carregar()
+	progresso = Salvamento.ler(SECAO_PROGRESSO)
 
 	trecho = CENA_TRECHO.instantiate()
 	trecho.name = "Trecho"
 	add_child(trecho)
+	ciclo = CicloDiaNoite.new()
+	ciclo.name = "CicloDiaNoite"
+	add_child(ciclo)
+	ciclo.configurar(trecho.sol, trecho.ambiente, trecho.luzes_noturnas)
 
 	carro = CENA_CARRO.instantiate()
 	carro.name = "Carro"
@@ -44,11 +60,6 @@ func _ready() -> void:
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
 
-	var rivais: Array[Carro] = []
-	if com_rival:
-		rival = _criar_rival(RIVAL, 1)
-		rivais.append(rival)
-
 	resgate = Resgate.new()
 	resgate.name = "Resgate"
 	resgate.carro = carro
@@ -58,9 +69,19 @@ func _ready() -> void:
 	corrida = GerenciadorCorrida.new()
 	corrida.name = "Corrida"
 	add_child(corrida)
-	corrida.preparar(EVENTO, trecho, carro, rivais)
 	corrida.terminou.connect(_on_corrida_terminou)
 	corrida.voltou_largada.connect(func() -> void: painel.esconder())
+
+	for e in ENCONTROS:
+		var ponto := PontoEncontro.new()
+		ponto.name = "Encontro_" + e.id
+		add_child(ponto)
+		ponto.configurar(e, trecho, carro, _rival_liberado(e.desafiante))
+		ponto.desafio_aceito.connect(_on_desafio_aceito)
+		encontros.append(ponto)
+		if com_rival and e.desafiante != null and (forcar_rivais or _rival_liberado(e.desafiante)):
+			_adicionar_rival(e.desafiante)
+	corrida.preparar(EVENTO, trecho, carro, rivais)
 
 	camera = CameraPerseguicao.new()
 	camera.alvo = carro
@@ -74,7 +95,10 @@ func _ready() -> void:
 	painel = PainelResultado.new()
 	hud.add_child(painel)
 
-	Eventos.aviso.emit("Escolha a preparação com T e saia da garagem. A corrida começa ao sair.")
+	if rivais.is_empty():
+		Eventos.aviso.emit("Saia da garagem: a corrida até o mirante começa ao sair. À noite, o pessoal se encontra no posto do trevo (avenida ao norte).")
+	else:
+		Eventos.aviso.emit("Escolha a preparação com T e saia da garagem. A corrida começa ao sair.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,6 +115,72 @@ func _unhandled_input(event: InputEvent) -> void:
 		voltar_garagem()
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
+	elif event.is_action_pressed("esperar"):
+		esperar()
+	elif event.is_action_pressed("interagir"):
+		interagir()
+
+
+func escolher_preparacao(indice: int) -> void:
+	indice_prep = indice
+	carro.aplicar_preparacao(preparacoes[indice_prep])
+
+
+func voltar_garagem(avisar := true) -> void:
+	carro.teleportar(trecho.transform_largada())
+	resgate.definir_ponto_seguro(trecho.transform_largada())
+	corrida.reiniciar()
+	painel.esconder()
+	if avisar:
+		Eventos.aviso.emit("Na garagem. T troca a preparação, H espera uma hora.")
+
+
+## Passa uma hora, parado na garagem (para chegar à hora de um encontro).
+func esperar() -> void:
+	if corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO and absf(carro.velocidade_kmh()) < 5.0:
+		Relogio.adiantar(1.0)
+		Eventos.aviso.emit("Você esperou uma hora na garagem. Agora são %s." % Relogio.texto())
+	else:
+		Eventos.aviso.emit("Só dá para esperar parado na garagem (G para voltar).")
+
+
+## Fala com quem estiver por perto, se houver alguém.
+func interagir() -> void:
+	for e in encontros:
+		if e.pode_interagir():
+			e.interagir()
+			return
+
+
+func _on_desafio_aceito(piloto: Piloto) -> void:
+	var ids: Array = progresso.get("rivais", [])
+	if not ids.has(piloto.id):
+		ids.append(piloto.id)
+	progresso["rivais"] = ids
+	Salvamento.gravar(SECAO_PROGRESSO, progresso)
+	if com_rival and not _tem_rival(piloto):
+		_adicionar_rival(piloto)
+		corrida.preparar(EVENTO, trecho, carro, rivais)
+	# A fala do desafio (emitida pelo encontro) já diz que ele espera na garagem.
+	voltar_garagem(false)
+
+
+func _rival_liberado(piloto: Piloto) -> bool:
+	return piloto != null and (progresso.get("rivais", []) as Array).has(piloto.id)
+
+
+func _tem_rival(piloto: Piloto) -> bool:
+	for r in rivais:
+		if r.nome_piloto == piloto.nome:
+			return true
+	return false
+
+
+func _adicionar_rival(piloto: Piloto) -> void:
+	var c := _criar_rival(piloto, rivais.size() + 1)
+	rivais.append(c)
+	if rival == null:
+		rival = c
 
 
 func _criar_rival(piloto: Piloto, vaga: int) -> Carro:
@@ -107,19 +197,6 @@ func _criar_rival(piloto: Piloto, vaga: int) -> Carro:
 	ia.ativo = false
 	c.definir_controlador(ia)
 	return c
-
-
-func escolher_preparacao(indice: int) -> void:
-	indice_prep = indice
-	carro.aplicar_preparacao(preparacoes[indice_prep])
-
-
-func voltar_garagem() -> void:
-	carro.teleportar(trecho.transform_largada())
-	resgate.definir_ponto_seguro(trecho.transform_largada())
-	corrida.reiniciar()
-	painel.esconder()
-	Eventos.aviso.emit("Na garagem. T troca a preparação.")
 
 
 func _on_corrida_terminou(resultado: Dictionary) -> void:

@@ -11,6 +11,7 @@ var t_re := -1.0
 var t_fase := 0.0
 
 func _ready() -> void:
+	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	add_child(main)
 

@@ -13,6 +13,20 @@ const GARAGEM := Vector3(0, 0, 0)
 const MIRANTE := Vector3(900, 55, -260)
 const RODOVIA_X := 150.0
 const RODOVIA_ALTURA := 8.0
+const RODOVIA_COMPRIMENTO := 900.0
+## Posto ao lado do trevo, onde acontece o encontro.
+const POSTO := Vector3(100, 0, -121)
+
+## Alça do trevo: sai do fim da avenida, sobe ao lado da rodovia (longe o bastante
+## para não bater no tabuleiro) e entra na pista oeste já na altura dela.
+const ALCA_TREVO := [
+	Vector3(112, 0, -100), Vector3(124, 0.1, -106), Vector3(130, 0.8, -128),
+	Vector3(132, 3.0, -165), Vector3(132, 6.0, -200), Vector3(132.5, 8.3, -232),
+	Vector3(134, 8.57, -252), Vector3(140, 8.57, -272), Vector3(146, 8.57, -292),
+	Vector3(148, 8.57, -312),
+]
+## Trecho do guarda-corpo oeste da rodovia aberto para a alça (z mínimo, z máximo).
+const ABERTURA_TREVO := Vector2(-320, -255)
 
 ## Estrada antiga da serra (asfalto). Começa no fim da rua do bairro.
 const ROTA_ASFALTO := [
@@ -44,6 +58,11 @@ var pontos_asfalto := PackedVector3Array()
 var pontos_terra := PackedVector3Array()
 ## Posições nomeadas do trecho, usadas por eventos de corrida e encontros.
 var marcadores: Dictionary = {}
+## Luz do sol e ambiente, para o ciclo de dia e noite.
+var sol: DirectionalLight3D
+var ambiente: Environment
+## Luzes que acendem à noite (postes, cobertura do posto).
+var luzes_noturnas: Array[Light3D] = []
 var _pontos_estrada := PackedVector3Array() # todos os pontos de estrada, para o terreno
 var _ruido := FastNoiseLite.new()
 var _textura_ruido: NoiseTexture2D
@@ -68,6 +87,8 @@ func _ready() -> void:
 	_bairro()
 	pontos_asfalto = _estrada(ROTA_ASFALTO, 7.5, Pisos.ASFALTO, COR_ASFALTO, 0.05)
 	pontos_terra = _estrada(ROTA_TERRA, 8.0, Pisos.TERRA, COR_TERRA, 0.04)
+	_trevo()
+	_posto()
 	_viaduto()
 	_mirante()
 	_terreno()
@@ -141,8 +162,9 @@ func _ambiente() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	ambiente = env
 
-	var sol := DirectionalLight3D.new()
+	sol = DirectionalLight3D.new()
 	sol.rotation_degrees = Vector3(-32, -60, 0)
 	sol.light_color = Color(1.0, 0.7, 0.45)
 	sol.light_energy = 1.4
@@ -213,6 +235,7 @@ func _poste(pos: Vector3) -> void:
 	luz.light_color = Color(1.0, 0.75, 0.45)
 	luz.light_energy = 2.5
 	luz.omni_range = 18.0
+	luzes_noturnas.append(luz)
 	add_child(luz)
 
 
@@ -301,11 +324,19 @@ func _estrada(pontos: Array, largura: float, piso: String, cor: Color, elevacao:
 
 func _viaduto() -> void:
 	# Rodovia da serra em viaduto: as ruas comuns passam por baixo, sem acesso.
-	var comprimento := 900.0
+	var comprimento := RODOVIA_COMPRIMENTO
 	var tabuleiro := _caixa(Vector3(RODOVIA_X, RODOVIA_ALTURA, 0), Vector3(18, 1.2, comprimento), COR_RODOVIA)
 	tabuleiro.set_meta("piso", Pisos.ASFALTO)
-	for lado in [-1.0, 1.0]:
-		_caixa(Vector3(RODOVIA_X + lado * 8.6, RODOVIA_ALTURA + 1.1, 0), Vector3(0.6, 1.0, comprimento), Color(0.6, 0.6, 0.6))
+	var cor_guarda := Color(0.6, 0.6, 0.6)
+	var z0 := -comprimento / 2
+	var z1 := comprimento / 2
+	# Leste: inteiro. Oeste: aberto onde a alça do trevo entra.
+	_guarda_corpo(RODOVIA_X + 8.6, z0, z1, cor_guarda)
+	_guarda_corpo(RODOVIA_X - 8.6, z0, ABERTURA_TREVO.x, cor_guarda)
+	_guarda_corpo(RODOVIA_X - 8.6, ABERTURA_TREVO.y, z1, cor_guarda)
+	# Barreiras no fim da rodovia (o resto dela ainda não existe).
+	for zf in [z0 + 1.0, z1 - 1.0]:
+		_caixa(Vector3(RODOVIA_X, RODOVIA_ALTURA + 1.2, zf), Vector3(18, 1.2, 1.0), Color(0.85, 0.75, 0.2))
 	var z := -comprimento / 2 + 15
 	while z < comprimento / 2:
 		var livre := true
@@ -326,6 +357,43 @@ func _viaduto() -> void:
 		_caixa(Vector3(RODOVIA_X + faixa, RODOVIA_ALTURA + 1.35, rng.randf_range(-400, 400)), Vector3(1.8, 1.4, 4.2), cor, Pisos.ASFALTO, false)
 
 
+func _guarda_corpo(x: float, z_ini: float, z_fim: float, cor: Color) -> void:
+	_caixa(Vector3(x, RODOVIA_ALTURA + 1.1, (z_ini + z_fim) / 2), Vector3(0.6, 1.0, z_fim - z_ini), cor)
+
+
+# ------------------------------------------------------------ trevo e posto
+
+## Avenida que sai da avenida principal para leste e a alça que sobe até a
+## rodovia. Pelas regras de vias da ilha, só avenidas têm acesso às rodovias.
+func _trevo() -> void:
+	_estrada([Vector3(0, 0, -100), Vector3(118, 0, -100)], 13.0, Pisos.ASFALTO, Color(0.2, 0.2, 0.21), 0.065, false)
+	_estrada(ALCA_TREVO, 9.0, Pisos.ASFALTO, COR_RODOVIA, 0.05)
+
+
+## Posto de combustível ao lado do trevo: pátio, cobertura, bombas e loja.
+func _posto() -> void:
+	var p := POSTO
+	_caixa(p + Vector3(0, -0.425, 0.25), Vector3(34, 1.0, 28.5), Color(0.31, 0.31, 0.32))
+	# Cobertura sobre as bombas, com luzes
+	_caixa(p + Vector3(0, 5.2, -4), Vector3(22, 0.7, 12), Color(0.92, 0.92, 0.9), Pisos.ASFALTO, false)
+	_caixa(p + Vector3(0, 4.75, -4), Vector3(22.2, 0.3, 12.2), Color(0.8, 0.12, 0.1), Pisos.ASFALTO, false)
+	for dx in [-9.0, 9.0]:
+		for dz in [-8.5, 0.5]:
+			_caixa(p + Vector3(dx, 2.4, dz), Vector3(0.6, 4.8, 0.6), Color(0.85, 0.85, 0.85))
+	for dx in [-5.0, 5.0]:
+		_caixa(p + Vector3(dx, 0.75, -4), Vector3(1.0, 1.5, 0.6), Color(0.8, 0.15, 0.12))
+		var luz := OmniLight3D.new()
+		luz.position = p + Vector3(dx, 4.4, -4)
+		luz.light_color = Color(0.95, 0.97, 1.0)
+		luz.light_energy = 3.0
+		luz.omni_range = 16.0
+		luzes_noturnas.append(luz)
+		add_child(luz)
+	# Loja de conveniência no fundo
+	_caixa(p + Vector3(0, 3.0, -18.5), Vector3(24, 6, 8), Color(0.75, 0.7, 0.6))
+	_caixa(p + Vector3(0, 6.3, -14.3), Vector3(24, 0.6, 0.4), Color(0.85, 0.2, 0.15), Pisos.ASFALTO, false)
+
+
 # ------------------------------------------------------------ mirante
 
 func _mirante() -> void:
@@ -344,6 +412,8 @@ func _placas() -> void:
 	_placa(Vector3(8, 4, 150), "ATALHO DE TERRA ↓", Color(0.75, 1, 0.5))
 	_placa(Vector3(-10, 8.5, 0), "GARAGEM", Color(1, 0.9, 0.4))
 	_placa(Vector3(RODOVIA_X, RODOVIA_ALTURA + 4, -30), "RODOVIA DA SERRA", Color(0.85, 0.85, 0.9))
+	_placa(POSTO + Vector3(0, 8.5, -4), "POSTO DO TREVO", Color(1, 0.6, 0.5))
+	_placa(Vector3(120, 5, -96), "RODOVIA ↑", Color(0.85, 0.85, 0.9))
 
 
 func _placa(pos: Vector3, texto: String, cor: Color) -> void:
@@ -418,7 +488,8 @@ func _terreno() -> void:
 				var t := smoothstep(10.0, 70.0, d)
 				h = lerpf(h_estrada - 0.12, base, t)
 			# Bairro e planalto: chão plano logo abaixo das ruas.
-			if x < 135.0 and z < 205.0:
+			# (menos em volta da alça do trevo, onde o chão sobe com ela)
+			if x < 135.0 and z < 205.0 and not (x > 116.0 and z < -104.0):
 				h = -0.1
 			alturas[iz * nx + ix] = h
 
@@ -493,6 +564,8 @@ func _marcadores() -> void:
 		"mirante": MIRANTE,
 		"meio_estrada_antiga": pontos_asfalto[int(pontos_asfalto.size() * 0.5)],
 		"meio_atalho_terra": pontos_terra[int(pontos_terra.size() * 0.5)],
+		"posto_trevo": POSTO,
+		"trevo": ALCA_TREVO[1],
 	}
 
 

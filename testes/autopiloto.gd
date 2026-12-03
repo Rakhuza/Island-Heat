@@ -20,6 +20,7 @@ func _ready() -> void:
 			rota = a.substr(5)
 		elif a.begins_with("prep="):
 			prep = int(a.substr(5))
+	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false # o teste mede só o carro do jogador
 	add_child(main)

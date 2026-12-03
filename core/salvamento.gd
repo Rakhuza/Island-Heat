@@ -10,10 +10,18 @@ const CAMINHO := "user://save.json"
 const VERSAO := 1
 
 var _secoes: Dictionary = {}
+var _so_memoria := false
 
 
 func _ready() -> void:
 	_carregar()
+
+
+## Para testes automáticos: esquece o que foi carregado e para de gravar no
+## disco, para que os testes não mexam no save do jogador.
+func modo_teste() -> void:
+	_so_memoria = true
+	_secoes = {}
 
 
 func ler(secao: String) -> Dictionary:
@@ -41,6 +49,8 @@ func _carregar() -> void:
 
 
 func _escrever() -> void:
+	if _so_memoria:
+		return
 	var f := FileAccess.open(CAMINHO, FileAccess.WRITE)
 	if f == null:
 		push_warning("Salvamento: não foi possível gravar %s." % CAMINHO)

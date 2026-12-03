@@ -8,7 +8,7 @@ Este documento complementa o planejamento do jogo. O planejamento diz **o que** 
 
 A fase 0 foi concluída em 2 de dezembro de 2026: o código foi reorganizado em sistemas separados, o carro não lê mais o teclado, a corrida é descrita em dados, os recordes são salvos e há uma bateria de testes automáticos (`testes/rodar_todos.sh`).
 
-A fase 1 está em andamento. Já entraram o modelo 3D do Vetra Sabiá, os carros como dados (`ModeloCarro`) e o primeiro rival, o Dimas, que corre o sprint ao lado do jogador.
+A fase 1 está quase concluída. Já entraram o modelo 3D do Vetra Sabiá, os carros como dados (`ModeloCarro`), o relógio com ciclo de dia e noite, o trevo de acesso à rodovia e o encontro noturno no posto do trevo, onde o primeiro rival, o Dimas, desafia o jogador e passa a correr o sprint ao lado dele. Falta o teste com jogadores de fora e os modelos 3D do Montana e do Kaizen.
 
 Antes da fase 0, o `main.gd` fazia tudo (corrida, câmera, HUD, recordes, reposicionamento), o carro lia o `Input` direto, preparações e áreas da corrida estavam escritas no código e nada era salvo.
 
@@ -35,10 +35,10 @@ res://
   core/                    autoloads e peças compartilhadas
     eventos.gd             barramento de sinais globais (Eventos)
     salvamento.gd          salvar/carregar em user:// (Salvamento)
+    relogio.gd             hora do jogo (Relogio)
     formato.gd             formatação de tempos para a tela
     controles.gd           ações de teclado e controle
     jogo.gd                estado da sessão: carro atual, dinheiro, reputação (Jogo) — fase 2
-    relogio.gd             hora do jogo, dia/noite (Relogio) — fase 1
 
   veiculos/
     carro/
@@ -61,6 +61,7 @@ res://
 
   mundo/
     pisos.gd               lista única de pisos e nomes de exibição
+    ciclo_dia_noite.gd     céu, sol ou lua, luz ambiente e postes conforme a hora
     estrada.gd             estrada com piso, a partir de pontos — quando houver o 2º trecho
     trechos/
       sudeste_capital/
@@ -76,6 +77,11 @@ res://
     checkpoint.gd          Area3D que avisa a passagem
     recordes.gd
     eventos/               sprint_garagem_mirante.tres …
+
+  encontros/
+    encontro.gd            Resource: lugar, horário, desafiante, figurantes, falas
+    ponto_encontro.gd      estaciona os carros, avisa a chegada, lança o desafio
+    dados/                 posto_do_trevo.tres …
 
   pilotos/
     piloto.gd              Resource Piloto: carro, preparação, cor, rota preferida, ritmo
@@ -99,7 +105,8 @@ res://
     rodar_todos.sh         roda tudo e compara com os tempos de referência
     autopiloto.*           regressão de física (tempos)
     corrida_rival.*        prova com o rival: placar e tempo do rival
-    fluxo_corrida.*        largada, rota, chegada, painel, garagem
+    fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
+    trevo.*                a IA sobe a alça e entra na rodovia
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*
   docs/                    planejamento.md, desenvolvimento.md, decisoes/
@@ -115,13 +122,15 @@ O que cada sistema oferece e do que depende. Mudar o interior de um sistema é l
 |---|---|---|
 | Carro | um `ModeloCarro`, uma `Preparacao`, um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
 | Controladores | estado do carro, linha de corrida (IA) | `preencher(comando)`, chamado pelo carro no início de cada quadro de física |
-| Mundo / trecho | — | estradas com piso, `transform_largada(vaga)`, `marcador(nome)`, `linha_de_corrida(rota, vaga)` para a IA |
+| Mundo / trecho | — | estradas com piso, `transform_largada(vaga)`, `marcador(nome)`, `linha_de_corrida(rota, vaga)` para a IA, sol, ambiente e luzes noturnas |
+| Relógio | — | `hora`, `texto()`, `esta_entre()`, `adiantar()`; sinal global `hora_mudou` |
+| Encontros | `Encontro`, `Trecho`, carro do jogador, se o desafio já foi aceito | `pode_interagir()`, `interagir()`; sinal `desafio_aceito(piloto)` |
 | Corrida | `EventoCorrida`, `Trecho`, carro do jogador e carros rivais | `estado`, `tempo`, `rota`, `classificacao()`; resultado com posição; sinais `iniciou`, `terminou(resultado)`, `voltou_largada`; globais `corrida_iniciada` e `corrida_terminada` |
 | Carreira / economia | `corrida_terminada`, multas, compras | dinheiro, reputação de rua e oficial, prestígio |
 | Câmera, HUD | estado do carro e da corrida (só leitura) | nada |
-| Salvamento | cada sistema grava a sua seção: `Salvamento.gravar("recordes", dados)` | `Salvamento.ler(secao)`; arquivo `user://save.json` com versão |
+| Salvamento | cada sistema grava a sua seção: `Salvamento.gravar("recordes", dados)` | `Salvamento.ler(secao)`; arquivo `user://save.json` com versão; `modo_teste()` para os testes não tocarem no save |
 
-**Sinais globais** (no autoload `Eventos`) são reservados para o que atravessa o jogo inteiro. Hoje: `aviso`, `corrida_iniciada`, `corrida_terminada`. Nas próximas fases: `hora_mudou`, `dinheiro_mudou`, `reputacao_mudou`. O resto usa sinais locais, ligados por quem monta a cena.
+**Sinais globais** (no autoload `Eventos`) são reservados para o que atravessa o jogo inteiro. Hoje: `aviso`, `corrida_iniciada`, `corrida_terminada`, `hora_mudou`. Nas próximas fases: `dinheiro_mudou`, `reputacao_mudou`. O resto usa sinais locais, ligados por quem monta a cena.
 
 **Save versionado:** o arquivo tem um campo `versao`. Quando o formato mudar, uma função de migração converte saves antigos em vez de quebrá-los.
 
@@ -155,7 +164,7 @@ Reorganizou o código sem mudar o jogo:
 
 **Ficou para quando for necessário:** rotas do trecho em `.tres`, `estrada.gd` separado, autoload `Jogo`, e HUD e painel montados como cenas no editor.
 
-## Fase 1: protótipo completo do trecho 🚧 em andamento
+## Fase 1: protótipo completo do trecho 🚧 quase concluída
 
 Responder às perguntas do planejamento: o jogador percebe a mudança de aderência e quer experimentar a outra rota?
 
@@ -164,14 +173,14 @@ Feito:
 - Modelo 3D do Vetra Sabiá, ligado pelo `CarroVisual`; a colisão do carro acompanha o novo formato.
 - Carros como dados (`ModeloCarro`): Vetra Sabiá, Montana Tropeiro e Kaizen Hayate, com massa própria. Os dois últimos ainda em caixas.
 - Primeiro rival (Dimas, `Piloto` em `pilotos/elenco/`), usando o `ControladorIA` com um `ritmo` que o deixa batível (≈ 59 s pela Estrada antiga).
-- Prova com colocação: `GerenciadorCorrida` aceita rivais, e o painel mostra a posição e o placar.
-- Carros colidem entre si.
+- Prova com colocação: `GerenciadorCorrida` aceita rivais, e o painel mostra a posição e o placar. Carros colidem entre si.
+- Relógio do jogo (autoload `Relogio`) e ciclo de dia e noite; H na garagem passa uma hora.
+- Trevo: avenida até uma alça que sobe para a rodovia, com abertura no guarda-corpo e barreiras nas pontas da rodovia.
+- Encontro no posto do trevo, das 19h às 2h (`Encontro` em `encontros/dados/`). O Dimas desafia o jogador com E e passa a esperar na garagem; o desafio fica salvo na seção `progresso`.
 
 Falta:
 
-- Encontro perto do trevo da Rodovia da serra, onde o rival desafia o jogador.
-- Trevo de acesso à rodovia pela avenida.
-- Relógio do jogo e ciclo de dia e noite simples.
+- Teste com jogadores de fora (o critério de pronto abaixo).
 - Modelos 3D do Montana e do Kaizen.
 
 **Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
@@ -228,6 +237,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Encontro libera o rival** (3 de dezembro de 2026). O rival não aparece na prova até o jogador falar com ele no encontro, à noite. Isso dá motivo para explorar e usar o relógio, e o progresso fica salvo. A largada continua na garagem.
 - **Rival batível pelo ritmo** (3 de dezembro de 2026). A IA do rival é a mesma do piloto automático, com as velocidades multiplicadas por `ritmo` (0,6 no Dimas). Assim um rival novo é só um `.tres`, e a dificuldade é um número.
 - **Motor de física: Jolt** (2 de dezembro de 2026). Fixado no `project.godot`. O projeto usava a física antiga da Godot, que ainda é o padrão na 4.7. Com o Jolt, os tempos do piloto automático mudaram no máximo 0,2 s: 50,56 e 57,09 s na Estrada antiga, 66,47 e 46,86 s no Atalho de terra. Motivos: desempenho com muitos carros, menos solavancos nas emendas das estradas e do terreno, e é o motor que a Godot vai priorizar.
 
