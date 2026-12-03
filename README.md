@@ -10,7 +10,7 @@ Jogo de corrida de rua numa ilha brasileira fictícia, feito na Godot. Este repo
 
 ## Protótipo do primeiro trecho jogável
 
-Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+.
+Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a física **Jolt**.
 
 ### Como abrir
 
@@ -75,8 +75,10 @@ testes/fotos.*         tira fotos de pontos do trecho
 
 | Rota | Prep. asfalto | Prep. terra |
 |---|---|---|
-| Estrada antiga | **≈ 50 s** | ≈ 57 s |
-| Atalho de terra | ≈ 66 s | **≈ 47 s** |
+| Estrada antiga | **50,56 s** | 57,09 s |
+| Atalho de terra | 66,47 s | **46,86 s** |
+
+Medidos com o Jolt. Com a física antiga da Godot a diferença foi de no máximo 0,2 s.
 
 Cada preparação vence na sua rota, e a melhor rota depende da preparação, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
