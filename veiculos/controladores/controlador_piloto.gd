@@ -4,6 +4,9 @@ extends Node
 ## quadro de física, então o comando vale sempre para o mesmo quadro.
 ## Para criar um novo tipo de piloto, estenda esta classe.
 
+## Desligado, o carro recebe comando zerado (fica parado ou desliza).
+var ativo := true
+
 
 func preencher(comando: ComandoPiloto, _carro: Carro, _delta: float) -> void:
 	comando.zerar()

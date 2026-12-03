@@ -10,6 +10,9 @@ var caminho := PackedVector3Array()
 var velocidade_reta := 165.0
 ## Velocidade de curva fechada com aderência 1,3, em km/h.
 var velocidade_curva := 52.0
+## Multiplica as duas velocidades acima: 1,0 é o piloto automático dos testes;
+## valores menores deixam o rival mais lento e previsível.
+var ritmo := 1.0
 
 
 func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
@@ -59,8 +62,8 @@ func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
 			curva = rad_to_deg(d1.angle_to(d2))
 	# A velocidade de curva cresce com a raiz da aderência disponível (como um piloto faria).
 	var mu := carro.preparacao.aderencia_no(carro.piso_atual)
-	var v_curva := velocidade_curva * sqrt(mu / 1.3)
-	var v_alvo := lerpf(velocidade_reta, v_curva, clampf(curva / 70.0, 0.0, 1.0))
+	var v_curva := velocidade_curva * ritmo * sqrt(mu / 1.3)
+	var v_alvo := lerpf(velocidade_reta * ritmo, v_curva, clampf(curva / 70.0, 0.0, 1.0))
 	var kmh := carro.velocidade_kmh()
 
 	comando.direcao = dir

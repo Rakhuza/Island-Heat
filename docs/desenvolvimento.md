@@ -6,7 +6,9 @@ Este documento complementa o planejamento do jogo. O planejamento diz **o que** 
 
 # 1. Onde o projeto está
 
-A fase 0 foi concluída em 2 de dezembro de 2026. O protótipo do primeiro trecho joga igual a antes, mas o código foi reorganizado em sistemas separados: o carro não lê mais o teclado, a corrida é descrita em dados, os recordes são salvos e há uma bateria de testes automáticos (`testes/rodar_todos.sh`).
+A fase 0 foi concluída em 2 de dezembro de 2026: o código foi reorganizado em sistemas separados, o carro não lê mais o teclado, a corrida é descrita em dados, os recordes são salvos e há uma bateria de testes automáticos (`testes/rodar_todos.sh`).
+
+A fase 1 está em andamento. Já entraram o modelo 3D do Vetra Sabiá, os carros como dados (`ModeloCarro`) e o primeiro rival, o Dimas, que corre o sprint ao lado do jogador.
 
 Antes da fase 0, o `main.gd` fazia tudo (corrida, câmera, HUD, recordes, reposicionamento), o carro lia o `Input` direto, preparações e áreas da corrida estavam escritas no código e nada era salvo.
 
@@ -51,7 +53,8 @@ res://
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
     dados/
       preparacao.gd        Resource de preparação (setup)
-      modelos/             vetra_usado.tres, montana_*.tres, kaizen_*.tres — fase 1
+      modelo_carro.gd      Resource de modelo: massa, colisão, cor, modelo 3D
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -74,7 +77,9 @@ res://
     recordes.gd
     eventos/               sprint_garagem_mirante.tres …
 
-  pilotos/                 Resource Piloto: nome, carro, especialidade, recrutamento
+  pilotos/
+    piloto.gd              Resource Piloto: carro, preparação, cor, rota preferida, ritmo
+    elenco/                dimas.tres …
   carreira/                reputação, equipes, economia — fases 2 e 3
   policia/                 calor por região — fase 4
 
@@ -86,12 +91,14 @@ res://
     menus/
     celular/               fase 4
 
-  assets/                  modelos/, texturas/, sons/, fontes/
+  assets/                  modelos/carros/ (.glb e texturas), texturas/, sons/, fontes/
+  ferramentas/blender/     scripts que geram os modelos (fora do projeto Godot, .gdignore)
   main.tscn, main.gd       monta a sessão e liga os sistemas
 
   testes/
     rodar_todos.sh         roda tudo e compara com os tempos de referência
     autopiloto.*           regressão de física (tempos)
+    corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*
@@ -106,10 +113,10 @@ O que cada sistema oferece e do que depende. Mudar o interior de um sistema é l
 
 | Sistema | Recebe | Oferece |
 |---|---|---|
-| Carro | um `ControladorPiloto`, uma `Preparacao` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
+| Carro | um `ModeloCarro`, uma `Preparacao`, um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
 | Controladores | estado do carro, linha de corrida (IA) | `preencher(comando)`, chamado pelo carro no início de cada quadro de física |
-| Mundo / trecho | — | estradas com piso, `transform_largada()`, `marcador(nome)` (garagem, mirante, meio de cada rota) |
-| Corrida | `EventoCorrida`, `Trecho`, carro participante | `estado`, `tempo`, `rota`; sinais `iniciou`, `terminou(resultado)`, `voltou_largada`; globais `corrida_iniciada` e `corrida_terminada` |
+| Mundo / trecho | — | estradas com piso, `transform_largada(vaga)`, `marcador(nome)`, `linha_de_corrida(rota, vaga)` para a IA |
+| Corrida | `EventoCorrida`, `Trecho`, carro do jogador e carros rivais | `estado`, `tempo`, `rota`, `classificacao()`; resultado com posição; sinais `iniciou`, `terminou(resultado)`, `voltou_largada`; globais `corrida_iniciada` e `corrida_terminada` |
 | Carreira / economia | `corrida_terminada`, multas, compras | dinheiro, reputação de rua e oficial, prestígio |
 | Câmera, HUD | estado do carro e da corrida (só leitura) | nada |
 | Salvamento | cada sistema grava a sua seção: `Salvamento.gravar("recordes", dados)` | `Salvamento.ler(secao)`; arquivo `user://save.json` com versão |
@@ -148,17 +155,24 @@ Reorganizou o código sem mudar o jogo:
 
 **Ficou para quando for necessário:** rotas do trecho em `.tres`, `estrada.gd` separado, autoload `Jogo`, e HUD e painel montados como cenas no editor.
 
-## Fase 1: protótipo completo do trecho
+## Fase 1: protótipo completo do trecho 🚧 em andamento
 
 Responder às perguntas do planejamento: o jogador percebe a mudança de aderência e quer experimentar a outra rota?
 
-- Encontro perto do trevo da Rodovia da serra.
-- Primeiro rival, usando `ControladorIA` com a sua própria preparação.
-- Sprint contra o rival (o `GerenciadorCorrida` passa a ter colocações).
+Feito:
+
+- Modelo 3D do Vetra Sabiá, ligado pelo `CarroVisual`; a colisão do carro acompanha o novo formato.
+- Carros como dados (`ModeloCarro`): Vetra Sabiá, Montana Tropeiro e Kaizen Hayate, com massa própria. Os dois últimos ainda em caixas.
+- Primeiro rival (Dimas, `Piloto` em `pilotos/elenco/`), usando o `ControladorIA` com um `ritmo` que o deixa batível (≈ 59 s pela Estrada antiga).
+- Prova com colocação: `GerenciadorCorrida` aceita rivais, e o painel mostra a posição e o placar.
+- Carros colidem entre si.
+
+Falta:
+
+- Encontro perto do trevo da Rodovia da serra, onde o rival desafia o jogador.
 - Trevo de acesso à rodovia pela avenida.
 - Relógio do jogo e ciclo de dia e noite simples.
-- Três modelos como dados: Vetra usado, Montana e Kaizen.
-- Começar a trocar o graybox do carro por modelo, via `carro_visual.gd`.
+- Modelos 3D do Montana e do Kaizen.
 
 **Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
 
@@ -214,6 +228,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Rival batível pelo ritmo** (3 de dezembro de 2026). A IA do rival é a mesma do piloto automático, com as velocidades multiplicadas por `ritmo` (0,6 no Dimas). Assim um rival novo é só um `.tres`, e a dificuldade é um número.
 - **Motor de física: Jolt** (2 de dezembro de 2026). Fixado no `project.godot`. O projeto usava a física antiga da Godot, que ainda é o padrão na 4.7. Com o Jolt, os tempos do piloto automático mudaram no máximo 0,2 s: 50,56 e 57,09 s na Estrada antiga, 66,47 e 46,86 s no Atalho de terra. Motivos: desempenho com muitos carros, menos solavancos nas emendas das estradas e do terreno, e é o motor que a Godot vai priorizar.
 
 # 11. Decisões em aberto

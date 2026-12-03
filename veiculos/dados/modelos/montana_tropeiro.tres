@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Tropeiro"
+marca = "Montana Motores"
+descricao = "Cupê de tração traseira e motor grande. Forte na arrancada, pesado nas curvas. Ainda sem modelo 3D."
+massa = 1380.0
+preparacao_padrao = ExtResource("2")
+cor = Color(0.12, 0.2, 0.45, 1)

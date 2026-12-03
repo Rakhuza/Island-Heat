@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Piloto" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://pilotos/piloto.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/modelos/kaizen_hayate.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Dimas"
+descricao = "Frequenta o encontro do posto perto do trevo. Kaizen branco, sempre pela Estrada antiga."
+modelo = ExtResource("2")
+rota_preferida = "asfalto"
+ritmo = 0.6

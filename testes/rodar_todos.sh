@@ -10,19 +10,23 @@ set -u
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 TOLERANCIA=1.0
+# Cada teste tem um limite de tempo, para um erro de script não travar tudo.
+LIMITE=240
 REFERENCIAS=(
-	"asfalto 0 50.56"
-	"asfalto 1 57.09"
-	"terra 0 66.47"
-	"terra 1 46.86"
+	"asfalto 0 50.08"
+	"asfalto 1 56.85"
+	"terra 0 66.38"
+	"terra 1 46.84"
 )
+# Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
+REFERENCIA_RIVAL=59.23
 falhas=0
 
-"$GODOT" --headless --path . --import >/dev/null 2>&1
+timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
 	read -r rota prep ref <<<"$linha"
-	saida=$("$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" prep="$prep" 2>&1)
+	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" prep="$prep" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
 	if [[ -z "$tempo" ]]; then
 		echo "FALHA  autopiloto $rota/prep $prep: não terminou"
@@ -38,14 +42,24 @@ for linha in "${REFERENCIAS[@]}"; do
 	fi
 done
 
-if "$GODOT" --headless --path . --fixed-fps 120 res://testes/fluxo_corrida.tscn 2>&1 | grep -q "FLUXO OK"; then
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/corrida_rival.tscn -- rota=terra prep=1 2>&1)
+tempo_rival=$(grep -o "PLACAR [0-9]º Dimas [0-9.]*" <<<"$saida" | awk '{print $4}')
+if grep -q "RIVAL OK" <<<"$saida" && awk -v t="$tempo_rival" -v r="$REFERENCIA_RIVAL" -v tol="$TOLERANCIA" 'BEGIN { d = t - r; if (d < 0) d = -d; exit !(d <= tol) }'; then
+	echo "ok     corrida com rival: Dimas em $tempo_rival s (referência $REFERENCIA_RIVAL s)"
+else
+	echo "FALHA  corrida com rival"
+	grep -E "PLACAR|RIVAL|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/fluxo_corrida.tscn 2>&1 | grep -q "FLUXO OK"; then
 	echo "ok     fluxo da corrida"
 else
 	echo "FALHA  fluxo da corrida"
 	falhas=$((falhas + 1))
 fi
 
-saida=$("$GODOT" --headless --path . --fixed-fps 120 res://testes/ferramentas/teste_re.tscn 2>&1)
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/ferramentas/teste_re.tscn 2>&1)
 if grep -q "FALHA" <<<"$saida" || ! grep -q "ré engatou" <<<"$saida"; then
 	echo "FALHA  freio e ré"
 	falhas=$((falhas + 1))

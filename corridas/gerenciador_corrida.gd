@@ -1,18 +1,21 @@
 class_name GerenciadorCorrida
 extends Node3D
-## Conduz uma prova: monta os checkpoints do evento no trecho, cronometra e
-## detecta a rota e a chegada.
+## Conduz uma prova: monta os checkpoints do evento no trecho, cronometra,
+## detecta a rota e a chegada de cada carro e calcula a colocação.
 ##
 ## Contrato:
-##   recebe   um EventoCorrida, o Trecho e o carro participante;
-##   oferece  estado, tempo, rota e os sinais iniciou, terminou(resultado)
-##            e voltou_largada. Também emite Eventos.corrida_iniciada e
-##            Eventos.corrida_terminada para o resto do jogo.
+##   recebe   um EventoCorrida, o Trecho, o carro do jogador e os carros rivais
+##            (cada rival com um ControladorPiloto, ligado só durante a prova);
+##   oferece  estado, tempo, rota (do jogador) e os sinais iniciou,
+##            terminou(resultado) e voltou_largada. Também emite
+##            Eventos.corrida_iniciada e Eventos.corrida_terminada.
+## A prova começa quando o JOGADOR sai da largada. Ela termina para o jogador
+## quando ele chega; os rivais que ainda não chegaram continuam correndo.
 ## Não sabe de HUD, câmera, recordes nem dinheiro.
 
 signal iniciou
 signal terminou(resultado: Dictionary)
-## O carro voltou à largada depois de terminar.
+## O jogador voltou à largada depois de terminar.
 signal voltou_largada
 
 enum Estado { AGUARDANDO, CORRENDO, TERMINADA }
@@ -22,15 +25,25 @@ const ID_CHEGADA := "chegada"
 const PREFIXO_ROTA := "rota:"
 
 var evento: EventoCorrida
-var carro: Carro
+var trecho: Trecho
+var jogador: Carro
+var rivais: Array[Carro] = []
 var estado := Estado.AGUARDANDO
+## Tempo do jogador desde a largada.
 var tempo := 0.0
+## Rota detectada do jogador ("" enquanto não passou por nenhuma).
 var rota := ""
 
+var _relogio := 0.0
+## Por carro: {"rota": String, "chegada": float (-1 = não chegou)}
+var _situacao: Dictionary = {}
 
-func preparar(novo_evento: EventoCorrida, trecho: Trecho, participante: Carro) -> void:
+
+func preparar(novo_evento: EventoCorrida, novo_trecho: Trecho, carro_jogador: Carro, carros_rivais: Array[Carro] = []) -> void:
 	evento = novo_evento
-	carro = participante
+	trecho = novo_trecho
+	jogador = carro_jogador
+	rivais = carros_rivais
 	for filho in get_children():
 		filho.queue_free()
 	_checkpoint(ID_LARGADA, trecho.marcador(evento.marcador_largada), evento.tamanho_largada)
@@ -40,16 +53,50 @@ func preparar(novo_evento: EventoCorrida, trecho: Trecho, participante: Carro) -
 	reiniciar()
 
 
-## Volta ao estado de espera na largada.
+## Volta ao estado de espera: os rivais voltam às suas vagas e param.
+## O jogador não é movido (quem decide isso é quem chamou).
 func reiniciar() -> void:
 	estado = Estado.AGUARDANDO
 	tempo = 0.0
 	rota = ""
+	_relogio = 0.0
+	_situacao.clear()
+	for i in rivais.size():
+		var r := rivais[i]
+		if r.controlador != null:
+			r.controlador.ativo = false
+		r.teleportar(trecho.transform_largada(i + 1))
+
+
+## Colocação de cada carro, do primeiro ao último. Quem não chegou fica no fim.
+## Itens: {"nome": String, "tempo": float (-1 = não chegou), "jogador": bool}
+func classificacao() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	for c in _participantes():
+		var chegada := float(_situacao.get(c, {}).get("chegada", -1.0))
+		lista.append({"nome": c.nome_piloto, "tempo": chegada, "jogador": c == jogador})
+	lista.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ta: float = a["tempo"]
+		var tb: float = b["tempo"]
+		if ta < 0.0:
+			return false
+		if tb < 0.0:
+			return true
+		return ta < tb)
+	return lista
 
 
 func _physics_process(delta: float) -> void:
+	if estado != Estado.AGUARDANDO:
+		_relogio += delta
 	if estado == Estado.CORRENDO:
 		tempo += delta
+
+
+func _participantes() -> Array[Carro]:
+	var lista: Array[Carro] = [jogador]
+	lista.append_array(rivais)
+	return lista
 
 
 func _checkpoint(id: String, pos: Vector3, tamanho: Vector3) -> void:
@@ -60,27 +107,43 @@ func _checkpoint(id: String, pos: Vector3, tamanho: Vector3) -> void:
 
 
 func _on_entrou(id: String, corpo: Node3D) -> void:
-	if corpo != carro:
+	var carro := corpo as Carro
+	if carro == null or not _participantes().has(carro):
 		return
+	if estado == Estado.AGUARDANDO:
+		return
+	var s: Dictionary = _situacao.get(carro, {"rota": "", "chegada": -1.0})
+	_situacao[carro] = s
 	if id.begins_with(PREFIXO_ROTA):
-		if estado == Estado.CORRENDO:
-			rota = id.trim_prefix(PREFIXO_ROTA)
+		if float(s["chegada"]) < 0.0:
+			s["rota"] = id.trim_prefix(PREFIXO_ROTA)
+			if carro == jogador and estado == Estado.CORRENDO:
+				rota = s["rota"]
 	elif id == ID_CHEGADA:
-		if estado == Estado.CORRENDO:
-			_terminar()
+		if float(s["chegada"]) < 0.0:
+			s["chegada"] = _relogio
+			if carro.controlador != null and carro != jogador:
+				carro.controlador.ativo = false
+			if carro == jogador and estado == Estado.CORRENDO:
+				_terminar()
 	elif id == ID_LARGADA:
-		if estado == Estado.TERMINADA:
+		if carro == jogador and estado == Estado.TERMINADA:
 			reiniciar()
 			voltou_largada.emit()
 
 
 func _on_saiu(id: String, corpo: Node3D) -> void:
-	if corpo != carro:
+	if corpo != jogador:
 		return
 	if id == ID_LARGADA and estado == Estado.AGUARDANDO and evento.larga_ao_sair:
 		estado = Estado.CORRENDO
 		tempo = 0.0
 		rota = ""
+		_relogio = 0.0
+		for r in rivais:
+			_situacao[r] = {"rota": "", "chegada": -1.0}
+			if r.controlador != null:
+				r.controlador.ativo = true
 		if evento.mensagem_largada != "":
 			Eventos.aviso.emit(evento.mensagem_largada)
 		iniciou.emit()
@@ -89,11 +152,19 @@ func _on_saiu(id: String, corpo: Node3D) -> void:
 
 func _terminar() -> void:
 	estado = Estado.TERMINADA
+	var lista := classificacao()
+	var posicao := 1
+	for i in lista.size():
+		if lista[i]["jogador"]:
+			posicao = i + 1
 	var resultado := {
 		"evento": evento.id,
 		"rota": rota,
-		"preparacao": carro.preparacao.nome if carro.preparacao != null else "",
+		"preparacao": jogador.preparacao.nome if jogador.preparacao != null else "",
 		"tempo": tempo,
+		"posicao": posicao,
+		"participantes": lista.size(),
+		"classificacao": lista,
 	}
 	terminou.emit(resultado)
 	Eventos.corrida_terminada.emit(resultado)
