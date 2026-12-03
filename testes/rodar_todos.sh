@@ -52,6 +52,13 @@ else
 	falhas=$((falhas + 1))
 fi
 
+if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/garagem.tscn 2>&1 | grep -q "GARAGEM OK"; then
+	echo "ok     garagem: trocar de carro e pintura"
+else
+	echo "FALHA  garagem: trocar de carro e pintura"
+	falhas=$((falhas + 1))
+fi
+
 if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/trevo.tscn 2>&1 | grep -q "TREVO OK"; then
 	echo "ok     trevo e alça até a rodovia"
 else

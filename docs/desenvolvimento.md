@@ -54,6 +54,9 @@ res://
     dados/
       preparacao.gd        Resource de preparação (setup)
       modelo_carro.gd      Resource de modelo: massa, colisão, cor, modelo 3D
+      personalizacao.gd    Resource do que o jogador mudou no carro (pintura; depois rodas, vidros…)
+      paleta_pintura.gd    Resource com as cores que se pode escolher
+      paletas/             pintura.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
@@ -86,6 +89,8 @@ res://
   pilotos/
     piloto.gd              Resource Piloto: carro, preparação, cor, rota preferida, ritmo
     elenco/                dimas.tres …
+  garagem/
+    garagem_jogador.gd     carro em uso e personalização de cada carro, no save ("garagem")
   carreira/                reputação, equipes, economia — fases 2 e 3
   policia/                 calor por região — fase 4
 
@@ -94,6 +99,7 @@ res://
   ui/
     hud/                   velocímetro, cronômetro, avisos
     resultado/             painel de chegada
+    garagem/               menu da garagem: carro, pintura, preparação
     menus/
     celular/               fase 4
 
@@ -186,8 +192,11 @@ Falta:
 
 ## Fase 2: garagem, peças e dano
 
+Já adiantado: **menu da garagem** (M), com troca entre os três carros e pintura numa paleta de época, salvas por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`), e a `Personalizacao` está pronta para receber rodas, vidros, altura e adesivos.
+
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
-- Dinheiro, prêmio por corrida e uma loja simples.
+- Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
+- Mais itens de personalização: rodas, vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.
 - Textos de tela com `tr()`.
 - Testes de unidade para as regras de economia.

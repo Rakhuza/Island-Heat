@@ -14,6 +14,7 @@ func _ready() -> void:
 	_acao("camera", [KEY_C], [JOY_BUTTON_RIGHT_SHOULDER], [])
 	_acao("interagir", [KEY_E], [JOY_BUTTON_B], [])
 	_acao("esperar", [KEY_H], [JOY_BUTTON_LEFT_SHOULDER], [])
+	_acao("menu_garagem", [KEY_M], [JOY_BUTTON_START], [])
 
 
 func _acao(nome: String, teclas: Array, botoes: Array, eixos: Array) -> void:

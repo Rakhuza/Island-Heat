@@ -25,8 +25,8 @@ func _ready() -> void:
 	_msg = _label(22, Vector2(30, 30))
 	_msg.custom_minimum_size = Vector2(1100, 0)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD
-	var ajuda := _label(15, Vector2(820, 805))
-	ajuda.text = "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nT: preparação   H: esperar 1 h (na garagem)   E: falar   R: reposicionar   G: garagem   C: câmera\nControle: RT/LT, analógico, A, X, LB, B, Y, Back, RB"
+	var ajuda := _label(15, Vector2(820, 782))
+	ajuda.text = "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nM: garagem (carro, pintura)   T: preparação   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera\nControle: RT/LT, analógico, A, Start, X, LB, B, Y, Back, RB"
 	ajuda.modulate = Color(1, 1, 1, 0.75)
 	Eventos.aviso.connect(avisar)
 

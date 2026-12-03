@@ -7,7 +7,6 @@ extends Node3D
 ## Faróis escamoteáveis (nós escamoteavel_e e escamoteavel_d, com a origem na
 ## dobradiça) sobem quando escurece, pelo Relogio.
 
-const COR_PADRAO := Color(0.85, 0.32, 0.1)
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.POSICOES.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
 ## Material do modelo que recebe a cor do carro.
@@ -27,6 +26,8 @@ var _pivos: Array[Node3D] = []  # pivô de esterço de cada roda
 var _giros: Array[Node3D] = []  # nó que gira com a roda
 var _luz_freio: StandardMaterial3D
 var _escamoteaveis: Array[Node3D] = []
+var _modelo_3d: Node3D
+var _pintura_caixas: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -34,7 +35,30 @@ func _ready() -> void:
 	if _carro == null:
 		push_error("CarroVisual precisa ser filho de um Carro.")
 		return
+	_carro.modelo_mudou.connect(_remontar)
+	_carro.personalizacao_mudou.connect(_repintar)
 	_montar()
+
+
+## Desfaz tudo e monta de novo (o carro trocou de modelo).
+func _remontar() -> void:
+	for filho in get_children():
+		remove_child(filho)
+		filho.queue_free()
+	_pivos.clear()
+	_giros.clear()
+	_escamoteaveis.clear()
+	_modelo_3d = null
+	_pintura_caixas = null
+	_montar()
+
+
+func _repintar() -> void:
+	var cor := _carro.cor_pintura()
+	if _modelo_3d != null:
+		_pintar(_modelo_3d, cor)
+	elif _pintura_caixas != null:
+		_pintura_caixas.albedo_color = cor
 
 
 func _process(delta: float) -> void:
@@ -61,11 +85,12 @@ func farois_acesos() -> bool:
 
 func _montar() -> void:
 	var m := _carro.modelo
-	var cor := m.cor if m != null else COR_PADRAO
+	var cor := _carro.cor_pintura()
 	var modelo_3d: Node3D = null
 	if m != null and m.cena_modelo != null:
 		modelo_3d = m.cena_modelo.instantiate() as Node3D
 	if modelo_3d != null:
+		_modelo_3d = modelo_3d
 		modelo_3d.name = "Modelo"
 		modelo_3d.position = Vector3(0, m.altura_modelo, 0)
 		add_child(modelo_3d)
@@ -137,6 +162,7 @@ func _preparar_lanternas(raiz: Node) -> void:
 
 func _carroceria_caixas(cor: Color) -> void:
 	var pintura := StandardMaterial3D.new()
+	_pintura_caixas = pintura
 	pintura.albedo_color = cor
 	pintura.metallic = 0.4
 	pintura.roughness = 0.35

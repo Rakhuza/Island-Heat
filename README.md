@@ -43,12 +43,15 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Acelerar / frear e ré | W / S ou setas | RT / LT |
 | Direção | A / D ou setas | Analógico esquerdo |
 | Freio de mão | Espaço | A |
+| Garagem: carro, pintura e preparação (parado na garagem) | M | Start |
 | Trocar preparação (parado na garagem) | T | X |
 | Reposicionar na estrada | R | Y |
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
+
+**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os três carros estão livres por enquanto. Cada carro guarda a sua pintura, escolhida numa paleta de 15 cores de época (ou a de fábrica), e o carro escolhido fica salvo.
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
@@ -100,14 +103,15 @@ main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento, Relogio
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               ModeloCarro, Preparacao, modelos/*.tres e preparacoes/*.tres
+veiculos/dados/               ModeloCarro, Preparacao, Personalizacao, PaletaPintura e os .tres
+garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
 mundo/                        pisos, ciclo de dia e noite e trechos (sudeste_capital: graybox gerado em código)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmera de perseguição
-ui/                           HUD e painel de resultado
-testes/                       piloto automático, fluxo da corrida e ferramentas
+ui/                           HUD, painel de resultado e menu da garagem
+testes/                       piloto automático, rival, garagem, trevo, fluxo da corrida e ferramentas
 assets/modelos/carros/        modelos 3D dos carros (.glb) e suas texturas
 ferramentas/blender/          scripts do Blender que geram os modelos (fora do projeto Godot)
 ```
