@@ -273,6 +273,11 @@ estilo dos jogos de PS2, com poucos polígonos e detalhes em textura.
 com bossa e faixas pretas, teto de vinil, quatro faróis redondos na grade
 e para-choques cromados. É o carro do Dimas, o primeiro rival.
 
+**Kaizen Hayate (esportivo da serra).** Cupê japonês de três portas dos
+anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
+pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
+de oito raios. No protótipo, fica estacionado no encontro do posto.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
