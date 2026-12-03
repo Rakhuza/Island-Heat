@@ -1,0 +1,112 @@
+"""Gera seis pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
+from pathlib import Path
+import sys
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import RAIZ, caixa, cilindro, material, unir
+
+DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/lanternas"
+
+
+class Lanterna:
+    """Coordenadas locais em metros: x positivo aponta para fora da carroceria."""
+
+    def __init__(self, lado, centro, materiais):
+        self.lado = lado
+        self.x, self.y, self.z = centro
+        self.materiais = materiais
+
+    def barra(self, x, z, largura, altura, acabamento, profundidade=.017):
+        centro = self.lado * (self.x + x)
+        return caixa(acabamento, (centro-largura/2, self.y-profundidade, self.z+z-altura/2),
+                     (centro+largura/2, self.y-profundidade+.010, self.z+z+altura/2),
+                     self.materiais[acabamento], min(.005, altura/5))
+
+    def disco(self, x, z, raio, acabamento, profundidade):
+        return cilindro(acabamento, (self.lado*(self.x+x), self.y-profundidade+.005, self.z+z),
+                        raio,.010,"Y",self.materiais[acabamento],24)
+
+
+def sabia_blocos(l):
+    for x in (-.073,.062):
+        l.barra(x,.028,.120,.123,"freio")
+    l.barra(.149,.028,.035,.123,"ambar")
+    l.barra(-.089,-.066,.092,.039,"cristal")
+    l.barra(.056,-.066,.175,.039,"rubi")
+
+
+def sabia_contorno(l):
+    l.barra(.150,0,.032,.169,"freio")
+    for z in (-.073,.073):
+        l.barra(-.012,z,.301,.026,"freio")
+    l.barra(-.089,0,.106,.043,"cristal")
+    l.barra(.048,0,.123,.043,"ambar")
+
+
+def tropeiro_medalhoes(l):
+    for x in (-.211,-.051,.109):
+        l.disco(x,0,.069,"cromo",.015)
+        l.disco(x,0,.058,"freio",.022)
+        l.disco(x,0,.029,"rubi",.026)
+    l.barra(.236,.025,.075,.047,"ambar")
+    l.barra(.236,-.029,.075,.038,"cristal")
+
+
+def tropeiro_aletas(l):
+    for x in (-.226,-.084,.058):
+        l.barra(x,0,.123,.118,"cromo")
+        l.barra(x,0,.111,.105,"freio",.023)
+        l.barra(x,0,.114,.010,"grafite",.030)
+    l.barra(.217,.026,.128,.047,"ambar")
+    l.barra(.217,-.031,.128,.042,"cristal")
+
+
+def hayate_duplo_anel(l):
+    for x in (-.025,.147):
+        l.disco(x,0,.080,"freio",.020)
+        l.disco(x,0,.054,"rubi",.026)
+        l.disco(x,0,.032,"grafite",.031)
+    l.barra(-.166,.030,.079,.041,"ambar")
+    l.barra(-.166,-.031,.079,.041,"cristal")
+
+
+def hayate_degraus(l):
+    for i in range(4):
+        x = -.132 + i*.091
+        z = -.027 + i*.018
+        l.barra(x,z,.077,.061,"freio")
+        l.barra(x,z+.041,.075,.009,"rubi")
+    l.barra(-.209,-.021,.034,.090,"cristal")
+    l.barra(.214,.019,.036,.095,"ambar")
+
+
+def gerar(nome, desenho, centro, largura, altura):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    materiais = {
+        "grafite": material("grafite",(.021,.024,.027),.23,.37),
+        "cromo": material("cromo",(.52,.55,.57),.80,.26),
+        "freio": material("lente_freio",(.50,.012,.008),.15,.22,emissao=.6),
+        "rubi": material("rubi",(.16,.006,.009),.23,.24),
+        "ambar": material("ambar",(.69,.21,.017),.26,.25),
+        "cristal": material("cristal",(.58,.65,.63),.30,.23),
+    }
+    for lado in (-1,1):
+        lanterna = Lanterna(lado, centro, materiais)
+        lanterna.barra(0,0,largura,altura,"grafite",.009)
+        desenho(lanterna)
+    objetos = list(bpy.context.scene.objects)
+    freios = [o for o in objetos if o.active_material == materiais["freio"]]
+    unir("acabamento", [o for o in objetos if o not in freios])
+    unir("lanternas", freios)
+    bpy.ops.export_scene.gltf(filepath=str(DESTINO/(nome+".glb")), export_format="GLB")
+
+
+DESTINO.mkdir(parents=True, exist_ok=True)
+for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
+    gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
+for nome, desenho in (("medalhoes",tropeiro_medalhoes),("aletas",tropeiro_aletas)):
+    gerar("montana_tropeiro_"+nome, desenho, (.525,-2.307,.6725),.630,.146)
+for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
+    gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

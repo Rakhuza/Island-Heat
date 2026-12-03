@@ -1,0 +1,17 @@
+# Aros do Island Heat
+
+Cada GLB em `assets/modelos/personalizacao/aros/` contém uma face de roda com a origem no centro e o exterior apontado para +X. A peça acompanha a roda como nó filho. A escala é (1, 1, 1). O pneu e a colisão continuam no carro.
+
+No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. Use os valores locais abaixo. Nos dois nós esquerdos, gire a peça 180° em Y na Godot.
+
+| Modelo | X direito (m) | X esquerdo (m) |
+|---|---:|---:|
+| Vetra Sabiá | 0,08025 | −0,08025 |
+| Montana Tropeiro | 0,09450 | −0,09450 |
+| Kaizen Hayate | 0,077875 | −0,077875 |
+
+Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
+
+```sh
+blender -b --python-exit-code 1 -P ferramentas/blender/gerar_aros.py
+```
