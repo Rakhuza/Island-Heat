@@ -262,6 +262,12 @@ autódromo, e Brava e Castellani nos leilões de colecionador. Para o
 primeiro protótipo bastam três modelos: um Vetra usado, um Montana e um
 Kaizen.
 
+**Vetra Sabiá (carro inicial).** Hatch de duas portas inspirado nos
+populares brasileiros dos anos 80 e 90: linhas retas, faróis
+retangulares, para-choques de plástico preto e rodas de aço com calota.
+É o carro herdado com que o jogador chega à ilha. O modelo 3D segue o
+estilo dos jogos de PS2, com poucos polígonos e detalhes em textura.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

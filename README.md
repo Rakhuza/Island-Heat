@@ -30,6 +30,8 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 
 O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo registra o melhor tempo de cada combinação de rota e preparação.
 
+**Rival:** o Dimas larga ao seu lado num Kaizen Hayate branco e vai sempre pela Estrada antiga. Ele chega ao mirante em cerca de 59 s; para ganhar dele é preciso escolher bem a rota e a preparação. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
+
 ### Controles
 
 | Ação | Teclado | Controle |
@@ -55,6 +57,24 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen: basta salvar um novo `.tres` nessa pasta, e ele entra no ciclo da tecla T em ordem alfabética.
 
+### O carro: Vetra Sabiá
+
+![Vetra Sabiá](docs/vetra-sabia.png)
+
+O carro inicial é o **Vetra Sabiá**, um hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90, no estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas.
+
+O modelo (`assets/modelos/carros/vetra_sabia.glb`) é gerado por um script do Blender. Para mudar alguma coisa, edite o script e rode de novo:
+
+```
+blender --background --python ferramentas/blender/gerar_vetra_sabia.py
+blender --background --python ferramentas/blender/gerar_vetra_sabia.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
+```
+
+- As medidas seguem a física de `veiculos/carro/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` no script.
+- O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear.
+- A cor do carro é aplicada ao material `pintura`, a partir da cor do `ModeloCarro` ou do `Piloto`.
+- O `.glb` é ligado ao carro em `veiculos/dados/modelos/vetra_sabia.tres`. Um modelo sem `.glb` é desenhado com caixas.
+
 ### Estrutura
 
 O código é dividido por sistema. Cada pasta tem um dono e conversa com as outras por sinais e dados; a arquitetura completa está no [plano de desenvolvimento](docs/desenvolvimento.md).
@@ -64,12 +84,15 @@ main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               Preparacao e preparacoes/*.tres
+veiculos/dados/               ModeloCarro, Preparacao, modelos/*.tres e preparacoes/*.tres
 mundo/                        pisos e trechos (sudeste_capital: graybox gerado em código)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
+pilotos/                      Piloto e elenco/*.tres (rivais)
 camera/                       câmera de perseguição
 ui/                           HUD e painel de resultado
 testes/                       piloto automático, fluxo da corrida e ferramentas
+assets/modelos/carros/        modelos 3D dos carros (.glb) e suas texturas
+ferramentas/blender/          scripts do Blender que geram os modelos (fora do projeto Godot)
 ```
 
 **Como ajustar o trecho:** as rotas são listas de pontos `Vector3(x, altura, z)` em `mundo/trechos/sudeste_capital/gerador.gd` (`ROTA_ASFALTO` e `ROTA_TERRA`). Mude os pontos e rode de novo. O terreno se adapta sozinho às estradas.
@@ -80,20 +103,32 @@ testes/                       piloto automático, fluxo da corrida e ferramentas
 
 **Recordes** ficam salvos em `user://save.json` (no Windows, `%APPDATA%\Godot\app_userdata\Island Heat - Prototipo\`).
 
+### Carros e pilotos
+
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e, se houver, o modelo 3D. Por enquanto há três:
+
+| Modelo | Massa | Modelo 3D |
+|---|---|---|
+| Vetra Sabiá | 1150 kg | sim |
+| Montana Tropeiro | 1380 kg | ainda não (caixas) |
+| Kaizen Hayate | 1040 kg | ainda não (caixas) |
+
+Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
+
 ### Tempos medidos pelo piloto automático
 
 | Rota | Prep. asfalto | Prep. terra |
 |---|---|---|
-| Estrada antiga | **50,56 s** | 57,09 s |
-| Atalho de terra | 66,47 s | **46,86 s** |
+| Estrada antiga | **50,08 s** | 56,85 s |
+| Atalho de terra | 66,38 s | **46,84 s** |
 
-Medidos com o Jolt. Com a física antiga da Godot a diferença foi de no máximo 0,2 s.
+Medidos com o Jolt e a colisão do Vetra Sabiá.
 
 Cada preparação vence na sua rota, e a melhor rota depende da preparação, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, fluxo da corrida e freio e ré) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, fluxo da corrida e freio e ré) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh
@@ -107,7 +142,8 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 ### Próximos passos sugeridos
 
-- Encontro e rival perto do trevo (o rival usa o `ControladorIA`).
+- Encontro perto do trevo, onde o Dimas desafia o jogador.
 - Trevo de acesso à rodovia pela avenida.
-- Trocar os blocos por modelos e usar o Terrain3D quando o traçado estiver aprovado.
+- Modelos 3D do Montana Tropeiro e do Kaizen Hayate.
+- Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.

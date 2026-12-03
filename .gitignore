@@ -6,3 +6,6 @@ export_credentials.cfg
 .mono/
 data_*/
 mono_crash.*.json
+
+# Prévias renderizadas pelo gerador de modelos
+ferramentas/blender/previa/

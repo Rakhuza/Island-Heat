@@ -21,24 +21,8 @@ func _ready() -> void:
 		elif a.begins_with("prep="):
 			prep = int(a.substr(5))
 	main = load("res://main.tscn").instantiate()
+	main.com_rival = false # o teste mede só o carro do jogador
 	add_child(main)
-
-
-## Linha de corrida: da garagem até o início da rota, a rota e o mirante.
-func _montar_caminho(tr: Trecho) -> PackedVector3Array:
-	var caminho := PackedVector3Array()
-	if rota == "asfalto":
-		for x in range(0, 90, 4):
-			caminho.append(Vector3(x, 0, 0))
-		caminho.append_array(tr.pontos_asfalto)
-	else:
-		caminho.append(Vector3(2, 0, 0))
-		caminho.append(Vector3(3, 0, 8))
-		for z in range(16, 150, 4):
-			caminho.append(Vector3(0, 0, z))
-		caminho.append_array(tr.pontos_terra)
-	caminho.append(Trecho.MIRANTE)
-	return caminho
 
 
 func _physics_process(delta: float) -> void:
@@ -48,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		_iniciado = true
 		main.escolher_preparacao(prep)
 		var ia := ControladorIA.new()
-		ia.caminho = _montar_caminho(main.trecho)
+		ia.caminho = (main.trecho as Trecho).linha_de_corrida(rota)
 		carro.definir_controlador(ia)
 		return
 	t += delta

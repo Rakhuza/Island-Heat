@@ -4,11 +4,11 @@ Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano 
 
 ## Arquitetura (resumo)
 
-- Uma pasta por sistema: `core/`, `veiculos/`, `mundo/`, `corridas/`, `camera/`, `ui/`. `main.gd` só monta a sessão e liga os sistemas.
+- Uma pasta por sistema: `core/`, `veiculos/`, `mundo/`, `corridas/`, `pilotos/`, `camera/`, `ui/`. Modelos 3D e texturas em `assets/`; scripts do Blender em `ferramentas/` (fora do projeto Godot). `main.gd` só monta a sessão e liga os sistemas.
 - Dependências: `veiculos/` e `mundo/` nunca usam `corridas/`, `ui/`, `camera/` nem `carreira/`. Todos podem usar `core/`.
 - O carro não lê `Input`. Quem dirige é um `ControladorPiloto` (jogador, IA, teste); o carro chama `controlador.preencher(comando, carro, delta)` no início de cada quadro de física. Só `ControladorJogador` lê o `Input`.
 - Sistemas conversam por sinais. Sinais globais só no autoload `Eventos` e só para o que atravessa o jogo (aviso, corrida_iniciada, corrida_terminada…).
-- Dados em `Resource` (`.tres`): preparações em `veiculos/dados/preparacoes/`, eventos em `corridas/eventos/`. Adicionar conteúdo deve ser criar um arquivo, não editar um script.
+- Dados em `Resource` (`.tres`): modelos de carro em `veiculos/dados/modelos/`, preparações em `veiculos/dados/preparacoes/`, rivais em `pilotos/elenco/`, eventos em `corridas/eventos/`. Adicionar conteúdo deve ser criar um arquivo, não editar um script.
 - Salvamento: `Salvamento.ler(secao)` / `Salvamento.gravar(secao, dados)`. Ao mudar o formato, aumente `VERSAO` e migre em `_migrar()`.
 
 ## Convenções
@@ -21,7 +21,7 @@ Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano 
 
 ## Verificação
 
-Rode `GODOT=<executável> testes/rodar_todos.sh` antes de cada commit. Os tempos de referência do piloto automático estão no script (tolerância ±1 s). Se uma mudança que não era de física alterou um tempo, algo quebrou. Se era de física, meça de novo e atualize a tabela no script e no README.
+Rode `GODOT=<executável> testes/rodar_todos.sh` antes de cada commit. Os tempos de referência do piloto automático e do rival estão no script (tolerância ±1 s). O teste do piloto automático roda sem o rival (`main.com_rival = false`). Se uma mudança que não era de física alterou um tempo, algo quebrou. Se era de física, meça de novo e atualize a tabela no script e no README.
 
 ## Git
 

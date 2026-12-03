@@ -7,6 +7,11 @@ extends Node3D
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
 const EVENTO := preload("res://corridas/eventos/sprint_garagem_mirante.tres")
+const MODELO_JOGADOR := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
+const RIVAL := preload("res://pilotos/elenco/dimas.tres")
+
+## Desligue para jogar (ou testar) sozinho.
+@export var com_rival := true
 
 var preparacoes: Array[Preparacao] = []
 var indice_prep := 0
@@ -14,6 +19,7 @@ var recordes := Recordes.new()
 
 var trecho: Trecho
 var carro: Carro
+var rival: Carro
 var camera: CameraPerseguicao
 var corrida: GerenciadorCorrida
 var resgate: Resgate
@@ -30,10 +36,18 @@ func _ready() -> void:
 	add_child(trecho)
 
 	carro = CENA_CARRO.instantiate()
+	carro.name = "Carro"
+	carro.modelo = MODELO_JOGADOR
+	carro.nome_piloto = "Você"
 	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
+
+	var rivais: Array[Carro] = []
+	if com_rival:
+		rival = _criar_rival(RIVAL, 1)
+		rivais.append(rival)
 
 	resgate = Resgate.new()
 	resgate.name = "Resgate"
@@ -44,7 +58,7 @@ func _ready() -> void:
 	corrida = GerenciadorCorrida.new()
 	corrida.name = "Corrida"
 	add_child(corrida)
-	corrida.preparar(EVENTO, trecho, carro)
+	corrida.preparar(EVENTO, trecho, carro, rivais)
 	corrida.terminou.connect(_on_corrida_terminou)
 	corrida.voltou_largada.connect(func() -> void: painel.esconder())
 
@@ -77,6 +91,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		voltar_garagem()
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
+
+
+func _criar_rival(piloto: Piloto, vaga: int) -> Carro:
+	var c: Carro = CENA_CARRO.instantiate()
+	c.name = "Rival_" + piloto.nome
+	c.modelo = piloto.modelo_efetivo()
+	c.nome_piloto = piloto.nome
+	c.aplicar_preparacao(piloto.preparacao_efetiva())
+	add_child(c)
+	c.global_transform = trecho.transform_largada(vaga)
+	var ia := ControladorIA.new()
+	ia.caminho = trecho.linha_de_corrida(piloto.rota_preferida, vaga)
+	ia.ritmo = piloto.ritmo
+	ia.ativo = false
+	c.definir_controlador(ia)
+	return c
 
 
 func escolher_preparacao(indice: int) -> void:

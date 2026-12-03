@@ -505,6 +505,30 @@ func marcador(nome: String) -> Vector3:
 
 
 ## Transform de largada na garagem, virado para leste (rua que leva à Estrada antiga).
-func transform_largada() -> Transform3D:
-	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), GARAGEM + Vector3(-4, 1.2, 0))
+## Vaga 0 é a do jogador; as outras ficam ao lado, na avenida, 4 m ao sul cada.
+func transform_largada(vaga := 0) -> Transform3D:
+	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), GARAGEM + Vector3(-4, 1.2, 4.0 * vaga))
 	return t
+
+
+## Linha de corrida da garagem até o mirante pela rota indicada ("asfalto" ou
+## "terra"), para a IA. A vaga desloca o começo da linha para a faixa ao lado,
+## para os carros não se fecharem na largada.
+func linha_de_corrida(rota: String, vaga := 0) -> PackedVector3Array:
+	var faixa := 3.0 if vaga > 0 else 0.0
+	var linha := PackedVector3Array()
+	if rota == "asfalto":
+		for x in range(0, 90, 4):
+			# Na faixa ao lado até x = 40, depois converge para o centro.
+			var z := faixa * clampf((56.0 - x) / 16.0, 0.0, 1.0)
+			linha.append(Vector3(x, 0, z))
+		linha.append_array(pontos_asfalto)
+	else:
+		linha.append(Vector3(2, 0, 0) + Vector3(faixa, 0, 4.0 * vaga))
+		linha.append(Vector3(3, 0, 8) + Vector3(faixa, 0, 4.0 * vaga))
+		for z in range(16, 150, 4):
+			var x := faixa * clampf((130.0 - z) / 20.0, 0.0, 1.0)
+			linha.append(Vector3(x, 0, z))
+		linha.append_array(pontos_terra)
+	linha.append(MIRANTE)
+	return linha

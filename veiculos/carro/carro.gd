@@ -4,7 +4,8 @@ extends RigidBody3D
 ## aderência por piso e câmbio automático.
 ##
 ## Contrato:
-##   recebe   um ControladorPiloto (quem dirige) e uma Preparacao (o setup);
+##   recebe   um ModeloCarro (massa, colisão, aparência), uma Preparacao (o
+##            setup) e um ControladorPiloto (quem dirige);
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
 ##            derrapando, teleportar() e o sinal piso_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -13,8 +14,11 @@ extends RigidBody3D
 signal piso_mudou(piso: String)
 
 @export var preparacao: Preparacao
+## Modelo do carro. Defina antes de pôr o carro na cena.
+@export var modelo: ModeloCarro
 
-const MASSA := 1150.0
+## Massa usada quando não há modelo.
+const MASSA_PADRAO := 1150.0
 const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
@@ -39,6 +43,8 @@ var comando := ComandoPiloto.new()
 var angulo_direcao := 0.0 # graus, positivo = direita
 var marcha := 1 # -1 = ré
 var em_re := false
+## Nome de quem dirige, só para exibição (placar, painel).
+var nome_piloto := ""
 var piso_atual := Pisos.ASFALTO
 var rodas_no_chao := 0
 var derrapando := false
@@ -50,6 +56,7 @@ var distancia_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 
 var _no_chao := [false, false, false, false]
+var _massa := MASSA_PADRAO
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 var _freio_desde_movimento := false # S está sendo segurado desde antes de parar
@@ -57,14 +64,15 @@ var _espera_re := 0.0
 
 
 func _ready() -> void:
-	mass = MASSA
+	_massa = modelo.massa if modelo != null else MASSA_PADRAO
+	mass = _massa
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.4, 0.05)
 	can_sleep = false
 	continuous_cd = true
 	angular_damp = 0.6
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 2 # cenário e outros carros
 	var mat := PhysicsMaterial.new()
 	mat.friction = 0.3
 	physics_material_override = mat
@@ -114,7 +122,7 @@ func _physics_process(delta: float) -> void:
 	var veloc := absf(vel_kmh)
 
 	# --- Entrada ---
-	if controlador != null:
+	if controlador != null and controlador.ativo:
 		controlador.preencher(comando, self, delta)
 	else:
 		comando.zerar()
@@ -181,12 +189,12 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	var forca_freio_roda := MASSA * GRAVIDADE * 1.1 * intensidade_freio / 4.0
+	var forca_freio_roda := _massa * GRAVIDADE * 1.1 * intensidade_freio / 4.0
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state
 	var comprimento := p.curso_suspensao + RAIO_RODA
-	var massa_roda := MASSA / 4.0
+	var massa_roda := _massa / 4.0
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
@@ -219,7 +227,7 @@ func _physics_process(delta: float) -> void:
 		var vel_ponto := linear_velocity + angular_velocity.cross(offset)
 		var vel_mola := vel_ponto.dot(up)
 		var f_mola := p.rigidez_mola * compressao - p.amortecimento * vel_mola
-		f_mola = clampf(f_mola, 0.0, MASSA * GRAVIDADE * 2.5)
+		f_mola = clampf(f_mola, 0.0, _massa * GRAVIDADE * 2.5)
 		apply_force(up * f_mola, offset)
 
 		# Direção da roda
@@ -247,7 +255,7 @@ func _physics_process(delta: float) -> void:
 		if aplicando_freio:
 			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)
 		if freio_mao and not dianteira:
-			f_long -= signf(v_long) * minf(MASSA * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
+			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
 		f_long -= v_long * 6.0
 
 		# Círculo de atrito: a soma não passa do limite do pneu
@@ -282,7 +290,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		# No ar: endireita o carro devagar
 		var eixo := up.cross(Vector3.UP)
-		apply_torque(eixo * MASSA * 6.0 - angular_velocity * MASSA * 0.6)
+		apply_torque(eixo * _massa * 6.0 - angular_velocity * _massa * 0.6)
 
 	freando = dando_re or aplicando_freio
 
@@ -290,15 +298,15 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------- colisão
 
 func _montar_colisao() -> void:
+	var m := modelo if modelo != null else ModeloCarro.new()
+	_caixa_colisao(m.tamanho_carroceria, m.posicao_carroceria)
+	_caixa_colisao(m.tamanho_cabine, m.posicao_cabine)
+
+
+func _caixa_colisao(tamanho: Vector3, posicao: Vector3) -> void:
 	var col := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(1.7, 0.55, 4.0)
+	caixa.size = tamanho
 	col.shape = caixa
-	col.position = Vector3(0, 0.05, 0)
+	col.position = posicao
 	add_child(col)
-	var col2 := CollisionShape3D.new()
-	var caixa2 := BoxShape3D.new()
-	caixa2.size = Vector3(1.4, 0.45, 1.9)
-	col2.shape = caixa2
-	col2.position = Vector3(0, 0.5, 0.25)
-	add_child(col2)

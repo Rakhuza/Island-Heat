@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Hayate"
+marca = "Kaizen"
+descricao = "Esportivo japonês leve e de giro alto, feito para a serra. Ainda sem modelo 3D."
+massa = 1040.0
+preparacao_padrao = ExtResource("2")
+cor = Color(0.92, 0.92, 0.88, 1)
