@@ -4,7 +4,8 @@ extends RigidBody3D
 ## aderência por piso e câmbio automático.
 ##
 ## Contrato:
-##   recebe   um ControladorPiloto (quem dirige) e uma Preparacao (o setup);
+##   recebe   um ControladorPiloto (quem dirige), uma Preparacao (o setup)
+##            e um ModeloCarro (aparência e caixa de colisão);
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
 ##            derrapando, teleportar() e o sinal piso_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -13,6 +14,8 @@ extends RigidBody3D
 signal piso_mudou(piso: String)
 
 @export var preparacao: Preparacao
+## Definido antes de entrar na árvore (a colisão e o visual são montados no _ready).
+@export var modelo: ModeloCarro
 
 const MASSA := 1150.0
 const RAIO_RODA := 0.33
@@ -290,15 +293,15 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------- colisão
 
 func _montar_colisao() -> void:
+	var m := modelo if modelo else ModeloCarro.new()
+	_caixa_colisao(m.colisao_carroceria, m.centro_carroceria)
+	_caixa_colisao(m.colisao_cabine, m.centro_cabine)
+
+
+func _caixa_colisao(tamanho: Vector3, centro: Vector3) -> void:
 	var col := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(1.7, 0.55, 4.0)
+	caixa.size = tamanho
 	col.shape = caixa
-	col.position = Vector3(0, 0.05, 0)
+	col.position = centro
 	add_child(col)
-	var col2 := CollisionShape3D.new()
-	var caixa2 := BoxShape3D.new()
-	caixa2.size = Vector3(1.4, 0.45, 1.9)
-	col2.shape = caixa2
-	col2.position = Vector3(0, 0.5, 0.25)
-	add_child(col2)

@@ -30,6 +30,34 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 
 O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo registra o melhor tempo de cada combinação de rota e preparação.
 
+O **rival**, num Montana Tufão amarelo, espera encostado na rua da garagem. Por enquanto ele só fica parado; a corrida contra ele é o próximo passo da fase 1.
+
+### Os carros
+
+![Vetra Sabiá](docs/vetra-sabia.png)
+
+**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90.
+
+![Montana Tufão](docs/montana-tufao.png)
+
+**Montana Tufão**, o carro do primeiro rival: cupê sem coluna dos anos 70, de capô longo com bossa e faixas, teto de vinil, quatro faróis redondos e para-choques cromados.
+
+Os dois seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Cada carro é:
+
+- um **modelo 3D** gerado por script do Blender, em `assets/modelos/carros/<carro>/`;
+- um **`ModeloCarro`** em `veiculos/dados/modelos/<carro>.tres`, com nome, marca, cor da pintura e tamanho da colisão. O `CarroVisual` desenha o modelo indicado ali: põe as rodas na suspensão, aplica a cor e acende as lanternas ao frear. Sem modelo 3D, volta ao graybox.
+
+Para mudar um carro, edite o script e rode de novo:
+
+```
+blender --background --python ferramentas/blender/gerar_vetra_sabia.py
+blender --background --python ferramentas/blender/gerar_montana_tufao.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
+```
+
+- `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine, vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
+- As medidas seguem a física de `veiculos/carro/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m, iguais para todos os carros por enquanto. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`.
+- Contrato do modelo: chão em y = 0, frente em -Z, nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` com a origem no centro da roda, nó `lanternas` e material `pintura`.
+
 ### Controles
 
 | Ação | Teclado | Controle |
@@ -63,13 +91,15 @@ O código é dividido por sistema. Cada pasta tem um dono e conversa com as outr
 main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
-veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               Preparacao e preparacoes/*.tres
+veiculos/controladores/       quem dirige: jogador (teclado/controle), IA e estacionado
+veiculos/dados/               Preparacao, ModeloCarro, preparacoes/*.tres e modelos/*.tres
 mundo/                        pisos e trechos (sudeste_capital: graybox gerado em código)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 camera/                       câmera de perseguição
 ui/                           HUD e painel de resultado
 testes/                       piloto automático, fluxo da corrida e ferramentas
+assets/modelos/carros/        modelos 3D dos carros (.glb) e suas texturas
+ferramentas/blender/          scripts do Blender que geram os modelos
 ```
 
 **Como ajustar o trecho:** as rotas são listas de pontos `Vector3(x, altura, z)` em `mundo/trechos/sudeste_capital/gerador.gd` (`ROTA_ASFALTO` e `ROTA_TERRA`). Mude os pontos e rode de novo. O terreno se adapta sozinho às estradas.
@@ -107,7 +137,7 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 ### Próximos passos sugeridos
 
-- Encontro e rival perto do trevo (o rival usa o `ControladorIA`).
+- Encontro perto do trevo e corrida contra o rival do Montana Tufão (com o `ControladorIA`).
 - Trevo de acesso à rodovia pela avenida.
-- Trocar os blocos por modelos e usar o Terrain3D quando o traçado estiver aprovado.
+- Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.

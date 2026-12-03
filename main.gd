@@ -6,6 +6,10 @@ extends Node3D
 
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
+const MODELO_JOGADOR := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
+const MODELO_RIVAL := preload("res://veiculos/dados/modelos/montana_tufao.tres")
+## Onde o rival espera, encostado na rua da garagem e virado para ela.
+const POSICAO_RIVAL := Vector3(22, 1.2, -3.2)
 const EVENTO := preload("res://corridas/eventos/sprint_garagem_mirante.tres")
 
 var preparacoes: Array[Preparacao] = []
@@ -14,6 +18,8 @@ var recordes := Recordes.new()
 
 var trecho: Trecho
 var carro: Carro
+## Carro do primeiro rival. Por enquanto só espera na rua (fase 1: corrida contra ele).
+var rival: Carro
 var camera: CameraPerseguicao
 var corrida: GerenciadorCorrida
 var resgate: Resgate
@@ -30,10 +36,19 @@ func _ready() -> void:
 	add_child(trecho)
 
 	carro = CENA_CARRO.instantiate()
+	carro.modelo = MODELO_JOGADOR
 	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
+
+	rival = CENA_CARRO.instantiate()
+	rival.name = "Rival"
+	rival.modelo = MODELO_RIVAL
+	rival.aplicar_preparacao(preparacoes[0])
+	add_child(rival)
+	rival.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(90.0)), POSICAO_RIVAL)
+	rival.definir_controlador(ControladorEstacionado.new())
 
 	resgate = Resgate.new()
 	resgate.name = "Resgate"

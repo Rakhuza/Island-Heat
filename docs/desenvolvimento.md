@@ -42,16 +42,18 @@ res://
     carro/
       carro.tscn
       carro.gd             física: suspensão, pneus, câmbio
-      carro_visual.gd      graybox hoje, modelo amanhã
+      carro_visual.gd      desenha o modelo 3D do ModeloCarro (ou o graybox)
       comando_piloto.gd    acelerar, frear, direcao, freio_de_mao
       resgate.gd           reposiciona o carro capotado ou caído
     controladores/
       controlador_piloto.gd  base de quem dirige
       controlador_jogador.gd
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
+      controlador_estacionado.gd  parado com freio de mão (rival esperando)
     dados/
       preparacao.gd        Resource de preparação (setup)
-      modelos/             vetra_usado.tres, montana_*.tres, kaizen_*.tres — fase 1
+      modelo_carro.gd      Resource de modelo: nome, marca, modelo 3D, cor, colisão
+      modelos/             vetra_sabia.tres, montana_tufao.tres, kaizen_*.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -157,8 +159,8 @@ Responder às perguntas do planejamento: o jogador percebe a mudança de aderên
 - Sprint contra o rival (o `GerenciadorCorrida` passa a ter colocações).
 - Trevo de acesso à rodovia pela avenida.
 - Relógio do jogo e ciclo de dia e noite simples.
-- Três modelos como dados: Vetra usado, Montana e Kaizen.
-- Começar a trocar o graybox do carro por modelo, via `carro_visual.gd`.
+- Três modelos como dados: Vetra usado, Montana e Kaizen. ✅ Vetra Sabiá e Montana Tufão (`ModeloCarro`); falta o Kaizen.
+- Começar a trocar o graybox do carro por modelo, via `carro_visual.gd`. ✅ Modelos gerados por script do Blender (`ferramentas/blender/`), em estilo PS2. O rival já aparece parado na rua da garagem com o Montana.
 
 **Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
 

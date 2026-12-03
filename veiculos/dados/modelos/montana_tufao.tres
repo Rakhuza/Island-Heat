@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/montana_tufao/montana_tufao.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Tufão"
+marca = "Montana Motores"
+descricao = "Cupê sem coluna dos anos 70, de tração traseira e motor grande, forte na arrancada. O carro do primeiro rival."
+cena = ExtResource("2")
+cor_pintura = Color(0.95, 0.66, 0.04, 1)
+colisao_carroceria = Vector3(1.8, 0.5, 4.55)
+centro_carroceria = Vector3(0, 0, 0.07)
+colisao_cabine = Vector3(1.5, 0.45, 2.0)
+centro_cabine = Vector3(0, 0.47, 0.6)
