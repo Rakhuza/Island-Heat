@@ -9,3 +9,4 @@ mono_crash.*.json
 
 # Prévias renderizadas pelo gerador de modelos
 ferramentas/blender/previa/
+__pycache__/

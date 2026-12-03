@@ -268,6 +268,11 @@ retangulares, para-choques de plástico preto e rodas de aço com calota.
 É o carro herdado com que o jogador chega à ilha. O modelo 3D segue o
 estilo dos jogos de PS2, com poucos polígonos e detalhes em textura.
 
+**Montana Tropeiro (carro do primeiro rival).** Cupê sem coluna dos anos
+70, inspirado nos esportivos brasileiros de tração traseira: capô longo
+com bossa e faixas pretas, teto de vinil, quatro faróis redondos na grade
+e para-choques cromados. É o carro do Dimas, o primeiro rival.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
