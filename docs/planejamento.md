@@ -1,0 +1,355 @@
+# Island Heat: planejamento do jogo
+
+Godot • PC • 2 de dezembro de 2026
+
+# Conceito e experiência do jogador
+
+O jogador começa como corredor solo em uma ilha brasileira. Explorar a
+cidade e preparar o próprio carro são o centro da experiência. As
+rivalidades entre equipes dão continuidade à carreira: um piloto
+encontrado em um posto pode se tornar adversário, companheiro ou o
+primeiro recruta da futura equipe do jogador.
+
+A série Need for Speed inspira a combinação de exploração,
+personalização e rivalidade. Underground 2 é a referência escolhida para
+a pilotagem. A proposta para os primeiros testes é uma direção arcade
+responsiva, com diferenças perceptíveis de peso, aderência e retomada
+entre preparações.
+
+# A ilha e suas regiões
+
+A ilha fictícia se inspira em Curitiba, São José dos Pinhais e na Serra
+do Mar. Toda a sua extensão estará aberta desde o início. O contorno e a
+divisão em cinco regiões estão definidos no mapa abaixo. A serra
+atravessa a ilha em diagonal e separa o planalto do litoral.
+
+**Capital no planalto.** Ocupa o oeste da ilha, cercada por um anel de
+rodovia duplicada. Bairros, avenidas iluminadas e oficinas de
+personalização. Quarteirões curtos permitem aprender atalhos. Uma
+garagem de bairro e um encontro em um posto são candidatos para o início
+da carreira. No norte da capital fica o autódromo da capital, um
+circuito técnico de curvas lentas e frenagens fortes, sede de
+campeonatos de clube e track days.
+
+**Distrito industrial.** Fica ao norte, colado à capital e ligado a ela
+por várias avenidas paralelas. Galpões, pátios e preparadoras inspirados
+em São José dos Pinhais. Retas longas favorecem arrancadas, enquanto os
+retornos entre galpões exigem frenagem e retomada. O aeroporto da ilha
+fica no distrito, perto da divisa com a capital.
+
+**Serra.** Faixa diagonal de mata do sudoeste ao norte da ilha, com
+estradas sinuosas e mirantes. O mirante principal fica na Estrada
+antiga, no meio da serra. Uma subida premia quem conserva velocidade nas
+curvas. Na volta, a mesma estrada vira uma prova de descida com outros
+pontos de frenagem.
+
+**Vila da serra.** No alto da serra, a nordeste, fica um bairro de
+padrão de vida mais alto, com ruas de paralelepípedo. A baixa aderência
+do calçamento faz da vila o lugar do drift na ilha.
+
+**Baixada e litoral.** Todo o sudeste, com três núcleos: a cidade
+litorânea do sul, com o encontro da orla; o bairro portuário em volta do
+porto, onde ficam o pátio da polícia e os leilões; e a península do
+nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
+beira-mar, com retas longas, e também recebe a arrancada oficial.
+
+**Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
+estradas de terra ligada à capital por uma única avenida. Pouca
+vigilância, rachas em vicinais retas e um celeiro onde pode aparecer um
+carro raro à venda.
+
+
+**Vias.** A ilha tem uma hierarquia de vias com regras claras:
+
+**Rodovias duplicadas.** Acesso controlado: são o anel da capital, a
+rodovia norte, que passa pelo distrito industrial, e a rodovia da serra,
+no centro. Servem ao deslocamento rápido e à velocidade máxima, e a
+polícia rodoviária é mais presente.
+
+**Avenidas.** As ruas principais. São as únicas com trevos ou alças de
+acesso às rodovias.
+
+**Ruas asfaltadas.** Cruzam as rodovias por trincheiras, por baixo, ou
+por pontes, por cima, sem acesso a elas. Conhecê-las permite despistar
+quem está na rodovia, já que a polícia sabe que só se sai dela pelos
+trevos.
+
+**Estrada antiga da serra.** Asfalto estreito e sinuoso que sai da borda
+leste da capital, atravessa a serra pelo meio e desce até perto do
+porto. Em um sprint da capital ao porto, o jogador escolhe entre a
+rodovia, mais rápida e vigiada, e a estrada antiga, curta e perigosa.
+
+**Estradas de terra.** Cobrem a zona rural e o interior da serra. Uma
+delas sobe pela borda oeste da serra, e outra desce até a cidade
+litorânea, criando um atalho de terra pouco patrulhado. Favorecem carros
+com tração e suspensão alta.
+
+**Paralelepípedo.** Calçamento das ruas da vila da serra. Tem pouca
+aderência e é usado para drift.
+
+Com isso, há três formas de descer a serra até o litoral, cada uma com a
+sua preparação ideal: rodovia para potência, estrada antiga para
+agilidade e frenagem, e terra para tração.
+
+# Exploração, calendário e corridas
+
+O relógio do jogo determina quando os eventos acontecem. A reputação
+pessoal e o prestígio coletivo influenciam quem recebe convites e pode
+competir. Um iniciante pode chegar à serra na primeira noite, assistir a
+uma largada e conhecer pilotos que enfrentará mais adiante.
+
+**Encontros abertos.** A proposta é que ocorram em locais e horários
+recorrentes. O jogador pode descobrir um encontro seguindo carros
+preparados e receber de outro piloto uma indicação para a próxima
+oficina.
+
+**Provas locais.** Sprints de ponto a ponto e circuitos de voltas são os
+primeiros formatos propostos. As provas de entrada aceitam pilotos solo.
+Uma seletiva, como uma subida em dupla, pode apresentar uma equipe antes
+da decisão de entrar nela.
+
+**Disputas coletivas.** Uma equipe rival pode propor um evento para
+outra noite. Para o calendário, foram sugeridos um celular com os
+horários já descobertos, a opção de adiantar o tempo na garagem e datas
+alternativas para desafios importantes.
+
+# Eventos legais e ilegais
+
+A ilha terá dois circuitos de competição com regras, prêmios e riscos
+diferentes. A proposta é separar a reputação em duas: a reputação de
+rua, que abre equipes e rivais, e a reputação oficial, que atrai
+patrocinadores. Um piloto pode ser lenda na serra e desconhecido no
+autódromo.
+
+**Eventos legais.** Autódromo, arrancada oficial, track days e
+campeonatos de clube. O prêmio é menor, mas garantido, e não há risco de
+perder o carro. As provas exigem inscrição e vistoria, com categorias
+por potência. Patrocinadores oferecem desconto em peças em troca de
+adesivos e podem pedir que o piloto evite rachas por um tempo.
+
+**Eventos ilegais.** Rachas de rua, descidas da serra, pegas no porto e
+apostas entre pilotos. O prêmio é alto e acontecem nos encontros
+noturnos descobertos pelo celular e por indicações. Nos desafios maiores
+é possível apostar o próprio carro.
+
+**Polícia.** A proposta é um nível de calor por região. Correr muito em
+um lugar o deixa vigiado por algumas noites e empurra os encontros para
+outro ponto da ilha. Ser pego gera multa, perda de reputação ou
+apreensão do carro, que vai para o pátio e precisa ser retirado mediante
+pagamento.
+
+**Aposta de carro e recompra.** O carro perdido em uma aposta vai para a
+garagem do rival e pode ser recuperado depois. O jogador pode comprá-lo
+do rival por um preço acima do mercado, que cresce com a rivalidade e
+pode ser recusado por algumas semanas. Também pode desafiá-lo para uma
+revanche, apostando outro carro ou uma quantia, ou disputar o lance se o
+rival for pego e o carro for a leilão. Enquanto está com o carro, o
+rival pode trocar pintura e peças. Recuperar um carro com história pode
+render reputação de rua.
+
+# Garagem e tuning
+
+A proposta de abertura é começar com um carro usado. Prêmios de corrida
+financiam peças, e o jogador pode repetir um percurso conhecido para
+sentir o que mudou.
+
+**Desempenho.** Pneus, câmbio e motor são os primeiros itens propostos.
+Uma relação de marchas curta pode melhorar a saída das curvas de bairro,
+mas fazer o carro atingir seu limite cedo na reta industrial.
+
+**Identidade visual.** Rodas, altura, pintura, adesivos e peças de
+carroceria permitem reconhecer os carros nos encontros. Uma equipe pode
+compartilhar um emblema enquanto cada piloto conserva suas cores e seu
+estilo.
+
+# O ciclo de uma sessão
+
+Sair da garagem, encontrar uma prova explorando o bairro, disputar o
+sprint e voltar com uma ideia de ajuste. Repetir a prova com outra
+preparação permite comparar o carro. Seguir uma indicação recebida no
+encontro leva a uma nova rota, oficina ou rival.
+
+# Mercado: carros, leilões e garagens
+
+**Venda de carros.** Concessionárias e lojas de usados na capital, além
+de classificados no celular com vendedores particulares espalhados pela
+ilha. Carros usados têm quilometragem, estado do motor e peças já
+instaladas, boas ou ruins.
+
+**Leilões.** O leilão do pátio vende carros apreendidos pela polícia,
+inclusive de pilotos rivais. O leilão de colecionador oferece carros
+raros em datas do calendário. Como o carro é avaliado apenas por fotos
+ou por uma vistoria rápida, há risco de levar um problema escondido.
+
+**Garagens.** Cada garagem tem localização, capacidade e estrutura. A
+localização encurta o caminho até os eventos da região e serve como
+ponto de partida. A capacidade define quantos carros cabem. A estrutura
+comprável inclui elevador, dinamômetro, cabine de pintura e bancada de
+motor; sem ela, o serviço é feito em oficina paga. Ao fundar a equipe,
+uma garagem pode virar sede.
+
+**Ciclo econômico.** Provas legais dão renda estável e rachas e apostas
+dão renda arriscada. O dinheiro vai para peças, carros, leilões e
+garagens. Multas, pátio, guincho e reparo são as perdas que equilibram o
+lado ilegal.
+
+# Dano e reparo
+
+Bater tem consequência, mas nunca causa perda total. O pior caso é uma
+pane com reparo pesado; o único jeito de perder um carro é apostá-lo.
+
+**Dano estético.** Amassados, para-choque solto, vidro trincado, pintura
+riscada e farol quebrado, que prejudica a visão à noite. Não afeta o
+desempenho, mas chegar com o carro destruído a um encontro custa
+reputação de rua, e um carro impecável conta pontos com patrocinadores.
+
+**Dano mecânico.** Suspensão e direção, motor e arrefecimento, câmbio,
+freios e pneus têm estado próprio. Com dano, o carro puxa para um lado,
+perde potência ou superaquece, troca marchas mais devagar, freia mais
+longe ou perde aderência. Preparações agressivas se desgastam mais
+rápido.
+
+**Pane.** Com um sistema perto do limite, o carro pode quebrar durante a
+prova. Ele não volta rodando: o guincho é obrigatório até uma oficina ou
+garagem. O reparo é caro e deixa o carro indisponível por um ou mais
+dias do relógio do jogo, o que dá valor a um segundo carro e a garagens
+maiores. Em um racha, a pane encerra a corrida e aumenta o risco de
+apreensão se a polícia estiver por perto.
+
+**Reparo.** A oficina paga é rápida e cara. Na própria garagem é mais
+barato, mas exige a estrutura certa e consome tempo do relógio. Peças
+usadas custam menos e já começam com desgaste. Um recruta mecânico reduz
+o custo e o tempo de reparo da equipe. No autódromo o reparo está
+incluído na inscrição; na rua, ninguém conserta nada pelo jogador.
+
+**Kit de emergência.** Não repara qualquer dano. Resolve apenas o
+básico: troca de pneu furado pelo estepe, para-choque amarrado, farol
+trocado e reposição do arrefecimento. Motor, câmbio, freios, suspensão,
+direção e panes só são resolvidos em oficina ou garagem. O kit é
+consumível, cabe um ou dois no carro e é reposto em lojas de peças.
+
+# Carros e marcas
+
+Todos os carros são de marcas fictícias. Cada modelo tem peso, tração e
+potencial de preparação, que indica quanto aceita de peças antes de
+ficar instável.
+
+**Vetra (Brasil).** Hatches leves e baratos, fáceis de preparar. Marca
+do carro inicial.
+
+**Montana Motores (Brasil).** Sedãs e cupês de tração traseira e motor
+grande, fortes na arrancada.
+
+**Brava (Brasil).** Esportivo artesanal raro, encontrado em leilão de
+colecionador.
+
+**Kaizen (Japão).** Ágil e de giro alto, feito para a serra.
+
+**Steiner (Alemanha).** Estável e caro, forte no autódromo.
+
+**Halvorsen (EUA).** Muscle cars de V8 grande, imbatíveis na reta e
+pesados nas curvas.
+
+**Castellani (Itália).** Superesportivos potentes, com manutenção e
+reparo mais caros que a média.
+
+**Lucienne (França).** Compactos de suspensão afinada, muito estáveis em
+curva e frágeis quando preparados demais.
+
+Cada região favorece algumas marcas: Halvorsen e Montana no distrito
+industrial, Kaizen e Lucienne na serra, Steiner e Castellani no
+autódromo, e Brava e Castellani nos leilões de colecionador. Para o
+primeiro protótipo bastam três modelos: um Vetra usado, um Montana e um
+Kaizen.
+
+# Carreira, reputação e prestígio
+
+**1. Corredor independente.** O jogador começa solo. Resultados em
+provas individuais e desafios constroem sua reputação pessoal. Ele já
+pode conhecer as equipes e explorar os locais onde elas se reúnem.
+
+**2. Acesso às equipes.** O primeiro marco de reputação abre convites
+para seletivas. O jogador pode representar uma equipe existente,
+permanecer nela durante a carreira ou continuar independente.
+
+**3. Fundação da própria equipe.** Com reputação pessoal alta, o jogador
+pode fundar uma equipe, vindo da carreira solo ou de outra equipe.
+Escolhe nome, cores e emblema, recruta corredores pela ilha e decide
+quem disputa cada prova.
+
+A reputação acompanha o piloto quando ele muda de equipe. Cada equipe
+conserva o prestígio obtido pelos seus integrantes. Uma equipe
+recém-fundada começa seu próprio histórico. Resultados coletivos abrem
+convites para disputas maiores e atraem corredores mais experientes.
+
+# Recrutamento e rivalidades
+
+A proposta é dar a cada corredor recorrente um carro reconhecível, uma
+especialidade e uma condição de recrutamento. Uma piloto da serra, por
+exemplo, pode pedir que o jogador a acompanhe em uma descida antes de
+aceitar o convite.
+
+Em uma disputa com duas etapas, o fundador pode assumir a arrancada e
+escalar a especialista para o circuito. Uma vitória individual rende
+reputação ao piloto. A soma das colocações decide o resultado da equipe
+e afeta seu prestígio.
+
+# História do modo carreira
+
+O modo carreira terá uma narrativa com trama criminal, acompanhando os
+três estágios da carreira. O carro inicial é herdado de alguém próximo
+que corria na ilha, o que dá peso sentimental a arriscá-lo em uma
+aposta.
+
+**Ato 1: o novato.** O jogador chega à ilha com o carro herdado. Na
+primeira noite na serra, assiste a uma largada e vê de perto a equipe
+dominante da ilha. O ato termina quando ele ganha nome nas ruas e recebe
+o primeiro convite para uma seletiva.
+
+**Ato 2: a equipe.** O jogador entra em uma equipe ou segue sozinho.
+Descobre que a equipe dominante tem ligação com o pátio da polícia e com
+os leilões, e usa isso para tomar carros de rivais apreendidos. A
+história de quem deixou o carro começa a aparecer: o que aconteceu com
+essa pessoa e por que ela parou de correr.
+
+**Ato 3: a própria equipe.** O jogador funda sua equipe, recruta pilotos
+pela ilha e disputa território até o desafio final contra a equipe
+dominante, uma disputa em várias etapas valendo o principal ponto de
+encontro da ilha.
+
+**Antagonista.** O líder da equipe dominante, um ex-piloto lendário que
+hoje corre pouco e controla muito, ligado ao passado do carro herdado. A
+polícia, o pátio e os leilões fazem parte da trama.
+
+# Primeiro protótipo proposto para PC
+
+O primeiro trecho jogável fica na borda sudeste da capital, perto do
+Atalho de terra e da entrada da Estrada antiga. Em uma área pequena, ele
+reúne a saída do bairro, a mudança de aderência ao entrar na terra e as
+primeiras curvas da serra, e já representa a identidade da ilha antes da
+construção do mapa inteiro. Para isso, o mapa ganha uma ligação curta de
+terra entre o Atalho de terra e um mirante na Estrada antiga.
+
+**Pilotagem.** Um carro, uma garagem e o trecho de bairro do canto
+sudeste da capital. Testar retas, frenagens e curvas com teclado e
+controle, e a passagem por baixo da Rodovia da serra por uma trincheira.
+
+**Exploração e tuning.** Adicionar um encontro perto do trevo da Rodovia
+da serra, um rival e um sprint de 1 a 2 minutos por rota, da garagem até
+um mirante na Estrada antiga. Uma rota segue pelo asfalto sinuoso da
+Estrada antiga; a outra sai pela avenida até o Atalho de terra e sobe
+por uma ligação curta de terra até o mesmo mirante. As duas preparações
+são uma para asfalto, com suspensão baixa e pneu de rua, e outra para
+terra, com suspensão alta e pneu misto. Verificar se o jogador percebe a
+mudança de aderência e quer experimentar a outra rota.
+
+**Equipe.** Adicionar um piloto recrutável e uma disputa em dupla para
+avaliar se a escalação muda a estratégia.
+
+**Multiplayer.** Fica para uma fase posterior, mas é uma direção
+promissora. As disputas em equipe, com escalação e soma de colocações,
+devem ter regras claras para que possam virar disputas entre jogadores
+sem refazer o sistema.
+
+Ficam em aberto os valores e ganhos de reputação e prestígio e o papel
+de território e ranking nas rivalidades entre equipes.

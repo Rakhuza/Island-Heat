@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Preparacao" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/preparacao.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Asfalto"
+descricao = "Suspensão baixa e firme, pneu de rua, marchas longas. Rápida no asfalto, escorrega na terra."
+forca_motor = 9500.0
+velocidade_maxima = 195.0
+marchas = PackedFloat32Array(50, 88, 125, 160, 195)
+curso_suspensao = 0.28
+rigidez_mola = 46000.0
+amortecimento = 3800.0
+aderencia = 1.45
+aderencia_por_piso = {
+"asfalto": 1.0,
+"grama": 0.35,
+"paralelepipedo": 0.65,
+"terra": 0.45
+}
+aderencia_freio_de_mao = 0.3
+tracao_dianteira = 0.0
+esterco_maximo = 30.0
+esterco_em_alta = 8.0
