@@ -6,6 +6,8 @@ extends Node3D
 ## o carro com caixas. A física não muda em nenhum dos casos.
 ## Faróis escamoteáveis (nós escamoteavel_e e escamoteavel_d, com a origem na
 ## dobradiça) sobem quando escurece, pelo Relogio.
+## Peças de estilo da Personalizacao (aerofólio, aros, faróis, lanternas) são
+## montadas sobre o modelo, como descrito em PecaVisual.
 
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.POSICOES.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
@@ -28,6 +30,8 @@ var _luz_freio: StandardMaterial3D
 var _escamoteaveis: Array[Node3D] = []
 var _modelo_3d: Node3D
 var _pintura_caixas: StandardMaterial3D
+## Peças montadas agora (categoria -> id), para saber se é preciso remontar.
+var _pecas_montadas: Dictionary = {}
 
 
 func _ready() -> void:
@@ -50,10 +54,14 @@ func _remontar() -> void:
 	_escamoteaveis.clear()
 	_modelo_3d = null
 	_pintura_caixas = null
+	_pecas_montadas = {}
 	_montar()
 
 
 func _repintar() -> void:
+	if _pecas_do_carro() != _pecas_montadas:
+		_remontar()
+		return
 	var cor := _carro.cor_pintura()
 	if _modelo_3d != null:
 		_pintar(_modelo_3d, cor)
@@ -94,6 +102,7 @@ func _montar() -> void:
 		modelo_3d.name = "Modelo"
 		modelo_3d.position = Vector3(0, m.altura_modelo, 0)
 		add_child(modelo_3d)
+		_instalar_pecas(modelo_3d, m)
 		_pintar(modelo_3d, cor)
 		_preparar_lanternas(modelo_3d)
 		for nome: String in ESCAMOTEAVEIS:
@@ -134,6 +143,57 @@ func _montar() -> void:
 			roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
 		else:
 			_roda_caixas(giro)
+
+
+func _pecas_do_carro() -> Dictionary:
+	return _carro.personalizacao.pecas if _carro.personalizacao != null else {}
+
+
+## Monta as peças de estilo da personalização sobre o modelo 3D.
+func _instalar_pecas(modelo_3d: Node3D, m: ModeloCarro) -> void:
+	_pecas_montadas = _pecas_do_carro().duplicate()
+	var catalogo := PecaVisual.todas()
+	for categoria: String in _pecas_montadas:
+		var peca := PecaVisual.buscar(catalogo, categoria, str(_pecas_montadas[categoria]))
+		if peca == null or peca.cena == null or not peca.serve_em(m):
+			continue
+		match categoria:
+			"aros":
+				_instalar_aros(modelo_3d, peca, m.deslocamento_aro)
+			"lanternas":
+				# A peça traz a sua própria malha "lanternas"; a de fábrica sai.
+				var original := modelo_3d.find_child("lanternas", true, false)
+				if original != null:
+					original.get_parent().remove_child(original)
+					original.free()
+				modelo_3d.add_child(peca.cena.instantiate())
+			"farois":
+				var conjunto := peca.cena.instantiate() as Node3D
+				modelo_3d.add_child(conjunto)
+				# Com faróis escamoteáveis, cada lente vai para dentro da sua tampa.
+				for lado: String in ["e", "d"]:
+					var lente := conjunto.find_child("lente_" + lado, true, false) as Node3D
+					var tampa := modelo_3d.find_child("escamoteavel_" + lado, true, false) as Node3D
+					if lente != null and tampa != null:
+						lente.get_parent().remove_child(lente)
+						tampa.add_child(lente)
+						lente.transform = Transform3D.IDENTITY
+			_:
+				modelo_3d.add_child(peca.cena.instantiate())
+
+
+## Um aro em cada roda, para fora da face de fábrica; girado nas da esquerda.
+func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float) -> void:
+	for nome: String in RODAS_MODELO:
+		var roda := modelo_3d.find_child(nome, true, false) as Node3D
+		if roda == null:
+			continue
+		var aro := peca.cena.instantiate() as Node3D
+		var esquerda := nome.ends_with("e")
+		aro.position = Vector3(-deslocamento if esquerda else deslocamento, 0, 0)
+		if esquerda:
+			aro.rotation_degrees = Vector3(0, 180, 0)
+		roda.add_child(aro)
 
 
 ## Troca a cor do material "pintura" por uma cópia com a cor do carro.

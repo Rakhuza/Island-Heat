@@ -1,7 +1,8 @@
 extends Node
-## Teste da garagem: abre o menu, troca de carro e de pintura pelas teclas do
-## menu e confere que o carro do jogador muda de verdade (massa, colisão,
-## modelo 3D, cor), que a escolha fica salva e que o carro assenta no chão.
+## Teste da garagem: abre o menu, troca de carro, de pintura e de peças de
+## estilo pelas teclas do menu e confere que o carro do jogador muda de verdade
+## (massa, colisão, modelo 3D, cor, peças montadas no lugar certo), que a
+## escolha fica salva e que o carro assenta no chão.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/garagem.tscn
 
 var main: Node
@@ -48,7 +49,38 @@ func _rodar() -> void:
 	_conferir(_cor(carro).is_equal_approx(carro.modelo.cor), "cada carro tem a sua pintura")
 	var visual: CarroVisual = carro.get_node("Visual")
 	_conferir(visual._escamoteaveis.size() == 2, "faróis escamoteáveis do Kaizen")
+
+	# Peças no Kaizen: Aerofólio, Aros, Faróis e Lanternas, a primeira opção de cada.
+	await _tecla("ui_down")
+	await _tecla("ui_down")  # Aerofólio
+	await _tecla("ui_right") # Asa GT
+	_conferir(carro.get_node_or_null("Visual/Modelo/kaizen_hayate_asa_gt") != null, "aerofólio montado")
+	await _tecla("ui_down")  # Aros
+	await _tecla("ui_right") # Colmeia Bronze
+	var aros := carro.get_node("Visual").find_children("colmeia_bronze", "", true, false)
+	_conferir(aros.size() == 4, "um aro em cada roda (%d)" % aros.size())
+	var roda_esq := carro.get_node("Visual").find_child("roda_de", true, false) as Node3D
+	var aro_esq := roda_esq.get_child(roda_esq.get_child_count() - 1) as Node3D
+	_conferir(aro_esq != null and aro_esq.position.x < 0.0 and absf(aro_esq.rotation_degrees.y) > 179.0, "aro da esquerda virado para fora")
+	await _tecla("ui_down")  # Faróis
+	await _tecla("ui_right") # Bifocal
+	visual = carro.get_node("Visual")
+	var lente := visual.find_child("lente_e", true, false)
+	_conferir(lente != null and lente.get_parent().name == "escamoteavel_e", "lente dentro da tampa escamoteável")
+	await _tecla("ui_down")  # Lanternas
+	await _tecla("ui_right") # Degraus
+	visual = carro.get_node("Visual")
+	var lanternas := visual.find_children("lanternas", "MeshInstance3D", true, false)
+	_conferir(lanternas.size() == 1, "uma só malha de lanternas (%d)" % lanternas.size())
+	_conferir(lanternas.size() == 1 and (lanternas[0] as MeshInstance3D).material_override == visual._luz_freio, "luz de freio nas lanternas novas")
+	_conferir(visual.find_child("acabamento", true, false) != null, "acabamento das lanternas novas")
+	var pecas_salvas: Dictionary = (((Salvamento.ler("garagem").get("carros", {}) as Dictionary).get("kaizen_hayate", {})) as Dictionary).get("pecas", {})
+	_conferir(pecas_salvas.size() == 4, "quatro peças salvas no Kaizen (%d)" % pecas_salvas.size())
+	for _i in 5:
+		await _tecla("ui_up")  # volta à linha Carro
+
 	await _tecla("ui_left")  # volta ao Montana
+	_conferir(carro.get_node("Visual").find_children("colmeia_bronze", "", true, false).is_empty(), "peças do Kaizen não vão para o Montana")
 	_conferir(_cor(carro).is_equal_approx(branco), "o Montana lembra a pintura")
 
 	await _tecla("ui_cancel")
@@ -64,6 +96,8 @@ func _rodar() -> void:
 	outra.carregar()
 	_conferir(outra.modelo_atual().id() == "montana_tropeiro", "save carrega o carro")
 	_conferir(main.PALETA.indice_de(outra.personalizacao_atual().cor_pintura) == 0, "save carrega a pintura")
+	outra.escolher(2)
+	_conferir(outra.personalizacao_atual().peca("aros") == "colmeia_bronze", "save carrega as peças")
 
 	if _falhas.is_empty():
 		print("GARAGEM OK")

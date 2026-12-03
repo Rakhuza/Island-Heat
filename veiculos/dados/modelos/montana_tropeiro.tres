@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Tropeiro"
 marca = "Montana Motores"
 ordem = 1
+deslocamento_aro = 0.0945
 descricao = "Cupê sem coluna dos anos 70, de tração traseira e motor grande. Forte na arrancada, pesado nas curvas."
 massa = 1380.0
 preparacao_padrao = ExtResource("2")

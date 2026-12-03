@@ -104,6 +104,7 @@ func _ready() -> void:
 	hud.add_child(menu)
 	menu.carro_escolhido.connect(_on_carro_escolhido)
 	menu.pintura_escolhida.connect(_on_pintura_escolhida)
+	menu.peca_escolhida.connect(_on_peca_escolhida)
 	menu.preparacao_escolhida.connect(escolher_preparacao)
 	menu.fechado.connect(_on_garagem_fechada)
 
@@ -149,7 +150,7 @@ func voltar_garagem(avisar := true) -> void:
 		Eventos.aviso.emit("Na garagem. M abre a garagem (carro e pintura), T troca a preparação, H espera uma hora.")
 
 
-## Abre o menu da garagem (carro, pintura e preparação), parado na largada.
+## Abre o menu da garagem (carro, pintura, peças e preparação), parado na largada.
 func abrir_garagem() -> void:
 	if corrida.estado != GerenciadorCorrida.Estado.AGUARDANDO or absf(carro.velocidade_kmh()) >= 5.0:
 		Eventos.aviso.emit("Só dá para mexer no carro parado na garagem (G para voltar).")
@@ -169,6 +170,11 @@ func _on_carro_escolhido(indice: int) -> void:
 
 func _on_pintura_escolhida(cor: Color) -> void:
 	garagem.pintar(cor)
+	carro.personalizar(garagem.personalizacao_atual())
+
+
+func _on_peca_escolhida(categoria: String, id_peca: String) -> void:
+	garagem.instalar(categoria, id_peca)
 	carro.personalizar(garagem.personalizacao_atual())
 
 

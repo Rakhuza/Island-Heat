@@ -2,16 +2,20 @@ class_name GaragemJogador
 extends RefCounted
 ## Os carros do jogador: qual está em uso e como cada um foi personalizado.
 ## Persiste na seção "garagem" do Salvamento:
-##     {"carro": "vetra_sabia", "carros": {"vetra_sabia": {"cor_pintura": "d9521a"}}}
+##     {"carro": "vetra_sabia", "carros": {"vetra_sabia": {"cor_pintura": "d9521a",
+##         "pecas": {"aros": "rali_branco"}}}}
 ##
-## Contrato: oferece modelos, indice, modelo_atual(), personalizacao_atual(),
-## escolher(indice), pintar(cor) e carregar(). Quem aplica no carro é quem
+## Contrato: oferece modelos, pecas (PecaVisual por categoria), indice,
+## modelo_atual(), personalizacao_atual(), pecas_compativeis(categoria),
+## escolher(indice), pintar(cor), instalar(categoria, id) e carregar(). Quem aplica no carro é quem
 ## chama (main.gd). Por enquanto todos os modelos estão liberados; compra e
 ## desbloqueio entram com o dinheiro (fase 2).
 
 const SECAO := "garagem"
 
 var modelos: Array[ModeloCarro] = []
+## Peças de estilo disponíveis, por categoria (PecaVisual.carregar_todas()).
+var pecas: Dictionary = {}
 var indice := 0
 var _personalizacoes: Dictionary = {} # id do modelo -> Personalizacao
 
@@ -19,6 +23,7 @@ var _personalizacoes: Dictionary = {} # id do modelo -> Personalizacao
 ## Sem lista, usa todos os modelos de veiculos/dados/modelos/.
 func _init(lista: Array[ModeloCarro] = []) -> void:
 	modelos = lista if not lista.is_empty() else ModeloCarro.carregar_todos()
+	pecas = PecaVisual.carregar_todas()
 
 
 func carregar() -> void:
@@ -57,6 +62,27 @@ func escolher(novo_indice: int) -> void:
 func pintar(cor: Color) -> void:
 	var p := personalizacao_atual().duplicate() as Personalizacao
 	p.cor_pintura = cor
+	_personalizacoes[modelo_atual().id()] = p
+	_gravar()
+
+
+## Peças da categoria que servem no carro em uso.
+func pecas_compativeis(categoria: String) -> Array[PecaVisual]:
+	var lista: Array[PecaVisual] = []
+	for p: PecaVisual in pecas.get(categoria, []):
+		if p.serve_em(modelo_atual()):
+			lista.append(p)
+	return lista
+
+
+## Instala a peça no carro em uso. Id vazio volta à peça de fábrica.
+func instalar(categoria: String, id_peca: String) -> void:
+	var p := personalizacao_atual().duplicate() as Personalizacao
+	p.pecas = p.pecas.duplicate()
+	if id_peca == "":
+		p.pecas.erase(categoria)
+	else:
+		p.pecas[categoria] = id_peca
 	_personalizacoes[modelo_atual().id()] = p
 	_gravar()
 
