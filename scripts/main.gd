@@ -250,7 +250,8 @@ func _label(pai: Node, tamanho: int, pos: Vector2) -> Label:
 
 func _atualizar_hud(delta: float) -> void:
 	var p: Preparacao = PREPARACOES[indice_prep]
-	_hud_vel.text = "%d km/h   %dª" % [int(absf(carro.velocidade_kmh())), carro.marcha]
+	var marcha_txt := "R" if carro.marcha < 0 else "%dª" % carro.marcha
+	_hud_vel.text = "%d km/h   %s" % [int(absf(carro.velocidade_kmh())), marcha_txt]
 	var piso_txt: String = {"asfalto": "Asfalto", "terra": "Terra", "grama": "Grama / fora da estrada", "paralelepipedo": "Paralelepípedo"}.get(carro.piso_atual, carro.piso_atual)
 	_hud_info.text = "Preparação: %s\nPiso: %s%s" % [p.nome, piso_txt, "   (derrapando)" if carro.derrapando else ""]
 	match estado:

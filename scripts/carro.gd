@@ -12,6 +12,10 @@ const MASSA := 1150.0
 const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
+## Abaixo desta velocidade (km/h) o carro conta como parado.
+const VELOCIDADE_PARADO := 1.5
+## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
+const ATRASO_RE := 1.0
 
 ## Posições das rodas no corpo do carro (frente = -Z).
 const POSICOES := [
@@ -23,7 +27,8 @@ const POSICOES := [
 
 var controle_ativo := true
 var esterco_atual := 0.0 # graus, positivo = direita
-var marcha := 1
+var marcha := 1 # -1 = ré
+var em_re := false
 var piso_atual := "asfalto"
 var rodas_no_chao := 0
 var derrapando := false
@@ -36,6 +41,8 @@ var _giros: Array[Node3D] = []       # nó que gira com a roda
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 var _luz_freio: StandardMaterial3D
+var _freio_desde_movimento := false # S está sendo segurado desde antes de parar
+var _espera_re := 0.0
 
 
 func _ready() -> void:
@@ -107,21 +114,53 @@ func _physics_process(delta: float) -> void:
 			marcha = i + 1
 			break
 
+	# --- Freio e marcha à ré ---
+	# Segurando S em movimento: freia até parar. Parado, continuando a segurar,
+	# engata a ré depois de ATRASO_RE. Se soltar e apertar S de novo já parado,
+	# engata a ré na hora.
+	var freio_apertado := freio > 0.05
+	var acel_apertado := acel > 0.05
+	var parado := veloc < VELOCIDADE_PARADO
+	if not freio_apertado:
+		_freio_desde_movimento = false
+		_espera_re = 0.0
+	if acel_apertado:
+		em_re = false
+	elif em_re and vel_kmh > 5.0:
+		em_re = false # o carro está indo para a frente (descida, empurrão)
+	if freio_apertado and not em_re and not parado and vel_kmh > 0.0:
+		_freio_desde_movimento = true
+	if freio_apertado and parado and not em_re:
+		if _freio_desde_movimento:
+			_espera_re += delta
+			if _espera_re >= ATRASO_RE:
+				em_re = true
+		else:
+			em_re = true
+
 	# --- Força do motor (marchas curtas = mais força na mesma velocidade) ---
 	var forca_total := 0.0
 	var dando_re := false
-	if acel > 0.0 and vel_kmh > -3.0:
+	var intensidade_freio := 0.0
+	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
 		var teto := p.marchas[marcha - 1]
 		var mult := 1.6 * sqrt(40.0 / teto)
 		var corte := clampf(1.0 - pow(veloc / p.velocidade_maxima, 2.0), 0.0, 1.0)
 		forca_total = p.forca_motor * mult * corte * acel
-	elif freio > 0.0 and vel_kmh < 3.0:
-		# Parado ou andando de ré: o freio vira marcha à ré.
+	elif acel_apertado:
+		# W andando de ré: freia primeiro.
+		intensidade_freio = acel
+	elif em_re and freio_apertado:
 		dando_re = true
 		var corte_re := clampf(1.0 - veloc / VELOCIDADE_RE, 0.0, 1.0)
 		forca_total = -p.forca_motor * 0.5 * corte_re * freio
-	var freando := freio > 0.0 and vel_kmh > 3.0
-	var forca_freio_roda := MASSA * GRAVIDADE * 1.1 * freio / 4.0
+	elif freio_apertado:
+		# Freando, ou parado esperando a ré engatar (segura o carro).
+		intensidade_freio = freio
+	if em_re:
+		marcha = -1
+	var freando := intensidade_freio > 0.0
+	var forca_freio_roda := MASSA * GRAVIDADE * 1.1 * intensidade_freio / 4.0
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state

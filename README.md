@@ -41,6 +41,8 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
 
+**Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `scripts/carro.gd`.
+
 ### Preparações
 
 | | Asfalto | Terra |
@@ -61,6 +63,7 @@ scripts/trecho.gd      nível gerado em código: terreno, bairro, viaduto, rotas
 scripts/main.gd        corrida, câmera, HUD e recordes
 scripts/controles.gd   ações de teclado e controle
 testes/autopiloto.*    piloto automático para medir tempos
+testes/teste_re.*      teste do freio e da ré
 testes/fotos.*         tira fotos de pontos do trecho
 ```
 
