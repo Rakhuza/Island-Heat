@@ -34,7 +34,7 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 **Relógio:** a hora anda sozinha (um dia do jogo dura 24 minutos) e muda o céu, o sol, a lua e os postes. A sessão começa às 18h30. Parado na garagem, H passa uma hora.
 
-**Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Kaizen Hayate branco. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 59 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
+**Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Montana Tropeiro azul. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 60 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
 
 ### Controles
 
@@ -63,23 +63,28 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen: basta salvar um novo `.tres` nessa pasta, e ele entra no ciclo da tecla T em ordem alfabética.
 
-### O carro: Vetra Sabiá
+### Os carros
 
 ![Vetra Sabiá](docs/vetra-sabia.png)
 
-O carro inicial é o **Vetra Sabiá**, um hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90, no estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas.
+**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90.
 
-O modelo (`assets/modelos/carros/vetra_sabia.glb`) é gerado por um script do Blender. Para mudar alguma coisa, edite o script e rode de novo:
+![Montana Tropeiro](docs/montana-tropeiro.png)
+
+**Montana Tropeiro**, o carro do Dimas: cupê sem coluna dos anos 70, com capô longo de bossa e faixas pretas, teto de vinil, quatro faróis redondos na grade e para-choques cromados.
+
+Os dois seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
 ```
 blender --background --python ferramentas/blender/gerar_vetra_sabia.py
-blender --background --python ferramentas/blender/gerar_vetra_sabia.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
+blender --background --python ferramentas/blender/gerar_montana_tropeiro.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
-- As medidas seguem a física de `veiculos/carro/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` no script.
+- `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
+- As medidas seguem a física de `veiculos/carro/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m, iguais para todos os carros por enquanto. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`.
 - O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear.
 - A cor do carro é aplicada ao material `pintura`, a partir da cor do `ModeloCarro` ou do `Piloto`.
-- O `.glb` é ligado ao carro em `veiculos/dados/modelos/vetra_sabia.tres`. Um modelo sem `.glb` é desenhado com caixas.
+- O `.glb` é ligado ao carro no `.tres` do modelo, em `veiculos/dados/modelos/`. Um modelo sem `.glb` é desenhado com caixas.
 
 ### Estrutura
 
@@ -119,7 +124,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Modelo | Massa | Modelo 3D |
 |---|---|---|
 | Vetra Sabiá | 1150 kg | sim |
-| Montana Tropeiro | 1380 kg | ainda não (caixas) |
+| Montana Tropeiro | 1380 kg | sim |
 | Kaizen Hayate | 1040 kg | ainda não (caixas) |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
@@ -153,7 +158,7 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 ### Próximos passos sugeridos
 
-- Modelos 3D do Montana Tropeiro e do Kaizen Hayate.
+- Modelo 3D do Kaizen Hayate.
 - Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
 - Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.

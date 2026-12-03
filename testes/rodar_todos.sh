@@ -19,7 +19,7 @@ REFERENCIAS=(
 	"terra 1 46.84"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
-REFERENCIA_RIVAL=59.23
+REFERENCIA_RIVAL=59.79
 falhas=0
 
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1

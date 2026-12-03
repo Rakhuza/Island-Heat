@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://encontros/encontro.gd" id="1"]
 [ext_resource type="Resource" path="res://pilotos/elenco/dimas.tres" id="2"]
-[ext_resource type="Resource" path="res://veiculos/dados/modelos/montana_tropeiro.tres" id="3"]
+[ext_resource type="Resource" path="res://veiculos/dados/modelos/kaizen_hayate.tres" id="3"]
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="4"]
 
 [resource]
@@ -16,6 +16,6 @@ fecha = 2.0
 mensagem_fechado = "O posto está vazio. O pessoal costuma aparecer às 19h. (H na garagem passa uma hora.)"
 desafiante = ExtResource("2")
 figurantes = Array[ExtResource("4")]([ExtResource("3")])
-fala_chegada = "Encontro do posto do trevo. Dimas está encostado no Kaizen branco. Pare e aperte E para falar com ele."
+fala_chegada = "Encontro do posto do trevo. Dimas está encostado no Montana azul. Pare e aperte E para falar com ele."
 fala_desafio = "Dimas: \"Esse Sabiá aí anda? Te espero na sua garagem. Garagem até o mirante, eu vou pela Estrada antiga.\""
 fala_vazio = "Encontro do posto do trevo. O Dimas já foi esperar você na garagem."

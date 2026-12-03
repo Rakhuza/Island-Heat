@@ -1,13 +1,20 @@
-[gd_resource type="Resource" script_class="ModeloCarro" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
 [ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/montana_tropeiro.glb" id="3"]
 
 [resource]
 script = ExtResource("1")
 nome = "Tropeiro"
 marca = "Montana Motores"
-descricao = "Cupê de tração traseira e motor grande. Forte na arrancada, pesado nas curvas. Ainda sem modelo 3D."
+descricao = "Cupê sem coluna dos anos 70, de tração traseira e motor grande. Forte na arrancada, pesado nas curvas."
 massa = 1380.0
 preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.59
 cor = Color(0.12, 0.2, 0.45, 1)
+tamanho_carroceria = Vector3(1.8, 0.5, 4.55)
+posicao_carroceria = Vector3(0, 0, 0.07)
+tamanho_cabine = Vector3(1.5, 0.45, 2)
+posicao_cabine = Vector3(0, 0.47, 0.6)

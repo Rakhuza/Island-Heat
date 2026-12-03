@@ -1,0 +1,548 @@
+"""Peças comuns dos geradores de carros do Island Heat (Blender 4.2 ou mais novo).
+
+Cada carro tem o seu script (gerar_<carro>.py), que monta a carroceria com
+estas funções e chama executar(). Convenções de todos os modelos:
+
+- Frente do carro em +Y no Blender, que vira -Z na Godot.
+- Chão em Z = 0. Centro das rodas a RAIO_RODA, nos eixos EIXO_DIANT e EIXO_TRAS
+  (os mesmos de veiculos/carro/carro.gd).
+- Objetos exportados: carroceria, farois, lanternas e as rodas roda_de, roda_dd,
+  roda_te e roda_td (dianteira/traseira, esquerda/direita), cada roda com a
+  origem no centro e o eixo em X.
+- O material "pintura" é a cor do carro, que o jogo pode trocar.
+"""
+
+import math
+import os
+import sys
+import tempfile
+
+import bpy  # antes do bmesh (necessário com o módulo bpy do pip)
+import bmesh
+import numpy as np
+from mathutils import Vector
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.normpath(os.path.join(AQUI, "..", ".."))
+PASTA_MODELOS = os.path.join(RAIZ, "assets", "modelos", "carros")
+PASTA_PREVIA = os.path.join(AQUI, "previa")
+
+RAIO_RODA = 0.33
+EIXO_DIANT = 1.30
+EIXO_TRAS = -1.25
+
+
+# ================================================================== texturas
+# Desenhadas em arrays numpy (linha 0 = topo) e salvas como PNG.
+
+FONTE = {
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+    "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    "G": ["01111", "10000", "10000", "10011", "10001", "10001", "01111"],
+    "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+    "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+    "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+    "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+    ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+    " ": ["00000"] * 7,
+}
+
+
+def nova_img(w, h, cor):
+    img = np.zeros((h, w, 4), dtype=np.float32)
+    img[:, :] = (*cor, 1.0) if len(cor) == 3 else cor
+    return img
+
+
+def ret(img, x0, y0, x1, y1, cor):
+    c = (*cor, 1.0) if len(cor) == 3 else cor
+    img[int(y0):int(y1), int(x0):int(x1)] = c
+
+
+def texto(img, txt, x, y, escala, cor, espaco=1):
+    for ch in txt:
+        for gy, linha in enumerate(FONTE[ch]):
+            for gx, b in enumerate(linha):
+                if b == "1":
+                    ret(img, x + gx * escala, y + gy * escala,
+                        x + (gx + 1) * escala, y + (gy + 1) * escala, cor)
+        x += (5 + espaco) * escala
+    return x
+
+
+def largura_texto(txt, escala, espaco=1):
+    return len(txt) * (5 + espaco) * escala - espaco * escala
+
+
+def acento_agudo(img, indice_letra, escala, cor=(0.82, 0.83, 0.85, 1.0)):
+    """Acento sobre a letra de índice `indice_letra` de um tex_letreiro."""
+    x = escala + indice_letra * 6 * escala
+    ret(img, x + 2 * escala, 0, x + 4 * escala, escala * 0.75, cor)
+
+
+def til(img, indice_letra, escala, cor=(0.82, 0.83, 0.85, 1.0)):
+    x = escala + indice_letra * 6 * escala
+    ret(img, x + 1 * escala, 0, x + 4 * escala, escala * 0.6, cor)
+
+
+def tex_letreiro(txt, escala=4, cor=(0.82, 0.83, 0.85)):
+    """Letras (cromadas por padrão) em fundo transparente."""
+    w = largura_texto(txt, escala) + 2 * escala
+    h = 7 * escala + 2 * escala
+    img = np.zeros((h, w, 4), dtype=np.float32)
+    texto(img, txt, escala, escala, escala, cor)
+    return img
+
+
+def tex_placa(numero, cidade="ILHA - IH"):
+    """Placa cinza antiga, de cidade."""
+    w, h = 256, 84
+    img = nova_img(w, h, (0.12, 0.12, 0.12))
+    ret(img, 3, 3, w - 3, h - 3, (0.70, 0.71, 0.72))
+    x = (w - largura_texto(cidade, 2)) // 2
+    texto(img, cidade, x, 8, 2, (0.1, 0.1, 0.1))
+    x = (w - largura_texto(numero, 5)) // 2
+    texto(img, numero, x, 32, 5, (0.08, 0.08, 0.08))
+    for px in (14, w - 18):
+        ret(img, px, 10, px + 4, 14, (0.3, 0.3, 0.3))
+    return img
+
+
+def tex_pneu(letras_brancas=False):
+    """Banda de rodagem (U = volta, V = largura)."""
+    w, h = 128, 32
+    img = nova_img(w, h, (0.07, 0.07, 0.07))
+    for x in range(0, w, 8):
+        ret(img, x, 4, x + 3, 14, (0.03, 0.03, 0.03))
+        ret(img, x + 4, 18, x + 7, 28, (0.03, 0.03, 0.03))
+    ret(img, 0, 15, w, 17, (0.03, 0.03, 0.03))
+    return img
+
+
+def salvar_png(nome, arr, pasta):
+    caminho = os.path.join(pasta, nome + ".png")
+    h, w = arr.shape[:2]
+    img = bpy.data.images.new(nome, w, h, alpha=True)
+    img.pixels.foreach_set(np.flipud(arr).ravel())
+    img.filepath_raw = caminho
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    img = bpy.data.images.load(caminho)
+    img.name = nome
+    img.pack()
+    return img
+
+
+def pasta_temporaria():
+    return tempfile.mkdtemp(prefix="carro_tex_")
+
+
+# ================================================================ materiais
+
+def material(nome, cor=(0.5, 0.5, 0.5), metal=0.0, aspereza=0.5, imagem=None,
+             emissao=0.0, recorte=False):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*cor, 1.0)
+    bsdf.inputs["Metallic"].default_value = metal
+    bsdf.inputs["Roughness"].default_value = aspereza
+    if imagem is not None:
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image = imagem
+        tx.interpolation = "Linear"
+        tx.extension = "CLIP" if recorte else "REPEAT"
+        nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
+        if emissao > 0:
+            nt.links.new(tx.outputs["Color"], bsdf.inputs["Emission Color"])
+        if recorte:
+            arred = nt.nodes.new("ShaderNodeMath")
+            arred.operation = "ROUND"
+            nt.links.new(tx.outputs["Alpha"], arred.inputs[0])
+            nt.links.new(arred.outputs[0], bsdf.inputs["Alpha"])
+    elif emissao > 0:
+        bsdf.inputs["Emission Color"].default_value = (*cor, 1.0)
+    if emissao > 0:
+        bsdf.inputs["Emission Strength"].default_value = emissao
+    return m
+
+
+def materiais_basicos(cor_pintura, metal_pintura=0.35, aspereza_pintura=0.32):
+    return {
+        "pintura": material("pintura", cor_pintura, metal_pintura, aspereza_pintura),
+        "plastico": material("plastico_preto", (0.035, 0.035, 0.037), 0.0, 0.7),
+        "borracha": material("borracha", (0.02, 0.02, 0.02), 0.0, 0.9),
+        "vidro": material("vidro", (0.03, 0.045, 0.06), 0.6, 0.05),
+        "cromo": material("cromado", (0.8, 0.8, 0.82), 1.0, 0.15),
+        "chassi": material("chassi", (0.02, 0.02, 0.02), 0.0, 1.0),
+    }
+
+
+# ================================================================ geometria
+
+class Malha:
+    """Acumula faces soltas (com material e UV) para criar um objeto."""
+
+    def __init__(self, nome):
+        self.nome = nome
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.mats = []
+
+    def mat(self, m):
+        if m not in self.mats:
+            self.mats.append(m)
+        return self.mats.index(m)
+
+    def face(self, pts, m, uvs=None):
+        vs = [self.bm.verts.new(Vector(p)) for p in pts]
+        f = self.bm.faces.new(vs)
+        f.material_index = self.mat(m)
+        if uvs:
+            for loop, uv in zip(f.loops, uvs):
+                loop[self.uv].uv = uv
+        return f
+
+    def quad_frontal(self, x0, x1, z0, z1, y, m, espelhar_uv=False):
+        """Retângulo virado para a frente (+Y). Visto de frente, a direita do
+        carro (+X) fica à esquerda da imagem."""
+        u0, u1 = (0, 1) if espelhar_uv else (1, 0)
+        self.face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)][::-1], m,
+                  [(u0, 0), (u1, 0), (u1, 1), (u0, 1)][::-1])
+
+    def quad_traseiro(self, x0, x1, z0, z1, y, m, espelhar_uv=False):
+        """Retângulo virado para trás (-Y). Visto de trás, +X fica à direita."""
+        u0, u1 = (1, 0) if espelhar_uv else (0, 1)
+        self.face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], m,
+                  [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+
+    def quad_topo(self, x0, x1, y0, y1, z_de_y, m, desloc=0.006):
+        """Faixa deitada sobre uma superfície cuja altura é z_de_y(y)."""
+        self.face([(x0, y0, z_de_y(y0) + desloc), (x1, y0, z_de_y(y0) + desloc),
+                   (x1, y1, z_de_y(y1) + desloc), (x0, y1, z_de_y(y1) + desloc)], m)
+
+    def objeto(self, angulo_suave=35.0):
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
+        me = bpy.data.meshes.new(self.nome)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        for m in self.mats:
+            me.materials.append(m)
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(angulo_suave))
+        ob = bpy.data.objects.new(self.nome, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+
+def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
+                     ajuste=None):
+    """Extruda um perfil lateral (Y, Z) entre x0 e x1, com arestas chanfradas.
+    `ajuste(co)` pode deformar cada vértice depois do chanfro."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x0, y, z)) for y, z in perfil_yz]
+    b = [bm.verts.new((x1, y, z)) for y, z in perfil_yz]
+    n = len(perfil_yz)
+    bm.faces.new(list(reversed(a)))
+    bm.faces.new(b)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if chanfro > 0:
+        arestas = [e for e in bm.edges if e.calc_face_angle(0) > math.radians(20)]
+        bmesh.ops.bevel(bm, geom=arestas, offset=chanfro, segments=segmentos,
+                        profile=0.5, affect="EDGES", clamp_overlap=True)
+    # Triangula as tampas (polígonos côncavos) para exportar sem surpresas.
+    tampas = [f for f in bm.faces if len(f.verts) > 4]
+    bmesh.ops.triangulate(bm, faces=tampas, quad_method="BEAUTY", ngon_method="EAR_CLIP")
+    if ajuste:
+        for v in bm.verts:
+            v.co = ajuste(v.co.copy())
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(35))
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def caixa(nome, c0, c1, m, chanfro=0.015):
+    x0, y0, z0 = c0
+    x1, y1, z1 = c1
+    perfil = [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]
+    return solido_extrudado(nome, perfil, x0, x1, m, chanfro=chanfro, segmentos=1)
+
+
+def caixa_lados(nome, x_dentro, x_fora, y0, y1, z0, z1, m, chanfro=0.01):
+    """Uma caixa de cada lado do carro, entre |x| = x_dentro e x_fora."""
+    pecas = []
+    for lado in (1, -1):
+        a, b = sorted((lado * x_dentro, lado * x_fora))
+        pecas.append(caixa(nome, (a, y0, z0), (b, y1, z1), m, chanfro))
+    return pecas
+
+
+def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=raio,
+                          radius2=raio, depth=comprimento)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    if eixo == "Y":
+        ob.rotation_euler = (math.radians(90), 0, 0)
+    elif eixo == "X":
+        ob.rotation_euler = (0, math.radians(90), 0)
+    ob.location = centro
+    return ob
+
+
+def arco_caixa(yc, raio, z_base, pontos=9, expoente=3.2):
+    """Contorno de caixa de roda (superelipse), da frente para trás.
+    Expoente alto = quadradão; 2 = semicírculo."""
+    pts = []
+    for i in range(pontos):
+        t = math.pi * i / (pontos - 1)
+        c, s = math.cos(t), math.sin(t)
+        y = yc + raio * math.copysign(abs(c) ** (2 / expoente), c)
+        z = RAIO_RODA + raio * 0.95 * abs(s) ** (2 / expoente)
+        pts.append((y, max(z, z_base)))
+    pts[0] = (pts[0][0], z_base)
+    pts[-1] = (pts[-1][0], z_base)
+    return pts
+
+
+def sem_repetidos(pts):
+    limpo = []
+    for p in pts:
+        if not limpo or (abs(limpo[-1][0] - p[0]) > 1e-3 or abs(limpo[-1][1] - p[1]) > 1e-3):
+            limpo.append(p)
+    return limpo
+
+
+def unir(nome, objetos):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objetos:
+        if not o.data.uv_layers:
+            o.data.uv_layers.new(name="UVMap")
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objetos[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = nome
+    ob.data.name = nome
+    return ob
+
+
+class Cabine:
+    """Estufa do carro: sólido extrudado cujo flanco se inclina para dentro
+    (tumblehome) de meia_base, na cintura, até meia_teto, no teto."""
+
+    def __init__(self, z_base, z_teto, meia_base, meia_teto):
+        self.z_base, self.z_teto = z_base, z_teto
+        self.meia_base, self.meia_teto = meia_base, meia_teto
+
+    def meia(self, z):
+        t = max(0.0, min(1.0, (z - self.z_base) / (self.z_teto - self.z_base)))
+        return self.meia_base + (self.meia_teto - self.meia_base) * t
+
+    def ajuste(self, co):
+        co.x *= self.meia(co.z) / self.meia_base
+        return co
+
+    def solido(self, perfil, m, chanfro=0.03):
+        return solido_extrudado("cabine", perfil, -self.meia_base, self.meia_base, m,
+                                chanfro=chanfro, segmentos=2, ajuste=self.ajuste)
+
+    def janela_lateral(self, malha, pts_yz, m, desloc):
+        """Polígono (Y, Z) colado no flanco, dos dois lados. Os pontos vão no
+        sentido anti-horário visto pela direita (frente embaixo primeiro)."""
+        for lado in (1, -1):
+            p3 = [(lado * (self.meia(z) + desloc), y, z) for y, z in pts_yz]
+            malha.face(p3 if lado == 1 else list(reversed(p3)), m)
+
+    def vidro_inclinado(self, malha, baixo, cima, margem_t, margem_s, m, desloc, frente):
+        """Para-brisa ou vidro traseiro sobre o plano entre baixo=(y,z) e cima=(y,z)."""
+        b = Vector((0, *baixo))
+        c = Vector((0, *cima))
+        sobe = c - b
+        normal = Vector((0, sobe.z, -sobe.y)).normalized()
+        if normal.y * (1 if frente else -1) < 0:
+            normal = -normal
+
+        def ponto(t, s):
+            p = b.lerp(c, t)
+            return Vector((s * self.meia(p.z), p.y, p.z)) + normal * desloc
+
+        t0, t1 = margem_t, 1 - margem_t
+        s0 = 1 - margem_s
+        pts = [ponto(t0, -s0), ponto(t0, s0), ponto(t1, s0 * 0.98), ponto(t1, -s0 * 0.98)]
+        if frente:
+            pts = list(reversed(pts))
+        malha.face(pts, m)
+
+
+def roda(nome, centro, lado, mat_roda, mat_pneu, mat_borracha, mat_interno,
+         largura=0.19, raio_aro=0.225, lados=18):
+    """Pneu por revolução (eixo X) com a face da roda texturizada para fora."""
+    w = largura / 2
+    r = RAIO_RODA - 0.005
+    perfil = [(-w * 0.95, raio_aro), (-w, r - 0.035), (-w * 0.80, r), (w * 0.80, r),
+              (w, r - 0.035), (w * 0.95, raio_aro)]
+    m = Malha(nome)
+    for i in range(lados):
+        a0 = 2 * math.pi * i / lados
+        a1 = 2 * math.pi * (i + 1) / lados
+        for k in range(len(perfil) - 1):
+            (xa, ra), (xb, rb) = perfil[k], perfil[k + 1]
+            p = [(xa, ra, a0), (xa, ra, a1), (xb, rb, a1), (xb, rb, a0)]
+            pts = [(x, math.cos(a) * rr, math.sin(a) * rr) for x, rr, a in p]
+            if k == 2:
+                u0, u1 = i / lados * 3, (i + 1) / lados * 3
+                m.face(pts, mat_pneu, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+            else:
+                m.face(pts, mat_borracha)
+    for externa in (True, False):
+        x = (w * 0.95 - 0.012) if externa else -(w * 0.95 - 0.012)
+        rr = r if externa else raio_aro
+        pts, uvs = [], []
+        for i in range(lados):
+            a = 2 * math.pi * i / lados
+            pts.append((x, math.cos(a) * rr, math.sin(a) * rr))
+            uvs.append((0.5 + 0.5 * math.cos(a) * (rr / r), 0.5 + 0.5 * math.sin(a) * (rr / r)))
+        if externa:
+            m.face(pts, mat_roda, uvs)
+        else:
+            m.face(list(reversed(pts)), mat_interno)
+    ob = m.objeto(angulo_suave=50)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if lado < 0:
+        bmesh.ops.scale(bm, vec=(-1, 1, 1), verts=bm.verts)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.location = centro
+    return ob
+
+
+def quatro_rodas(x, **kw):
+    for nome, y, lado in (("roda_de", EIXO_DIANT, -1), ("roda_dd", EIXO_DIANT, 1),
+                          ("roda_te", EIXO_TRAS, -1), ("roda_td", EIXO_TRAS, 1)):
+        roda(nome, Vector((lado * x, y, RAIO_RODA)), lado, **kw)
+
+
+# ================================================================= execução
+
+def previa(nome_carro, comprimento=4.2):
+    pasta = os.path.join(PASTA_PREVIA, nome_carro)
+    os.makedirs(pasta, exist_ok=True)
+    cena = bpy.context.scene
+    cena.render.engine = "CYCLES"
+    cena.cycles.device = "CPU"
+    cena.cycles.samples = 32
+    cena.cycles.use_denoising = True
+    cena.render.resolution_x = 960
+    cena.render.resolution_y = 540
+    cena.view_settings.view_transform = "AgX"
+
+    mundo = bpy.data.worlds.new("mundo")
+    cena.world = mundo
+    mundo.use_nodes = True
+    fundo = mundo.node_tree.nodes["Background"]
+    fundo.inputs["Color"].default_value = (0.55, 0.62, 0.72, 1)
+    fundo.inputs["Strength"].default_value = 0.9
+
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
+    bpy.context.active_object.data.materials.append(
+        material("asfalto_previa", (0.16, 0.16, 0.17), 0, 0.85))
+
+    sol = bpy.data.lights.new("sol", "SUN")
+    sol.energy = 3.5
+    sol.angle = math.radians(4)
+    o_sol = bpy.data.objects.new("sol", sol)
+    o_sol.rotation_euler = (math.radians(50), 0, math.radians(35))
+    cena.collection.objects.link(o_sol)
+
+    cam = bpy.data.cameras.new("cam")
+    cam.lens = 50
+    o_cam = bpy.data.objects.new("cam", cam)
+    cena.collection.objects.link(o_cam)
+    cena.camera = o_cam
+    alvo = bpy.data.objects.new("alvo", None)
+    alvo.location = (0, 0, 0.6)
+    cena.collection.objects.link(alvo)
+    c = o_cam.constraints.new("TRACK_TO")
+    c.target = alvo
+    c.track_axis = "TRACK_NEGATIVE_Z"
+    c.up_axis = "UP_Y"
+
+    k = comprimento / 4.0
+    vistas = {
+        "1_frente_34": (5.2 * k, 6.2 * k, 1.9),
+        "2_traseira_34": (-5.0 * k, -6.4 * k, 2.1),
+        "3_lateral": (9.5 * k, 0.0, 1.0),
+        "4_frente": (0.0, 9.0 * k, 0.9),
+        "5_traseira": (0.0, -9.0 * k, 1.0),
+    }
+    for nome, pos in vistas.items():
+        o_cam.location = pos
+        cena.render.filepath = os.path.join(pasta, nome + ".png")
+        bpy.ops.render.render(write_still=True)
+
+
+def executar(nome_carro, construir, comprimento=4.2):
+    """Limpa a cena, constrói o carro, exporta o .glb e, com --previa, renderiza."""
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    construir()
+    tris = 0
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            o.data.calc_loop_triangles()
+            tris += len(o.data.loop_triangles)
+    print(f"{nome_carro}: {tris} triângulos")
+    saida = os.path.join(PASTA_MODELOS, nome_carro + ".glb")
+    os.makedirs(os.path.dirname(saida), exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=saida, export_format="GLB", export_yup=True,
+                              export_apply=True, export_image_format="AUTO")
+    print("Exportado:", saida)
+    if "--previa" in args:
+        previa(nome_carro, comprimento)
