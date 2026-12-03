@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1")
+id = "dimas"
 nome = "Dimas"
 descricao = "Frequenta o encontro do posto perto do trevo. Kaizen branco, sempre pela Estrada antiga."
 modelo = ExtResource("2")

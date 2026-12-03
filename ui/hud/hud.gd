@@ -12,6 +12,7 @@ var _vel: Label
 var _info: Label
 var _tempo: Label
 var _msg: Label
+var _hora: Label
 var _mensagem := ""
 var _mensagem_t := 0.0
 
@@ -20,11 +21,12 @@ func _ready() -> void:
 	_vel = _label(56, Vector2(30, 760))
 	_info = _label(20, Vector2(30, 690))
 	_tempo = _label(40, Vector2(1300, 30))
+	_hora = _label(26, Vector2(1300, 84))
 	_msg = _label(22, Vector2(30, 30))
 	_msg.custom_minimum_size = Vector2(1100, 0)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD
-	var ajuda := _label(15, Vector2(960, 805))
-	ajuda.text = "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nT: trocar preparação (na garagem)   R: reposicionar   G: garagem   C: câmera\nControle: RT/LT, analógico, A, X, Y, Back, RB"
+	var ajuda := _label(15, Vector2(820, 805))
+	ajuda.text = "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nT: preparação   H: esperar 1 h (na garagem)   E: falar   R: reposicionar   G: garagem   C: câmera\nControle: RT/LT, analógico, A, X, LB, B, Y, Back, RB"
 	ajuda.modulate = Color(1, 1, 1, 0.75)
 	Eventos.aviso.connect(avisar)
 
@@ -45,6 +47,7 @@ func _process(delta: float) -> void:
 			_tempo.text = "Na garagem"
 		else:
 			_tempo.text = Formato.tempo(corrida.tempo)
+	_hora.text = Relogio.texto()
 	if _mensagem_t > 0.0:
 		_mensagem_t -= delta
 		_msg.text = _mensagem

@@ -6,6 +6,7 @@ var i := 0
 var espera := 0
 
 func _ready() -> void:
+	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	add_child(main)
 

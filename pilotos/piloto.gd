@@ -3,6 +3,8 @@ extends Resource
 ## Um corredor da ilha: quem é, com que carro corre e como dirige.
 ## Por enquanto só rivais controlados pela IA; recrutamento entra na fase 3.
 
+## Identificador único, usado no progresso salvo.
+@export var id: String = ""
 @export var nome: String = ""
 @export_multiline var descricao: String = ""
 @export var modelo: ModeloCarro

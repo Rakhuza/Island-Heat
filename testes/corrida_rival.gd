@@ -26,7 +26,9 @@ func _ready() -> void:
 			ritmo = float(a.substr(6))
 		elif a.begins_with("ritmo_rival="):
 			ritmo_rival = float(a.substr(12))
+	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
+	main.forcar_rivais = true # sem precisar falar com o Dimas no posto
 	add_child(main)
 
 
