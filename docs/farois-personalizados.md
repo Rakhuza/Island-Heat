@@ -1,0 +1,13 @@
+# Faróis dianteiros personalizados
+
+Cada GLB em `assets/modelos/personalizacao/farois/` contém as lentes esquerda e direita de uma opção. As medidas correspondem aos três modelos originais. Os materiais representam as lentes e seus refletores. O jogo controla a projeção de luz pelos SpotLight3D existentes.
+
+**Vetra Sabiá e Montana Tropeiro.** Instancie o conjunto como filho da raiz do modelo visual, com transformação identidade. As novas máscaras cobrem os faróis originais. Para trocar de estilo, use um conjunto por vez.
+
+**Kaizen Hayate.** As duas ópticas usam as tampas de fábrica. Com os faróis fechados, instancie o GLB na origem do modelo. Mova o nó `lente_e` para dentro de `escamoteavel_e` e `lente_d` para dentro de `escamoteavel_d`. Após o reparentamento, use transformação local identidade nas duas lentes. Assim cada óptica acompanha a rotação de sua dobradiça, inclusive durante o movimento de abertura.
+
+Para recriar os arquivos na raiz do projeto:
+
+```sh
+blender -b --python-exit-code 1 -P ferramentas/blender/gerar_farois.py
+```
