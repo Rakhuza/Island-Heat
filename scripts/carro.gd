@@ -17,6 +17,15 @@ const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
 const ATRASO_RE := 1.0
 
+## Modelo 3D (gerado por ferramentas/blender/gerar_vetra_sabia.py). Sem ele,
+## o carro volta a ser desenhado com caixas.
+const MODELO := "res://modelos/carros/vetra_sabia.glb"
+## Altura do chão do modelo em relação ao corpo com a suspensão em repouso
+## (preparação de asfalto). Com a de terra o carro fica mais alto sozinho.
+const ALTURA_MODELO := -0.60
+## Nós das rodas no modelo, na mesma ordem de POSICOES.
+const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
+
 ## Posições das rodas no corpo do carro (frente = -Z).
 const POSICOES := [
 	Vector3(-0.82, -0.05, -1.30), # dianteira esquerda
@@ -271,17 +280,71 @@ func _physics_process(delta: float) -> void:
 func _montar_visual() -> void:
 	var col := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(1.7, 0.55, 4.0)
+	caixa.size = Vector3(1.75, 0.55, 4.15)
 	col.shape = caixa
 	col.position = Vector3(0, 0.05, 0)
 	add_child(col)
 	var col2 := CollisionShape3D.new()
 	var caixa2 := BoxShape3D.new()
-	caixa2.size = Vector3(1.4, 0.45, 1.9)
+	caixa2.size = Vector3(1.5, 0.45, 2.5)
 	col2.shape = caixa2
-	col2.position = Vector3(0, 0.5, 0.25)
+	col2.position = Vector3(0, 0.52, 0.55)
 	add_child(col2)
 
+	var modelo := _carregar_modelo()
+	var altura_farol := 0.04 if modelo else 0.1
+	for lado in [-0.6, 0.6]:
+		var luz := SpotLight3D.new()
+		luz.position = Vector3(lado, altura_farol, -2.1)
+		luz.spot_range = 60.0
+		luz.spot_angle = 28.0
+		luz.light_energy = 6.0
+		luz.light_color = Color(1, 0.95, 0.85)
+		luz.rotation_degrees = Vector3(-4, 0, 0)
+		add_child(luz)
+
+	for i in 4:
+		var pivo := Node3D.new()
+		pivo.position = POSICOES[i]
+		add_child(pivo)
+		var giro := Node3D.new()
+		pivo.add_child(giro)
+		_visuais.append(pivo)
+		_giros.append(giro)
+		var roda: Node3D = modelo.find_child(RODAS_MODELO[i], true, false) if modelo else null
+		if roda:
+			# A roda passa a seguir a suspensão e o esterço. O modelo põe as rodas
+			# um pouco para dentro da posição da física (só no visual).
+			var dx := roda.position.x - float(POSICOES[i].x)
+			roda.get_parent().remove_child(roda)
+			giro.add_child(roda)
+			roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
+		else:
+			_roda_caixas(giro)
+
+
+## Instancia o modelo 3D e prepara as luzes. Retorna null se não houver modelo.
+func _carregar_modelo() -> Node3D:
+	if not ResourceLoader.exists(MODELO):
+		_carroceria_caixas()
+		return null
+	var modelo: Node3D = (load(MODELO) as PackedScene).instantiate()
+	modelo.name = "Modelo"
+	modelo.position = Vector3(0, ALTURA_MODELO, 0)
+	add_child(modelo)
+	var lanternas := modelo.find_child("lanternas", true, false) as MeshInstance3D
+	if lanternas:
+		var base := lanternas.get_active_material(0) as StandardMaterial3D
+		_luz_freio = base.duplicate() if base else StandardMaterial3D.new()
+		_luz_freio.emission_enabled = true
+		_luz_freio.emission = Color(1, 0.12, 0.08)
+		lanternas.material_override = _luz_freio
+	else:
+		_luz_freio = StandardMaterial3D.new()
+	return modelo
+
+
+func _carroceria_caixas() -> void:
 	var pintura := StandardMaterial3D.new()
 	pintura.albedo_color = Color(0.85, 0.32, 0.1)
 	pintura.metallic = 0.4
@@ -308,44 +371,28 @@ func _montar_visual() -> void:
 	_caixa(Vector3(0.4, 0.12, 0.05), Vector3(-0.6, 0.12, 2.06), _luz_freio)
 	_caixa(Vector3(0.4, 0.12, 0.05), Vector3(0.6, 0.12, 2.06), _luz_freio)
 
-	for lado in [-0.6, 0.6]:
-		var luz := SpotLight3D.new()
-		luz.position = Vector3(lado, 0.1, -2.1)
-		luz.spot_range = 60.0
-		luz.spot_angle = 28.0
-		luz.light_energy = 6.0
-		luz.light_color = Color(1, 0.95, 0.85)
-		luz.rotation_degrees = Vector3(-4, 0, 0)
-		add_child(luz)
 
+func _roda_caixas(giro: Node3D) -> void:
 	var borracha := StandardMaterial3D.new()
 	borracha.albedo_color = Color(0.06, 0.06, 0.06)
 	var aro := StandardMaterial3D.new()
 	aro.albedo_color = Color(0.75, 0.75, 0.78)
 	aro.metallic = 0.8
-	for i in 4:
-		var pivo := Node3D.new()
-		pivo.position = POSICOES[i]
-		add_child(pivo)
-		var giro := Node3D.new()
-		pivo.add_child(giro)
-		var pneu := MeshInstance3D.new()
-		var cil := CylinderMesh.new()
-		cil.top_radius = RAIO_RODA
-		cil.bottom_radius = RAIO_RODA
-		cil.height = 0.26
-		pneu.mesh = cil
-		pneu.material_override = borracha
-		pneu.rotation_degrees = Vector3(0, 0, 90)
-		giro.add_child(pneu)
-		var raio := MeshInstance3D.new()
-		var bx := BoxMesh.new()
-		bx.size = Vector3(0.27, 0.5, 0.08)
-		raio.mesh = bx
-		raio.material_override = aro
-		giro.add_child(raio)
-		_visuais.append(pivo)
-		_giros.append(giro)
+	var pneu := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.top_radius = RAIO_RODA
+	cil.bottom_radius = RAIO_RODA
+	cil.height = 0.26
+	pneu.mesh = cil
+	pneu.material_override = borracha
+	pneu.rotation_degrees = Vector3(0, 0, 90)
+	giro.add_child(pneu)
+	var raio := MeshInstance3D.new()
+	var bx := BoxMesh.new()
+	bx.size = Vector3(0.27, 0.5, 0.08)
+	raio.mesh = bx
+	raio.material_override = aro
+	giro.add_child(raio)
 
 
 func _caixa(tamanho: Vector3, pos: Vector3, mat: Material) -> void:

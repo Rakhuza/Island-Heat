@@ -54,10 +54,30 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 Elas ficam em `preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen. Basta acrescentá-las à lista `PREPARACOES` em `scripts/main.gd`.
 
+### O carro: Vetra Sabiá
+
+![Vetra Sabiá](docs/vetra-sabia.png)
+
+O carro inicial é o **Vetra Sabiá**, um hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90, no estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas.
+
+O modelo (`modelos/carros/vetra_sabia.glb`) é gerado por um script do Blender. Para mudar alguma coisa, edite o script e rode de novo:
+
+```
+blender --background --python ferramentas/blender/gerar_vetra_sabia.py
+blender --background --python ferramentas/blender/gerar_vetra_sabia.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
+```
+
+- As medidas seguem a física de `scripts/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` no script.
+- O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear.
+- A cor do carro é o material `pintura`, que pode ser trocado no jogo para a personalização.
+- Sem o arquivo `.glb`, o carro volta a ser desenhado com caixas.
+
 ### Estrutura
 
 ```
 scripts/carro.gd       carro: suspensão por raycast, aderência por piso, câmbio automático
+modelos/carros/        modelos 3D dos carros (.glb) e suas texturas
+ferramentas/blender/   scripts do Blender que geram os modelos
 scripts/preparacao.gd  recurso de preparação (setup)
 scripts/trecho.gd      nível gerado em código: terreno, bairro, viaduto, rotas, mirante
 scripts/main.gd        corrida, câmera, HUD e recordes
@@ -90,5 +110,5 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 - Encontro e rival perto do trevo (o rival pode reaproveitar o piloto automático).
 - Trevo de acesso à rodovia pela avenida.
-- Trocar os blocos por modelos e usar o Terrain3D quando o traçado estiver aprovado.
+- Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.
