@@ -8,7 +8,7 @@ Este documento complementa o planejamento do jogo. O planejamento diz **o que** 
 
 A fase 0 foi concluída em 2 de dezembro de 2026: o código foi reorganizado em sistemas separados, o carro não lê mais o teclado, a corrida é descrita em dados, os recordes são salvos e há uma bateria de testes automáticos (`testes/rodar_todos.sh`).
 
-A fase 1 está quase concluída. Já entraram o modelo 3D do Vetra Sabiá, os carros como dados (`ModeloCarro`), o relógio com ciclo de dia e noite, o trevo de acesso à rodovia e o encontro noturno no posto do trevo, onde o primeiro rival, o Dimas, desafia o jogador e passa a correr o sprint ao lado dele. Falta o teste com jogadores de fora e o modelo 3D do Kaizen.
+A fase 1 está quase concluída. Já entraram o modelo 3D do Vetra Sabiá, os carros como dados (`ModeloCarro`), o relógio com ciclo de dia e noite, o trevo de acesso à rodovia e o encontro noturno no posto do trevo, onde o primeiro rival, o Dimas, desafia o jogador e passa a correr o sprint ao lado dele. Falta o teste com jogadores de fora.
 
 Antes da fase 0, o `main.gd` fazia tudo (corrida, câmera, HUD, recordes, reposicionamento), o carro lia o `Input` direto, preparações e áreas da corrida estavam escritas no código e nada era salvo.
 
@@ -170,8 +170,8 @@ Responder às perguntas do planejamento: o jogador percebe a mudança de aderên
 
 Feito:
 
-- Modelos 3D do Vetra Sabiá e do Montana Tropeiro, ligados pelo `CarroVisual`; a colisão de cada carro acompanha o seu formato. Geradores do Blender em `ferramentas/blender/` (`comum.py` e um script por carro).
-- Carros como dados (`ModeloCarro`): Vetra Sabiá, Montana Tropeiro e Kaizen Hayate, com massa própria. O Kaizen ainda em caixas.
+- Modelos 3D do Vetra Sabiá, do Montana Tropeiro e do Kaizen Hayate (com faróis escamoteáveis que abrem à noite), ligados pelo `CarroVisual`; a colisão de cada carro acompanha o seu formato. Geradores do Blender em `ferramentas/blender/` (`comum.py` e um script por carro).
+- Carros como dados (`ModeloCarro`): Vetra Sabiá, Montana Tropeiro e Kaizen Hayate, com massa própria. Os três com modelo 3D.
 - Primeiro rival (Dimas, `Piloto` em `pilotos/elenco/`), usando o `ControladorIA` com um `ritmo` que o deixa batível (≈ 60 s pela Estrada antiga). Corre com o Montana Tropeiro; o Kaizen fica estacionado no encontro.
 - Prova com colocação: `GerenciadorCorrida` aceita rivais, e o painel mostra a posição e o placar. Carros colidem entre si.
 - Relógio do jogo (autoload `Relogio`) e ciclo de dia e noite; H na garagem passa uma hora.
@@ -181,7 +181,6 @@ Feito:
 Falta:
 
 - Teste com jogadores de fora (o critério de pronto abaixo).
-- Modelo 3D do Kaizen.
 
 **Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
 

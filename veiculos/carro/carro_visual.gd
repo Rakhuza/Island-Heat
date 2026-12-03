@@ -4,17 +4,29 @@ extends Node3D
 ## posição e giro das rodas, direção e freio.
 ## Usa o modelo 3D do ModeloCarro (cena_modelo) quando existe; sem ele, desenha
 ## o carro com caixas. A física não muda em nenhum dos casos.
+## Faróis escamoteáveis (nós escamoteavel_e e escamoteavel_d, com a origem na
+## dobradiça) sobem quando escurece, pelo Relogio.
 
 const COR_PADRAO := Color(0.85, 0.32, 0.1)
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.POSICOES.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
 ## Material do modelo que recebe a cor do carro.
 const MATERIAL_PINTURA := "pintura"
+## Faróis escamoteáveis no modelo 3D (opcionais).
+const ESCAMOTEAVEIS := ["escamoteavel_e", "escamoteavel_d"]
+## Quanto o farol escamoteável gira para abrir, em graus (a frente sobe).
+const ANGULO_ESCAMOTEAVEL := 80.0
+## Velocidade de abertura, em graus por segundo.
+const VELOCIDADE_ESCAMOTEAVEL := 150.0
+## Faróis acesos no mesmo horário dos postes.
+const HORA_ACENDER := 18.25
+const HORA_APAGAR := 6.25
 
 var _carro: Carro
 var _pivos: Array[Node3D] = []  # pivô de esterço de cada roda
 var _giros: Array[Node3D] = []  # nó que gira com a roda
 var _luz_freio: StandardMaterial3D
+var _escamoteaveis: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -25,7 +37,7 @@ func _ready() -> void:
 	_montar()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _carro == null:
 		return
 	for i in 4:
@@ -36,6 +48,15 @@ func _process(_delta: float) -> void:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
 		_giros[i].rotation.x = -_carro.giro_rodas[i]
 	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else 0.6
+	if not _escamoteaveis.is_empty():
+		var alvo := deg_to_rad(ANGULO_ESCAMOTEAVEL) if farois_acesos() else 0.0
+		for farol in _escamoteaveis:
+			farol.rotation.x = move_toward(farol.rotation.x, alvo, deg_to_rad(VELOCIDADE_ESCAMOTEAVEL) * delta)
+
+
+## Se é hora de farol aceso (escurecendo ou noite).
+func farois_acesos() -> bool:
+	return Relogio.esta_entre(HORA_ACENDER, HORA_APAGAR)
 
 
 func _montar() -> void:
@@ -50,6 +71,10 @@ func _montar() -> void:
 		add_child(modelo_3d)
 		_pintar(modelo_3d, cor)
 		_preparar_lanternas(modelo_3d)
+		for nome: String in ESCAMOTEAVEIS:
+			var farol := modelo_3d.find_child(nome, true, false) as Node3D
+			if farol != null:
+				_escamoteaveis.append(farol)
 	else:
 		_carroceria_caixas(cor)
 
