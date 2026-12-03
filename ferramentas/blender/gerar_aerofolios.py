@@ -53,10 +53,60 @@ def asa_hayate():
                      (-2.085, 1.145), (-1.91, 1.110)], -0.855, 0.855, grafite, 0.005)
 
 
+def ponte_sabia():
+    """Asa de rali no pé do vidro traseiro, apoiada nas bordas da tampa."""
+    preto = material("ponte_grafite", (0.035, 0.041, 0.046), 0.20, 0.38)
+    for lado in (-1, 1):
+        x = lado * 0.66
+        solido_extrudado("base_lateral", [(-1.88, 0.948), (-1.95, 0.903),
+                         (-2.085, 1.029), (-2.005, 1.041)], x-0.038, x+0.038, preto, 0.011)
+    solido_extrudado("ponte", [(-1.971, 1.040), (-1.999, 1.066), (-2.161, 1.080),
+                     (-2.171, 1.054), (-2.061, 1.019)], -0.738, 0.738, preto, 0.009)
+
+
+def asa_turismo_tropeiro():
+    """Lâmina acetinada sobre dois pedestais fundidos, com pontas recuadas."""
+    prata = material("aluminio_acetinado", (0.53, 0.56, 0.58), 0.77, 0.32)
+    preto = material("bases_pretas", (0.034, 0.037, 0.042), 0.32, 0.4)
+    for lado in (-1, 1):
+        x = lado * 0.48
+        solido_extrudado("pedestal_fundido", [(-1.978, 0.854), (-2.148, 0.862),
+                         (-2.185, 1.042), (-2.118, 1.044)], x-0.037, x+0.037, preto, 0.012)
+
+    def dobrar_pontas(co):
+        ponta = max(0, (abs(co.x) - 0.62) / 0.21)
+        co.y -= 0.06 * ponta
+        co.z -= 0.036 * ponta
+        return co
+
+    solido_extrudado("lamina_turismo", [(-2.05, 1.040), (-2.085, 1.069),
+                     (-2.283, 1.078), (-2.297, 1.053), (-2.160, 1.027)],
+                     -0.83, 0.83, prata, 0.009, ajuste=dobrar_pontas)
+
+
+def cauda_hayate():
+    """Extensão em cunha que envolve o pequeno spoiler de fábrica."""
+    marfim = material("cauda_marfim", (0.75, 0.75, 0.72), 0.26, 0.34)
+
+    def envolver_laterais(co):
+        ponta = max(0, (abs(co.x) - 0.60) / 0.19)
+        co.y += 0.095 * ponta
+        co.z -= max(0, co.z - 0.898) * 0.70 * ponta
+        return co
+
+    solido_extrudado("cauda_integrada", [(-1.827, 0.883), (-1.856, 0.938),
+                     (-1.941, 0.963), (-2.106, 1.051), (-2.143, 1.047),
+                     (-2.117, 0.956), (-1.980, 0.897)], -0.79, 0.79, marfim,
+                     0.011, ajuste=envolver_laterais)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
-                        ("kaizen_hayate_asa_gt", asa_hayate)):
+                        ("kaizen_hayate_asa_gt", asa_hayate),
+                        ("vetra_sabia_ponte_rali", ponte_sabia),
+                        ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
