@@ -1,0 +1,223 @@
+# Island Heat: plano de desenvolvimento e organização
+
+Godot 4.7 • GDScript • PC • 2 de dezembro de 2026
+
+Este documento complementa o planejamento do jogo. O planejamento diz **o que** o jogo é; este diz **como** o código, os dados e o trabalho se organizam para que o jogo cresça sem que uma mudança quebre outra parte.
+
+# 1. Onde o projeto está
+
+A fase 0 foi concluída em 2 de dezembro de 2026. O protótipo do primeiro trecho joga igual a antes, mas o código foi reorganizado em sistemas separados: o carro não lê mais o teclado, a corrida é descrita em dados, os recordes são salvos e há uma bateria de testes automáticos (`testes/rodar_todos.sh`).
+
+Antes da fase 0, o `main.gd` fazia tudo (corrida, câmera, HUD, recordes, reposicionamento), o carro lia o `Input` direto, preparações e áreas da corrida estavam escritas no código e nada era salvo.
+
+# 2. Princípios de arquitetura
+
+Seis regras que valem para todo o código daqui em diante.
+
+**1. Um sistema, uma pasta, um dono.** Carro, corrida, câmera, HUD, carreira e polícia ficam separados. Cada pasta tem um script principal que é a "porta de entrada" do sistema; o resto é interno.
+
+**2. Sistemas conversam por sinais e dados, não por referências diretas.** A corrida não chama o HUD; ela emite `corrida_terminada(resultado)` e quem quiser escuta. A carreira escuta o mesmo sinal para dar dinheiro e reputação sem saber nada de física.
+
+**3. Dados fora do código.** Tudo que um designer ajustaria vira `Resource` (`.tres`): modelos de carro, peças, preparações, eventos de corrida, pilotos, regiões. Adicionar um carro novo deve ser criar um arquivo, não editar um script.
+
+**4. Quem dirige é separado do carro.** O carro recebe um `ComandoPiloto` (acelerar, frear, direção, freio de mão) a cada quadro de física. Quem preenche esse comando é um controlador: jogador, IA do rival, piloto automático de teste, replay ou, no futuro, a rede.
+
+**5. Simulação separada de apresentação.** A física do carro não sabe qual modelo 3D está sendo desenhado; HUD e câmera só leem estado. Assim dá para trocar o graybox por modelos, ou mudar a câmera, sem tocar na pilotagem.
+
+**6. O jogo sempre roda.** A branch `main` é sempre jogável e os tempos do piloto automático são o termômetro: se uma mudança que não era de física alterou os tempos, alguma coisa quebrou.
+
+# 3. Estrutura de pastas
+
+```
+res://
+  core/                    autoloads e peças compartilhadas
+    eventos.gd             barramento de sinais globais (Eventos)
+    salvamento.gd          salvar/carregar em user:// (Salvamento)
+    formato.gd             formatação de tempos para a tela
+    controles.gd           ações de teclado e controle
+    jogo.gd                estado da sessão: carro atual, dinheiro, reputação (Jogo) — fase 2
+    relogio.gd             hora do jogo, dia/noite (Relogio) — fase 1
+
+  veiculos/
+    carro/
+      carro.tscn
+      carro.gd             física: suspensão, pneus, câmbio
+      carro_visual.gd      graybox hoje, modelo amanhã
+      comando_piloto.gd    acelerar, frear, direcao, freio_de_mao
+      resgate.gd           reposiciona o carro capotado ou caído
+    controladores/
+      controlador_piloto.gd  base de quem dirige
+      controlador_jogador.gd
+      controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
+    dados/
+      preparacao.gd        Resource de preparação (setup)
+      modelos/             vetra_usado.tres, montana_*.tres, kaizen_*.tres — fase 1
+      preparacoes/         asfalto.tres, terra.tres
+      pecas/               fase 2
+      marcas/              fase 2
+
+  mundo/
+    pisos.gd               lista única de pisos e nomes de exibição
+    estrada.gd             estrada com piso, a partir de pontos — quando houver o 2º trecho
+    trechos/
+      sudeste_capital/
+        sudeste_capital.tscn
+        gerador.gd         monta o trecho em graybox e expõe marcadores
+        rotas.tres         pontos das rotas em dados — quando o traçado for editado no editor
+    ilha/                  fase 4
+
+  corridas/
+    evento_corrida.gd      Resource: tipo, largada, checkpoints, chegada, regras
+    rota_corrida.gd        Resource: rota alternativa dentro de um evento
+    gerenciador_corrida.gd estado da prova, cronômetro, colocações
+    checkpoint.gd          Area3D que avisa a passagem
+    recordes.gd
+    eventos/               sprint_garagem_mirante.tres …
+
+  pilotos/                 Resource Piloto: nome, carro, especialidade, recrutamento
+  carreira/                reputação, equipes, economia — fases 2 e 3
+  policia/                 calor por região — fase 4
+
+  camera/
+    camera_perseguicao.gd
+  ui/
+    hud/                   velocímetro, cronômetro, avisos
+    resultado/             painel de chegada
+    menus/
+    celular/               fase 4
+
+  assets/                  modelos/, texturas/, sons/, fontes/
+  main.tscn, main.gd       monta a sessão e liga os sistemas
+
+  testes/
+    rodar_todos.sh         roda tudo e compara com os tempos de referência
+    autopiloto.*           regressão de física (tempos)
+    fluxo_corrida.*        largada, rota, chegada, painel, garagem
+    unidade/               testes de regras: economia, reputação, aposta
+    ferramentas/           fotos.*, teste_re.*
+  docs/                    planejamento.md, desenvolvimento.md, decisoes/
+```
+
+**Regra de dependência:** qualquer pasta pode usar `core/`, e corridas, carreira e interface podem usar `veiculos/` e `mundo/`, mas `veiculos/` e `mundo/` não conhecem `corridas/`, `carreira/` nem `ui/`. Na prática: o carro e o mapa nunca importam nada de corrida, carreira ou interface.
+
+# 4. Contratos entre sistemas
+
+O que cada sistema oferece e do que depende. Mudar o interior de um sistema é livre; mudar o contrato exige revisar quem o usa.
+
+| Sistema | Recebe | Oferece |
+|---|---|---|
+| Carro | um `ControladorPiloto`, uma `Preparacao` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
+| Controladores | estado do carro, linha de corrida (IA) | `preencher(comando)`, chamado pelo carro no início de cada quadro de física |
+| Mundo / trecho | — | estradas com piso, `transform_largada()`, `marcador(nome)` (garagem, mirante, meio de cada rota) |
+| Corrida | `EventoCorrida`, `Trecho`, carro participante | `estado`, `tempo`, `rota`; sinais `iniciou`, `terminou(resultado)`, `voltou_largada`; globais `corrida_iniciada` e `corrida_terminada` |
+| Carreira / economia | `corrida_terminada`, multas, compras | dinheiro, reputação de rua e oficial, prestígio |
+| Câmera, HUD | estado do carro e da corrida (só leitura) | nada |
+| Salvamento | cada sistema grava a sua seção: `Salvamento.gravar("recordes", dados)` | `Salvamento.ler(secao)`; arquivo `user://save.json` com versão |
+
+**Sinais globais** (no autoload `Eventos`) são reservados para o que atravessa o jogo inteiro. Hoje: `aviso`, `corrida_iniciada`, `corrida_terminada`. Nas próximas fases: `hora_mudou`, `dinheiro_mudou`, `reputacao_mudou`. O resto usa sinais locais, ligados por quem monta a cena.
+
+**Save versionado:** o arquivo tem um campo `versao`. Quando o formato mudar, uma função de migração converte saves antigos em vez de quebrá-los.
+
+# 5. Convenções
+
+- **Idioma:** identificadores em português, sem acento nem cedilha (`direcao`, `aderencia`). Textos de tela com acentuação correta, passados por `tr()` a partir da fase 2 para permitir tradução.
+- **Nomes:** arquivos e funções em `snake_case`, `class_name` em `PascalCase`, constantes em `MAIUSCULAS`. Funções e variáveis internas começam com `_`.
+- **Tipagem estática** em tudo (`var x: float`, `-> void`), como o código já faz. Ative o aviso de variáveis sem tipo nas configurações do projeto.
+- **Cenas montadas no editor** quando forem estáveis (carro, HUD, painel de resultado); código gerando nós só para o que é procedural (terreno, estradas a partir de pontos).
+- **Comentário `##`** no topo de cada script dizendo o que ele faz e qual é o seu contrato.
+- **Números mágicos** viram `@export` ou constante com nome.
+
+# 6. Roteiro por fases
+
+Cada fase termina com o jogo rodando e um critério de "pronto" que dá para verificar.
+
+## Fase 0: fundação ✅ concluída
+
+Reorganizou o código sem mudar o jogo:
+
+- Pastas por sistema; `main.gd` só monta a sessão e liga os sistemas.
+- `ComandoPiloto` e controladores: o carro chama `controlador.preencher()` no início de cada quadro de física. Só o `ControladorJogador` lê o `Input`.
+- O piloto automático virou `ControladorIA`, base dos rivais.
+- `GerenciadorCorrida`, `Checkpoint`, `EventoCorrida` e `RotaCorrida`: o sprint é descrito em `corridas/eventos/sprint_garagem_mirante.tres`, e o trecho só oferece marcadores.
+- `CameraPerseguicao`, `Hud`, `PainelResultado`, `Resgate` e `CarroVisual` separados.
+- Preparações carregadas da pasta; recordes salvos em `user://save.json`.
+- `esterco_*` renomeado para `direcao_*`.
+- Testes: `testes/rodar_todos.sh` roda o piloto automático nas quatro combinações, o fluxo da corrida e o freio e ré.
+
+**Resultado:** tempos idênticos aos de antes, ao centésimo (50,56 / 57,09 / 66,47 / 46,86 s).
+
+**Ficou para quando for necessário:** rotas do trecho em `.tres`, `estrada.gd` separado, autoload `Jogo`, e HUD e painel montados como cenas no editor.
+
+## Fase 1: protótipo completo do trecho
+
+Responder às perguntas do planejamento: o jogador percebe a mudança de aderência e quer experimentar a outra rota?
+
+- Encontro perto do trevo da Rodovia da serra.
+- Primeiro rival, usando `ControladorIA` com a sua própria preparação.
+- Sprint contra o rival (o `GerenciadorCorrida` passa a ter colocações).
+- Trevo de acesso à rodovia pela avenida.
+- Relógio do jogo e ciclo de dia e noite simples.
+- Três modelos como dados: Vetra usado, Montana e Kaizen.
+- Começar a trocar o graybox do carro por modelo, via `carro_visual.gd`.
+
+**Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
+
+## Fase 2: garagem, peças e dano
+
+- Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
+- Dinheiro, prêmio por corrida e uma loja simples.
+- Dano mecânico básico (pneus, suspensão) e reparo em oficina.
+- Textos de tela com `tr()`.
+- Testes de unidade para as regras de economia.
+
+## Fase 3: pilotos e equipe
+
+- `Piloto` como dado: carro, especialidade, condição de recrutamento.
+- Recrutar um piloto e a disputa em dupla, com escalação e soma de colocações.
+- As regras da disputa ficam em dados e independem de quem controla cada carro, já preparando o multiplayer.
+
+## Fase 4: a ilha
+
+- Terrain3D e modelos no lugar dos blocos, quando o traçado do trecho estiver aprovado.
+- Divisão do mapa em regiões carregadas sob demanda.
+- Polícia com calor por região, calendário e celular.
+
+## Fase 5: carreira
+
+- Os três atos da história, reputação de rua e oficial, equipes rivais, leilões, aposta de carro e recompra.
+
+**Multiplayer** fica depois da fase 5. O que se faz antes para não fechar a porta: controladores separados (fase 0), regras de disputa em dados (fase 3) e corrida que não assume que só há um jogador humano.
+
+# 7. Fluxo de trabalho no Git
+
+- `main` sempre jogável. Cada tarefa numa branch curta: `fase0/comando-piloto`, `fix/re-no-morro`.
+- Commits pequenos, com mensagem em português dizendo o que muda para quem joga ou para quem programa.
+- Uma tag por fase concluída: `v0.1-fundacao`, `v0.2-prototipo`.
+- Tarefas como issues no GitHub, agrupadas por fase num quadro (GitHub Projects).
+- Assets grandes (modelos, texturas, áudio) entram com Git LFS a partir da fase 1; o `.gitattributes` já existe e só precisa das novas extensões.
+- Um só documento de design: manter `docs/planejamento.md` como fonte e gerar o `.docx` quando for preciso, em vez de versionar os dois.
+
+# 8. Testes e verificação
+
+- **Regressão de física:** o piloto automático roda as quatro combinações de rota e preparação e compara com uma tabela de tempos de referência. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
+- **Testes de regras:** economia, reputação, aposta e recompra são lógica pura, sem física, e ganham testes de unidade (GUT ou gdUnit4) a partir da fase 2.
+- **Ferramentas:** `fotos` e `teste_re` continuam como utilitários.
+- **Integração contínua (opcional):** uma Action do GitHub com a Godot em modo headless roda os testes a cada push.
+
+# 9. Desempenho
+
+O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fps em 1080p com Forward+.
+
+- A física roda a 120 Hz e o FX-8300 é fraco por núcleo. Cada carro com IA custa quatro raycasts e um corpo rígido por quadro, então rivais distantes devem usar uma simulação simplificada.
+- Medir com o profiler da Godot ao fim de cada fase, antes de adicionar mais carros ou região.
+- Para a ilha inteira: carregamento por região, níveis de detalhe e iluminação planejada para a noite, que é onde o jogo passa mais tempo.
+
+# 10. Decisões tomadas
+
+- **Motor de física: Jolt** (2 de dezembro de 2026). Fixado no `project.godot`. O projeto usava a física antiga da Godot, que ainda é o padrão na 4.7. Com o Jolt, os tempos do piloto automático mudaram no máximo 0,2 s: 50,56 e 57,09 s na Estrada antiga, 66,47 e 46,86 s no Atalho de terra. Motivos: desempenho com muitos carros, menos solavancos nas emendas das estradas e do terreno, e é o motor que a Godot vai priorizar.
+
+# 11. Decisões em aberto
+
+- **Ferramenta de testes de unidade:** GUT ou gdUnit4.
+- **Quando adotar o Terrain3D:** depois de aprovar o traçado do trecho (proposta: fase 4) ou já na fase 1.
+- **Registro de decisões:** cada decisão importante vira uma nota curta em `docs/decisoes/` (contexto, decisão, consequência), para lembrar o porquê depois.

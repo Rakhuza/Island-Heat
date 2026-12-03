@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EventoCorrida" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://corridas/evento_corrida.gd" id="1"]
+[ext_resource type="Script" path="res://corridas/rota_corrida.gd" id="2"]
+
+[sub_resource type="Resource" id="rota_asfalto"]
+script = ExtResource("2")
+id = "asfalto"
+nome = "Estrada antiga (asfalto)"
+marcador = "meio_estrada_antiga"
+tamanho_checkpoint = Vector3(16, 10, 16)
+
+[sub_resource type="Resource" id="rota_terra"]
+script = ExtResource("2")
+id = "terra"
+nome = "Atalho de terra"
+marcador = "meio_atalho_terra"
+tamanho_checkpoint = Vector3(16, 10, 16)
+
+[resource]
+script = ExtResource("1")
+id = "sprint_garagem_mirante"
+nome = "Sprint da garagem ao mirante"
+tipo = 0
+marcador_largada = "garagem"
+tamanho_largada = Vector3(22, 6, 14)
+larga_ao_sair = true
+mensagem_largada = "Valendo! Escolha: Estrada antiga (siga em frente) ou Atalho de terra (avenida ao sul)."
+marcador_chegada = "mirante"
+tamanho_chegada = Vector3(40, 8, 40)
+titulo_chegada = "CHEGADA NO MIRANTE"
+rotas = Array[ExtResource("2")]([SubResource("rota_asfalto"), SubResource("rota_terra")])

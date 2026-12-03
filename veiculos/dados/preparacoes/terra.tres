@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Preparacao" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/preparacao.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Terra"
+descricao = "Suspensão alta e macia, pneu misto, marchas curtas. Firme na terra, perde no asfalto e na reta."
+forca_motor = 9000.0
+velocidade_maxima = 165.0
+marchas = PackedFloat32Array(42, 72, 102, 135, 165)
+curso_suspensao = 0.45
+rigidez_mola = 30000.0
+amortecimento = 2600.0
+aderencia = 1.25
+aderencia_por_piso = {
+"asfalto": 0.9,
+"grama": 0.6,
+"paralelepipedo": 0.8,
+"terra": 1.0
+}
+aderencia_freio_de_mao = 0.4
+tracao_dianteira = 0.35
+direcao_maxima = 34.0
+direcao_em_alta = 10.0

@@ -1,0 +1,29 @@
+# Island Heat — instruções para o Claude
+
+Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano completo, com arquitetura, contratos entre sistemas e fases, está em `docs/desenvolvimento.md`; o design do jogo, em `docs/planejamento.md`. Leia os dois antes de mudanças grandes.
+
+## Arquitetura (resumo)
+
+- Uma pasta por sistema: `core/`, `veiculos/`, `mundo/`, `corridas/`, `camera/`, `ui/`. `main.gd` só monta a sessão e liga os sistemas.
+- Dependências: `veiculos/` e `mundo/` nunca usam `corridas/`, `ui/`, `camera/` nem `carreira/`. Todos podem usar `core/`.
+- O carro não lê `Input`. Quem dirige é um `ControladorPiloto` (jogador, IA, teste); o carro chama `controlador.preencher(comando, carro, delta)` no início de cada quadro de física. Só `ControladorJogador` lê o `Input`.
+- Sistemas conversam por sinais. Sinais globais só no autoload `Eventos` e só para o que atravessa o jogo (aviso, corrida_iniciada, corrida_terminada…).
+- Dados em `Resource` (`.tres`): preparações em `veiculos/dados/preparacoes/`, eventos em `corridas/eventos/`. Adicionar conteúdo deve ser criar um arquivo, não editar um script.
+- Salvamento: `Salvamento.ler(secao)` / `Salvamento.gravar(secao, dados)`. Ao mudar o formato, aumente `VERSAO` e migre em `_migrar()`.
+
+## Convenções
+
+- Identificadores em português, sem acento nem cedilha (`direcao`, `aderencia`). Textos de tela com acentuação.
+- `snake_case` para arquivos, funções e variáveis; `PascalCase` em `class_name`; `MAIUSCULAS` em constantes; `_` no que é interno.
+- Tipagem estática em tudo.
+- Comentário `##` no topo de cada script com o que ele faz e o seu contrato.
+- Ao mover arquivos, mova junto o `.uid` e atualize os caminhos `res://` nas cenas e recursos.
+
+## Verificação
+
+Rode `GODOT=<executável> testes/rodar_todos.sh` antes de cada commit. Os tempos de referência do piloto automático estão no script (tolerância ±1 s). Se uma mudança que não era de física alterou um tempo, algo quebrou. Se era de física, meça de novo e atualize a tabela no script e no README.
+
+## Git
+
+- `main` sempre jogável. Trabalhe em branches curtas (`fase1/rival`, `fix/...`) e abra pull request.
+- Mensagens de commit em português, dizendo o que muda para quem joga ou programa.

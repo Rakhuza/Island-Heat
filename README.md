@@ -3,6 +3,7 @@
 Jogo de corrida de rua numa ilha brasileira fictícia, feito na Godot. Este repositório traz o protótipo do primeiro trecho jogável e os documentos de planejamento.
 
 - [Planejamento do jogo](docs/planejamento.md) (também em [.docx](docs/Island-Heat-planejamento.docx))
+- [Plano de desenvolvimento e organização](docs/desenvolvimento.md): arquitetura, convenções e fases
 - [Mapa da ilha](docs/mapa-ilha.png)
 - [Área do primeiro trecho jogável](docs/trecho-jogavel.png)
 
@@ -41,7 +42,7 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
 
-**Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `scripts/carro.gd`.
+**Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
 ### Preparações
 
@@ -52,24 +53,32 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Marchas | Longas, 195 km/h | Curtas, 165 km/h |
 | Tração | Traseira | 65% traseira / 35% dianteira |
 
-Elas ficam em `preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen. Basta acrescentá-las à lista `PREPARACOES` em `scripts/main.gd`.
+Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen: basta salvar um novo `.tres` nessa pasta, e ele entra no ciclo da tecla T em ordem alfabética.
 
 ### Estrutura
 
+O código é dividido por sistema. Cada pasta tem um dono e conversa com as outras por sinais e dados; a arquitetura completa está no [plano de desenvolvimento](docs/desenvolvimento.md).
+
 ```
-scripts/carro.gd       carro: suspensão por raycast, aderência por piso, câmbio automático
-scripts/preparacao.gd  recurso de preparação (setup)
-scripts/trecho.gd      nível gerado em código: terreno, bairro, viaduto, rotas, mirante
-scripts/main.gd        corrida, câmera, HUD e recordes
-scripts/controles.gd   ações de teclado e controle
-testes/autopiloto.*    piloto automático para medir tempos
-testes/teste_re.*      teste do freio e da ré
-testes/fotos.*         tira fotos de pontos do trecho
+main.tscn / main.gd           monta a sessão e liga os sistemas
+core/                         autoloads: Controles, Eventos (sinais globais), Salvamento
+veiculos/carro/               física do carro, visual, comando do piloto, resgate
+veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
+veiculos/dados/               Preparacao e preparacoes/*.tres
+mundo/                        pisos e trechos (sudeste_capital: graybox gerado em código)
+corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
+camera/                       câmera de perseguição
+ui/                           HUD e painel de resultado
+testes/                       piloto automático, fluxo da corrida e ferramentas
 ```
 
-**Como ajustar o trecho:** as rotas são listas de pontos `Vector3(x, altura, z)` em `scripts/trecho.gd` (`ROTA_ASFALTO` e `ROTA_TERRA`). Mude os pontos e rode de novo. O terreno se adapta sozinho às estradas.
+**Como ajustar o trecho:** as rotas são listas de pontos `Vector3(x, altura, z)` em `mundo/trechos/sudeste_capital/gerador.gd` (`ROTA_ASFALTO` e `ROTA_TERRA`). Mude os pontos e rode de novo. O terreno se adapta sozinho às estradas.
 
-**Pisos:** cada estrada é um `StaticBody3D` com o metadado `piso` (`asfalto`, `terra`, `grama` ou `paralelepipedo`). O carro lê esse metadado em cada roda. Para o paralelepípedo da vila da serra, basta criar uma estrada com `piso = "paralelepipedo"`.
+**Como ajustar a prova:** largada, chegada, rotas e mensagens ficam em `corridas/eventos/sprint_garagem_mirante.tres`, apontando para marcadores do trecho (`garagem`, `mirante`, `meio_estrada_antiga`, `meio_atalho_terra`).
+
+**Pisos:** cada estrada é um `StaticBody3D` com o metadado `piso` (constantes em `mundo/pisos.gd`: `asfalto`, `terra`, `grama` ou `paralelepipedo`). O carro lê esse metadado em cada roda. Para o paralelepípedo da vila da serra, basta criar uma estrada com `piso = Pisos.PARALELEPIPEDO`.
+
+**Recordes** ficam salvos em `user://save.json` (no Windows, `%APPDATA%\Godot\app_userdata\Island Heat - Prototipo\`).
 
 ### Tempos medidos pelo piloto automático
 
@@ -82,7 +91,15 @@ Medidos com o Jolt. Com a física antiga da Godot a diferença foi de no máximo
 
 Cada preparação vence na sua rota, e a melhor rota depende da preparação, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
-Para repetir a medição pela linha de comando:
+### Testes
+
+Para rodar todos os testes (piloto automático nas quatro combinações, fluxo da corrida e freio e ré) e comparar com os tempos de referência:
+
+```
+GODOT=/caminho/para/godot testes/rodar_todos.sh
+```
+
+No Windows, pelo Git Bash, use o executável `_console.exe` da Godot. Para um teste só:
 
 ```
 godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=terra prep=1
@@ -90,7 +107,7 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 ### Próximos passos sugeridos
 
-- Encontro e rival perto do trevo (o rival pode reaproveitar o piloto automático).
+- Encontro e rival perto do trevo (o rival usa o `ControladorIA`).
 - Trevo de acesso à rodovia pela avenida.
 - Trocar os blocos por modelos e usar o Terrain3D quando o traçado estiver aprovado.
 - Ciclo de dia e noite com o relógio do jogo.
