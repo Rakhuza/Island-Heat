@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="PaletaPintura" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/paleta_pintura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nomes = PackedStringArray("Branco Polar", "Prata Lunar", "Cinza Grafite", "Preto Ônix", "Vermelho Paixão", "Vinho Bordô", "Laranja Fogo", "Amarelo Ouro", "Bege Areia", "Marrom Café", "Verde Bandeira", "Verde Água", "Azul Atlântico", "Azul Céu", "Roxo Uva")
+cores = PackedColorArray(0.92, 0.92, 0.89, 1, 0.68, 0.7, 0.72, 1, 0.25, 0.26, 0.28, 1, 0.04, 0.04, 0.05, 1, 0.7, 0.06, 0.05, 1, 0.36, 0.05, 0.09, 1, 0.85, 0.32, 0.1, 1, 0.95, 0.68, 0.05, 1, 0.8, 0.71, 0.55, 1, 0.3, 0.18, 0.1, 1, 0.05, 0.4, 0.18, 1, 0.35, 0.7, 0.65, 1, 0.12, 0.2, 0.45, 1, 0.38, 0.62, 0.85, 1, 0.32, 0.12, 0.42, 1)

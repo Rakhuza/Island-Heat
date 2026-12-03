@@ -5,20 +5,31 @@ extends RigidBody3D
 ##
 ## Contrato:
 ##   recebe   um ModeloCarro (massa, colisão, aparência), uma Preparacao (o
-##            setup) e um ControladorPiloto (quem dirige);
+##            setup), uma Personalizacao (opcional) e um ControladorPiloto
+##            (quem dirige);
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, teleportar() e o sinal piso_mudou.
+##            derrapando, teleportar(), trocar_modelo(), personalizar(),
+##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
+##            personalizacao_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
 ## fica em CarroVisual, que só lê o estado das rodas.
 
 signal piso_mudou(piso: String)
+## O modelo mudou (massa, colisão e aparência); o CarroVisual se remonta.
+signal modelo_mudou
+## Só a personalização mudou; o CarroVisual repinta.
+signal personalizacao_mudou
 
 @export var preparacao: Preparacao
-## Modelo do carro. Defina antes de pôr o carro na cena.
+## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
 @export var modelo: ModeloCarro
+## Personalização do dono (pintura…). Vazio = como sai de fábrica.
+@export var personalizacao: Personalizacao
 
 ## Massa usada quando não há modelo.
 const MASSA_PADRAO := 1150.0
+## Cor usada quando não há modelo nem personalização.
+const COR_PADRAO := Color(0.85, 0.32, 0.1)
 const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
@@ -77,6 +88,33 @@ func _ready() -> void:
 	mat.friction = 0.3
 	physics_material_override = mat
 	_montar_colisao()
+
+
+## Troca o carro por outro modelo, mantendo posição, preparação e controlador.
+## Use parado (na garagem): a massa e a colisão mudam na hora.
+func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null) -> void:
+	modelo = novo
+	personalizacao = nova_personalizacao
+	_massa = modelo.massa if modelo != null else MASSA_PADRAO
+	mass = _massa
+	for filho in get_children():
+		if filho is CollisionShape3D:
+			remove_child(filho)
+			filho.queue_free()
+	_montar_colisao()
+	modelo_mudou.emit()
+
+
+func personalizar(nova: Personalizacao) -> void:
+	personalizacao = nova
+	personalizacao_mudou.emit()
+
+
+## Cor da carroceria: a da personalização ou, se não houver, a de fábrica.
+func cor_pintura() -> Color:
+	if personalizacao != null and personalizacao.tem_pintura():
+		return Color(personalizacao.cor_pintura, 1.0)
+	return modelo.cor if modelo != null else COR_PADRAO
 
 
 func aplicar_preparacao(p: Preparacao) -> void:

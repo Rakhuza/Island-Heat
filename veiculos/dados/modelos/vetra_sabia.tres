@@ -8,6 +8,8 @@
 script = ExtResource("1")
 nome = "Sabiá"
 marca = "Vetra"
+ordem = 0
+deslocamento_aro = 0.08025
 descricao = "Hatch de duas portas, leve e barato, fácil de preparar. O carro herdado com que o jogador chega à ilha."
 massa = 1150.0
 preparacao_padrao = ExtResource("2")

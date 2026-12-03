@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PecaVisual" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/personalizacao/vetra_sabia_aba_de_teto.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Aba de teto"
+categoria = "aerofolio"
+cena = ExtResource("2")
+carros = PackedStringArray("vetra_sabia")

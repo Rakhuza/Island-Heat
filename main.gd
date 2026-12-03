@@ -2,13 +2,13 @@ extends Node3D
 ## Cena principal do protótipo. Monta a sessão (trecho, céu, carro, câmera,
 ## corrida, encontro, HUD) e liga os sistemas entre si. As regras ficam em
 ## cada sistema; aqui só ficam as ligações, o progresso da sessão e as ações
-## do jogador que atravessam sistemas (trocar preparação, voltar à garagem,
-## esperar, falar).
+## do jogador que atravessam sistemas (garagem, trocar preparação, voltar à
+## garagem, esperar, falar).
 
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
 const EVENTO := preload("res://corridas/eventos/sprint_garagem_mirante.tres")
-const MODELO_JOGADOR := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
+const PALETA := preload("res://veiculos/dados/paletas/pintura.tres")
 const ENCONTROS: Array[Encontro] = [preload("res://encontros/dados/posto_do_trevo.tres")]
 ## Seção do salvamento com o progresso: {"rivais": [ids dos pilotos desafiados]}.
 const SECAO_PROGRESSO := "progresso"
@@ -23,6 +23,8 @@ var preparacoes: Array[Preparacao] = []
 var indice_prep := 0
 var recordes := Recordes.new()
 var progresso: Dictionary = {}
+## Carros do jogador e a personalização de cada um.
+var garagem := GaragemJogador.new()
 
 var trecho: Trecho
 var carro: Carro
@@ -36,12 +38,14 @@ var resgate: Resgate
 var hud: Hud
 var ciclo: CicloDiaNoite
 var painel: PainelResultado
+var menu: MenuGaragem
 
 
 func _ready() -> void:
 	preparacoes = Preparacao.carregar_todas()
 	recordes.carregar()
 	progresso = Salvamento.ler(SECAO_PROGRESSO)
+	garagem.carregar()
 
 	trecho = CENA_TRECHO.instantiate()
 	trecho.name = "Trecho"
@@ -53,7 +57,8 @@ func _ready() -> void:
 
 	carro = CENA_CARRO.instantiate()
 	carro.name = "Carro"
-	carro.modelo = MODELO_JOGADOR
+	carro.modelo = garagem.modelo_atual()
+	carro.personalizacao = garagem.personalizacao_atual()
 	carro.nome_piloto = "Você"
 	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
@@ -94,6 +99,14 @@ func _ready() -> void:
 	add_child(hud)
 	painel = PainelResultado.new()
 	hud.add_child(painel)
+	menu = MenuGaragem.new()
+	menu.name = "MenuGaragem"
+	hud.add_child(menu)
+	menu.carro_escolhido.connect(_on_carro_escolhido)
+	menu.pintura_escolhida.connect(_on_pintura_escolhida)
+	menu.peca_escolhida.connect(_on_peca_escolhida)
+	menu.preparacao_escolhida.connect(escolher_preparacao)
+	menu.fechado.connect(_on_garagem_fechada)
 
 	if rivais.is_empty():
 		Eventos.aviso.emit("Saia da garagem: a corrida até o mirante começa ao sair. À noite, o pessoal se encontra no posto do trevo (avenida ao norte).")
@@ -102,7 +115,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("trocar_preparacao"):
+	if event.is_action_pressed("menu_garagem"):
+		abrir_garagem()
+	elif event.is_action_pressed("trocar_preparacao"):
 		if corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO and absf(carro.velocidade_kmh()) < 5.0:
 			escolher_preparacao((indice_prep + 1) % preparacoes.size())
 			var p := preparacoes[indice_prep]
@@ -132,7 +147,41 @@ func voltar_garagem(avisar := true) -> void:
 	corrida.reiniciar()
 	painel.esconder()
 	if avisar:
-		Eventos.aviso.emit("Na garagem. T troca a preparação, H espera uma hora.")
+		Eventos.aviso.emit("Na garagem. M abre a garagem (carro e pintura), T troca a preparação, H espera uma hora.")
+
+
+## Abre o menu da garagem (carro, pintura, peças e preparação), parado na largada.
+func abrir_garagem() -> void:
+	if corrida.estado != GerenciadorCorrida.Estado.AGUARDANDO or absf(carro.velocidade_kmh()) >= 5.0:
+		Eventos.aviso.emit("Só dá para mexer no carro parado na garagem (G para voltar).")
+		return
+	# Enquanto o menu está aberto, ninguém dirige: as setas mudam as opções.
+	carro.definir_controlador(ControladorPiloto.new())
+	camera.vitrine = true
+	menu.abrir(garagem, PALETA, preparacoes, indice_prep)
+
+
+func _on_carro_escolhido(indice: int) -> void:
+	garagem.escolher(indice)
+	carro.trocar_modelo(garagem.modelo_atual(), garagem.personalizacao_atual())
+	# Outro carro, outra altura: recoloca na vaga para assentar a suspensão.
+	carro.teleportar(trecho.transform_largada())
+
+
+func _on_pintura_escolhida(cor: Color) -> void:
+	garagem.pintar(cor)
+	carro.personalizar(garagem.personalizacao_atual())
+
+
+func _on_peca_escolhida(categoria: String, id_peca: String) -> void:
+	garagem.instalar(categoria, id_peca)
+	carro.personalizar(garagem.personalizacao_atual())
+
+
+func _on_garagem_fechada() -> void:
+	carro.definir_controlador(ControladorJogador.new())
+	camera.vitrine = false
+	Eventos.aviso.emit("%s pronto. Saia da garagem para começar a corrida." % garagem.modelo_atual().nome_completo())
 
 
 ## Passa uma hora, parado na garagem (para chegar à hora de um encontro).
