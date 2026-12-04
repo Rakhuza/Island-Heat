@@ -85,12 +85,16 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Vetra Carcará](docs/vetra-carcara.png)
 
 **Vetra Carcará**, o sedã esportivo da Vetra: irmão do Sabiá, no espírito dos sedãs esportivos de duas portas do começo dos anos 90, derivados de hatches. Mesma frente e mesmas portas do hatch, com três volumes e porta-malas saliente. Mais baixo e mais leve que o Sabiá, com para-choques na cor do carro e defletor preto, faróis duplos, faróis de neblina, tomadas de ar no capô, paralamas alargados, saias laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e rodas de liga de seis furos.
+![Vetra Seriema](docs/vetra-seriema.png)
+
+**Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
 ```
 blender --background --python ferramentas/blender/gerar_vetra_sabia.py
 blender --background --python ferramentas/blender/gerar_vetra_carcara.py
+blender --background --python ferramentas/blender/gerar_vetra_seriema.py
 blender --background --python ferramentas/blender/gerar_montana_tropeiro.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
@@ -143,6 +147,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Montana Tropeiro | 1380 kg | sim |
 | Kaizen Hayate | 1040 kg | sim |
 | Vetra Carcará | 1110 kg | sim |
+| Vetra Seriema | 1080 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

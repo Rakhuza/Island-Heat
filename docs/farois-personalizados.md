@@ -1,6 +1,7 @@
 # Faróis dianteiros personalizados
 
 Cada GLB em `assets/modelos/personalizacao/farois/` contém as lentes esquerda e direita de uma opção. As medidas correspondem a cada modelo (o prefixo do arquivo diz qual). Os materiais representam as lentes e seus refletores. O jogo controla a projeção de luz pelos SpotLight3D existentes.
+Cada GLB em `assets/modelos/personalizacao/farois/` contém as lentes esquerda e direita de uma opção. As medidas correspondem a cada modelo (o prefixo do arquivo diz qual). A Vetra Seriema tem a frente do Sabiá e usa os faróis dele. Os materiais representam as lentes e seus refletores. O jogo controla a projeção de luz pelos SpotLight3D existentes.
 
 **Vetra Sabiá, Vetra Carcará e Montana Tropeiro.** Instancie o conjunto como filho da raiz do modelo visual, com transformação identidade. As novas máscaras cobrem os faróis originais. Para trocar de estilo, use um conjunto por vez.
 

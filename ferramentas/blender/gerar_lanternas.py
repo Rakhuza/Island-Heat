@@ -95,6 +95,18 @@ def carcara_grade(l):
         for j in range(2):
             l.barra(-.120+i*.085,.042-j*.084,.074,.070,"freio" if j == 0 else "rubi")
     l.barra(.200,0,.024,.180,"ambar")
+def seriema_redondas(l):
+    l.barra(0,0,.200,.232,"cromo",.012)
+    for z, cor in ((.073,"ambar"),(0,"freio"),(-.073,"cristal")):
+        l.disco(0,z,.034,"grafite",.020)
+        l.disco(0,z,.029,cor,.026)
+
+
+def seriema_barra(l):
+    l.barra(-.012,.010,.150,.205,"freio")
+    for z in (-.06,0,.06):
+        l.barra(-.012,z+.010,.150,.010,"rubi",.026)
+    l.barra(.088,.010,.024,.205,"ambar")
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -125,5 +137,7 @@ for nome, desenho in (("medalhoes",tropeiro_medalhoes),("aletas",tropeiro_aletas
     gerar("montana_tropeiro_"+nome, desenho, (.525,-2.307,.6725),.630,.146)
 for nome, desenho in (("faixa",carcara_faixa),("grade",carcara_grade)):
     gerar("vetra_carcara_"+nome, desenho, (.58,-2.279,.67),.442,.222)
+for nome, desenho in (("tres_redondas",seriema_redondas),("barra",seriema_barra)):
+    gerar("vetra_seriema_"+nome, desenho, (.665,-1.990,.74),.216,.246)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

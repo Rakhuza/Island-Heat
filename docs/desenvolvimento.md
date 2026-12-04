@@ -60,6 +60,7 @@ res://
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
       modelos/             vetra_sabia.tres, vetra_carcara.tres, montana_tropeiro.tres, kaizen_hayate.tres
+      modelos/             vetra_sabia.tres, vetra_seriema.tres, montana_tropeiro.tres, kaizen_hayate.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -197,6 +198,7 @@ Falta:
 Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
 - Quarto carro: **Vetra Carcará**, sedã esportivo de duas portas irmão do Sabiá (1110 kg), com modelo 3D (`gerar_vetra_carcara.py`) e duas opções de aerofólio, faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Vetra Seriema**, picape compacta derivada do Sabiá (1080 kg), com modelo 3D (`gerar_vetra_seriema.py`), rack com faróis de milha e capota marítima (categoria aerofólio), duas lanternas próprias, e os faróis do Sabiá. Por enquanto fica liberada na garagem como os outros.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

@@ -286,6 +286,11 @@ deitado, faróis duplos, para-choques na cor do carro com defletor preto e
 faróis de neblina, tomadas de ar no capô, paralamas alargados, saias
 laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e
 rodas de liga. É o carro de racha da Vetra, mais leve que o Sabiá.
+**Vetra Seriema (picape compacta).** Derivada do Sabiá, com a mesma
+frente, inspirada nas picapes pequenas brasileiras dos anos 80 e 90:
+cabine simples, caçamba com o nome da marca estampado na tampa,
+santantônio, protetores de caçamba, para-barros e rodas de aço pretas.
+É a picape do interior, à vontade na zona rural e nas estradas de terra.
 
 # Carreira, reputação e prestígio
 
