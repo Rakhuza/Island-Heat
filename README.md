@@ -97,6 +97,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Kaizen Arashi](docs/kaizen-arashi.png)
 
 **Kaizen Arashi**, o roadster da Kaizen: conversível japonês de dois lugares e tração traseira do começo dos anos 90. Nariz baixo e arredondado com faróis fixos finos e boca oval, para-brisa com moldura preta, cockpit aberto com bancos, painel e volante, capota de lona recolhida, lanternas horizontais com KAIZEN no meio, escape duplo e rodas de liga de sete raios. Na linha Aerofólio, ganha um **hardtop** na cor do carro ou uma **aba de porta-malas**.
+![Kaizen Kumo](docs/kaizen-kumo.png)
+
+**Kaizen Kumo**, a van kei da Kaizen: furgãozinho japonês dos anos 90 de cabine avançada, com frente curta e quase reta, para-brisa grande, caixa alta e estreita, porta corrediça com trilho aparente, janelas em toda a lateral, lanternas verticais nas quinas e rodas de aço brancas. Na linha Aerofólio, ganha um **bagageiro com malas e escada** ou o **kit de entregas** (caixa no teto e faixa laranja com ENTREGAS nas laterais).
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -108,6 +111,7 @@ blender --background --python ferramentas/blender/gerar_montana_tropeiro.py
 blender --background --python ferramentas/blender/gerar_montana_boiadeiro.py
 blender --background --python ferramentas/blender/gerar_montana_capataz.py
 blender --background --python ferramentas/blender/gerar_kaizen_arashi.py
+blender --background --python ferramentas/blender/gerar_kaizen_kumo.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -163,6 +167,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Montana Boiadeiro | 1650 kg | sim |
 | Montana Capataz | 1420 kg | sim |
 | Kaizen Arashi | 980 kg | sim |
+| Kaizen Kumo | 990 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

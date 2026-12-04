@@ -308,6 +308,11 @@ lugares e tração traseira do começo dos anos 90: nariz baixo com faróis
 fixos finos e boca oval, cockpit aberto, capota de lona recolhida atrás
 dos bancos e rodas de liga de sete raios. O carro mais leve da ilha,
 feito para as curvas da serra. O hardtop é uma peça de estilo.
+**Kaizen Kumo (van kei).** Furgãozinho japonês dos anos 90 de cabine
+avançada: frente curta e quase reta, caixa alta e estreita, porta
+corrediça, janelas em toda a lateral e rodas de aço brancas. Lenta e
+alta, mas cabe em qualquer viela; serve para entregas. O bagageiro e o
+kit de entregas são peças de estilo.
 
 # Carreira, reputação e prestígio
 
