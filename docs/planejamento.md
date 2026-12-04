@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Kaizen Arashi (roadster da serra).** Conversível japonês de dois
+lugares e tração traseira do começo dos anos 90: nariz baixo com faróis
+fixos finos e boca oval, cockpit aberto, capota de lona recolhida atrás
+dos bancos e rodas de liga de sete raios. O carro mais leve da ilha,
+feito para as curvas da serra. O hardtop é uma peça de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

@@ -100,13 +100,54 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+def hardtop_arashi():
+    """Hardtop removível na cor do carro, com vidro traseiro e janelas laterais."""
+    from comum import Malha
+    pintura = material("pintura", (0.92, 0.70, 0.08), 0.35, 0.32)
+    vidro = material("vidro_hardtop", (0.03, 0.045, 0.06), 0.6, 0.05)
+
+    def afinar(co):
+        if co.z > 0.85:
+            co.x *= 1.0 - 0.13 * (co.z - 0.85) / 0.32
+        return co
+
+    solido_extrudado("hardtop", [(0.11, 1.11), (0.06, 1.17), (-0.56, 1.17), (-1.09, 0.81),
+                     (-0.84, 0.81), (-0.40, 1.10), (0.0, 1.10)], -0.77, 0.77, pintura,
+                     0.03, segmentos=2, ajuste=afinar)
+    m = Malha("vidros_hardtop")
+    def x_em(z):
+        return 0.77 * (1.0 - 0.13 * max(0.0, z - 0.85) / 0.32) + 0.015
+    for lado in (1, -1):
+        pts = [(0.06, 0.83), (0.04, 1.12), (-0.50, 1.12), (-0.86, 0.86), (-0.86, 0.83)]
+        vs = [(lado * x_em(z), y, z) for y, z in pts]
+        m.face(vs if lado == 1 else list(reversed(vs)), vidro)
+    z0, z1, y0, y1 = 0.86, 1.10, -1.03, -0.675
+    m.face([(-0.50, y0, z0), (0.50, y0, z0), (0.44, y1, z1), (-0.44, y1, z1)], vidro)
+    m.objeto()
+
+
+def ducktail_arashi():
+    """Aba de porta-malas levantada na ponta do deck, na cor do carro."""
+    pintura = material("pintura", (0.92, 0.70, 0.08), 0.35, 0.32)
+
+    def afinar(co):
+        t = max(0.0, (abs(co.x) - 0.55) / 0.20)
+        co.z -= 0.02 * t
+        return co
+
+    solido_extrudado("aba", [(-1.62, 0.805), (-1.93, 0.795), (-1.975, 0.855), (-1.80, 0.835)],
+                     -0.75, 0.75, pintura, 0.012, ajuste=afinar)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("kaizen_arashi_hardtop", hardtop_arashi),
+                        ("kaizen_arashi_ducktail", ducktail_arashi)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
