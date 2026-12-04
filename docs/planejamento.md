@@ -240,8 +240,11 @@ do carro inicial.
 **Montana Motores (Brasil).** Sedãs e cupês de tração traseira e motor
 grande, fortes na arrancada.
 
-**Brava (Brasil).** Esportivo artesanal raro, encontrado em leilão de
-colecionador.
+**Brava (Brasil).** Fora-de-série artesanal e raro: carrocerias de fibra
+sobre mecânica de outras marcas (motor a ar traseiro de origem Vetra, seis
+cilindros de origem Montana). Poucas unidades na ilha: o cupê no celeiro
+da zona rural, o esportivo de luxo no leilão de colecionador e o buggy na
+cidade litorânea.
 
 **Kaizen (Japão).** Ágil e de giro alto, feito para a serra.
 
@@ -277,6 +280,13 @@ e para-choques cromados. É o carro do Dimas, o primeiro rival.
 anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
+
+**Brava Onça (esportivo de luxo).** Fora-de-série brasileiro do meio dos
+anos 80, em cunha, com seis cilindros de sedã grande na frente: faróis
+escamoteáveis, teto solar, para-choques na cor do carro e dourado nos
+detalhes (filete, emblemas e rodas). O carro do novo-rico dos anos 80;
+aparece no leilão de colecionador. A persiana traseira e o kit turbo são
+peças de estilo.
 
 # Carreira, reputação e prestígio
 
