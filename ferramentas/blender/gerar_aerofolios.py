@@ -100,13 +100,44 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+def aba_carcara():
+    """Aba de teto alongada, na cor do carro, com as pontas descendo."""
+    pintura = material("pintura", (0.70, 0.04, 0.04), 0.35, 0.32)
+
+    def baixar_pontas(co):
+        ponta = max(0, (abs(co.x) - 0.50) / 0.13)
+        co.y += 0.05 * ponta
+        co.z -= 0.025 * ponta
+        return co
+
+    solido_extrudado("aba_alongada", [(-1.40, 1.318), (-1.47, 1.348),
+                     (-1.73, 1.362), (-1.75, 1.342), (-1.53, 1.302)],
+                     -0.63, 0.63, pintura, 0.007, ajuste=baixar_pontas)
+
+
+def asa_pista_carcara():
+    """Asa de pista no pé do vidro traseiro, com placas laterais."""
+    preto = material("asa_pista_grafite", (0.035, 0.040, 0.045), 0.25, 0.36)
+    for lado in (-1, 1):
+        x = lado * 0.62
+        solido_extrudado("pedestal", [(-1.87, 0.93), (-1.94, 0.885),
+                         (-2.06, 1.005), (-1.99, 1.018)], x-0.032, x+0.032, preto, 0.009)
+        x = lado * 0.748
+        solido_extrudado("placa_lateral", [(-1.93, 0.995), (-1.95, 1.075),
+                         (-2.175, 1.08), (-2.18, 1.005)], x-0.008, x+0.008, preto, 0.003)
+    solido_extrudado("asa", [(-1.955, 1.016), (-1.982, 1.042), (-2.15, 1.054),
+                     (-2.162, 1.030), (-2.05, 0.997)], -0.74, 0.74, preto, 0.007)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("vetra_carcara_aba_alongada", aba_carcara),
+                        ("vetra_carcara_asa_de_pista", asa_pista_carcara)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
