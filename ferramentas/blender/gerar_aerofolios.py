@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,49 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Castellani Bastione: supercarro em cunha ------------------------------------
+
+def asa_v_bastione():
+    """Asa alta sobre a traseira, em dois pés que abrem em V a partir do centro."""
+    pintura = material("pintura", (0.86, 0.62, 0.04), 0.3, 0.22)
+    preto = material("asa_pe", (0.03, 0.03, 0.035), 0.1, 0.5)
+    passos = 5
+    for lado in (-1, 1):
+        for i in range(passos):
+            t0, t1 = i / passos, (i + 1) / passos
+            x0, x1 = 0.08 + 0.30 * t0, 0.08 + 0.30 * t1
+            z0, z1 = 0.90 + 0.22 * t0, 0.90 + 0.22 * t1
+            a, b = sorted((lado * x0, lado * (x1 + 0.03)))
+            caixa("pe", (a, -2.06, z0), (b, -2.00, z1 + 0.01), preto, 0.004)
+    solido_extrudado("asa", [(-1.90, 1.115), (-2.22, 1.125), (-2.23, 1.155), (-1.93, 1.14)],
+                     -0.84, 0.84, pintura, 0.010)
+    for x in (-0.85, 0.85):
+        caixa("placa", (x - 0.01, -2.24, 1.07), (x + 0.01, -1.88, 1.18), pintura, 0.004)
+
+
+def paralamas_bastione():
+    """Paralamas alargados quadrados sobre as quatro rodas e lábio dianteiro fundo."""
+    pintura = material("pintura", (0.86, 0.62, 0.04), 0.3, 0.22)
+    preto = material("labio_fundo", (0.03, 0.03, 0.035), 0.05, 0.6)
+    for yc, raio in ((1.30, 0.40), (-1.25, 0.42)):
+        topo = 0.28 + raio
+        for lado in (-1, 1):
+            a, b = sorted((lado * 0.90, lado * 0.98))
+            caixa("alargador_topo", (a, yc - raio - 0.06, topo - 0.03), (b, yc + raio + 0.06, topo + 0.04), pintura, 0.012)
+            for y0, y1 in ((yc - raio - 0.10, yc - raio + 0.02), (yc + raio - 0.02, yc + raio + 0.10)):
+                caixa("alargador_lado", (a, y0, 0.24), (b, y1, topo + 0.04), pintura, 0.012)
+    caixa("labio", (-0.86, 2.04, 0.185), (0.86, 2.33, 0.235), preto, 0.012)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("castellani_bastione_asa_v", asa_v_bastione),
+                        ("castellani_bastione_paralamas", paralamas_bastione)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

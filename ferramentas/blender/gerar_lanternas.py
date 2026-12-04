@@ -1,4 +1,4 @@
-"""Gera seis pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
+"""Gera oito pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
 from pathlib import Path
 import sys
 
@@ -82,6 +82,19 @@ def hayate_degraus(l):
     l.barra(.214,.019,.036,.095,"ambar")
 
 
+def bastione_redondas(l):
+    l.barra(0,0,.486,.146,"grafite",.012)
+    for x in (-.120,.120):
+        l.disco(x,0,.060,"cromo",.015)
+        l.disco(x,0,.050,"freio",.020)
+
+
+def bastione_fume(l):
+    l.barra(0,0,.486,.146,"grafite",.012)
+    l.barra(0,0,.460,.120,"rubi",.016)
+    l.barra(.020,0,.400,.030,"freio",.022)
+
+
 def gerar(nome, desenho, centro, largura, altura):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
@@ -108,5 +121,7 @@ for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
 for nome, desenho in (("medalhoes",tropeiro_medalhoes),("aletas",tropeiro_aletas)):
     gerar("montana_tropeiro_"+nome, desenho, (.525,-2.307,.6725),.630,.146)
+for nome, desenho in (("redondas",bastione_redondas),("fume",bastione_fume)):
+    gerar("castellani_bastione_"+nome, desenho, (.62,-2.156,.69),.486,.146)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

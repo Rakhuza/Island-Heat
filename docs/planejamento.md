@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Castellani Bastione (supercarro em cunha).** Supercarro italiano de duas
+portas do meio dos anos 70, com V12 central: baixíssimo e anguloso, faróis
+escamoteáveis, para-brisa quase deitado, entradas de ar enormes atrás das
+portas e tampa do motor com venezianas. O carro de pôster da Castellani,
+caro de comprar e mais caro de manter. A asa em V e os paralamas
+alargados são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
