@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Kaizen Kumo (van kei).** Furgãozinho japonês dos anos 90 de cabine
+avançada: frente curta e quase reta, caixa alta e estreita, porta
+corrediça, janelas em toda a lateral e rodas de aço brancas. Lenta e
+alta, mas cabe em qualquer viela; serve para entregas. O bagageiro e o
+kit de entregas são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

@@ -100,13 +100,61 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Kaizen Kumo: van kei -----------------------------------------------------
+
+def bagageiro_kumo():
+    """Bagageiro de teto com grade tubular, malas e uma escada atrás."""
+    from comum import caixa, cilindro
+    preto = material("bagageiro_preto", (0.03, 0.033, 0.036), 0.3, 0.45)
+    lona = material("mala_lona", (0.35, 0.30, 0.20), 0.0, 0.85)
+    vermelho = material("mala_vermelha", (0.55, 0.08, 0.05), 0.0, 0.8)
+    for x in (-0.60, 0.60):
+        cilindro("trilho", (x, -0.10, 1.92), 0.018, 2.70, "Y", preto, 8)
+        for y in (-1.35, -0.10, 1.15):
+            caixa("pe", (x - 0.025, y - 0.03, 1.81), (x + 0.025, y + 0.03, 1.92), preto, 0.004)
+    for y in (-1.40, -0.75, -0.10, 0.55, 1.20):
+        cilindro("travessa", (0, y, 1.92), 0.015, 1.20, "X", preto, 8)
+    caixa("mala", (-0.50, -1.10, 1.92), (0.10, -0.30, 2.14), lona, 0.03)
+    caixa("mala_2", (0.18, -0.95, 1.92), (0.52, -0.40, 2.06), vermelho, 0.03)
+    caixa("caixa", (-0.40, 0.20, 1.92), (0.40, 0.90, 2.02), preto, 0.02)
+    for x in (-0.40, -0.22):
+        cilindro("escada", (x + 0.80, -1.70, 1.45), 0.014, 0.80, "Z", preto, 6)
+    for z in (1.10, 1.28, 1.46, 1.64, 1.82):
+        cilindro("degrau", (0.49, -1.70, z), 0.012, 0.18, "X", preto, 6)
+
+
+def entregas_kumo():
+    """Kit de entregas: caixa luminosa no teto e faixa com ENTREGAS nas laterais."""
+    from comum import Malha, caixa, salvar_png, pasta_temporaria, tex_letreiro
+    branco = material("caixa_entregas", (0.95, 0.95, 0.92), 0.1, 0.4)
+    laranja = material("faixa_laranja", (0.95, 0.42, 0.05), 0.1, 0.45, emissao=0.15)
+    caixa("caixa_teto", (-0.42, 0.95, 1.82), (0.42, 1.25, 2.04), branco, 0.02)
+    caixa("faixa_caixa", (-0.425, 0.945, 1.88), (0.425, 1.255, 1.96), laranja, 0.0)
+    texto_ = material("letreiro_entregas", (1, 1, 1), 0.1, 0.5,
+                      salvar_png("kumo_entregas", tex_letreiro("ENTREGAS", 4, (0.95, 0.95, 0.92)),
+                                 pasta_temporaria()), recorte=True)
+    m = Malha("faixas_entregas")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    x = 0.747
+    for (y0, y1, z0, z1, mat) in ((-1.58, 1.60, 0.75, 0.93, laranja),):
+        m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], mat, uvs)
+        m.face([(-x, y1, z0), (-x, y0, z0), (-x, y0, z1), (-x, y1, z1)], mat, uvs)
+    x2 = x + 0.002
+    m.face([(x2, -0.80, 0.765), (x2, 0.40, 0.765), (x2, 0.40, 0.915), (x2, -0.80, 0.915)], texto_, uvs)
+    m.face([(-x2, 0.40, 0.765), (-x2, -0.80, 0.765), (-x2, -0.80, 0.915), (-x2, 0.40, 0.915)], texto_, uvs)
+    m.face([(0.36, 1.256, 1.89), (-0.36, 1.256, 1.89), (-0.36, 1.256, 1.95), (0.36, 1.256, 1.95)], texto_, uvs)
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("kaizen_kumo_bagageiro", bagageiro_kumo),
+                        ("kaizen_kumo_entregas", entregas_kumo)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

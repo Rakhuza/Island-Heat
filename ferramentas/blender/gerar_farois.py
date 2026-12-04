@@ -1,4 +1,4 @@
-"""Seis pares de faróis dianteiros. +Y aponta para a frente no Blender."""
+"""Oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
 from pathlib import Path
 import math
 import sys
@@ -74,6 +74,18 @@ def hayate_persiana(lado, m):
         barra("lamela",0,z+.004,.268,.030,.022,m["friso"])
 
 
+def kumo_redondos(lado, m):
+    for x in (-.070,.060):
+        projetor(lado*x,.005,.055,m["vidro"],m)
+    barra("pisca",lado*.130,.005,.030,.110,.022,m["ambar"])
+
+
+def kumo_fume(lado, m):
+    barra("lente_fume",0,0,.30,.140,.018,m["mascara"])
+    barra("refletor",-lado*.030,.010,.18,.080,.021,m["metal"])
+    barra("pisca",lado*.120,0,.050,.120,.022,m["ambar"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -101,5 +113,7 @@ for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
 for nome, desenho in (("classico_gradeado",tropeiro_classico),("quadra_prismatico",tropeiro_quadrado)):
     gerar("montana_tropeiro_"+nome,desenho,.635,2.186,.5825,.397,.20)
+for nome, desenho in (("redondos",kumo_redondos),("fume",kumo_fume)):
+    gerar("kaizen_kumo_"+nome,desenho,.53,1.816,.77,.306,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
