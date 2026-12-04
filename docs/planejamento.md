@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Steiner Basalt (perua executiva).** Perua alemã de quatro portas do
+começo dos anos 90, rápida e discreta: linhas lisas, faróis largos, grade
+estreita, revestimento cinza nas portas, barras de teto e rodas de disco.
+Por fora, carro de diretor; por baixo do capô, um V8. É o sleeper de luxo
+da Steiner. A aba de teto e o kit aerodinâmico são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

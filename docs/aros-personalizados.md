@@ -9,6 +9,7 @@ No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. 
 | Vetra Sabiá | 0,08025 | −0,08025 |
 | Montana Tropeiro | 0,09450 | −0,09450 |
 | Kaizen Hayate | 0,077875 | −0,077875 |
+| Steiner Basalt | 0,08025 | −0,08025 |
 
 Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
 
