@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Island Heat - Prototipo"
 config/description="Primeiro trecho jogavel: borda sudeste da capital, Atalho de terra e Estrada antiga ate o mirante."
-run/main_scene="res://main.tscn"
+run/main_scene="res://ui/menus/menu_inicial.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]

@@ -18,6 +18,16 @@ Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a f
 1. Abra a Godot 4.7, clique em **Importar** e escolha o arquivo `project.godot` desta pasta.
 2. Aperte **F5** para jogar.
 
+### Menu inicial e showroom
+
+O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem) girando num palco ao fundo:
+
+- **Iniciar** leva ao trecho, na garagem.
+- **Showroom** mostra os 24 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Sair** fecha o jogo.
+
+Teclado, controle (direcional e A) e mouse funcionam no menu.
+
 ### O que tem no trecho
 
 O trecho fica na borda sudeste da capital, em blocos simples (graybox):
@@ -217,8 +227,8 @@ corridas/                     gerenciador, checkpoints, recordes e eventos/*.tre
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmera de perseguição
-ui/                           HUD, painel de resultado e menu da garagem
-testes/                       piloto automático, rival, garagem, trevo, fluxo da corrida e ferramentas
+ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
+testes/                       piloto automático, rival, garagem, menu e showroom, trevo, fluxo da corrida e ferramentas
 assets/modelos/carros/        modelos 3D dos carros (.glb) e suas texturas
 ferramentas/blender/          scripts do Blender que geram os modelos (fora do projeto Godot)
 ```
@@ -279,7 +289,7 @@ Cada preparação vence na sua rota, e a melhor rota depende da preparação, qu
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, trevo, fluxo da corrida com o encontro, e freio e ré) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, trevo, fluxo da corrida com o encontro, e freio e ré) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

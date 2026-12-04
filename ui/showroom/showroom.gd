@@ -1,0 +1,151 @@
+class_name Showroom
+extends Node
+## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco, com
+## marca, massa, preparação e descrição.
+##
+## Controles: ←→ troca de carro, ↑↓ pula de marca, N alterna dia e noite (abre
+## os faróis escamoteáveis), arrastar com o mouse gira a câmera, a roda
+## aproxima, Esc volta ao menu. Os botões na tela fazem o mesmo.
+##
+## Contrato: só lê os ModeloCarro (ModeloCarro.carregar_todos()); não grava
+## nada. Voltar troca para CENA_MENU.
+
+const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
+const POS_PAINEL := Vector2(1060, 90)
+const TAMANHO_PAINEL := Vector2(490, 540)
+## Radianos de giro da câmera por pixel arrastado.
+const GIRO_POR_PIXEL := 0.008
+
+var palco: PalcoVitrine
+var modelos: Array[ModeloCarro] = []
+var indice := 0
+
+var _marca: Label
+var _nome: Label
+var _contador: Label
+var _ficha: Label
+var _descricao: Label
+var _amostra: ColorRect
+var _botao_noite: Button
+var _arrastando := false
+
+
+func _ready() -> void:
+	modelos = ModeloCarro.carregar_todos()
+	palco = PalcoVitrine.new()
+	palco.name = "Palco"
+	# Mira à direita do carro: ele fica à esquerda, longe do painel.
+	palco.desvio_mira = 2.0
+	add_child(palco)
+
+	var tela := CanvasLayer.new()
+	add_child(tela)
+	tela.add_child(EstiloMenu.texto("SHOWROOM", 44, Vector2(60, 40), EstiloMenu.COR_DESTAQUE))
+	tela.add_child(EstiloMenu.texto("←→ carro   ↑↓ marca   N: dia/noite   arraste para girar, roda para aproximar   Esc: voltar",
+		16, Vector2(62, 102), Color(0.7, 0.7, 0.75)))
+
+	var p := POS_PAINEL
+	tela.add_child(EstiloMenu.painel(p, TAMANHO_PAINEL))
+	_marca = EstiloMenu.texto("", 22, p + Vector2(26, 22), EstiloMenu.COR_DESTAQUE)
+	_nome = EstiloMenu.texto("", 44, p + Vector2(24, 52), Color.WHITE)
+	_contador = EstiloMenu.texto("", 18, p + Vector2(26, 118), Color(0.65, 0.65, 0.7))
+	_ficha = EstiloMenu.texto("", 20, p + Vector2(26, 160), Color(0.88, 0.88, 0.88))
+	_ficha.add_theme_constant_override("line_spacing", 6)
+	_amostra = ColorRect.new()
+	_amostra.size = Vector2(22, 22)
+	_amostra.position = p + Vector2(TAMANHO_PAINEL.x - 50, 232)
+	_descricao = EstiloMenu.texto("", 18, p + Vector2(26, 280), Color(0.8, 0.8, 0.82))
+	_descricao.custom_minimum_size = Vector2(TAMANHO_PAINEL.x - 52, 0)
+	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD
+	for c: Control in [_marca, _nome, _contador, _ficha, _amostra, _descricao]:
+		tela.add_child(c)
+
+	var y := p.y + TAMANHO_PAINEL.y + 20.0
+	var anterior := EstiloMenu.botao("◀", Vector2(p.x, y), 70)
+	anterior.pressed.connect(func() -> void: mudar(-1))
+	var proximo := EstiloMenu.botao("▶", Vector2(p.x + 80, y), 70)
+	proximo.pressed.connect(func() -> void: mudar(1))
+	_botao_noite = EstiloMenu.botao("Noite", Vector2(p.x + 160, y), 150)
+	_botao_noite.pressed.connect(alternar_noite)
+	var voltar := EstiloMenu.botao("Voltar", Vector2(p.x + 320, y), 170)
+	voltar.pressed.connect(voltar_ao_menu)
+	for b: Button in [anterior, proximo, _botao_noite, voltar]:
+		# As setas são do showroom, não da navegação entre botões.
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_entered.disconnect(b.grab_focus)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tela.add_child(b)
+
+	mostrar(0)
+
+
+func mostrar(novo_indice: int) -> void:
+	indice = posmod(novo_indice, modelos.size())
+	var m := modelos[indice]
+	palco.mostrar(m)
+	_marca.text = m.marca.to_upper()
+	_nome.text = m.nome
+	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
+	var prep := m.preparacao_padrao.nome if m.preparacao_padrao != null else "—"
+	_ficha.text = "Massa: %d kg\nPreparação de fábrica: %s\nCor de fábrica:" % [roundi(m.massa), prep]
+	_amostra.color = m.cor
+	_descricao.text = m.descricao
+
+
+func mudar(passo: int) -> void:
+	mostrar(indice + passo)
+
+
+## Vai para o primeiro carro da marca seguinte (ou anterior).
+func mudar_marca(passo: int) -> void:
+	var marca := modelos[indice].marca
+	var i := indice
+	for _n in modelos.size():
+		i = posmod(i + passo, modelos.size())
+		if modelos[i].marca != marca:
+			break
+	if passo < 0:
+		# Para trás, cai no primeiro carro daquela marca.
+		var alvo := modelos[i].marca
+		while modelos[posmod(i - 1, modelos.size())].marca == alvo and posmod(i - 1, modelos.size()) != indice:
+			i = posmod(i - 1, modelos.size())
+	mostrar(i)
+
+
+func alternar_noite() -> void:
+	palco.definir_noite(not palco.noite)
+	_botao_noite.text = "Dia" if palco.noite else "Noite"
+
+
+func voltar_ao_menu() -> void:
+	get_tree().change_scene_to_file(CENA_MENU)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_right"):
+		mudar(1)
+	elif event.is_action_pressed("ui_left"):
+		mudar(-1)
+	elif event.is_action_pressed("ui_down"):
+		mudar_marca(1)
+	elif event.is_action_pressed("ui_up"):
+		mudar_marca(-1)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
+		alternar_noite()
+	elif event.is_action_pressed("ui_cancel"):
+		voltar_ao_menu()
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_arrastando = mb.pressed
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			palco.aproximar(0.92)
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			palco.aproximar(1.08)
+		else:
+			return
+	elif event is InputEventMouseMotion and _arrastando:
+		palco.girar(-(event as InputEventMouseMotion).relative.x * GIRO_POR_PIXEL)
+	else:
+		return
+	get_viewport().set_input_as_handled()
