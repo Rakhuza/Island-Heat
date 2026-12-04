@@ -160,6 +160,17 @@ def escapade_amarelos(lado, m):
     barra("lente",-lado*.020,0,.36,.17,.020,m["marfim"])
     barra("divisao",-lado*.020,0,.006,.17,.024,m["friso"])
     barra("pisca",lado*.180,0,.030,.15,.022,m["ambar"])
+def granit_quatro_redondos(lado, m):
+    barra("fundo",0,0,.40,.13,.014,m["mascara"])
+    for x in (-.125,-.010):
+        projetor(lado*x,0,.052,m["vidro"],m)
+    barra("pisca",lado*.160,0,.060,.10,.022,m["ambar"])
+
+
+def granit_amarelos(lado, m):
+    for x in (-.115,.0):
+        barra("lente",lado*x,0,.105,.11,.020,m["marfim"])
+    barra("pisca",lado*.160,0,.060,.10,.022,m["ambar"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -205,5 +216,7 @@ for nome, desenho in (("projetores",velours_projetores),("fume",velours_fume)):
     gerar("lucienne_velours_"+nome,desenho,.57,2.218,.585,.426,.106)
 for nome, desenho in (("duplos",escapade_duplos),("amarelos",escapade_amarelos)):
     gerar("lucienne_escapade_"+nome,desenho,.60,2.208,.61,.406,.186)
+for nome, desenho in (("quatro_redondos",granit_quatro_redondos),("amarelos",granit_amarelos)):
+    gerar("steiner_granit_"+nome,desenho,.62,2.187,.645,.406,.136)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

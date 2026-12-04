@@ -6,7 +6,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import np, RAIZ, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -460,6 +460,69 @@ def caixa_teto_escapade():
         caixa("garra", (-0.66, y - 0.03, 1.53), (0.66, y + 0.03, 1.565), preto, 0.006)
 
 
+# --- Steiner Granit: sedã esportivo -------------------------------------------
+
+def asa_campeonato_granit():
+    """Asa alta de campeonato de turismo sobre o porta-malas, com placas laterais."""
+    preto = material("asa_campeonato", (0.035, 0.040, 0.045), 0.25, 0.36)
+    for lado in (-1, 1):
+        x = lado * 0.66
+        solido_extrudado("pedestal", [(-1.98, 0.905), (-2.12, 0.905), (-2.15, 1.12), (-2.06, 1.12)],
+                         x - 0.025, x + 0.025, preto, 0.006)
+        x = lado * 0.815
+        solido_extrudado("placa_lateral", [(-1.92, 1.06), (-1.94, 1.20), (-2.26, 1.20), (-2.27, 1.07)],
+                         x - 0.008, x + 0.008, preto, 0.003)
+    solido_extrudado("asa", [(-1.93, 1.13), (-1.96, 1.165), (-2.24, 1.18), (-2.25, 1.15), (-2.06, 1.115)],
+                     -0.81, 0.81, preto, 0.008)
+
+
+def kit_corrida_granit():
+    """Números nas portas, faixas tricolores nas laterais e a faixa no para-brisa."""
+    from comum import Malha, nova_img, ret, texto, largura_texto, salvar_png, pasta_temporaria
+    pasta = pasta_temporaria()
+    n = 64
+    img = nova_img(n, n, (0, 0, 0))
+    img[..., 3] = 0.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    d = np.hypot(xx - 31.5, yy - 31.5)
+    img[d < 31] = (0.96, 0.96, 0.94, 1)
+    img[(d > 28) & (d < 31)] = (0.05, 0.05, 0.05, 1)
+    x = (n - largura_texto("23", 5, 2)) // 2
+    texto(img, "23", x, 15, 5, (0.03, 0.03, 0.03), 2)
+    numero = material("numero_23", (1, 1, 1), 0.1, 0.5, salvar_png("granit_numero", img, pasta), recorte=True)
+    faixas = nova_img(16, 24, (0.20, 0.55, 0.85))
+    ret(faixas, 0, 8, 16, 16, (0.05, 0.12, 0.40))
+    ret(faixas, 0, 16, 16, 24, (0.80, 0.08, 0.08))
+    faixa = material("faixas_tricolor", (1, 1, 1), 0.1, 0.45, salvar_png("granit_faixas", faixas, pasta))
+    w, h = 256, 32
+    banner = nova_img(w, h, (0.95, 0.95, 0.93))
+    x = (w - largura_texto("STEINER", 4, 2)) // 2
+    texto(banner, "STEINER", x, 2, 4, (0.05, 0.12, 0.40), 2)
+    faixa_pb = material("faixa_parabrisa", (1, 1, 1), 0.1, 0.5, salvar_png("granit_parabrisa", banner, pasta))
+    m = Malha("kit_corrida")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    xs = 0.863
+    for lado in (1, -1):
+        x = lado * xs
+        yz = [(-2.20, 0.76), (2.10, 0.76), (2.10, 0.79), (-2.20, 0.79)]
+        pts = [(x, y, z) for y, z in yz]
+        m.face(pts if lado == 1 else [(x, y, z) for y, z in
+               [(2.10, 0.76), (-2.20, 0.76), (-2.20, 0.79), (2.10, 0.79)]], faixa, uvs)
+        y0, y1, z0, z1 = -0.06, 0.26, 0.42, 0.74
+        x2 = lado * (xs + 0.014)          # por fora do friso lateral
+        if lado == 1:
+            m.face([(x2, y0, z0), (x2, y1, z0), (x2, y1, z1), (x2, y0, z1)], numero, uvs)
+        else:
+            m.face([(x2, y1, z0), (x2, y0, z0), (x2, y0, z1), (x2, y1, z1)], numero, uvs)
+    # Faixa no alto do para-brisa: plano entre (0.55, 0.865) e (0.02, 1.36), um pouco para fora.
+    def p(t, x):
+        y = 0.55 + (0.02 - 0.55) * t
+        z = 0.865 + (1.36 - 0.865) * t
+        return (x, y + 0.012, z + 0.010)
+    m.face([p(0.86, 0.60), p(0.86, -0.60), p(0.97, -0.58), p(0.97, 0.58)], faixa_pb, uvs)
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -485,6 +548,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("lucienne_velours_aba", aba_velours)):
                         ("lucienne_escapade_bicicletas", bicicletas_escapade),
                         ("lucienne_escapade_caixa_teto", caixa_teto_escapade)):
+                        ("steiner_granit_asa_campeonato", asa_campeonato_granit),
+                        ("steiner_granit_kit_corrida", kit_corrida_granit)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

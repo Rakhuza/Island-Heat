@@ -330,6 +330,11 @@ prática: quatro portas, teto longo com barras de bagageiro, tampa
 traseira quase em pé, faróis retangulares, para-choques e faixas laterais
 de plástico preto. Suspensão macia e estável em curva. As bicicletas e a
 caixa de teto são peças de estilo que apoiam nas barras de fábrica.
+**Steiner Granit (sedã de turismo).** Sedã alemão de quatro portas do fim
+dos anos 80, na versão de homologação para o campeonato de turismo:
+paralamas quadrados alargados, defletor fundo, faróis duplos, aba de
+porta-malas e rodas de raios cruzados. Firme, estável e caro; o carro do
+autódromo. A asa de campeonato e o kit de corrida são peças de estilo.
 
 # Carreira, reputação e prestígio
 

@@ -186,6 +186,16 @@ def escapade_redondas(l):
     for z, cor in ((.105,"ambar"),(.0,"freio"),(-.105,"cristal")):
         l.disco(0,z,.050,"grafite",.020)
         l.disco(0,z,.042,cor,.026)
+def granit_vermelhas(l):
+    l.barra(.020,.0,.46,.130,"freio")
+    l.barra(-.215,.0,.060,.130,"cristal",.025)
+    l.barra(.235,.0,.030,.130,"ambar",.025)
+
+
+def granit_grade(l):
+    l.barra(0,0,.50,.140,"grafite",.016)
+    for i in range(6):
+        l.barra(-.180+i*.072,.0,.060,.100,"freio" if i else "cristal",.024)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -232,5 +242,7 @@ for nome, desenho in (("fume",velours_fume),("frisos",velours_frisos)):
     gerar("lucienne_velours_"+nome, desenho, (.54,-2.271,.71),.566,.146)
 for nome, desenho in (("fume",escapade_fume),("redondas",escapade_redondas)):
     gerar("lucienne_escapade_"+nome, desenho, (.71,-2.276,.715),.186,.336)
+for nome, desenho in (("vermelhas",granit_vermelhas),("grade",granit_grade)):
+    gerar("steiner_granit_"+nome, desenho, (.57,-2.246,.73),.506,.146)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)
