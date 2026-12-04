@@ -1,10 +1,10 @@
 # Island Heat — instruções para o Claude
 
-Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano completo, com arquitetura, contratos entre sistemas e fases, está em `docs/desenvolvimento.md`; o design do jogo, em `docs/planejamento.md`. Leia os dois antes de mudanças grandes.
+Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano completo, com arquitetura, contratos entre sistemas e fases, está em `docs/desenvolvimento.md`; o design do jogo, em `docs/planejamento.md`. Leia os dois antes de mudanças grandes. O catálogo dos carros está em `docs/carros.md` e as regras das peças de estilo em `docs/personalizacao.md`; imagens em `docs/imagens/`.
 
 ## Arquitetura (resumo)
 
-- Uma pasta por sistema: `core/`, `veiculos/`, `mundo/`, `corridas/`, `pilotos/`, `encontros/`, `garagem/`, `camera/`, `ui/`. Modelos 3D e texturas em `assets/`; scripts do Blender em `ferramentas/` (fora do projeto Godot). `main.gd` só monta a sessão e liga os sistemas.
+- Uma pasta por sistema: `core/`, `veiculos/`, `mundo/`, `corridas/`, `pilotos/`, `encontros/`, `garagem/`, `camera/`, `ui/`. Modelos 3D em `assets/modelos/carros/` e `assets/modelos/personalizacao/<categoria>/`; geradores do Blender em `ferramentas/blender/` (`comum.py`, `carros/gerar_<id>.py`, `pecas/gerar_<categoria>.py`; fora do projeto Godot). A cena de abertura é o menu inicial (`ui/menus/menu_inicial.tscn`); os testes instanciam o `main.tscn` direto. `main.gd` só monta a sessão e liga os sistemas.
 - Dependências: `veiculos/` e `mundo/` nunca usam `corridas/`, `ui/`, `camera/` nem `carreira/`. Todos podem usar `core/`.
 - O carro não lê `Input`. Quem dirige é um `ControladorPiloto` (jogador, IA, teste); o carro chama `controlador.preencher(comando, carro, delta)` no início de cada quadro de física. Só `ControladorJogador` lê o `Input`.
 - Sistemas conversam por sinais. Sinais globais só no autoload `Eventos` e só para o que atravessa o jogo (aviso, corrida_iniciada, corrida_terminada, hora_mudou…). A hora do jogo fica no autoload `Relogio`.
