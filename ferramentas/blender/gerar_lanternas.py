@@ -251,6 +251,16 @@ def sidewinder_cristal(l):
     for x in (-.180,-.060,.060):
         l.disco(x,0,.042,"freio",.020)
     l.disco(.180,0,.042,"ambar",.020)
+def torre_tres_redondas(l):
+    for x in (-.125,0,.125):
+        l.disco(x,0,.052,"cromo",.014)
+        l.disco(x,0,.042,"freio",.019)
+
+
+def torre_retangulares(l):
+    l.barra(0,0,.386,.110,"cromo",.012)
+    l.barra(.030,0,.300,.080,"freio",.018)
+    l.barra(-.150,0,.060,.080,"cristal",.018)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -309,5 +319,7 @@ for nome, desenho in (("verticais",kingsnake_verticais),("fume",kingsnake_fume))
     gerar("halvorsen_kingsnake_"+nome, desenho, (.52,-2.426,.65),.646,.146)
 for nome, desenho in (("inteira",sidewinder_inteira),("cristal",sidewinder_cristal)):
     gerar("halvorsen_sidewinder_"+nome, desenho, (.56,-2.326,.71),.566,.146)
+for nome, desenho in (("tres_redondas",torre_tres_redondas),("retangulares",torre_retangulares)):
+    gerar("castellani_torre_"+nome, desenho, (.55,-2.206,.70),.386,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

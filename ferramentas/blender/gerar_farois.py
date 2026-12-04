@@ -219,6 +219,14 @@ def sidewinder_quatro_finos(lado, m):
 def sidewinder_fume(lado, m):
     barra("lente",0,.004,.392,.050,.016,m["mascara"])
     barra("assinatura",0,-.024,.380,.010,.020,m["friso"])
+def torre_abertos(lado, m):
+    barra("nicho",0,0,.240,.130,.010,m["mascara"])
+    projetor(lado*(-.010),0,.058,m["vidro"],m)
+
+
+def torre_amarelos(lado, m):
+    barra("nicho",0,0,.240,.130,.010,m["mascara"])
+    projetor(lado*(-.010),0,.058,m["marfim"],m)
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -276,5 +284,7 @@ for nome, desenho in (("escondidos",kingsnake_escondidos),("redondos",kingsnake_
     gerar("halvorsen_kingsnake_"+nome,desenho,.57,2.427,.68,.506,.166)
 for nome, desenho in (("quatro_finos",sidewinder_quatro_finos),("fume",sidewinder_fume)):
     gerar("halvorsen_sidewinder_"+nome,desenho,.60,2.307,.6325,.406,.071)
+for nome, desenho in (("abertos",torre_abertos),("amarelos",torre_amarelos)):
+    gerar("castellani_torre_"+nome,desenho,.62,2.207,.565,.246,.136)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

@@ -363,6 +363,12 @@ portas do fim dos anos 80: baixo e em cunha, faróis estreitos, capô com
 bossa, teto T, vidro traseiro grande, saias pretas e lanternas em faixa de
 ponta a ponta. A geração mais leve da Halvorsen e o carro de racha da
 época. A asa alta e as faixas laterais são peças de estilo.
+**Castellani Torre (GT dos anos 60).** Cupê italiano de duas portas do
+começo dos anos 60, com V12 na frente e carroceria feita à mão: nariz
+afinado, faróis redondos em nichos cromados, grade oval, saídas de ar nos
+paralamas, traseira cortada e rodas raiadas. Raro, caro e de manutenção
+mais cara ainda; a peça dos leilões de colecionador. O número de corrida
+e o bagageiro de viagem são peças de estilo.
 
 # Carreira, reputação e prestígio
 
