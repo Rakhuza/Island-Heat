@@ -100,13 +100,54 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+def rack_seriema():
+    """Rack de teto com quatro faróis de milha virados para a frente."""
+    from comum import caixa, cilindro
+    preto = material("rack_preto", (0.03, 0.033, 0.036), 0.3, 0.45)
+    cromo = material("aro_cromado", (0.78, 0.79, 0.81), 1.0, 0.15)
+    lente = material("lente_milha", (0.95, 0.92, 0.78), 0.2, 0.1, emissao=0.5)
+    for lado in (-1, 1):
+        x = lado * 0.56
+        caixa("trilho", (x - 0.018, -0.42, 1.385), (x + 0.018, 0.16, 1.405), preto, 0.005)
+        for y in (-0.38, 0.10):
+            caixa("pe", (x - 0.03, y - 0.03, 1.36), (x + 0.03, y + 0.03, 1.39), preto, 0.005)
+    caixa("barra_farois", (-0.66, 0.11, 1.40), (0.66, 0.15, 1.43), preto, 0.006)
+    caixa("barra_tras", (-0.60, -0.41, 1.40), (0.60, -0.38, 1.42), preto, 0.005)
+    for x in (-0.47, -0.16, 0.16, 0.47):
+        caixa("suporte", (x - 0.012, 0.12, 1.43), (x + 0.012, 0.14, 1.46), preto, 0.0)
+        cilindro("corpo", (x, 0.13, 1.50), 0.068, 0.07, "Y", preto, 16)
+        cilindro("aro", (x, 0.168, 1.50), 0.066, 0.012, "Y", cromo, 16)
+        cilindro("lente", (x, 0.172, 1.50), 0.056, 0.01, "Y", lente, 16)
+
+
+def capota_seriema():
+    """Capota marítima de lona sobre a caçamba, com botões nas bordas."""
+    from comum import caixa
+    lona = material("lona_preta", (0.025, 0.027, 0.03), 0.0, 0.85)
+    botao = material("botao", (0.6, 0.61, 0.63), 0.9, 0.3)
+
+    def abaular(co):
+        if co.z > 0.94:
+            co.z += 0.018 * max(0.0, 1.0 - (co.x / 0.80) ** 2)
+        return co
+
+    solido_extrudado("capota", [(-1.975, 0.925), (-1.975, 0.948), (-0.635, 0.948),
+                     (-0.635, 0.925)], -0.815, 0.815, lona, 0.006, ajuste=abaular)
+    for lado in (-1, 1):
+        for i in range(6):
+            y = -1.88 + i * 0.235
+            caixa("botao", (lado * 0.83 - 0.008, y - 0.012, 0.915), (lado * 0.83 + 0.008, y + 0.012, 0.935), botao, 0.0)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("vetra_seriema_rack_milha", rack_seriema),
+                        ("vetra_seriema_capota_maritima", capota_seriema)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

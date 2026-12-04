@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Vetra Seriema (picape compacta).** Derivada do Sabiá, com a mesma
+frente, inspirada nas picapes pequenas brasileiras dos anos 80 e 90:
+cabine simples, caçamba com o nome da marca estampado na tampa,
+santantônio, protetores de caçamba, para-barros e rodas de aço pretas.
+É a picape do interior, à vontade na zona rural e nas estradas de terra.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

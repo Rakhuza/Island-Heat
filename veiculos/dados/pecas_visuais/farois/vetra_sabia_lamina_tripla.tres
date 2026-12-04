@@ -8,4 +8,4 @@ script = ExtResource("1")
 nome = "Lâmina tripla"
 categoria = "farois"
 cena = ExtResource("2")
-carros = PackedStringArray("vetra_sabia")
+carros = PackedStringArray("vetra_sabia", "vetra_seriema")
