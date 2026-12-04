@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Steiner Granit (sedã de turismo).** Sedã alemão de quatro portas do fim
+dos anos 80, na versão de homologação para o campeonato de turismo:
+paralamas quadrados alargados, defletor fundo, faróis duplos, aba de
+porta-malas e rodas de raios cruzados. Firme, estável e caro; o carro do
+autódromo. A asa de campeonato e o kit de corrida são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
