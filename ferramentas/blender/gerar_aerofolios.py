@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,46 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Halvorsen Kingsnake: cupê de luxo ------------------------------------------
+
+def estepe_continental_kingsnake():
+    """Estepe em pé atrás do para-choque, com capa na cor do carro e aro cromado."""
+    pintura = material("pintura", (0.50, 0.40, 0.24), 0.5, 0.25)
+    cromo = material("cromo_estepe", (0.88, 0.89, 0.91), 1.0, 0.15)
+    pneu = material("pneu_estepe", (0.05, 0.05, 0.05), 0.0, 0.9)
+    cilindro("pneu", (0.0, -2.66, 0.66), 0.30, 0.20, "Y", pneu, 24)
+    cilindro("capa", (0.0, -2.68, 0.66), 0.285, 0.21, "Y", pintura, 24)
+    cilindro("aro", (0.0, -2.79, 0.66), 0.29, 0.012, "Y", cromo, 24)
+    cilindro("tampa", (0.0, -2.80, 0.66), 0.11, 0.02, "Y", cromo, 16)
+    caixa("extensao", (-0.40, -2.84, 0.40), (0.40, -2.48, 0.50), cromo, 0.02)
+    caixa("suporte", (-0.10, -2.62, 0.48), (0.10, -2.56, 0.62), cromo, 0.01)
+
+
+def chifres_kingsnake():
+    """Par de chifres texanos no capô, logo atrás da grade."""
+    marfim = material("chifre", (0.90, 0.85, 0.70), 0.0, 0.45)
+    couro = material("couro_chifre", (0.30, 0.16, 0.07), 0.0, 0.7)
+    caixa("base", (-0.10, 2.22, 0.88), (0.10, 2.32, 0.97), couro, 0.02)
+    passos = 9
+    for lado in (-1, 1):
+        for i in range(passos):
+            t0, t1 = i / passos, (i + 1) / passos
+            x0, x1 = 0.09 + 0.76 * t0, 0.09 + 0.76 * t1
+            z = 0.925 + 0.16 * t1 ** 3
+            esp = 0.032 * (1 - 0.7 * t1)
+            a, b = sorted((lado * x0, lado * x1))
+            caixa("chifre", (a, 2.27 - esp, z - esp), (b, 2.27 + esp, z + esp), marfim, 0.004)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("halvorsen_kingsnake_estepe_continental", estepe_continental_kingsnake),
+                        ("halvorsen_kingsnake_chifres", chifres_kingsnake)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

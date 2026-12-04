@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Halvorsen Kingsnake (cupê de luxo).** Cupê americano de duas portas do
+meio dos anos 70, enorme: capô longo com mascote, grade cromada alta,
+faróis quadrados, teto landau de vinil com janelinha de ópera, saias nas
+rodas de trás e cromo para todo lado. O carro mais pesado da ilha; voa na
+reta e sofre nas curvas. O estepe continental e os chifres texanos são
+peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
