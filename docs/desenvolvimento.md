@@ -59,7 +59,7 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres
+      modelos/             vetra_sabia.tres, vetra_carcara.tres, montana_tropeiro.tres, kaizen_hayate.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
