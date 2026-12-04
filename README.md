@@ -51,6 +51,8 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
 
+**Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
+
 **Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os três carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
 
 **Peças de estilo** (só aparência): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro, e quatro aros que servem nos três. Cada peça é um `PecaVisual` em `veiculos/dados/pecas_visuais/<categoria>/`, apontando para o `.glb` em `assets/modelos/personalizacao/`; uma peça nova é um `.tres` novo. A montagem de cada categoria segue `docs/aros-personalizados.md`, `docs/farois-personalizados.md` e `docs/lanternas-personalizadas.md`.
