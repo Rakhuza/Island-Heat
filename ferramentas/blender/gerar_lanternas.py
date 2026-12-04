@@ -284,6 +284,17 @@ def rocca_faixa(l):
     l.barra(0,0,.560,.150,"rubi",.016)
     for z in (-.040,.040):
         l.barra(.020,z,.500,.026,"freio",.022)
+def jaguatirica_redondas(l):
+    l.barra(0,0,.366,.126,"cromo",.012)
+    for x in (-.090,.090):
+        l.disco(x,0,.052,"grafite",.015)
+        l.disco(x,0,.044,"freio",.020)
+
+
+def jaguatirica_fume(l):
+    l.barra(0,0,.366,.126,"grafite",.012)
+    l.barra(.010,0,.340,.100,"rubi",.016)
+    l.barra(.020,0,.300,.026,"freio",.022)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -348,5 +359,7 @@ for nome, desenho in (("redondas",bastione_redondas),("fume",bastione_fume)):
     gerar("castellani_bastione_"+nome, desenho, (.62,-2.156,.69),.486,.146)
 for nome, desenho in (("redondas",rocca_redondas),("faixa",rocca_faixa)):
     gerar("castellani_rocca_"+nome, desenho, (.59,-2.206,.67),.586,.186)
+for nome, desenho in (("redondas",jaguatirica_redondas),("fume",jaguatirica_fume)):
+    gerar("brava_jaguatirica_"+nome, desenho, (.56,-1.956,.62),.366,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

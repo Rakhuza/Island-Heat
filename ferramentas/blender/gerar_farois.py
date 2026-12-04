@@ -245,6 +245,13 @@ def rocca_fume(lado, m):
     barra("lente",0,.010,.340,.200,.016,m["mascara"])
     for z in (-.090,.110):
         barra("assinatura",0,z,.320,.012,.022,m["friso"])
+def jaguatirica_duplos(lado, m):
+    projetor(lado*(-.065),0,.046,m["vidro"],m)
+    projetor(lado*.060,0,.046,m["vidro"],m)
+
+
+def jaguatirica_amarelos(lado, m):
+    projetor(lado*(-.010),0,.062,m["marfim"],m)
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -308,5 +315,7 @@ for nome, desenho in (("retangulares",bastione_retangulares),("amarelos",bastion
     gerar("castellani_bastione_"+nome,desenho,.595,1.67,.677,.368,.320,True)
 for nome, desenho in (("projetores",rocca_projetores),("fume",rocca_fume)):
     gerar("castellani_rocca_"+nome,desenho,.595,1.67,.702,.368,.320,True)
+for nome, desenho in (("duplos",jaguatirica_duplos),("amarelos",jaguatirica_amarelos)):
+    gerar("brava_jaguatirica_"+nome,desenho,.585,2.020,.54,.276,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

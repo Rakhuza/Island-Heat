@@ -240,8 +240,11 @@ do carro inicial.
 **Montana Motores (Brasil).** Sedãs e cupês de tração traseira e motor
 grande, fortes na arrancada.
 
-**Brava (Brasil).** Esportivo artesanal raro, encontrado em leilão de
-colecionador.
+**Brava (Brasil).** Fora-de-série artesanal e raro: carrocerias de fibra
+sobre mecânica de outras marcas (motor a ar traseiro de origem Vetra, seis
+cilindros de origem Montana). Poucas unidades na ilha: o cupê no celeiro
+da zona rural, o esportivo de luxo no leilão de colecionador e o buggy na
+cidade litorânea.
 
 **Kaizen (Japão).** Ágil e de giro alto, feito para a serra.
 
@@ -381,6 +384,12 @@ escamoteáveis, entradas de ar enormes nas laterais cortadas por aletas,
 grade preta sobre as lanternas e retrovisor alto de um lado só. O mais
 moderno e o mais rápido da Castellani, com manutenção de carro de corrida.
 A asa baixa e o kit de competição são peças de estilo.
+**Brava Jaguatirica (cupê de fibra).** Fora-de-série brasileiro do começo
+dos anos 70: carroceria de fibra feita à mão sobre mecânica de carro
+popular, com o motor a ar atrás. Pequeno e baixíssimo, de frente lisa com
+faróis redondos, fastback curto e tampa do motor com venezianas. O carro
+mais leve da ilha; são poucos, e o primeiro deve aparecer no celeiro da
+zona rural. As faixas GT e o kit esporte são peças de estilo.
 
 # Carreira, reputação e prestígio
 

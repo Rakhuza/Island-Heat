@@ -136,6 +136,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Castellani Rocca](docs/castellani-rocca.png)
 
 **Castellani Rocca**, o supercarro de motor central da Castellani: duas portas, fim dos anos 80, V12 central. Largo e chato, mais largo atrás, com faróis escamoteáveis que sobem à noite (como os do Hayate), fenda de grade e faróis de neblina no para-choque, retrovisor alto só do lado do motorista, entradas de ar enormes nas laterais cortadas por cinco aletas na cor do carro, tampa do motor com venezianas, grade preta sobre as lanternas redondas, escape duplo e rodas de cinco raios com pneus largos. Sai de fábrica branco. Na linha Aerofólio, ganha a **asa baixa** ou o **kit de competição** (splitter, saias, difusor e gancho de reboque).
+![Brava Jaguatirica](docs/brava-jaguatirica.png)
+
+**Brava Jaguatirica**, o primeiro carro da Brava: fora-de-série brasileiro do começo dos anos 70, com carroceria de fibra feita à mão sobre mecânica de carro popular e motor a ar atrás. Pequeno, baixíssimo e mais estreito que a bitola, com frente lisa (sem grade), faróis redondos nos cantos, para-choques cromados finos, fastback curto, tomadas de ar atrás das portas, tampa do motor com venezianas, grade de arrefecimento com BRAVA entre as lanternas, escape duplo no meio e rodas de quatro furos. Sai de fábrica verde. Na linha Aerofólio, ganha as **faixas GT** ou o **kit esporte** (aba na tampa do motor e defletor).
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -160,6 +163,7 @@ blender --background --python ferramentas/blender/gerar_halvorsen_sidewinder.py
 blender --background --python ferramentas/blender/gerar_castellani_torre.py
 blender --background --python ferramentas/blender/gerar_castellani_bastione.py
 blender --background --python ferramentas/blender/gerar_castellani_rocca.py
+blender --background --python ferramentas/blender/gerar_brava_jaguatirica.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -228,6 +232,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Castellani Torre | 1150 kg | sim |
 | Castellani Bastione | 1290 kg | sim |
 | Castellani Rocca | 1420 kg | sim |
+| Brava Jaguatirica | 780 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
