@@ -240,8 +240,11 @@ do carro inicial.
 **Montana Motores (Brasil).** Sedãs e cupês de tração traseira e motor
 grande, fortes na arrancada.
 
-**Brava (Brasil).** Esportivo artesanal raro, encontrado em leilão de
-colecionador.
+**Brava (Brasil).** Fora-de-série artesanal e raro: carrocerias de fibra
+sobre mecânica de outras marcas (motor a ar traseiro de origem Vetra, seis
+cilindros de origem Montana). Poucas unidades na ilha: o cupê no celeiro
+da zona rural, o esportivo de luxo no leilão de colecionador e o buggy na
+cidade litorânea.
 
 **Kaizen (Japão).** Ágil e de giro alto, feito para a serra.
 
@@ -277,6 +280,148 @@ e para-choques cromados. É o carro do Dimas, o primeiro rival.
 anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
+
+**Vetra Carcará (sedã esportivo).** Irmão esportivo do Sabiá, na mesma
+plataforma, inspirado nos sedãs esportivos brasileiros de duas portas do
+começo dos anos 90, derivados de hatches: mesma frente e mesmas portas,
+três volumes com porta-malas saliente, teto mais baixo e para-brisa mais
+deitado, faróis duplos, para-choques na cor do carro com defletor preto e
+faróis de neblina, tomadas de ar no capô, paralamas alargados, saias
+laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e
+rodas de liga. É o carro de racha da Vetra, mais leve que o Sabiá.
+
+**Vetra Seriema (picape compacta).** Derivada do Sabiá, com a mesma
+frente, inspirada nas picapes pequenas brasileiras dos anos 80 e 90:
+cabine simples, caçamba com o nome da marca estampado na tampa,
+santantônio, protetores de caçamba, para-barros e rodas de aço pretas.
+É a picape do interior, à vontade na zona rural e nas estradas de terra.
+
+**Montana Boiadeiro (picape grande).** Picape média de tração traseira e
+V8, inspirada nas picapes brasileiras do fim dos anos 70 e dos anos 80:
+frente alta com grade cromada larga e faróis redondos, capô comprido,
+cabine simples, caçamba funda com o nome da marca estampado na tampa,
+lanternas verticais e para-choques cromados. Pesada e alta, forte na
+reta e na arrancada, casa com o distrito industrial e a zona rural.
+
+**Montana Capataz (sedã de frota).** Sedã de quatro portas e tração
+traseira dos anos 80, na versão simples das frotas: três volumes, faróis
+retangulares largos, para-choques cromados e rodas de aço com calotinha.
+É o carro de polícia e de táxi da ilha: o giroflex com as faixas de
+polícia e o luminoso de táxi são peças de estilo. Pode servir de base
+para as viaturas da polícia quando ela entrar no jogo.
+
+**Kaizen Arashi (roadster da serra).** Conversível japonês de dois
+lugares e tração traseira do começo dos anos 90: nariz baixo com faróis
+fixos finos e boca oval, cockpit aberto, capota de lona recolhida atrás
+dos bancos e rodas de liga de sete raios. Leve e baixo, feito para as
+curvas da serra. O hardtop é uma peça de estilo.
+
+**Kaizen Kumo (van kei).** Furgãozinho japonês dos anos 90 de cabine
+avançada: frente curta e quase reta, caixa alta e estreita, porta
+corrediça, janelas em toda a lateral e rodas de aço brancas. Lenta e
+alta, mas cabe em qualquer viela; serve para entregas. O bagageiro e o
+kit de entregas são peças de estilo.
+
+**Lucienne Brise (compacto popular).** Carrinho francês dos anos 70, de
+teto alto e muita área de vidro: faróis redondos grandes, grade fina,
+para-choques cromados com garras, tampa traseira quase em pé e rodas de
+aço com calota inteira. Leve e barato, muito estável em curva e frágil
+quando preparado demais. O teto solar de lona, o bagageiro cromado e os
+faróis amarelos são peças de estilo.
+
+**Lucienne Velours (sedã médio).** Sedã francês de quatro portas dos anos
+90, feito para o conforto: linhas arredondadas, cintura em cunha, faróis
+finos e largos, para-choques na cor do carro com faixa cinza e calotas de
+plástico. Macio e muito estável em curva, mas pesado demais para levar
+preparação forte. O teto solar de vidro e a aba de porta-malas são peças
+de estilo.
+
+**Lucienne Escapade (perua).** Break francesa dos anos 80, comprida e
+prática: quatro portas, teto longo com barras de bagageiro, tampa
+traseira quase em pé, faróis retangulares, para-choques e faixas laterais
+de plástico preto. Suspensão macia e estável em curva. As bicicletas e a
+caixa de teto são peças de estilo que apoiam nas barras de fábrica.
+
+**Steiner Granit (sedã de turismo).** Sedã alemão de quatro portas do fim
+dos anos 80, na versão de homologação para o campeonato de turismo:
+paralamas quadrados alargados, defletor fundo, faróis duplos, aba de
+porta-malas e rodas de raios cruzados. Firme, estável e caro; o carro do
+autódromo. A asa de campeonato e o kit de corrida são peças de estilo.
+
+**Steiner Marmor (cupê GT).** Cupê alemão de duas portas do fim dos anos
+70, comprido e de motor dianteiro: capô longo com nariz de tubarão, quatro
+faróis redondos, muito cromo (para-choques, molduras das janelas sem coluna,
+friso lateral) e rodas de raios finos. Pesado, estável e confortável na
+estrada; o carro caro de quem já subiu na vida. O teto de vinil e o kit
+esportivo são peças de estilo.
+
+**Steiner Basalt (perua executiva).** Perua alemã de quatro portas do
+começo dos anos 90, rápida e discreta: linhas lisas, faróis largos, grade
+estreita, revestimento cinza nas portas, barras de teto e rodas de disco.
+Por fora, carro de diretor; por baixo do capô, um V8. É o sleeper de luxo
+da Steiner. A aba de teto e o kit aerodinâmico são peças de estilo.
+
+**Halvorsen Rattler (muscle car fastback).** Fastback americano de duas
+portas do fim dos anos 60, de V8 grande: capô comprido com tomada de ar,
+grade preta com faróis redondos nos cantos, teto que desce até a traseira
+curta, escape quádruplo e pneus largos. Imbatível na reta e pesado nas
+curvas; o carro do distrito industrial. As faixas de corrida e o kit de
+arrancada (blower no capô) são peças de estilo.
+
+**Halvorsen Kingsnake (cupê de luxo).** Cupê americano de duas portas do
+meio dos anos 70, enorme: capô longo com mascote, grade cromada alta,
+faróis quadrados, teto landau de vinil com janelinha de ópera, saias nas
+rodas de trás e cromo para todo lado. O carro mais pesado da ilha; voa na
+reta e sofre nas curvas. O estepe continental e os chifres texanos são
+peças de estilo.
+
+**Halvorsen Sidewinder (muscle hatch).** Muscle car americano de três
+portas do fim dos anos 80: baixo e em cunha, faróis estreitos, capô com
+bossa, teto T, vidro traseiro grande, saias pretas e lanternas em faixa de
+ponta a ponta. A geração mais leve da Halvorsen e o carro de racha da
+época. A asa alta e as faixas laterais são peças de estilo.
+
+**Castellani Torre (GT dos anos 60).** Cupê italiano de duas portas do
+começo dos anos 60, com V12 na frente e carroceria feita à mão: nariz
+afinado, faróis redondos em nichos cromados, grade oval, saídas de ar nos
+paralamas, traseira cortada e rodas raiadas. Raro, caro e de manutenção
+mais cara ainda; a peça dos leilões de colecionador. O número de corrida
+e o bagageiro de viagem são peças de estilo.
+
+**Castellani Bastione (supercarro em cunha).** Supercarro italiano de duas
+portas do meio dos anos 70, com V12 central: baixíssimo e anguloso, faróis
+escamoteáveis, para-brisa quase deitado, entradas de ar enormes atrás das
+portas e tampa do motor com venezianas. O carro de pôster da Castellani,
+caro de comprar e mais caro de manter. A asa em V e os paralamas
+alargados são peças de estilo.
+
+**Castellani Rocca (supercarro de motor central).** Supercarro italiano
+de duas portas do fim dos anos 80, com V12 central: largo e chato, faróis
+escamoteáveis, entradas de ar enormes nas laterais cortadas por aletas,
+grade preta sobre as lanternas e retrovisor alto de um lado só. O mais
+moderno e o mais rápido da Castellani, com manutenção de carro de corrida.
+A asa baixa e o kit de competição são peças de estilo.
+
+**Brava Jaguatirica (cupê de fibra).** Fora-de-série brasileiro do começo
+dos anos 70: carroceria de fibra feita à mão sobre mecânica de carro
+popular, com o motor a ar atrás. Pequeno e baixíssimo, de frente lisa com
+faróis redondos, fastback curto e tampa do motor com venezianas. Só o
+buggy da marca é mais leve; são poucos, e o primeiro deve aparecer no celeiro da
+zona rural. As faixas GT e o kit esporte são peças de estilo.
+
+**Brava Onça (esportivo de luxo).** Fora-de-série brasileiro do meio dos
+anos 80, em cunha, com seis cilindros de sedã grande na frente: faróis
+escamoteáveis, teto solar, para-choques na cor do carro e dourado nos
+detalhes (filete, emblemas e rodas). O carro do novo-rico dos anos 80;
+aparece no leilão de colecionador. A persiana traseira e o kit turbo são
+peças de estilo.
+
+**Brava Maracajá (buggy de praia).** Buggy de fibra do fim dos anos 70,
+sobre mecânica de carro popular com o motor a ar atrás, à mostra:
+banheira aberta sem portas nem teto, paralamas altos, para-brisa baixo,
+santantônio e pneus largos. Leve e à vontade na areia e na terra; o carro
+da cidade litorânea e das estradas de terra até ela. A capota de lona e a
+prancha de surfe com estepe são peças de estilo.
 
 # Carreira, reputação e prestígio
 

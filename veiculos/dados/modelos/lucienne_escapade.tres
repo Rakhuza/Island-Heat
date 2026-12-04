@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/lucienne_escapade.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Escapade"
+marca = "Lucienne"
+ordem = 11
+deslocamento_aro = 0.08025
+descricao = "Perua francesa dos anos 80, comprida e prática, com barras de teto de fábrica. Suspensão macia e estável em curva; leva a família e as bicicletas para a serra."
+massa = 1220.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.45, 0.1, 0.12, 1)
+tamanho_carroceria = Vector3(1.72, 0.6, 4.5)
+posicao_carroceria = Vector3(0, 0.0, 0.0)
+tamanho_cabine = Vector3(1.45, 0.56, 2.55)
+posicao_cabine = Vector3(0, 0.56, 0.95)

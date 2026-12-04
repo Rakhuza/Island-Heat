@@ -23,6 +23,9 @@ const VELOCIDADE_ESCAMOTEAVEL := 150.0
 const HORA_ACENDER := 18.25
 const HORA_APAGAR := 6.25
 
+## Materiais que só brilham com os faróis acesos (além dos "lente_*" das peças).
+const MATERIAIS_FAROL := ["farol", "neblina", "assinatura_clara"]
+
 ## -1 segue o relógio; 0 e 1 mantêm a escolha manual nesta sessão.
 var farois_manuais := -1
 var _farois: Array[SpotLight3D] = []
@@ -236,7 +239,7 @@ func _preparar_lentes(raiz: Node) -> void:
 		var malha := no as MeshInstance3D
 		for i in malha.get_surface_override_material_count():
 			var material := malha.get_active_material(i) as StandardMaterial3D
-			if material != null and (material.resource_name == "farol" or material.resource_name.begins_with("lente_") or material.resource_name == "assinatura_clara"):
+			if material != null and (material.resource_name in MATERIAIS_FAROL or material.resource_name.begins_with("lente_")):
 				var lente := material.duplicate() as StandardMaterial3D
 				lente.emission_enabled = farois_acesos()
 				malha.set_surface_override_material(i, lente)

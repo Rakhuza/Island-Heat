@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/brava_onca.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Onça"
+marca = "Brava"
+ordem = 22
+deslocamento_aro = 0.08025
+descricao = "Fora-de-série brasileiro do meio dos anos 80, em cunha, com seis cilindros de sedã grande na frente. Faróis escamoteáveis, teto solar e dourado nos detalhes: o carro do novo-rico, que só aparece em leilão de colecionador."
+massa = 1250.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.07, 0.07, 0.08, 1)
+tamanho_carroceria = Vector3(1.76, 0.58, 4.4)
+posicao_carroceria = Vector3(0, -0.02, 0.0)
+tamanho_cabine = Vector3(1.4, 0.32, 2.0)
+posicao_cabine = Vector3(0, 0.41, 0.55)

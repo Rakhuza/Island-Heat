@@ -1,4 +1,4 @@
-"""Seis pares de faróis dianteiros. +Y aponta para a frente no Blender."""
+"""Quarenta e oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
 from pathlib import Path
 import math
 import sys
@@ -74,6 +74,202 @@ def hayate_persiana(lado, m):
         barra("lamela",0,z+.004,.268,.030,.022,m["friso"])
 
 
+def carcara_quadruplo(lado, m):
+    for x in (-.088,.088):
+        projetor(x,0,.064,m["vidro"],m)
+    barra("friso_inferior",0,-.070,.33,.010,.022,m["friso"])
+
+
+def carcara_fume(lado, m):
+    barra("lente_fume",0,.006,.35,.128,.017,m["mascara"])
+    projetor(lado*.075,.006,.052,m["vidro"],m)
+    barra("refletor",-lado*.065,.006,.15,.050,.021,m["metal"])
+    barra("seta",-lado*.160,.006,.022,.110,.022,m["ambar"])
+    barra("guia",lado*.010,-.064,.30,.010,.024,m["friso"])
+def boiadeiro_retangular(lado, m):
+    for z in (-.072,.072):
+        barra("moldura",0,z,.29,.13,.019,m["metal"])
+        barra("lente",0,z,.27,.11,.026,m["vidro"])
+        barra("nervura",0,z,.27,.006,.030,m["friso"])
+
+
+def boiadeiro_milha(lado, m):
+    projetor(-lado*.015,.035,.120,m["marfim"],m)
+    barra("seta",0,-.125,.25,.035,.022,m["ambar"])
+def capataz_quadruplo(lado, m):
+    for x in (-.100,.100):
+        barra("moldura",x,0,.185,.135,.019,m["metal"])
+        barra("lente",x,0,.165,.115,.026,m["vidro"])
+
+
+def capataz_redondo(lado, m):
+    for x in (-.110,.040):
+        projetor(lado*x,.005,.066,m["vidro"],m)
+    barra("pisca",lado*.160,.005,.050,.120,.022,m["ambar"])
+def arashi_projetores(lado, m):
+    barra("moldura",0,0,.36,.080,.016,m["mascara"])
+    for x in (-.075,.065):
+        projetor(lado*x,0,.034,m["vidro"],m)
+    barra("pisca",lado*.155,0,.040,.050,.022,m["ambar"])
+
+
+def arashi_fume(lado, m):
+    barra("lente_fume",0,0,.36,.078,.018,m["mascara"])
+    barra("refletor",-lado*.020,.004,.26,.034,.021,m["metal"])
+    barra("guia",-lado*.020,-.026,.28,.008,.024,m["friso"])
+    barra("pisca",lado*.150,0,.050,.060,.022,m["ambar"])
+def kumo_redondos(lado, m):
+    for x in (-.070,.060):
+        projetor(lado*x,.005,.055,m["vidro"],m)
+    barra("pisca",lado*.130,.005,.030,.110,.022,m["ambar"])
+
+
+def kumo_fume(lado, m):
+    barra("lente_fume",0,0,.30,.140,.018,m["mascara"])
+    barra("refletor",-lado*.030,.010,.18,.080,.021,m["metal"])
+    barra("pisca",lado*.120,0,.050,.120,.022,m["ambar"])
+def brise_amarelos(lado, m):
+    projetor(0,0,.105,m["marfim"],m)
+
+
+def brise_grade_pedra(lado, m):
+    projetor(0,0,.100,m["vidro"],m)
+    for d in (-.05,0,.05):
+        barra("grade_v",d,0,.008,.20,.032,m["friso"])
+        barra("grade_h",0,d,.20,.008,.033,m["friso"])
+def velours_projetores(lado, m):
+    barra("moldura",0,0,.42,.100,.016,m["mascara"])
+    for x in (-.120,.010):
+        projetor(lado*x,0,.040,m["vidro"],m)
+    barra("guia",-lado*.055,-.038,.30,.008,.022,m["friso"])
+    barra("pisca",lado*.170,0,.060,.070,.022,m["ambar"])
+
+
+def velours_fume(lado, m):
+    barra("lente_fume",0,0,.42,.100,.018,m["mascara"])
+    barra("refletor",-lado*.040,.004,.28,.050,.021,m["metal"])
+    barra("pisca",lado*.170,0,.060,.070,.022,m["ambar"])
+def escapade_duplos(lado, m):
+    for x in (-.095,.075):
+        barra("moldura",lado*x,0,.17,.17,.016,m["metal"])
+        projetor(lado*x,0,.068,m["vidro"],m)
+    barra("pisca",lado*.180,0,.030,.15,.022,m["ambar"])
+
+
+def escapade_amarelos(lado, m):
+    barra("lente",-lado*.020,0,.36,.17,.020,m["marfim"])
+    barra("divisao",-lado*.020,0,.006,.17,.024,m["friso"])
+    barra("pisca",lado*.180,0,.030,.15,.022,m["ambar"])
+def granit_quatro_redondos(lado, m):
+    barra("fundo",0,0,.40,.13,.014,m["mascara"])
+    for x in (-.125,-.010):
+        projetor(lado*x,0,.052,m["vidro"],m)
+    barra("pisca",lado*.160,0,.060,.10,.022,m["ambar"])
+
+
+def granit_amarelos(lado, m):
+    for x in (-.115,.0):
+        barra("lente",lado*x,0,.105,.11,.020,m["marfim"])
+    barra("pisca",lado*.160,0,.060,.10,.022,m["ambar"])
+def marmor_projetores(lado, m):
+    for x, r in ((-.100,.056),(.090,.062)):
+        projetor(lado*x,0,r,m["vidro"],m)
+
+
+def marmor_retangulares(lado, m):
+    barra("moldura",0,0,.400,.140,.012,m["metal"])
+    barra("lente",lado*(-.040),0,.300,.112,.022,m["vidro"])
+    barra("pisca",lado*.155,0,.068,.112,.022,m["ambar"])
+def basalt_projetores(lado, m):
+    for x in (-.125,.035):
+        projetor(lado*x,0,.054,m["vidro"],m)
+    barra("pisca",lado*.180,0,.070,.105,.022,m["ambar"])
+
+
+def basalt_contorno(lado, m):
+    barra("lente",lado*(-.040),-.012,.370,.082,.020,m["vidro"])
+    barra("assinatura",lado*(-.040),.047,.370,.016,.024,m["friso"])
+    barra("pisca",lado*.180,0,.070,.105,.022,m["ambar"])
+def rattler_quatro(lado, m):
+    for x in (-.058,.058):
+        projetor(lado*x,0,.050,m["vidro"],m)
+
+
+def rattler_escondidos(lado, m):
+    barra("tampa",0,0,.240,.180,.014,m["mascara"])
+    for z in (-.06,-.02,.02,.06):
+        barra("filete",0,z,.230,.010,.018,m["metal"])
+def kingsnake_escondidos(lado, m):
+    barra("moldura",0,0,.500,.160,.012,m["metal"])
+    pintura = bpy.data.materials.get("pintura") or material("pintura",(.50,.40,.24),.5,.25)
+    barra("tampa",0,0,.470,.130,.018,pintura)
+    barra("filete",0,0,.470,.008,.021,m["metal"])
+
+
+def kingsnake_redondos(lado, m):
+    barra("moldura",0,0,.500,.160,.010,m["metal"])
+    for x in (-.120,.120):
+        projetor(lado*x,0,.066,m["vidro"],m)
+def sidewinder_quatro_finos(lado, m):
+    barra("fundo",0,0,.400,.065,.010,m["mascara"])
+    for x in (-.100,.100):
+        barra("lente",lado*x,0,.180,.048,.020,m["vidro"])
+
+
+def sidewinder_fume(lado, m):
+    barra("lente",0,.004,.392,.050,.016,m["mascara"])
+    barra("assinatura",0,-.024,.380,.010,.020,m["friso"])
+def torre_abertos(lado, m):
+    barra("nicho",0,0,.240,.130,.010,m["mascara"])
+    projetor(lado*(-.010),0,.058,m["vidro"],m)
+
+
+def torre_amarelos(lado, m):
+    barra("nicho",0,0,.240,.130,.010,m["mascara"])
+    projetor(lado*(-.010),0,.058,m["marfim"],m)
+def bastione_retangulares(lado, m):
+    for x in (-.090,.090):
+        for z in (-.072,.072):
+            barra("lente",lado*x,z,.160,.120,.016,m["vidro"])
+
+
+def bastione_amarelos(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.074,m["marfim"],m)
+def rocca_projetores(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.070,m["vidro"],m)
+
+
+def rocca_fume(lado, m):
+    barra("lente",0,.010,.340,.200,.016,m["mascara"])
+    for z in (-.090,.110):
+        barra("assinatura",0,z,.320,.012,.022,m["friso"])
+def jaguatirica_duplos(lado, m):
+    projetor(lado*(-.065),0,.046,m["vidro"],m)
+    projetor(lado*.060,0,.046,m["vidro"],m)
+
+
+def jaguatirica_amarelos(lado, m):
+    projetor(lado*(-.010),0,.062,m["marfim"],m)
+def onca_quatro_redondos(lado, m):
+    for x in (-.090,.090):
+        for z in (-.070,.070):
+            projetor(lado*x,z,.050,m["vidro"],m)
+
+
+def onca_amarelos(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.072,m["marfim"],m)
+def maracaja_duplos(lado, m):
+    for x in (-.062,.062):
+        projetor(lado*x,0,.052,m["vidro"],m)
+
+
+def maracaja_amarelos(lado, m):
+    projetor(0,0,.064,m["marfim"],m)
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -101,5 +297,45 @@ for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
 for nome, desenho in (("classico_gradeado",tropeiro_classico),("quadra_prismatico",tropeiro_quadrado)):
     gerar("montana_tropeiro_"+nome,desenho,.635,2.186,.5825,.397,.20)
+for nome, desenho in (("quadruplo",carcara_quadruplo),("fume",carcara_fume)):
+    gerar("vetra_carcara_"+nome,desenho,.585,2.036,.6225,.376,.161)
+for nome, desenho in (("retangular_duplo",boiadeiro_retangular),("milha",boiadeiro_milha)):
+    gerar("montana_boiadeiro_"+nome,desenho,.675,2.317,.70,.316,.316)
+for nome, desenho in (("quadruplo",capataz_quadruplo),("redondo_duplo",capataz_redondo)):
+    gerar("montana_capataz_"+nome,desenho,.64,2.249,.595,.406,.156)
+for nome, desenho in (("projetores",arashi_projetores),("fume",arashi_fume)):
+    gerar("kaizen_arashi_"+nome,desenho,.54,1.984,.52,.366,.086)
+for nome, desenho in (("redondos",kumo_redondos),("fume",kumo_fume)):
+    gerar("kaizen_kumo_"+nome,desenho,.53,1.816,.77,.306,.146)
+for nome, desenho in (("amarelos",brise_amarelos),("grade_pedra",brise_grade_pedra)):
+    gerar("lucienne_brise_"+nome,desenho,.53,1.780,.585,.236,.236)
+for nome, desenho in (("projetores",velours_projetores),("fume",velours_fume)):
+    gerar("lucienne_velours_"+nome,desenho,.57,2.218,.585,.426,.106)
+for nome, desenho in (("duplos",escapade_duplos),("amarelos",escapade_amarelos)):
+    gerar("lucienne_escapade_"+nome,desenho,.60,2.208,.61,.406,.186)
+for nome, desenho in (("quatro_redondos",granit_quatro_redondos),("amarelos",granit_amarelos)):
+    gerar("steiner_granit_"+nome,desenho,.62,2.187,.645,.406,.136)
+for nome, desenho in (("projetores",marmor_projetores),("retangulares",marmor_retangulares)):
+    gerar("steiner_marmor_"+nome,desenho,.62,2.257,.635,.406,.146)
+for nome, desenho in (("projetores",basalt_projetores),("contorno",basalt_contorno)):
+    gerar("steiner_basalt_"+nome,desenho,.59,2.307,.64,.466,.136)
+for nome, desenho in (("quatro",rattler_quatro),("escondidos",rattler_escondidos)):
+    gerar("halvorsen_rattler_"+nome,desenho,.70,2.287,.61,.246,.186)
+for nome, desenho in (("escondidos",kingsnake_escondidos),("redondos",kingsnake_redondos)):
+    gerar("halvorsen_kingsnake_"+nome,desenho,.57,2.427,.68,.506,.166)
+for nome, desenho in (("quatro_finos",sidewinder_quatro_finos),("fume",sidewinder_fume)):
+    gerar("halvorsen_sidewinder_"+nome,desenho,.60,2.307,.6325,.406,.071)
+for nome, desenho in (("abertos",torre_abertos),("amarelos",torre_amarelos)):
+    gerar("castellani_torre_"+nome,desenho,.62,2.207,.565,.246,.136)
+for nome, desenho in (("retangulares",bastione_retangulares),("amarelos",bastione_amarelos)):
+    gerar("castellani_bastione_"+nome,desenho,.595,1.67,.677,.368,.320,True)
+for nome, desenho in (("projetores",rocca_projetores),("fume",rocca_fume)):
+    gerar("castellani_rocca_"+nome,desenho,.595,1.67,.702,.368,.320,True)
+for nome, desenho in (("duplos",jaguatirica_duplos),("amarelos",jaguatirica_amarelos)):
+    gerar("brava_jaguatirica_"+nome,desenho,.585,2.020,.54,.276,.146)
+for nome, desenho in (("quatro_redondos",onca_quatro_redondos),("amarelos",onca_amarelos)):
+    gerar("brava_onca_"+nome,desenho,.595,1.67,.722,.368,.320,True)
+for nome, desenho in (("duplos",maracaja_duplos),("amarelos",maracaja_amarelos)):
+    gerar("brava_maracaja_"+nome,desenho,.49,1.887,.54,.266,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

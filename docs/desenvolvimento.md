@@ -59,7 +59,8 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres
+      modelos/             um .tres por carro, 24 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
+                           kaizen_hayate.tres, …; veja a tabela no README)
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -102,7 +103,9 @@ res://
     hud/                   velocímetro, cronômetro, avisos
     resultado/             painel de chegada
     garagem/               menu da garagem: carro, pintura, preparação
-    menus/
+    menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
+    showroom/              os carros de fábrica, um de cada vez, com a ficha
+    vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
     celular/               fase 4
 
   assets/                  modelos/carros/ (.glb e texturas), texturas/, sons/, fontes/
@@ -115,6 +118,7 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
+    menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*
   docs/                    planejamento.md, desenvolvimento.md, decisoes/
@@ -194,8 +198,30 @@ Falta:
 
 ## Fase 2: garagem, peças e dano
 
-Já adiantado: **menu da garagem** (M), com troca entre os três carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
+Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
+- Mais um carro: **Vetra Carcará**, sedã esportivo de duas portas irmão do Sabiá (1110 kg), com modelo 3D (`gerar_vetra_carcara.py`) e duas opções de aerofólio (aba de porta-malas e asa de pista), faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Vetra Seriema**, picape compacta derivada do Sabiá (1080 kg), com modelo 3D (`gerar_vetra_seriema.py`), rack com faróis de milha e capota marítima (categoria aerofólio), duas lanternas próprias, e os faróis do Sabiá. Por enquanto fica liberada na garagem como os outros.
+- Mais um carro: **Montana Boiadeiro**, picape grande de tração traseira (1650 kg), com modelo 3D (`gerar_montana_boiadeiro.py`), santantônio cromado e capota alta (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
+- Mais um carro: **Montana Capataz**, sedã de frota de 4 portas (1420 kg), com modelo 3D (`gerar_montana_capataz.py`), giroflex de polícia e luminoso de táxi (categoria aerofólio, com as faixas das portas) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros; é candidato a viatura quando a polícia entrar (fase 4).
+- Mais um carro: **Kaizen Arashi**, roadster de dois lugares (980 kg), com modelo 3D (`gerar_kaizen_arashi.py`) de cockpit aberto, hardtop e aba de porta-malas (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Kaizen Kumo**, van kei de cabine avançada (990 kg), com modelo 3D (`gerar_kaizen_kumo.py`) mais estreito que a bitola da física, bagageiro e kit de entregas (categoria aerofólio, com as faixas laterais) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
+- Primeiro carro da Lucienne: **Lucienne Brise**, compacto popular dos anos 70 (850 kg), com modelo 3D (`gerar_lucienne_brise.py`) mais estreito que a bitola da física, teto solar de lona e bagageiro cromado (categoria aerofólio), faróis amarelos e com grade de pedra, e duas lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Lucienne Velours**, sedã médio de 4 portas dos anos 90 (1250 kg), com modelo 3D (`gerar_lucienne_velours.py`), teto solar de vidro e aba de porta-malas (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Lucienne Escapade**, perua de 4 portas dos anos 80 (1220 kg), com modelo 3D (`gerar_lucienne_escapade.py`) e barras de teto de fábrica, bicicletas e caixa de teto (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
+- Primeiro carro da Steiner: **Steiner Granit**, sedã de turismo de 4 portas do fim dos anos 80 (1300 kg), com modelo 3D (`gerar_steiner_granit.py`), asa de campeonato e kit de corrida (categoria aerofólio, com números e faixas) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a estabilidade da marca depende de uma preparação base por modelo, que hoje é global.
+- Cupê GT da Steiner: **Steiner Marmor**, duas portas do fim dos anos 70 (1480 kg), com modelo 3D (`gerar_steiner_marmor.py`), teto de vinil e kit esportivo (categoria aerofólio) e duas opções de faróis e lanternas. Mesma ressalva do Granit sobre a preparação base.
+- Perua executiva da Steiner: **Steiner Basalt**, quatro portas do começo dos anos 90 (1560 kg), com modelo 3D (`gerar_steiner_basalt.py`), aba de teto e kit aerodinâmico (categoria aerofólio) e duas opções de faróis e lanternas. Mesma ressalva sobre a preparação base.
+- Primeiro carro da Halvorsen: **Halvorsen Rattler**, muscle car fastback de 2 portas do fim dos anos 60 (1520 kg), com modelo 3D (`gerar_halvorsen_rattler.py`) e o pneu largo do Tropeiro, faixas de corrida e kit de arrancada (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a força na reta da marca depende de uma preparação base por modelo, que hoje é global.
+- Cupê de luxo da Halvorsen: **Halvorsen Kingsnake**, 2 portas do meio dos anos 70 (1820 kg, o mais pesado), com modelo 3D (`gerar_halvorsen_kingsnake.py`), estepe continental e chifres texanos (categoria aerofólio) e duas opções de faróis (uma com tampas na cor do carro) e lanternas. Mesma ressalva do Rattler sobre a preparação base.
+- Muscle hatch da Halvorsen: **Halvorsen Sidewinder**, 3 portas do fim dos anos 80 (1440 kg), com modelo 3D (`gerar_halvorsen_sidewinder.py`) com teto T e o pneu largo do Tropeiro, asa alta e faixas laterais (categoria aerofólio) e duas opções de faróis e lanternas. Mesma ressalva sobre a preparação base.
+- Primeiro carro da Castellani: **Castellani Torre**, GT de 2 portas do começo dos anos 60 com V12 dianteiro (1150 kg), com modelo 3D (`gerar_castellani_torre.py`), número de corrida e bagageiro de viagem (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a potência da marca depende de uma preparação base por modelo, que hoje é global.
+- Supercarro em cunha da Castellani: **Castellani Bastione**, 2 portas do meio dos anos 70 com V12 central (1290 kg), com modelo 3D (`gerar_castellani_bastione.py`, que reaproveita o farol escamoteável do Hayate), asa em V e paralamas alargados (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Mesma ressalva do Torre sobre a preparação base.
+- Supercarro de motor central da Castellani: **Castellani Rocca**, 2 portas do fim dos anos 80 com V12 central (1420 kg), com modelo 3D (`gerar_castellani_rocca.py`, que reaproveita o farol escamoteável do Hayate), asa baixa e kit de competição (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Mesma ressalva sobre a preparação base.
+- Primeiro carro da Brava: **Brava Jaguatirica**, cupê de fibra do começo dos anos 70 com motor traseiro (780 kg), com modelo 3D (`gerar_brava_jaguatirica.py`) mais estreito que a bitola da física, faixas GT e kit esporte (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros; a raridade (celeiro, leilão) depende da economia e do mercado.
+- Esportivo de luxo da Brava: **Brava Onça**, cupê do meio dos anos 80 com seis cilindros dianteiro (1250 kg), com modelo 3D (`gerar_brava_onca.py`, que reaproveita o farol escamoteável do Hayate), persiana traseira e kit turbo (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Por enquanto fica liberado na garagem como os outros; a raridade depende da economia e do mercado.
+- Buggy da Brava: **Brava Maracajá**, buggy de fibra do fim dos anos 70 com motor traseiro exposto (650 kg, o mais leve), com modelo 3D (`gerar_brava_maracaja.py`) de banheira aberta, santantônio e o pneu largo do Tropeiro, capota de lona e prancha com estepe (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
