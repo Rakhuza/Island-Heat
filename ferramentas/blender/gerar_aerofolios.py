@@ -100,13 +100,78 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Montana Capataz: frota de polícia ou de táxi --------------------------
+
+def _decal_lateral(malha, m, y0, y1, z0, z1, x=0.897):
+    """Retângulo com textura nos dois flancos, legível dos dois lados."""
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    malha.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], m, uvs)
+    malha.face([(-x, y1, z0), (-x, y0, z0), (-x, y0, z1), (-x, y1, z1)], m, uvs)
+
+
+def _letreiro_png(nome, texto_, cor, acento=None):
+    from comum import acento_agudo, pasta_temporaria, salvar_png, tex_letreiro
+    img = tex_letreiro(texto_, 4, cor)
+    if acento is not None:
+        acento_agudo(img, acento, 4, (*cor, 1.0))
+    return salvar_png(nome, img, pasta_temporaria())
+
+
+def giroflex_capataz():
+    """Giroflex vermelho e azul no teto e POLÍCIA com faixa azul nas portas."""
+    from comum import Malha, caixa, nova_img, pasta_temporaria, salvar_png
+    preto = material("giroflex_base", (0.03, 0.033, 0.036), 0.3, 0.45)
+    vermelho = material("lente_vermelha", (0.85, 0.04, 0.03), 0.1, 0.15, emissao=1.2)
+    azul = material("lente_azul", (0.05, 0.15, 0.90), 0.1, 0.15, emissao=1.2)
+    branco = material("lente_branca", (0.95, 0.95, 0.92), 0.1, 0.15, emissao=0.6)
+    caixa("base", (-0.55, -0.44, 1.355), (0.55, -0.26, 1.39), preto, 0.01)
+    for x0, x1, m in ((-0.53, -0.08, vermelho), (-0.08, 0.08, branco), (0.08, 0.53, azul)):
+        caixa("lente", (x0, -0.42, 1.39), (x1, -0.28, 1.46), m, 0.012)
+    for x in (-0.50, 0.50):
+        caixa("pe", (x - 0.03, -0.47, 1.33), (x + 0.03, -0.23, 1.36), preto, 0.005)
+    faixa = material("faixa_azul", (0.04, 0.10, 0.38), 0.1, 0.5)
+    texto_ = material("letreiro_policia", (1, 1, 1), 0.1, 0.5,
+                      _letreiro_png("capataz_policia", "POLICIA", (0.04, 0.10, 0.38), 3), recorte=True)
+    m = Malha("faixas_policia")
+    _decal_lateral(m, faixa, -1.36, 0.45, 0.565, 0.595)
+    _decal_lateral(m, texto_, -0.36, 0.34, 0.62, 0.71, 0.898)
+    m.objeto()
+
+
+def luminoso_taxi_capataz():
+    """Luminoso TÁXI no teto e faixa xadrez com TÁXI nas portas."""
+    from comum import Malha, nova_img, pasta_temporaria, ret, salvar_png
+    amarelo = material("luminoso", (0.98, 0.82, 0.20), 0.1, 0.3, emissao=0.6)
+    preto = material("luminoso_base", (0.03, 0.033, 0.036), 0.3, 0.45)
+    solido_extrudado("base", [(-0.28, 1.35), (-0.46, 1.35), (-0.46, 1.375), (-0.28, 1.375)],
+                     -0.34, 0.34, preto, 0.006)
+    solido_extrudado("luminoso", [(-0.30, 1.375), (-0.44, 1.375), (-0.42, 1.50), (-0.32, 1.50)],
+                     -0.30, 0.30, amarelo, 0.012)
+    letra = material("letreiro_taxi", (1, 1, 1), 0.1, 0.5,
+                     _letreiro_png("capataz_taxi", "TAXI", (0.03, 0.03, 0.03), 1), recorte=True)
+    img = nova_img(64, 8, (0.95, 0.95, 0.93))
+    for i in range(0, 64, 4):
+        ret(img, i, 0 if (i // 4) % 2 == 0 else 4, i + 4, 4 if (i // 4) % 2 == 0 else 8, (0.03, 0.03, 0.03))
+    xadrez = material("xadrez", (1, 1, 1), 0.1, 0.5, salvar_png("capataz_xadrez", img, pasta_temporaria()))
+    m = Malha("faixas_taxi")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    m.face([(0.20, -0.296, 1.39), (-0.20, -0.296, 1.39), (-0.20, -0.296, 1.48), (0.20, -0.296, 1.48)], letra, uvs)
+    m.face([(-0.20, -0.444, 1.39), (0.20, -0.444, 1.39), (0.20, -0.444, 1.48), (-0.20, -0.444, 1.48)], letra, uvs)
+    for y0, y1 in ((-1.36, -0.50), (-0.50, 0.45)):
+        _decal_lateral(m, xadrez, y0, y1, 0.56, 0.60)
+    _decal_lateral(m, letra, -0.30, 0.20, 0.63, 0.71, 0.898)
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("montana_capataz_giroflex_policia", giroflex_capataz),
+                        ("montana_capataz_luminoso_taxi", luminoso_taxi_capataz)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Montana Capataz (sedã de frota).** Sedã de quatro portas e tração
+traseira dos anos 80, na versão simples das frotas: três volumes, faróis
+retangulares largos, para-choques cromados e rodas de aço com calotinha.
+É o carro de polícia e de táxi da ilha: o giroflex com as faixas de
+polícia e o luminoso de táxi são peças de estilo. Pode servir de base
+para as viaturas da polícia quando ela entrar no jogo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
