@@ -346,6 +346,12 @@ começo dos anos 90, rápida e discreta: linhas lisas, faróis largos, grade
 estreita, revestimento cinza nas portas, barras de teto e rodas de disco.
 Por fora, carro de diretor; por baixo do capô, um V8. É o sleeper de luxo
 da Steiner. A aba de teto e o kit aerodinâmico são peças de estilo.
+**Halvorsen Rattler (muscle car fastback).** Fastback americano de duas
+portas do fim dos anos 60, de V8 grande: capô comprido com tomada de ar,
+grade preta com faróis redondos nos cantos, teto que desce até a traseira
+curta, escape quádruplo e pneus largos. Imbatível na reta e pesado nas
+curvas; o carro do distrito industrial. As faixas de corrida e o kit de
+arrancada (blower no capô) são peças de estilo.
 
 # Carreira, reputação e prestígio
 

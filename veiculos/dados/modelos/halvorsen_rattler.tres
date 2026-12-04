@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/halvorsen_rattler.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Rattler"
+marca = "Halvorsen"
+ordem = 15
+deslocamento_aro = 0.0945
+descricao = "Muscle car americano do fim dos anos 60: fastback, V8 grande e pneus largos. Imbatível na reta, pesado nas curvas; o carro do distrito industrial."
+massa = 1520.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.7, 0.17, 0.02, 1)
+tamanho_carroceria = Vector3(1.8, 0.6, 4.6)
+posicao_carroceria = Vector3(0, 0.0, 0.0)
+tamanho_cabine = Vector3(1.4, 0.36, 2.0)
+posicao_cabine = Vector3(0, 0.45, 0.7)

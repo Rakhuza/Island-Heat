@@ -190,6 +190,15 @@ def basalt_contorno(lado, m):
     barra("lente",lado*(-.040),-.012,.370,.082,.020,m["vidro"])
     barra("assinatura",lado*(-.040),.047,.370,.016,.024,m["friso"])
     barra("pisca",lado*.180,0,.070,.105,.022,m["ambar"])
+def rattler_quatro(lado, m):
+    for x in (-.058,.058):
+        projetor(lado*x,0,.050,m["vidro"],m)
+
+
+def rattler_escondidos(lado, m):
+    barra("tampa",0,0,.240,.180,.014,m["mascara"])
+    for z in (-.06,-.02,.02,.06):
+        barra("filete",0,z,.230,.010,.018,m["metal"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -241,5 +250,7 @@ for nome, desenho in (("projetores",marmor_projetores),("retangulares",marmor_re
     gerar("steiner_marmor_"+nome,desenho,.62,2.257,.635,.406,.146)
 for nome, desenho in (("projetores",basalt_projetores),("contorno",basalt_contorno)):
     gerar("steiner_basalt_"+nome,desenho,.59,2.307,.64,.466,.136)
+for nome, desenho in (("quatro",rattler_quatro),("escondidos",rattler_escondidos)):
+    gerar("halvorsen_rattler_"+nome,desenho,.70,2.287,.61,.246,.186)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

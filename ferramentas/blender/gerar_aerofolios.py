@@ -7,6 +7,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comum import np, RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -573,6 +574,32 @@ def kit_aerodinamico_basalt():
                      -0.84, 0.84, preto, 0.010)
     solido_extrudado("labio_t", [(-2.20, 0.18), (-2.44, 0.18), (-2.44, 0.225), (-2.20, 0.225)],
                      -0.84, 0.84, preto, 0.010)
+# --- Halvorsen Rattler: muscle car fastback ---------------------------------------
+
+def faixas_rattler():
+    """Duas faixas pretas foscas sobre o capô (passando pela tomada), o teto e a tampa."""
+    preto = material("faixa", (0.025, 0.025, 0.03), 0.0, 0.7)
+    capo = [(2.20, 0.808), (1.82, 0.826), (1.81, 0.883), (1.24, 0.883), (1.23, 0.853),
+            (0.44, 0.868), (0.44, 0.845), (1.50, 0.82), (2.20, 0.785)]
+    teto = [(-0.13, 1.247), (-0.67, 1.247), (-0.67, 1.228), (-0.13, 1.228)]
+    tampa = [(-1.78, 0.898), (-2.14, 0.908), (-2.21, 0.918), (-2.21, 0.895), (-1.78, 0.875)]
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.06, lado * 0.20))
+        for nome, perfil in (("capo", capo), ("teto", teto), ("tampa", tampa)):
+            solido_extrudado("faixa_" + nome, perfil, a, b, preto, 0.002)
+
+
+def kit_arrancada_rattler():
+    """Blower saindo do capô, com correia na frente e a boca cromada em cima."""
+    metal = material("blower", (0.70, 0.71, 0.73), 0.9, 0.3)
+    cromo = material("cromo_blower", (0.86, 0.87, 0.89), 1.0, 0.15)
+    preto = material("blower_fundo", (0.03, 0.03, 0.035), 0.1, 0.6)
+    caixa("blower", (-0.15, 1.38, 0.86), (0.15, 1.76, 1.00), metal, 0.02)
+    for y in (1.44, 1.52, 1.60, 1.68):
+        caixa("aleta", (-0.16, y, 0.88), (0.16, y + 0.025, 0.99), metal, 0.004)
+    caixa("correia", (-0.10, 1.76, 0.84), (0.10, 1.80, 0.97), preto, 0.01)
+    caixa("boca", (-0.13, 1.44, 1.00), (0.13, 1.70, 1.10), cromo, 0.015)
+    caixa("boca_fundo", (-0.11, 1.70, 1.015), (0.11, 1.705, 1.085), preto, 0.0)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -606,6 +633,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("steiner_marmor_kit_esportivo", kit_esportivo_marmor)):
                         ("steiner_basalt_aba_teto", aba_teto_basalt),
                         ("steiner_basalt_kit_aerodinamico", kit_aerodinamico_basalt)):
+                        ("halvorsen_rattler_faixas", faixas_rattler),
+                        ("halvorsen_rattler_kit_arrancada", kit_arrancada_rattler)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
