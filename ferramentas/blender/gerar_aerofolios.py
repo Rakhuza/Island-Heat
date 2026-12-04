@@ -552,6 +552,27 @@ def kit_esportivo_marmor():
                      -0.80, 0.80, preto, 0.010)
     solido_extrudado("defletor", [(2.08, 0.15), (2.32, 0.15), (2.33, 0.23), (2.10, 0.23)],
                      -0.82, 0.82, preto, 0.012)
+# --- Steiner Basalt: perua executiva -------------------------------------------
+
+def aba_teto_basalt():
+    """Aba na ponta do teto, sobre a tampa traseira, na cor do carro."""
+    pintura = material("pintura", (0.12, 0.13, 0.14), 0.45, 0.28)
+    solido_extrudado("aba", [(-2.02, 1.405), (-2.02, 1.43), (-2.25, 1.435), (-2.31, 1.385), (-2.22, 1.39)],
+                     -0.70, 0.70, pintura, 0.010)
+
+
+def kit_aerodinamico_basalt():
+    """Saias na cor do carro sobre o revestimento cinza e lábio preto na frente."""
+    pintura = material("pintura", (0.12, 0.13, 0.14), 0.45, 0.28)
+    preto = material("labio", (0.03, 0.03, 0.035), 0.05, 0.6)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.893, lado * 0.912))
+        solido_extrudado("saia", [(-0.79, 0.215), (0.84, 0.215), (0.84, 0.47), (-0.79, 0.47)],
+                         a, b, pintura, 0.008)
+    solido_extrudado("labio", [(2.12, 0.165), (2.39, 0.165), (2.40, 0.225), (2.14, 0.225)],
+                     -0.84, 0.84, preto, 0.010)
+    solido_extrudado("labio_t", [(-2.20, 0.18), (-2.44, 0.18), (-2.44, 0.225), (-2.20, 0.225)],
+                     -0.84, 0.84, preto, 0.010)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -583,6 +604,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("steiner_granit_kit_corrida", kit_corrida_granit)):
                         ("steiner_marmor_teto_vinil", teto_vinil_marmor),
                         ("steiner_marmor_kit_esportivo", kit_esportivo_marmor)):
+                        ("steiner_basalt_aba_teto", aba_teto_basalt),
+                        ("steiner_basalt_kit_aerodinamico", kit_aerodinamico_basalt)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

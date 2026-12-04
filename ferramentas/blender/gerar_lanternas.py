@@ -208,6 +208,17 @@ def marmor_cromadas(l):
     for i in range(5):
         l.barra(-.150+i*.095,.0,.080,.120,"freio" if i < 4 else "ambar",.022)
     l.barra(-.235,.0,.050,.120,"cristal",.022)
+def basalt_cristal(l):
+    l.barra(0,0,.410,.236,"cristal",.016)
+    l.barra(.020,-.070,.350,.060,"freio",.022)
+    l.barra(.020,.075,.350,.040,"ambar",.022)
+
+
+def basalt_vermelhas(l):
+    l.barra(0,0,.410,.236,"rubi",.016)
+    l.barra(.020,-.060,.370,.080,"freio",.022)
+    l.barra(-.130,.060,.110,.050,"cristal",.022)
+    l.barra(.130,.060,.110,.050,"ambar",.022)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -258,5 +269,7 @@ for nome, desenho in (("vermelhas",granit_vermelhas),("grade",granit_grade)):
     gerar("steiner_granit_"+nome, desenho, (.57,-2.246,.73),.506,.146)
 for nome, desenho in (("fumes",marmor_fumes),("cromadas",marmor_cromadas)):
     gerar("steiner_marmor_"+nome, desenho, (.57,-2.306,.725),.546,.156)
+for nome, desenho in (("cristal",basalt_cristal),("vermelhas",basalt_vermelhas)):
+    gerar("steiner_basalt_"+nome, desenho, (.63,-2.366,.74),.426,.246)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

@@ -341,6 +341,11 @@ faróis redondos, muito cromo (para-choques, molduras das janelas sem coluna,
 friso lateral) e rodas de raios finos. Pesado, estável e confortável na
 estrada; o carro caro de quem já subiu na vida. O teto de vinil e o kit
 esportivo são peças de estilo.
+**Steiner Basalt (perua executiva).** Perua alemã de quatro portas do
+começo dos anos 90, rápida e discreta: linhas lisas, faróis largos, grade
+estreita, revestimento cinza nas portas, barras de teto e rodas de disco.
+Por fora, carro de diretor; por baixo do capô, um V8. É o sleeper de luxo
+da Steiner. A aba de teto e o kit aerodinâmico são peças de estilo.
 
 # Carreira, reputação e prestígio
 
