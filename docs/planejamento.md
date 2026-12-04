@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Lucienne Brise (compacto popular).** Carrinho francês dos anos 70, de
+teto alto e muita área de vidro: faróis redondos grandes, grade fina,
+para-choques cromados com garras, tampa traseira quase em pé e rodas de
+aço com calota inteira. Leve e barato, muito estável em curva e frágil
+quando preparado demais. O teto solar de lona, o bagageiro cromado e os
+faróis amarelos são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
