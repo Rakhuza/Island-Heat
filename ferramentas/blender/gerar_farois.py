@@ -236,6 +236,15 @@ def bastione_retangulares(lado, m):
 def bastione_amarelos(lado, m):
     for x in (-.090,.090):
         projetor(lado*x,0,.074,m["marfim"],m)
+def rocca_projetores(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.070,m["vidro"],m)
+
+
+def rocca_fume(lado, m):
+    barra("lente",0,.010,.340,.200,.016,m["mascara"])
+    for z in (-.090,.110):
+        barra("assinatura",0,z,.320,.012,.022,m["friso"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -297,5 +306,7 @@ for nome, desenho in (("abertos",torre_abertos),("amarelos",torre_amarelos)):
     gerar("castellani_torre_"+nome,desenho,.62,2.207,.565,.246,.136)
 for nome, desenho in (("retangulares",bastione_retangulares),("amarelos",bastione_amarelos)):
     gerar("castellani_bastione_"+nome,desenho,.595,1.67,.677,.368,.320,True)
+for nome, desenho in (("projetores",rocca_projetores),("fume",rocca_fume)):
+    gerar("castellani_rocca_"+nome,desenho,.595,1.67,.702,.368,.320,True)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

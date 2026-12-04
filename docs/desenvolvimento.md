@@ -76,6 +76,7 @@ res://
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, halvorsen_sidewinder.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, castellani_torre.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, castellani_bastione.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, castellani_rocca.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -229,6 +230,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Muscle hatch da Halvorsen: **Halvorsen Sidewinder**, 3 portas do fim dos anos 80 (1440 kg), com modelo 3D (`gerar_halvorsen_sidewinder.py`) com teto T e o pneu largo do Tropeiro, asa alta e faixas laterais (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a força na reta da marca depende de uma preparação base por modelo, que hoje é global.
 - Primeiro carro da Castellani: **Castellani Torre**, GT de 2 portas do começo dos anos 60 com V12 dianteiro (1150 kg), com modelo 3D (`gerar_castellani_torre.py`), número de corrida e bagageiro de viagem (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a potência da marca depende de uma preparação base por modelo, que hoje é global.
 - Supercarro em cunha da Castellani: **Castellani Bastione**, 2 portas do meio dos anos 70 com V12 central (1290 kg), com modelo 3D (`gerar_castellani_bastione.py`, que reaproveita o farol escamoteável do Hayate), asa em V e paralamas alargados (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Por enquanto só o peso o diferencia na pilotagem; a potência da marca depende de uma preparação base por modelo, que hoje é global.
+- Supercarro de motor central da Castellani: **Castellani Rocca**, 2 portas do fim dos anos 80 com V12 central (1420 kg), com modelo 3D (`gerar_castellani_rocca.py`, que reaproveita o farol escamoteável do Hayate), asa baixa e kit de competição (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Por enquanto só o peso o diferencia na pilotagem; a potência da marca depende de uma preparação base por modelo, que hoje é global.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

@@ -26,6 +26,7 @@ No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. 
 | Halvorsen Sidewinder | 0,0945 | −0,0945 |
 | Castellani Torre | 0,08025 | −0,08025 |
 | Castellani Bastione | 0,0945 | −0,0945 |
+| Castellani Rocca | 0,0945 | −0,0945 |
 
 Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
 

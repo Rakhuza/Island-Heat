@@ -375,6 +375,12 @@ escamoteáveis, para-brisa quase deitado, entradas de ar enormes atrás das
 portas e tampa do motor com venezianas. O carro de pôster da Castellani,
 caro de comprar e mais caro de manter. A asa em V e os paralamas
 alargados são peças de estilo.
+**Castellani Rocca (supercarro de motor central).** Supercarro italiano
+de duas portas do fim dos anos 80, com V12 central: largo e chato, faróis
+escamoteáveis, entradas de ar enormes nas laterais cortadas por aletas,
+grade preta sobre as lanternas e retrovisor alto de um lado só. O mais
+moderno e o mais rápido da Castellani, com manutenção de carro de corrida.
+A asa baixa e o kit de competição são peças de estilo.
 
 # Carreira, reputação e prestígio
 
