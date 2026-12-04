@@ -124,6 +124,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Halvorsen Kingsnake](docs/halvorsen-kingsnake.png)
 
 **Halvorsen Kingsnake**, o cupê de luxo da Halvorsen: duas portas, meio dos anos 70, enorme e pesado, um "barco". Capô longo e plano com mascote, grade cromada alta em cascata, dois faróis quadrados de cada lado, para-choques cromados grossos com protetores de borracha, teto landau de vinil com janelinha de ópera, saias nas rodas de trás, frisos cromados, lanternas largas e calotas raiadas com pneus de faixa branca. Sai de fábrica champanhe. Na linha Aerofólio, ganha o **estepe continental** ou os **chifres texanos** no capô.
+![Halvorsen Sidewinder](docs/halvorsen-sidewinder.png)
+
+**Halvorsen Sidewinder**, o muscle hatch da Halvorsen: três portas, fim dos anos 80, baixo e em cunha. Nariz fino com faróis estreitos, capô com bossa, para-brisa bem deitado, teto T com dois painéis de vidro escuro, vidro traseiro grande até a tampa curta com aba integrada, saias e defletor pretos, lanternas em faixa de ponta a ponta com o nome no meio, escape quádruplo e rodas de cinco raios fundos com pneus largos. Sai de fábrica azul-elétrico. Na linha Aerofólio, ganha a **asa alta** ou as **faixas laterais** em três cores.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -144,6 +147,7 @@ blender --background --python ferramentas/blender/gerar_steiner_marmor.py
 blender --background --python ferramentas/blender/gerar_steiner_basalt.py
 blender --background --python ferramentas/blender/gerar_halvorsen_rattler.py
 blender --background --python ferramentas/blender/gerar_halvorsen_kingsnake.py
+blender --background --python ferramentas/blender/gerar_halvorsen_sidewinder.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -208,6 +212,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Steiner Basalt | 1560 kg | sim |
 | Halvorsen Rattler | 1520 kg | sim |
 | Halvorsen Kingsnake | 1820 kg | sim |
+| Halvorsen Sidewinder | 1440 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

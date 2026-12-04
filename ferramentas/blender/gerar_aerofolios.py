@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comum import np, RAIZ, material, solido_extrudado
 from comum import RAIZ, caixa, material, solido_extrudado
 from comum import RAIZ, caixa, cilindro, material, solido_extrudado
+from comum import RAIZ, caixa, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -630,6 +631,31 @@ def chifres_kingsnake():
             esp = 0.032 * (1 - 0.7 * t1)
             a, b = sorted((lado * x0, lado * x1))
             caixa("chifre", (a, 2.27 - esp, z - esp), (b, 2.27 + esp, z + esp), marfim, 0.004)
+# --- Halvorsen Sidewinder: muscle hatch -----------------------------------------
+
+def asa_alta_sidewinder():
+    """Asa alta sobre a ponta da tampa, em dois pés, na cor do carro."""
+    pintura = material("pintura", (0.04, 0.14, 0.50), 0.45, 0.25)
+    preto = material("asa_pe", (0.03, 0.03, 0.035), 0.1, 0.5)
+    for x in (-0.55, 0.55):
+        caixa("pe", (x - 0.03, -2.22, 0.88), (x + 0.03, -2.14, 1.09), preto, 0.01)
+    solido_extrudado("asa", [(-2.06, 1.085), (-2.34, 1.095), (-2.35, 1.125), (-2.08, 1.11)],
+                     -0.80, 0.80, pintura, 0.010)
+    for x in (-0.81, 0.81):
+        caixa("placa", (x - 0.01, -2.36, 1.04), (x + 0.01, -2.04, 1.15), pintura, 0.004)
+
+
+def faixas_laterais_sidewinder():
+    """Três filetes (amarelo, laranja e vermelho) na lateral, cortados nas caixas de roda."""
+    cores = ((0.95, 0.78, 0.10), (0.95, 0.42, 0.06), (0.78, 0.06, 0.04))
+    trechos = ((1.76, 1.95), (-0.80, 0.86), (-2.08, -1.70))
+    for i, cor in enumerate(cores):
+        m = material("faixa_%d" % i, cor, 0.0, 0.5)
+        z = 0.595 + i * 0.022
+        for y0, y1 in trechos:
+            for lado in (-1, 1):
+                a, b = sorted((lado * 0.860, lado * 0.892))
+                caixa("faixa", (a, y0, z), (b, y1, z + 0.016), m, 0.0)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -667,6 +693,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("halvorsen_rattler_kit_arrancada", kit_arrancada_rattler)):
                         ("halvorsen_kingsnake_estepe_continental", estepe_continental_kingsnake),
                         ("halvorsen_kingsnake_chifres", chifres_kingsnake)):
+                        ("halvorsen_sidewinder_asa_alta", asa_alta_sidewinder),
+                        ("halvorsen_sidewinder_faixas_laterais", faixas_laterais_sidewinder)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

@@ -358,6 +358,11 @@ faróis quadrados, teto landau de vinil com janelinha de ópera, saias nas
 rodas de trás e cromo para todo lado. O carro mais pesado da ilha; voa na
 reta e sofre nas curvas. O estepe continental e os chifres texanos são
 peças de estilo.
+**Halvorsen Sidewinder (muscle hatch).** Muscle car americano de três
+portas do fim dos anos 80: baixo e em cunha, faróis estreitos, capô com
+bossa, teto T, vidro traseiro grande, saias pretas e lanternas em faixa de
+ponta a ponta. A geração mais leve da Halvorsen e o carro de racha da
+época. A asa alta e as faixas laterais são peças de estilo.
 
 # Carreira, reputação e prestígio
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/halvorsen_sidewinder.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Sidewinder"
+marca = "Halvorsen"
+ordem = 17
+deslocamento_aro = 0.0945
+descricao = "Muscle hatch americano do fim dos anos 80: baixo, em cunha, teto T e V8. A geração mais leve da Halvorsen e o carro de racha da época."
+massa = 1440.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.04, 0.14, 0.5, 1)
+tamanho_carroceria = Vector3(1.8, 0.56, 4.7)
+posicao_carroceria = Vector3(0, -0.02, 0.0)
+tamanho_cabine = Vector3(1.4, 0.34, 2.2)
+posicao_cabine = Vector3(0, 0.42, 0.72)

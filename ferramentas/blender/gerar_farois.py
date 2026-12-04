@@ -210,6 +210,15 @@ def kingsnake_redondos(lado, m):
     barra("moldura",0,0,.500,.160,.010,m["metal"])
     for x in (-.120,.120):
         projetor(lado*x,0,.066,m["vidro"],m)
+def sidewinder_quatro_finos(lado, m):
+    barra("fundo",0,0,.400,.065,.010,m["mascara"])
+    for x in (-.100,.100):
+        barra("lente",lado*x,0,.180,.048,.020,m["vidro"])
+
+
+def sidewinder_fume(lado, m):
+    barra("lente",0,.004,.392,.050,.016,m["mascara"])
+    barra("assinatura",0,-.024,.380,.010,.020,m["friso"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -265,5 +274,7 @@ for nome, desenho in (("quatro",rattler_quatro),("escondidos",rattler_escondidos
     gerar("halvorsen_rattler_"+nome,desenho,.70,2.287,.61,.246,.186)
 for nome, desenho in (("escondidos",kingsnake_escondidos),("redondos",kingsnake_redondos)):
     gerar("halvorsen_kingsnake_"+nome,desenho,.57,2.427,.68,.506,.166)
+for nome, desenho in (("quatro_finos",sidewinder_quatro_finos),("fume",sidewinder_fume)):
+    gerar("halvorsen_sidewinder_"+nome,desenho,.60,2.307,.6325,.406,.071)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
