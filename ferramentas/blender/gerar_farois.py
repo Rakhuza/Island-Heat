@@ -1,4 +1,4 @@
-"""Oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
+"""Quarenta e oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
 from pathlib import Path
 import math
 import sys

@@ -6,11 +6,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import np, RAIZ, material, solido_extrudado
-from comum import RAIZ, caixa, material, solido_extrudado
-from comum import RAIZ, caixa, cilindro, material, solido_extrudado
-from comum import RAIZ, caixa, material, solido_extrudado
-from comum import RAIZ, caixa, cilindro, material, solido_extrudado
+from comum import np, RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -872,45 +868,45 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
                         ("kaizen_hayate_cauda_integrada", cauda_hayate),
                         ("vetra_carcara_aba_alongada", aba_carcara),
-                        ("vetra_carcara_asa_de_pista", asa_pista_carcara)):
+                        ("vetra_carcara_asa_de_pista", asa_pista_carcara),
                         ("vetra_seriema_rack_milha", rack_seriema),
-                        ("vetra_seriema_capota_maritima", capota_seriema)):
+                        ("vetra_seriema_capota_maritima", capota_seriema),
                         ("montana_boiadeiro_santantonio", santantonio_boiadeiro),
-                        ("montana_boiadeiro_capota_alta", capota_boiadeiro)):
+                        ("montana_boiadeiro_capota_alta", capota_boiadeiro),
                         ("montana_capataz_giroflex_policia", giroflex_capataz),
-                        ("montana_capataz_luminoso_taxi", luminoso_taxi_capataz)):
+                        ("montana_capataz_luminoso_taxi", luminoso_taxi_capataz),
                         ("kaizen_arashi_hardtop", hardtop_arashi),
-                        ("kaizen_arashi_ducktail", ducktail_arashi)):
+                        ("kaizen_arashi_ducktail", ducktail_arashi),
                         ("kaizen_kumo_bagageiro", bagageiro_kumo),
-                        ("kaizen_kumo_entregas", entregas_kumo)):
+                        ("kaizen_kumo_entregas", entregas_kumo),
                         ("lucienne_brise_teto_lona", teto_lona_brise),
-                        ("lucienne_brise_bagageiro", bagageiro_brise)):
+                        ("lucienne_brise_bagageiro", bagageiro_brise),
                         ("lucienne_velours_teto_solar", teto_solar_velours),
-                        ("lucienne_velours_aba", aba_velours)):
+                        ("lucienne_velours_aba", aba_velours),
                         ("lucienne_escapade_bicicletas", bicicletas_escapade),
-                        ("lucienne_escapade_caixa_teto", caixa_teto_escapade)):
+                        ("lucienne_escapade_caixa_teto", caixa_teto_escapade),
                         ("steiner_granit_asa_campeonato", asa_campeonato_granit),
-                        ("steiner_granit_kit_corrida", kit_corrida_granit)):
+                        ("steiner_granit_kit_corrida", kit_corrida_granit),
                         ("steiner_marmor_teto_vinil", teto_vinil_marmor),
-                        ("steiner_marmor_kit_esportivo", kit_esportivo_marmor)):
+                        ("steiner_marmor_kit_esportivo", kit_esportivo_marmor),
                         ("steiner_basalt_aba_teto", aba_teto_basalt),
-                        ("steiner_basalt_kit_aerodinamico", kit_aerodinamico_basalt)):
+                        ("steiner_basalt_kit_aerodinamico", kit_aerodinamico_basalt),
                         ("halvorsen_rattler_faixas", faixas_rattler),
-                        ("halvorsen_rattler_kit_arrancada", kit_arrancada_rattler)):
+                        ("halvorsen_rattler_kit_arrancada", kit_arrancada_rattler),
                         ("halvorsen_kingsnake_estepe_continental", estepe_continental_kingsnake),
-                        ("halvorsen_kingsnake_chifres", chifres_kingsnake)):
+                        ("halvorsen_kingsnake_chifres", chifres_kingsnake),
                         ("halvorsen_sidewinder_asa_alta", asa_alta_sidewinder),
-                        ("halvorsen_sidewinder_faixas_laterais", faixas_laterais_sidewinder)):
+                        ("halvorsen_sidewinder_faixas_laterais", faixas_laterais_sidewinder),
                         ("castellani_torre_numero_corrida", numero_corrida_torre),
-                        ("castellani_torre_bagageiro", bagageiro_torre)):
+                        ("castellani_torre_bagageiro", bagageiro_torre),
                         ("castellani_bastione_asa_v", asa_v_bastione),
-                        ("castellani_bastione_paralamas", paralamas_bastione)):
+                        ("castellani_bastione_paralamas", paralamas_bastione),
                         ("castellani_rocca_asa_baixa", asa_baixa_rocca),
-                        ("castellani_rocca_kit_competicao", kit_competicao_rocca)):
+                        ("castellani_rocca_kit_competicao", kit_competicao_rocca),
                         ("brava_jaguatirica_faixas_gt", faixas_gt_jaguatirica),
-                        ("brava_jaguatirica_kit_esporte", kit_esporte_jaguatirica)):
+                        ("brava_jaguatirica_kit_esporte", kit_esporte_jaguatirica),
                         ("brava_onca_persiana", persiana_onca),
-                        ("brava_onca_kit_turbo", kit_turbo_onca)):
+                        ("brava_onca_kit_turbo", kit_turbo_onca),
                         ("brava_maracaja_capota", capota_maracaja),
                         ("brava_maracaja_prancha", prancha_maracaja)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
