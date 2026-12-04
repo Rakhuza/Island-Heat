@@ -112,6 +112,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Steiner Granit](docs/steiner-granit.png)
 
 **Steiner Granit**, o primeiro carro da Steiner: sedã alemão de quatro portas do fim dos anos 80, na versão de homologação para o campeonato de turismo. Linhas retas e firmes, paralamas quadrados alargados na cor do carro, defletor dianteiro fundo com faróis de neblina, faróis duplos retangulares com a grade de lâminas e o emblema redondo, saias, aba de porta-malas, lanternas fumê com STEINER no meio e rodas de raios cruzados. Na linha Aerofólio, ganha a **asa de campeonato** ou o **kit de corrida** (número 23 nas portas, faixas tricolores e STEINER no para-brisa).
+![Steiner Marmor](docs/steiner-marmor.png)
+
+**Steiner Marmor**, o cupê GT da Steiner: duas portas, fim dos anos 70, comprido e de motor dianteiro. Capô longo com nariz de tubarão, quatro faróis redondos com a grade cromada no meio, para-choques cromados com friso de borracha, janelas sem coluna com molduras cromadas, friso cromado na lateral, lanternas largas com STEINER entre elas, escape duplo e rodas de raios finos polidos. Sai de fábrica vinho metálico. Na linha Aerofólio, ganha o **teto de vinil** ou o **kit esportivo** (aba de borracha no porta-malas e defletor dianteiro).
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -128,6 +131,7 @@ blender --background --python ferramentas/blender/gerar_lucienne_brise.py
 blender --background --python ferramentas/blender/gerar_lucienne_velours.py
 blender --background --python ferramentas/blender/gerar_lucienne_escapade.py
 blender --background --python ferramentas/blender/gerar_steiner_granit.py
+blender --background --python ferramentas/blender/gerar_steiner_marmor.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -188,6 +192,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Lucienne Velours | 1250 kg | sim |
 | Lucienne Escapade | 1220 kg | sim |
 | Steiner Granit | 1300 kg | sim |
+| Steiner Marmor | 1480 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

@@ -335,6 +335,12 @@ dos anos 80, na versão de homologação para o campeonato de turismo:
 paralamas quadrados alargados, defletor fundo, faróis duplos, aba de
 porta-malas e rodas de raios cruzados. Firme, estável e caro; o carro do
 autódromo. A asa de campeonato e o kit de corrida são peças de estilo.
+**Steiner Marmor (cupê GT).** Cupê alemão de duas portas do fim dos anos
+70, comprido e de motor dianteiro: capô longo com nariz de tubarão, quatro
+faróis redondos, muito cromo (para-choques, molduras das janelas sem coluna,
+friso lateral) e rodas de raios finos. Pesado, estável e confortável na
+estrada; o carro caro de quem já subiu na vida. O teto de vinil e o kit
+esportivo são peças de estilo.
 
 # Carreira, reputação e prestígio
 
