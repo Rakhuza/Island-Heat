@@ -303,6 +303,11 @@ retangulares largos, para-choques cromados e rodas de aço com calotinha.
 É o carro de polícia e de táxi da ilha: o giroflex com as faixas de
 polícia e o luminoso de táxi são peças de estilo. Pode servir de base
 para as viaturas da polícia quando ela entrar no jogo.
+**Kaizen Arashi (roadster da serra).** Conversível japonês de dois
+lugares e tração traseira do começo dos anos 90: nariz baixo com faróis
+fixos finos e boca oval, cockpit aberto, capota de lona recolhida atrás
+dos bancos e rodas de liga de sete raios. O carro mais leve da ilha,
+feito para as curvas da serra. O hardtop é uma peça de estilo.
 
 # Carreira, reputação e prestígio
 

@@ -106,6 +106,18 @@ def capataz_redondo(lado, m):
     for x in (-.110,.040):
         projetor(lado*x,.005,.066,m["vidro"],m)
     barra("pisca",lado*.160,.005,.050,.120,.022,m["ambar"])
+def arashi_projetores(lado, m):
+    barra("moldura",0,0,.36,.080,.016,m["mascara"])
+    for x in (-.075,.065):
+        projetor(lado*x,0,.034,m["vidro"],m)
+    barra("pisca",lado*.155,0,.040,.050,.022,m["ambar"])
+
+
+def arashi_fume(lado, m):
+    barra("lente_fume",0,0,.36,.078,.018,m["mascara"])
+    barra("refletor",-lado*.020,.004,.26,.034,.021,m["metal"])
+    barra("guia",-lado*.020,-.026,.28,.008,.024,m["friso"])
+    barra("pisca",lado*.150,0,.050,.060,.022,m["ambar"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -141,5 +153,7 @@ for nome, desenho in (("retangular_duplo",boiadeiro_retangular),("milha",boiadei
     gerar("montana_boiadeiro_"+nome,desenho,.675,2.317,.70,.316,.316)
 for nome, desenho in (("quadruplo",capataz_quadruplo),("redondo_duplo",capataz_redondo)):
     gerar("montana_capataz_"+nome,desenho,.64,2.249,.595,.406,.156)
+for nome, desenho in (("projetores",arashi_projetores),("fume",arashi_fume)):
+    gerar("kaizen_arashi_"+nome,desenho,.54,1.984,.52,.366,.086)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
