@@ -1,5 +1,6 @@
 """Gera acessórios independentes, relativos à origem dos modelos de fábrica."""
 from pathlib import Path
+import math
 import sys
 
 import bpy
@@ -100,13 +101,63 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+def santantonio_boiadeiro():
+    """Santantônio cromado atrás da cabine, com dois faróis de milha."""
+    from comum import caixa, cilindro
+    cromo = material("tubo_cromado", (0.80, 0.81, 0.83), 1.0, 0.15)
+    preto = material("farol_milha_corpo", (0.03, 0.033, 0.036), 0.3, 0.45)
+    lente = material("lente_milha", (0.95, 0.92, 0.78), 0.2, 0.1, emissao=0.5)
+    y = -0.86
+    for lado in (-1, 1):
+        x = lado * 0.78
+        cilindro("pe", (x, y, 1.27), 0.032, 0.54, "Z", cromo, 12)
+        caixa("base", (x - 0.06, y - 0.06, 1.0), (x + 0.06, y + 0.06, 1.02), cromo, 0.004)
+        # Escora do alto do pé até a borda da caçamba, para trás.
+        cilindro("escora", (x, y - 0.225, 1.27), 0.024, 0.70, "Z", cromo, 10).rotation_euler = (math.radians(39.8), 0, 0)
+    cilindro("barra", (0, y, 1.54), 0.032, 1.60, "X", cromo, 12)
+    for x in (-0.30, 0.30):
+        caixa("suporte", (x - 0.012, y - 0.01, 1.57), (x + 0.012, y + 0.01, 1.60), preto, 0.0)
+        cilindro("corpo", (x, y + 0.02, 1.64), 0.075, 0.08, "Y", preto, 16)
+        cilindro("aro", (x, y + 0.063, 1.64), 0.073, 0.012, "Y", cromo, 16)
+        cilindro("lente", (x, y + 0.068, 1.64), 0.062, 0.01, "Y", lente, 16)
+
+
+def capota_boiadeiro():
+    """Capota alta de fibra sobre a caçamba, na altura do teto, com janelas."""
+    from comum import Malha
+    fibra = material("pintura", (0.80, 0.70, 0.50), 0.35, 0.32)
+    vidro = material("vidro_capota", (0.03, 0.045, 0.06), 0.6, 0.05)
+    borracha = material("vedacao", (0.02, 0.02, 0.02), 0.0, 0.9)
+
+    def afinar(co):
+        if co.z > 1.05:
+            co.x *= 1.0 - 0.12 * (co.z - 1.05) / 0.50
+        return co
+
+    solido_extrudado("capota", [(-0.77, 1.0), (-0.77, 1.56), (-2.20, 1.55), (-2.31, 1.50),
+                     (-2.31, 1.0)], -0.90, 0.90, fibra, 0.03, segmentos=2, ajuste=afinar)
+    solido_extrudado("vedacao", [(-0.77, 0.995), (-0.77, 1.015), (-2.33, 1.015),
+                     (-2.33, 0.995)], -0.925, 0.925, borracha, 0.004, segmentos=1)
+    m = Malha("janelas_capota")
+    for lado in (1, -1):
+        def px(z):
+            return lado * (0.90 * (1.0 - 0.12 * max(0.0, z - 1.05) / 0.50) + 0.006)
+        pts = [(px(1.12), -0.95, 1.12), (px(1.12), -2.05, 1.12), (px(1.45), -2.05, 1.45), (px(1.45), -0.95, 1.45)]
+        m.face(pts if lado == -1 else list(reversed(pts)), vidro)
+    pts = [(-0.62, -2.316, 1.12), (0.62, -2.316, 1.12), (0.62, -2.316, 1.44), (-0.62, -2.316, 1.44)]
+    m.face(pts, vidro)
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("montana_boiadeiro_santantonio", santantonio_boiadeiro),
+                        ("montana_boiadeiro_capota_alta", capota_boiadeiro)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

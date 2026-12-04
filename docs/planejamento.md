@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Montana Boiadeiro (picape grande).** Picape média de tração traseira e
+V8, inspirada nas picapes brasileiras do fim dos anos 70 e dos anos 80:
+frente alta com grade cromada larga e faróis redondos, capô comprido,
+cabine simples, caçamba funda com o nome da marca estampado na tampa,
+lanternas verticais e para-choques cromados. Pesada e alta, forte na
+reta e na arrancada, casa com o distrito industrial e a zona rural.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
