@@ -278,13 +278,14 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
-**Vetra Carcará (hot hatch).** Irmão esportivo do Sabiá, na mesma
-plataforma, inspirado nos hatches esportivos brasileiros do começo dos
-anos 90: teto mais baixo e para-brisa mais deitado, faróis duplos,
-para-choques na cor do carro com defletor preto e faróis de neblina,
-tomadas de ar no capô, paralamas alargados, saias laterais, friso com
-filete vermelho, painel traseiro fumê, escape duplo e rodas de liga. É o
-carro de racha da Vetra, mais leve que o Sabiá.
+**Vetra Carcará (sedã esportivo).** Irmão esportivo do Sabiá, na mesma
+plataforma, inspirado nos sedãs esportivos brasileiros de duas portas do
+começo dos anos 90, derivados de hatches: mesma frente e mesmas portas,
+três volumes com porta-malas saliente, teto mais baixo e para-brisa mais
+deitado, faróis duplos, para-choques na cor do carro com defletor preto e
+faróis de neblina, tomadas de ar no capô, paralamas alargados, saias
+laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e
+rodas de liga. É o carro de racha da Vetra, mais leve que o Sabiá.
 
 # Carreira, reputação e prestígio
 

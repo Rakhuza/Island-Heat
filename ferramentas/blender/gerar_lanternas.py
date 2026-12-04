@@ -124,6 +124,6 @@ for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
 for nome, desenho in (("medalhoes",tropeiro_medalhoes),("aletas",tropeiro_aletas)):
     gerar("montana_tropeiro_"+nome, desenho, (.525,-2.307,.6725),.630,.146)
 for nome, desenho in (("faixa",carcara_faixa),("grade",carcara_grade)):
-    gerar("vetra_carcara_"+nome, desenho, (.58,-1.987,.67),.442,.222)
+    gerar("vetra_carcara_"+nome, desenho, (.58,-2.279,.67),.442,.222)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

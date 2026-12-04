@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-nome = "Aba alongada"
+nome = "Aba de porta-malas"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("vetra_carcara")
