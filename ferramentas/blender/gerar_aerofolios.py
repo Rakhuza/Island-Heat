@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,44 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Brava Maracajá: buggy de praia ------------------------------------------------
+
+def capota_maracaja():
+    """Capota de lona esticada do santantônio até o alto do para-brisa."""
+    lona = material("lona", (0.78, 0.72, 0.58), 0.0, 0.8)
+    solido_extrudado("capota", [(0.29, 1.10), (0.29, 1.125), (-0.84, 1.215), (-0.84, 1.19)],
+                     -0.72, 0.72, lona, 0.012)
+    for x in (-0.72, 0.72):
+        caixa("borda", (x - 0.012, -0.84, 1.10), (x + 0.012, 0.29, 1.215), lona, 0.004)
+
+
+def prancha_maracaja():
+    """Prancha de surfe amarrada no santantônio e estepe deitado no capô."""
+    prancha = material("prancha", (0.95, 0.92, 0.80), 0.0, 0.35)
+    faixa = material("prancha_faixa", (0.85, 0.20, 0.10), 0.0, 0.4)
+    tira = material("tira", (0.04, 0.04, 0.045), 0.0, 0.7)
+    pneu = material("pneu_estepe", (0.05, 0.05, 0.05), 0.0, 0.9)
+    roda = material("roda_estepe", (0.92, 0.92, 0.90), 0.4, 0.4)
+    solido_extrudado("prancha", [(-1.30, 1.215), (0.48, 1.215), (0.72, 1.265), (0.60, 1.275), (-1.25, 1.275)],
+                     -0.23, 0.23, prancha, 0.03)
+    caixa("faixa", (-0.03, -1.20, 1.274), (0.03, 0.58, 1.279), faixa, 0.0)
+    for x in (-0.18, 0.18):
+        caixa("pe_rack", (x - 0.03, 0.22, 1.10), (x + 0.03, 0.28, 1.22), tira, 0.004)
+    for y in (-0.80, 0.25):
+        caixa("tira", (-0.25, y - 0.025, 1.20), (0.25, y + 0.025, 1.285), tira, 0.004)
+    cilindro("estepe", (0.0, 1.32, 0.82), 0.30, 0.20, "Z", pneu, 24)
+    cilindro("estepe_roda", (0.0, 1.32, 0.83), 0.19, 0.20, "Z", roda, 20)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("brava_maracaja_capota", capota_maracaja),
+                        ("brava_maracaja_prancha", prancha_maracaja)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

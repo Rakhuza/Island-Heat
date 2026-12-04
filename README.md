@@ -82,11 +82,16 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 
 **Kaizen Hayate**, o esportivo japonês da serra, estacionado no encontro: cupê de 3 portas dos anos 80, com nariz em cunha, pintura em dois tons (branco em cima, preto embaixo), vidro traseiro longo, aerofólio e rodas de 8 raios. Os **faróis escamoteáveis** sobem quando os postes acendem (das 18h15 às 6h15) e descem de manhã.
 
-Os três seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
+![Brava Maracajá](docs/brava-maracaja.png)
+
+**Brava Maracajá**, o buggy de praia da Brava: fibra, fim dos anos 70, sobre mecânica de carro popular com o motor a ar atrás, à mostra. Banheira aberta sem portas nem teto, nariz curto com faróis redondos, paralamas altos sobre as rodas, para-brisa baixo com moldura, santantônio, bancos concha, volante, motor com filtro de ar e escapamentos, lanternas redondas e rodas brancas com o pneu largo do Tropeiro. Sai de fábrica verde-água. Na linha Aerofólio, ganha a **capota de lona** ou a **prancha de surfe com estepe**.
+
+Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
 ```
 blender --background --python ferramentas/blender/gerar_vetra_sabia.py
 blender --background --python ferramentas/blender/gerar_montana_tropeiro.py
+blender --background --python ferramentas/blender/gerar_brava_maracaja.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -130,13 +135,14 @@ ferramentas/blender/          scripts do Blender que geram os modelos (fora do p
 
 ### Carros e pilotos
 
-Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e, se houver, o modelo 3D. Por enquanto há três:
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e, se houver, o modelo 3D. Por enquanto há quatro:
 
 | Modelo | Massa | Modelo 3D |
 |---|---|---|
 | Vetra Sabiá | 1150 kg | sim |
 | Montana Tropeiro | 1380 kg | sim |
 | Kaizen Hayate | 1040 kg | sim |
+| Brava Maracajá | 650 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
