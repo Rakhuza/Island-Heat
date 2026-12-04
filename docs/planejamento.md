@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Halvorsen Sidewinder (muscle hatch).** Muscle car americano de três
+portas do fim dos anos 80: baixo e em cunha, faróis estreitos, capô com
+bossa, teto T, vidro traseiro grande, saias pretas e lanternas em faixa de
+ponta a ponta. A geração mais leve da Halvorsen e o carro de racha da
+época. A asa alta e as faixas laterais são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
