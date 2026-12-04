@@ -48,8 +48,11 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 | Reposicionar na estrada | R | Y |
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
+| Acender / apagar faróis | L | Direcional para cima |
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
+
+**Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
 
 **Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
 

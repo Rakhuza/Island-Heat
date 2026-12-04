@@ -20,6 +20,7 @@ func _ready() -> void:
 	_acao("camera_olhar_direita", [], [], [[JOY_AXIS_RIGHT_X, 1.0]])
 	_acao("camera_olhar_cima", [], [], [[JOY_AXIS_RIGHT_Y, -1.0]])
 	_acao("camera_olhar_baixo", [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
+	_acao("farois", [KEY_L], [JOY_BUTTON_DPAD_UP], [])
 	_acao("camera", [KEY_C], [JOY_BUTTON_RIGHT_SHOULDER], [])
 	_acao("interagir", [KEY_E], [JOY_BUTTON_B], [])
 	_acao("esperar", [KEY_H], [JOY_BUTTON_LEFT_SHOULDER], [])

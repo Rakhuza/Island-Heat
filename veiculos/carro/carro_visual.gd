@@ -5,7 +5,7 @@ extends Node3D
 ## Usa o modelo 3D do ModeloCarro (cena_modelo) quando existe; sem ele, desenha
 ## o carro com caixas. A física não muda em nenhum dos casos.
 ## Faróis escamoteáveis (nós escamoteavel_e e escamoteavel_d, com a origem na
-## dobradiça) sobem quando escurece, pelo Relogio.
+## dobradiça) acompanham os faróis, automáticos pelo Relogio ou manuais.
 ## Peças de estilo da Personalizacao (aerofólio, aros, faróis, lanternas) são
 ## montadas sobre o modelo, como descrito em PecaVisual.
 
@@ -22,6 +22,11 @@ const VELOCIDADE_ESCAMOTEAVEL := 150.0
 ## Faróis acesos no mesmo horário dos postes.
 const HORA_ACENDER := 18.25
 const HORA_APAGAR := 6.25
+
+## -1 segue o relógio; 0 e 1 mantêm a escolha manual nesta sessão.
+var farois_manuais := -1
+var _farois: Array[SpotLight3D] = []
+var _lentes: Array[StandardMaterial3D] = []
 
 var _carro: Carro
 var _pivos: Array[Node3D] = []  # pivô de esterço de cada roda
@@ -52,6 +57,8 @@ func _remontar() -> void:
 	_pivos.clear()
 	_giros.clear()
 	_escamoteaveis.clear()
+	_farois.clear()
+	_lentes.clear()
 	_modelo_3d = null
 	_pintura_caixas = null
 	_pecas_montadas = {}
@@ -79,16 +86,28 @@ func _process(delta: float) -> void:
 		if i < 2:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
 		_giros[i].rotation.x = -_carro.giro_rodas[i]
-	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else 0.6
+	# Luz projetada, brilho das lentes e tampas usam o mesmo estado.
+	var acesos := farois_acesos()
+	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else (0.6 if acesos else 0.0)
+	for luz in _farois:
+		luz.visible = acesos
+	for lente in _lentes:
+		lente.emission_enabled = acesos
 	if not _escamoteaveis.is_empty():
-		var alvo := deg_to_rad(ANGULO_ESCAMOTEAVEL) if farois_acesos() else 0.0
+		var alvo := deg_to_rad(ANGULO_ESCAMOTEAVEL) if acesos else 0.0
 		for farol in _escamoteaveis:
 			farol.rotation.x = move_toward(farol.rotation.x, alvo, deg_to_rad(VELOCIDADE_ESCAMOTEAVEL) * delta)
 
 
-## Se é hora de farol aceso (escurecendo ou noite).
+## Inverte o estado atual e passa a respeitar a escolha do jogador.
+func alternar_farois() -> bool:
+	farois_manuais = 0 if farois_acesos() else 1
+	return farois_acesos()
+
+
+## Os carros sem escolha manual continuam acompanhando o relógio.
 func farois_acesos() -> bool:
-	return Relogio.esta_entre(HORA_ACENDER, HORA_APAGAR)
+	return farois_manuais == 1 if farois_manuais >= 0 else Relogio.esta_entre(HORA_ACENDER, HORA_APAGAR)
 
 
 func _montar() -> void:
@@ -105,6 +124,7 @@ func _montar() -> void:
 		_instalar_pecas(modelo_3d, m)
 		_pintar(modelo_3d, cor)
 		_preparar_lanternas(modelo_3d)
+		_preparar_lentes(modelo_3d)
 		for nome: String in ESCAMOTEAVEIS:
 			var farol := modelo_3d.find_child(nome, true, false) as Node3D
 			if farol != null:
@@ -121,7 +141,9 @@ func _montar() -> void:
 		luz.light_energy = 6.0
 		luz.light_color = Color(1, 0.95, 0.85)
 		luz.rotation_degrees = Vector3(-4, 0, 0)
+		luz.visible = farois_acesos()
 		add_child(luz)
+		_farois.append(luz)
 
 	for i in 4:
 		var pivo := Node3D.new()
@@ -208,6 +230,19 @@ func _pintar(raiz: Node, cor: Color) -> void:
 				mi.set_surface_override_material(s, nova)
 
 
+# Duplica apenas materiais dos faróis para não alterar outros carros.
+func _preparar_lentes(raiz: Node) -> void:
+	for no in raiz.find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		for i in malha.get_surface_override_material_count():
+			var material := malha.get_active_material(i) as StandardMaterial3D
+			if material != null and (material.resource_name == "farol" or material.resource_name.begins_with("lente_") or material.resource_name == "assinatura_clara"):
+				var lente := material.duplicate() as StandardMaterial3D
+				lente.emission_enabled = farois_acesos()
+				malha.set_surface_override_material(i, lente)
+				_lentes.append(lente)
+
+
 func _preparar_lanternas(raiz: Node) -> void:
 	var lanternas := raiz.find_child("lanternas", true, false) as MeshInstance3D
 	if lanternas == null:
@@ -235,7 +270,8 @@ func _carroceria_caixas(cor: Color) -> void:
 
 	var farol := StandardMaterial3D.new()
 	farol.albedo_color = Color(1, 0.95, 0.8)
-	farol.emission_enabled = true
+	farol.emission_enabled = farois_acesos()
+	_lentes.append(farol)
 	farol.emission = Color(1, 0.95, 0.8)
 	farol.emission_energy_multiplier = 3.0
 	_caixa(Vector3(0.35, 0.12, 0.05), Vector3(-0.6, 0.1, -2.06), farol)

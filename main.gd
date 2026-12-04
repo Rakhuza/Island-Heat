@@ -128,6 +128,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		resgate.reposicionar()
 	elif event.is_action_pressed("voltar_garagem"):
 		voltar_garagem()
+	elif event.is_action_pressed("farois"):
+		var visual := carro.get_node("Visual") as CarroVisual
+		var acesos := visual.alternar_farois()
+		Eventos.aviso.emit("Faróis acesos" if acesos else "Faróis apagados")
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
 		# Na livre, o carro deixa de receber os comandos usados para mover a câmera.

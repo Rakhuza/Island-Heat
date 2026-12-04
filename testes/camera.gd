@@ -46,6 +46,37 @@ func _rodar() -> void:
 	_conferir(not (main.carro.controlador is ControladorJogador), "garagem preserva livre")
 	main._unhandled_input(evento)
 	_conferir(camera.modo == 0 and main.carro.controlador is ControladorJogador, "volta à perseguição e direção")
+	# Faróis manuais persistem após remontar o visual e ignoram mudanças de horário.
+	var visual := main.carro.get_node("Visual") as CarroVisual
+	var luzes := InputEventAction.new()
+	luzes.action = "farois"
+	luzes.pressed = true
+	for modelo in ModeloCarro.carregar_todos():
+		main.carro.trocar_modelo(modelo)
+		var antes := visual.farois_acesos()
+		main._unhandled_input(luzes)
+		visual._process(1.0)
+		_conferir(visual.farois_acesos() != antes, "botão inverte faróis")
+		for luz in visual._farois:
+			_conferir(luz.visible == not antes, "feixe acompanha botão")
+		for lente in visual._lentes:
+			_conferir(lente.emission_enabled == not antes, "lente acompanha botão")
+		for tampa in visual._escamoteaveis:
+			_conferir(is_equal_approx(tampa.rotation.x, deg_to_rad(80.0) if not antes else 0.0), "tampa acompanha botão")
+		Relogio.adiantar(12.0)
+		_conferir(visual.farois_acesos() != antes, "escolha manual ignora relógio")
+		visual._remontar()
+		_conferir(visual.farois_acesos() != antes, "remontagem preserva faróis")
+		visual.farois_manuais = 0
+		main.carro.freando = true
+		visual._process(0.1)
+		_conferir(visual._luz_freio.emission_energy_multiplier == 4.0, "freio acende com faróis apagados")
+		main.carro.freando = false
+		visual._process(0.1)
+		_conferir(visual._luz_freio.emission_energy_multiplier == 0.0, "lanternas apagam com faróis")
+		visual.farois_manuais = 0 if antes else 1
+		main._unhandled_input(luzes)
+		_conferir(visual.farois_acesos() == antes, "segundo toque restaura estado")
 	if falhas == 0:
 		print("CAMERA OK")
 	get_tree().quit(falhas)
