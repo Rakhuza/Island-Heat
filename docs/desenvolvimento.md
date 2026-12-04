@@ -103,7 +103,9 @@ res://
     hud/                   velocímetro, cronômetro, avisos
     resultado/             painel de chegada
     garagem/               menu da garagem: carro, pintura, preparação
-    menus/
+    menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
+    showroom/              os carros de fábrica, um de cada vez, com a ficha
+    vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
     celular/               fase 4
 
   assets/                  modelos/carros/ (.glb e texturas), texturas/, sons/, fontes/
@@ -116,6 +118,7 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
+    menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*
   docs/                    planejamento.md, desenvolvimento.md, decisoes/
@@ -218,6 +221,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Primeiro carro da Brava: **Brava Jaguatirica**, cupê de fibra do começo dos anos 70 com motor traseiro (780 kg), com modelo 3D (`gerar_brava_jaguatirica.py`) mais estreito que a bitola da física, faixas GT e kit esporte (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros; a raridade (celeiro, leilão) depende da economia e do mercado.
 - Esportivo de luxo da Brava: **Brava Onça**, cupê do meio dos anos 80 com seis cilindros dianteiro (1250 kg), com modelo 3D (`gerar_brava_onca.py`, que reaproveita o farol escamoteável do Hayate), persiana traseira e kit turbo (categoria aerofólio), duas opções de faróis móveis e duas de lanternas. Por enquanto fica liberado na garagem como os outros; a raridade depende da economia e do mercado.
 - Buggy da Brava: **Brava Maracajá**, buggy de fibra do fim dos anos 70 com motor traseiro exposto (650 kg, o mais leve), com modelo 3D (`gerar_brava_maracaja.py`) de banheira aberta, santantônio e o pneu largo do Tropeiro, capota de lona e prancha com estepe (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
