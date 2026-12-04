@@ -59,7 +59,7 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, halvorsen_rattler.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -194,8 +194,9 @@ Falta:
 
 ## Fase 2: garagem, peças e dano
 
-Já adiantado: **menu da garagem** (M), com troca entre os três carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
+Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
+- Primeiro carro da Halvorsen: **Halvorsen Rattler**, muscle car fastback de 2 portas do fim dos anos 60 (1520 kg), com modelo 3D (`gerar_halvorsen_rattler.py`) e o pneu largo do Tropeiro, faixas de corrida e kit de arrancada (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a força na reta da marca depende de uma preparação base por modelo, que hoje é global.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

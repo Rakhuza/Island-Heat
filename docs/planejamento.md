@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Halvorsen Rattler (muscle car fastback).** Fastback americano de duas
+portas do fim dos anos 60, de V8 grande: capô comprido com tomada de ar,
+grade preta com faróis redondos nos cantos, teto que desce até a traseira
+curta, escape quádruplo e pneus largos. Imbatível na reta e pesado nas
+curvas; o carro do distrito industrial. As faixas de corrida e o kit de
+arrancada (blower no capô) são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
