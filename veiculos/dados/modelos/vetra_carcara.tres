@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/vetra_carcara.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Carcará"
+marca = "Vetra"
+ordem = 3
+deslocamento_aro = 0.08025
+descricao = "Sedã esportivo de duas portas dos anos 90, irmão do Sabiá: mais baixo e mais leve, com porta-malas saliente, paralamas alargados, faróis de neblina e escape duplo. O carro de racha da Vetra."
+massa = 1110.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.7, 0.04, 0.04, 1)
+tamanho_carroceria = Vector3(1.8, 0.55, 4.44)
+posicao_carroceria = Vector3(0, 0.03, 0.13)
+tamanho_cabine = Vector3(1.48, 0.42, 2.15)
+posicao_cabine = Vector3(0, 0.5, 0.42)
