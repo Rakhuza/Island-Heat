@@ -5,6 +5,8 @@ Cada GLB em `assets/modelos/personalizacao/farois/` contém as lentes esquerda e
 
 **Vetra Sabiá, Vetra Carcará e Montana Tropeiro.** Instancie o conjunto como filho da raiz do modelo visual, com transformação identidade. As novas máscaras cobrem os faróis originais. Para trocar de estilo, use um conjunto por vez.
 
+**Vetra Sabiá, Montana Tropeiro e Montana Boiadeiro.** Instancie o conjunto como filho da raiz do modelo visual, com transformação identidade. As novas máscaras cobrem os faróis originais. Para trocar de estilo, use um conjunto por vez.
+
 **Kaizen Hayate.** As duas ópticas usam as tampas de fábrica. Com os faróis fechados, instancie o GLB na origem do modelo. Mova o nó `lente_e` para dentro de `escamoteavel_e` e `lente_d` para dentro de `escamoteavel_d`. Após o reparentamento, use transformação local identidade nas duas lentes. Assim cada óptica acompanha a rotação de sua dobradiça, inclusive durante o movimento de abertura.
 
 Para recriar os arquivos na raiz do projeto:

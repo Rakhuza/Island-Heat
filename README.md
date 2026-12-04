@@ -88,6 +88,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Vetra Seriema](docs/vetra-seriema.png)
 
 **Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela.
+![Montana Boiadeiro](docs/montana-boiadeiro.png)
+
+**Montana Boiadeiro**, a picape grande da Montana: tração traseira e V8, no espírito das picapes brasileiras do fim dos anos 70 e dos anos 80. Frente alta com grade cromada larga e um farol redondo de cada lado, capô comprido com nervura, cabine simples de para-brisa em pé, caçamba funda com MONTANA estampado na tampa, lanternas verticais nas colunas, para-choques cromados, retrovisores grandes e rodas de aço brancas com calota.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -96,6 +99,7 @@ blender --background --python ferramentas/blender/gerar_vetra_sabia.py
 blender --background --python ferramentas/blender/gerar_vetra_carcara.py
 blender --background --python ferramentas/blender/gerar_vetra_seriema.py
 blender --background --python ferramentas/blender/gerar_montana_tropeiro.py
+blender --background --python ferramentas/blender/gerar_montana_boiadeiro.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -148,6 +152,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Kaizen Hayate | 1040 kg | sim |
 | Vetra Carcará | 1110 kg | sim |
 | Vetra Seriema | 1080 kg | sim |
+| Montana Boiadeiro | 1650 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

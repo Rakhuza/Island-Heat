@@ -291,6 +291,12 @@ frente, inspirada nas picapes pequenas brasileiras dos anos 80 e 90:
 cabine simples, caçamba com o nome da marca estampado na tampa,
 santantônio, protetores de caçamba, para-barros e rodas de aço pretas.
 É a picape do interior, à vontade na zona rural e nas estradas de terra.
+**Montana Boiadeiro (picape grande).** Picape média de tração traseira e
+V8, inspirada nas picapes brasileiras do fim dos anos 70 e dos anos 80:
+frente alta com grade cromada larga e faróis redondos, capô comprido,
+cabine simples, caçamba funda com o nome da marca estampado na tampa,
+lanternas verticais e para-choques cromados. Pesada e alta, forte na
+reta e na arrancada, casa com o distrito industrial e a zona rural.
 
 # Carreira, reputação e prestígio
 
