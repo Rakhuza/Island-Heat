@@ -153,6 +153,15 @@ def kumo_redondas(l):
     l.barra(0,0,.140,.450,"grafite",.016)
     for z, cor in ((.150,"ambar"),(.050,"freio"),(-.050,"freio"),(-.150,"cristal")):
         l.disco(0,z,.046,cor,.026)
+def brise_redondas(l):
+    l.disco(0,.075,.044,"ambar",.024)
+    l.disco(0,-.020,.052,"freio",.026)
+    l.disco(0,-.100,.030,"cristal",.024)
+
+
+def brise_faixas(l):
+    for z, cor, h in ((.095,"ambar",.060),(.010,"freio",.095),(-.090,"cristal",.070)):
+        l.barra(0,z,.105,h,cor)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -193,5 +202,7 @@ for nome, desenho in (("redondas",arashi_redondas),("faixa",arashi_faixa)):
     gerar("kaizen_arashi_"+nome, desenho, (.52,-1.964,.62),.446,.126)
 for nome, desenho in (("blocos",kumo_blocos),("redondas",kumo_redondas)):
     gerar("kaizen_kumo_"+nome, desenho, (.65,-1.678,.775),.146,.456)
+for nome, desenho in (("redondas",brise_redondas),("faixas",brise_faixas)):
+    gerar("lucienne_brise_"+nome, desenho, (.62,-1.826,.63),.126,.266)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

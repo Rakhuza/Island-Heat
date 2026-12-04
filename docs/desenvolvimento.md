@@ -65,6 +65,7 @@ res://
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, montana_capataz.tres, kaizen_hayate.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, kaizen_arashi.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, kaizen_kumo.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, lucienne_brise.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -207,6 +208,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Mais um carro: **Montana Capataz**, sedã de frota de 4 portas (1420 kg), com modelo 3D (`gerar_montana_capataz.py`), giroflex de polícia e luminoso de táxi (categoria aerofólio, com as faixas das portas) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros; é candidato a viatura quando a polícia entrar (fase 4).
 - Mais um carro: **Kaizen Arashi**, roadster de dois lugares (980 kg), com modelo 3D (`gerar_kaizen_arashi.py`) de cockpit aberto, hardtop e aba de porta-malas (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
 - Mais um carro: **Kaizen Kumo**, van kei de cabine avançada (990 kg), com modelo 3D (`gerar_kaizen_kumo.py`) mais estreito que a bitola da física, bagageiro e kit de entregas (categoria aerofólio, com as faixas laterais) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
+- Primeiro carro da Lucienne: **Lucienne Brise**, compacto popular dos anos 70 (850 kg), com modelo 3D (`gerar_lucienne_brise.py`) mais estreito que a bitola da física, teto solar de lona e bagageiro cromado (categoria aerofólio), faróis amarelos e com grade de pedra, e duas lanternas. Por enquanto fica liberado na garagem como os outros.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

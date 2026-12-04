@@ -313,6 +313,12 @@ avançada: frente curta e quase reta, caixa alta e estreita, porta
 corrediça, janelas em toda a lateral e rodas de aço brancas. Lenta e
 alta, mas cabe em qualquer viela; serve para entregas. O bagageiro e o
 kit de entregas são peças de estilo.
+**Lucienne Brise (compacto popular).** Carrinho francês dos anos 70, de
+teto alto e muita área de vidro: faróis redondos grandes, grade fina,
+para-choques cromados com garras, tampa traseira quase em pé e rodas de
+aço com calota inteira. Leve e barato, muito estável em curva e frágil
+quando preparado demais. O teto solar de lona, o bagageiro cromado e os
+faróis amarelos são peças de estilo.
 
 # Carreira, reputação e prestígio
 

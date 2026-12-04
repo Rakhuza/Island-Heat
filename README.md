@@ -100,6 +100,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Kaizen Kumo](docs/kaizen-kumo.png)
 
 **Kaizen Kumo**, a van kei da Kaizen: furgãozinho japonês dos anos 90 de cabine avançada, com frente curta e quase reta, para-brisa grande, caixa alta e estreita, porta corrediça com trilho aparente, janelas em toda a lateral, lanternas verticais nas quinas e rodas de aço brancas. Na linha Aerofólio, ganha um **bagageiro com malas e escada** ou o **kit de entregas** (caixa no teto e faixa laranja com ENTREGAS nas laterais).
+![Lucienne Brise](docs/lucienne-brise.png)
+
+**Lucienne Brise**, o primeiro carro da Lucienne: compacto popular francês dos anos 70, de teto alto e muita área de vidro. Dois faróis redondos grandes com a grade fina entre eles, para-choques cromados finos com garras, tampa traseira quase em pé, lanternas verticais pequenas, frisos cromados e rodas de aço com calota inteira. Na linha Aerofólio, ganha um **teto solar de lona** ou um **bagageiro cromado com mala**; nos faróis, os **amarelos** à francesa.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -112,6 +115,7 @@ blender --background --python ferramentas/blender/gerar_montana_boiadeiro.py
 blender --background --python ferramentas/blender/gerar_montana_capataz.py
 blender --background --python ferramentas/blender/gerar_kaizen_arashi.py
 blender --background --python ferramentas/blender/gerar_kaizen_kumo.py
+blender --background --python ferramentas/blender/gerar_lucienne_brise.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -168,6 +172,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Montana Capataz | 1420 kg | sim |
 | Kaizen Arashi | 980 kg | sim |
 | Kaizen Kumo | 990 kg | sim |
+| Lucienne Brise | 850 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

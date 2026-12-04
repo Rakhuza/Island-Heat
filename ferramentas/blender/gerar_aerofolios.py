@@ -358,6 +358,39 @@ def entregas_kumo():
     m.face([(-x2, 0.40, 0.765), (-x2, -0.80, 0.765), (-x2, -0.80, 0.915), (-x2, 0.40, 0.915)], texto_, uvs)
     m.face([(0.36, 1.256, 1.89), (-0.36, 1.256, 1.89), (-0.36, 1.256, 1.95), (0.36, 1.256, 1.95)], texto_, uvs)
     m.objeto()
+# --- Lucienne Brise: compacto popular ------------------------------------------
+
+def teto_lona_brise():
+    """Teto solar de lona aberto: vão escuro no teto e a lona enrolada atrás."""
+    from comum import Malha, cilindro, caixa
+    lona = material("lona_teto", (0.06, 0.06, 0.065), 0.0, 0.85)
+    vao = material("vao_teto", (0.015, 0.015, 0.018), 0.0, 0.9)
+    cromo = material("moldura_teto", (0.80, 0.81, 0.83), 1.0, 0.15)
+    m = Malha("vao")
+    m.face([(-0.46, -0.92, 1.453), (0.46, -0.92, 1.453), (0.46, 0.02, 1.453), (-0.46, 0.02, 1.453)], vao)
+    m.objeto()
+    for x0, x1, y0, y1 in ((-0.49, 0.49, 0.02, 0.05), (-0.49, -0.46, -0.92, 0.05), (0.46, 0.49, -0.92, 0.05)):
+        caixa("moldura", (x0, y0, 1.445), (x1, y1, 1.462), cromo, 0.003)
+    cilindro("lona_enrolada", (0, -0.97, 1.49), 0.055, 0.98, "X", lona, 12)
+    for x in (-0.40, 0.0, 0.40):
+        caixa("tira", (x - 0.015, -1.03, 1.445), (x + 0.015, -0.91, 1.548), lona, 0.0)
+
+
+def bagageiro_brise():
+    """Bagageiro cromado de tubos com uma mala de couro amarrada."""
+    from comum import cilindro, caixa
+    cromo = material("bagageiro_cromo", (0.80, 0.81, 0.83), 1.0, 0.15)
+    couro = material("mala_couro", (0.42, 0.22, 0.10), 0.0, 0.6)
+    cinta = material("cinta", (0.08, 0.06, 0.05), 0.0, 0.8)
+    for x in (-0.52, 0.52):
+        cilindro("trilho", (x, -0.55, 1.53), 0.014, 1.20, "Y", cromo, 8)
+        for y in (-1.10, 0.0):
+            cilindro("pe", (x, y, 1.49), 0.012, 0.08, "Z", cromo, 6)
+    for y in (-1.15, -0.85, -0.55, -0.25, 0.05):
+        cilindro("travessa", (0, y, 1.53), 0.011, 1.04, "X", cromo, 6)
+    caixa("mala", (-0.40, -0.95, 1.54), (0.30, -0.30, 1.72), couro, 0.03)
+    for y in (-0.80, -0.45):
+        caixa("cinta", (-0.41, y - 0.02, 1.535), (0.31, y + 0.02, 1.725), cinta, 0.0)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -379,6 +412,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("kaizen_arashi_ducktail", ducktail_arashi)):
                         ("kaizen_kumo_bagageiro", bagageiro_kumo),
                         ("kaizen_kumo_entregas", entregas_kumo)):
+                        ("lucienne_brise_teto_lona", teto_lona_brise),
+                        ("lucienne_brise_bagageiro", bagageiro_brise)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

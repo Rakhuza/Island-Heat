@@ -128,6 +128,15 @@ def kumo_fume(lado, m):
     barra("lente_fume",0,0,.30,.140,.018,m["mascara"])
     barra("refletor",-lado*.030,.010,.18,.080,.021,m["metal"])
     barra("pisca",lado*.120,0,.050,.120,.022,m["ambar"])
+def brise_amarelos(lado, m):
+    projetor(0,0,.105,m["marfim"],m)
+
+
+def brise_grade_pedra(lado, m):
+    projetor(0,0,.100,m["vidro"],m)
+    for d in (-.05,0,.05):
+        barra("grade_v",d,0,.008,.20,.032,m["friso"])
+        barra("grade_h",0,d,.20,.008,.033,m["friso"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -167,5 +176,7 @@ for nome, desenho in (("projetores",arashi_projetores),("fume",arashi_fume)):
     gerar("kaizen_arashi_"+nome,desenho,.54,1.984,.52,.366,.086)
 for nome, desenho in (("redondos",kumo_redondos),("fume",kumo_fume)):
     gerar("kaizen_kumo_"+nome,desenho,.53,1.816,.77,.306,.146)
+for nome, desenho in (("amarelos",brise_amarelos),("grade_pedra",brise_grade_pedra)):
+    gerar("lucienne_brise_"+nome,desenho,.53,1.780,.585,.236,.236)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
