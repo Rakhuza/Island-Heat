@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import np, RAIZ, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,48 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Steiner Marmor: cupê GT ---------------------------------------------------
+
+def teto_vinil_marmor():
+    """Capa de vinil preto sobre o teto, com granulado e friso cromado na borda."""
+    from comum import salvar_png, pasta_temporaria
+    rng = np.random.default_rng(78)
+    n = 64
+    from comum import nova_img
+    img = nova_img(n, n, (0, 0, 0))
+    tom = 0.045 + rng.random((n, n)) * 0.025
+    img[..., 0] = tom
+    img[..., 1] = tom
+    img[..., 2] = tom * 1.08
+    img[::8, :, :3] *= 0.7
+    vinil = material("vinil", (1, 1, 1), 0.0, 0.75, salvar_png("marmor_vinil", img, pasta_temporaria()))
+    cromo = material("friso_vinil", (0.82, 0.83, 0.85), 0.9, 0.18)
+    solido_extrudado("vinil", [(-0.17, 1.285), (-0.22, 1.312), (-0.97, 1.312), (-1.03, 1.285)],
+                     -0.712, 0.712, vinil, 0.010)
+    for lado in (-1, 1):
+        x = lado * 0.700
+        solido_extrudado("friso", [(-0.18, 1.270), (-0.20, 1.285), (-1.00, 1.285), (-1.02, 1.270)],
+                         x - 0.014, x + 0.014, cromo, 0.004)
+
+
+def kit_esportivo_marmor():
+    """Aba de borracha no porta-malas e defletor preto sob o avental dianteiro."""
+    preto = material("kit_esportivo", (0.03, 0.03, 0.035), 0.05, 0.6)
+    solido_extrudado("aba", [(-2.00, 0.895), (-2.27, 0.89), (-2.295, 0.975), (-2.17, 0.955)],
+                     -0.80, 0.80, preto, 0.010)
+    solido_extrudado("defletor", [(2.08, 0.15), (2.32, 0.15), (2.33, 0.23), (2.10, 0.23)],
+                     -0.82, 0.82, preto, 0.012)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("steiner_marmor_teto_vinil", teto_vinil_marmor),
+                        ("steiner_marmor_kit_esportivo", kit_esportivo_marmor)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

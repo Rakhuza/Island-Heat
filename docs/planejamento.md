@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Steiner Marmor (cupê GT).** Cupê alemão de duas portas do fim dos anos
+70, comprido e de motor dianteiro: capô longo com nariz de tubarão, quatro
+faróis redondos, muito cromo (para-choques, molduras das janelas sem coluna,
+friso lateral) e rodas de raios finos. Pesado, estável e confortável na
+estrada; o carro caro de quem já subiu na vida. O teto de vinil e o kit
+esportivo são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
