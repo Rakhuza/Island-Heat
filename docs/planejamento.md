@@ -390,6 +390,12 @@ popular, com o motor a ar atrás. Pequeno e baixíssimo, de frente lisa com
 faróis redondos, fastback curto e tampa do motor com venezianas. O carro
 mais leve da ilha; são poucos, e o primeiro deve aparecer no celeiro da
 zona rural. As faixas GT e o kit esporte são peças de estilo.
+**Brava Onça (esportivo de luxo).** Fora-de-série brasileiro do meio dos
+anos 80, em cunha, com seis cilindros de sedã grande na frente: faróis
+escamoteáveis, teto solar, para-choques na cor do carro e dourado nos
+detalhes (filete, emblemas e rodas). O carro do novo-rico dos anos 80;
+aparece no leilão de colecionador. A persiana traseira e o kit turbo são
+peças de estilo.
 
 # Carreira, reputação e prestígio
 

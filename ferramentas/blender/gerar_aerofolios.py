@@ -788,6 +788,54 @@ def kit_esporte_jaguatirica():
     caixa("defletor", (-0.70, 1.86, 0.215), (0.70, 2.07, 0.26), preto, 0.012)
 
 
+# --- Brava Onça: esportivo de luxo -------------------------------------------------
+
+def persiana_onca():
+    """Persiana preta sobre o vidro traseiro, com uma nervura no meio."""
+    preto = material("persiana", (0.03, 0.03, 0.035), 0.2, 0.5)
+    y0, z0, y1, z1 = -1.55, 0.905, -0.82, 1.18
+    comp = ((y1 - y0) ** 2 + (z1 - z0) ** 2) ** 0.5
+    ny, nz = -(z1 - z0) / comp, (y1 - y0) / comp
+    for i in range(11):
+        t = 0.10 + i * 0.08
+        y = y0 + (y1 - y0) * t + ny * 0.022
+        z = z0 + (z1 - z0) * t + nz * 0.022
+        meia = 0.827 + (0.669 - 0.827) * (z - 0.84) / 0.34 - 0.10
+        caixa("lamina", (-meia, y - 0.012, z - 0.005), (meia, y + 0.012, z + 0.005), preto, 0.0)
+    pts = [(y0 + (y1 - y0) * 0.08 + ny * 0.02, z0 + (z1 - z0) * 0.08 + nz * 0.02),
+           (y0 + (y1 - y0) * 0.92 + ny * 0.02, z0 + (z1 - z0) * 0.92 + nz * 0.02)]
+    solido_extrudado("nervura", [(pts[0][0], pts[0][1] - 0.01), (pts[1][0], pts[1][1] - 0.01),
+                                 (pts[1][0], pts[1][1] + 0.012), (pts[0][0], pts[0][1] + 0.012)],
+                     -0.03, 0.03, preto, 0.004)
+
+
+def kit_turbo_onca():
+    """Aba na ponta da tampa, lábio preto na frente e TURBO dourado nas portas."""
+    from comum import Malha, nova_img, texto, largura_texto, salvar_png, pasta_temporaria
+    pintura = material("pintura", (0.07, 0.07, 0.08), 0.55, 0.20)
+    preto = material("labio_turbo", (0.03, 0.03, 0.035), 0.05, 0.6)
+    solido_extrudado("aba", [(-1.80, 0.905), (-2.12, 0.905), (-2.14, 0.97), (-2.05, 0.965), (-1.80, 0.92)],
+                     -0.74, 0.74, pintura, 0.010)
+    caixa("labio", (-0.84, 2.10, 0.215), (0.84, 2.34, 0.27), preto, 0.012)
+    w, h = 128, 32
+    img = nova_img(w, h, (0, 0, 0))
+    img[..., 3] = 0.0
+    x = (w - largura_texto("TURBO", 4, 2)) // 2
+    texto(img, "TURBO", x, 2, 4, (0.85, 0.66, 0.22), 2)
+    letras = material("turbo_dourado", (1, 1, 1), 0.9, 0.25, salvar_png("onca_turbo", img, pasta_temporaria()),
+                      recorte=True)
+    m = Malha("turbo")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    y0, y1, z0, z1 = -0.60, -0.08, 0.645, 0.745
+    for lado in (1, -1):
+        x = lado * 0.874
+        if lado == 1:
+            m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], letras, uvs)
+        else:
+            m.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], letras, uvs)
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -833,6 +881,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("castellani_rocca_kit_competicao", kit_competicao_rocca)):
                         ("brava_jaguatirica_faixas_gt", faixas_gt_jaguatirica),
                         ("brava_jaguatirica_kit_esporte", kit_esporte_jaguatirica)):
+                        ("brava_onca_persiana", persiana_onca),
+                        ("brava_onca_kit_turbo", kit_turbo_onca)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

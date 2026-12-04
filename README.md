@@ -139,6 +139,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Brava Jaguatirica](docs/brava-jaguatirica.png)
 
 **Brava Jaguatirica**, o primeiro carro da Brava: fora-de-série brasileiro do começo dos anos 70, com carroceria de fibra feita à mão sobre mecânica de carro popular e motor a ar atrás. Pequeno, baixíssimo e mais estreito que a bitola, com frente lisa (sem grade), faróis redondos nos cantos, para-choques cromados finos, fastback curto, tomadas de ar atrás das portas, tampa do motor com venezianas, grade de arrefecimento com BRAVA entre as lanternas, escape duplo no meio e rodas de quatro furos. Sai de fábrica verde. Na linha Aerofólio, ganha as **faixas GT** ou o **kit esporte** (aba na tampa do motor e defletor).
+![Brava Onça](docs/brava-onca.png)
+
+**Brava Onça**, o esportivo de luxo da Brava: fora-de-série do meio dos anos 80, em cunha, com seis cilindros de sedã grande na frente. Capô comprido com bossa, faróis escamoteáveis que sobem à noite (como os do Hayate), grade preta larga com o emblema dourado, para-choques na cor do carro com friso de borracha e faróis de neblina, teto solar de vidro fumê, filete dourado na lateral, lanternas largas com BRAVA dourado entre elas e rodas douradas de aletas. Sai de fábrica preto. Na linha Aerofólio, ganha a **persiana traseira** ou o **kit turbo** (aba, lábio e TURBO dourado nas portas).
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -164,6 +167,7 @@ blender --background --python ferramentas/blender/gerar_castellani_torre.py
 blender --background --python ferramentas/blender/gerar_castellani_bastione.py
 blender --background --python ferramentas/blender/gerar_castellani_rocca.py
 blender --background --python ferramentas/blender/gerar_brava_jaguatirica.py
+blender --background --python ferramentas/blender/gerar_brava_onca.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -233,6 +237,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Castellani Bastione | 1290 kg | sim |
 | Castellani Rocca | 1420 kg | sim |
 | Brava Jaguatirica | 780 kg | sim |
+| Brava Onça | 1250 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
