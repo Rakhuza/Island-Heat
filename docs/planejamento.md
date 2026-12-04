@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Castellani Torre (GT dos anos 60).** Cupê italiano de duas portas do
+começo dos anos 60, com V12 na frente e carroceria feita à mão: nariz
+afinado, faróis redondos em nichos cromados, grade oval, saídas de ar nos
+paralamas, traseira cortada e rodas raiadas. Raro, caro e de manutenção
+mais cara ainda; a peça dos leilões de colecionador. O número de corrida
+e o bagageiro de viagem são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
