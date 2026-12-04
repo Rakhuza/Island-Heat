@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Castellani Rocca (supercarro de motor central).** Supercarro italiano
+de duas portas do fim dos anos 80, com V12 central: largo e chato, faróis
+escamoteáveis, entradas de ar enormes nas laterais cortadas por aletas,
+grade preta sobre as lanternas e retrovisor alto de um lado só. O mais
+moderno e o mais rápido da Castellani, com manutenção de carro de corrida.
+A asa baixa e o kit de competição são peças de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

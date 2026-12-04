@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,43 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Castellani Rocca: supercarro de motor central --------------------------------
+
+def asa_baixa_rocca():
+    """Asa larga e baixa na ponta da tampa do motor, em dois pés curtos."""
+    pintura = material("pintura", (0.86, 0.86, 0.84), 0.3, 0.22)
+    preto = material("asa_pe", (0.03, 0.03, 0.035), 0.1, 0.5)
+    for x in (-0.50, 0.50):
+        caixa("pe", (x - 0.04, -2.12, 0.93), (x + 0.04, -2.04, 1.03), preto, 0.01)
+    solido_extrudado("asa", [(-1.96, 1.025), (-2.24, 1.035), (-2.25, 1.065), (-1.98, 1.05)],
+                     -0.86, 0.86, pintura, 0.010)
+    for x in (-0.87, 0.87):
+        caixa("placa", (x - 0.01, -2.26, 0.98), (x + 0.01, -1.94, 1.09), preto, 0.004)
+
+
+def kit_competicao_rocca():
+    """Splitter na frente, saias pretas, difusor com aletas atrás e o gancho de reboque vermelho."""
+    preto = material("kit_competicao", (0.03, 0.03, 0.035), 0.05, 0.6)
+    vermelho = material("gancho", (0.80, 0.06, 0.04), 0.1, 0.5)
+    caixa("splitter", (-0.90, 2.08, 0.18), (0.90, 2.42, 0.215), preto, 0.008)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.93, lado * 0.965))
+        caixa("saia", (a, -0.80, 0.20), (b, 0.86, 0.30), preto, 0.008)
+    caixa("difusor", (-0.70, -2.36, 0.19), (0.70, -2.04, 0.215), preto, 0.006)
+    for x in (-0.56, -0.28, 0.0, 0.28, 0.56):
+        caixa("aleta", (x - 0.008, -2.36, 0.21), (x + 0.008, -2.04, 0.30), preto, 0.0)
+    caixa("gancho", (0.52, 2.30, 0.24), (0.58, 2.36, 0.30), vermelho, 0.006)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("castellani_rocca_asa_baixa", asa_baixa_rocca),
+                        ("castellani_rocca_kit_competicao", kit_competicao_rocca)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
