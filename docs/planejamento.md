@@ -240,8 +240,11 @@ do carro inicial.
 **Montana Motores (Brasil).** Sedãs e cupês de tração traseira e motor
 grande, fortes na arrancada.
 
-**Brava (Brasil).** Esportivo artesanal raro, encontrado em leilão de
-colecionador.
+**Brava (Brasil).** Fora-de-série artesanal e raro: carrocerias de fibra
+sobre mecânica de outras marcas (motor a ar traseiro de origem Vetra, seis
+cilindros de origem Montana). Poucas unidades na ilha: o cupê no celeiro
+da zona rural, o esportivo de luxo no leilão de colecionador e o buggy na
+cidade litorânea.
 
 **Kaizen (Japão).** Ágil e de giro alto, feito para a serra.
 
@@ -277,6 +280,13 @@ e para-choques cromados. É o carro do Dimas, o primeiro rival.
 anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
+
+**Brava Jaguatirica (cupê de fibra).** Fora-de-série brasileiro do começo
+dos anos 70: carroceria de fibra feita à mão sobre mecânica de carro
+popular, com o motor a ar atrás. Pequeno e baixíssimo, de frente lisa com
+faróis redondos, fastback curto e tampa do motor com venezianas. O carro
+mais leve da ilha; são poucos, e o primeiro deve aparecer no celeiro da
+zona rural. As faixas GT e o kit esporte são peças de estilo.
 
 # Carreira, reputação e prestígio
 

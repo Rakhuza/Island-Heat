@@ -5,7 +5,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import RAIZ, material, solido_extrudado
+from comum import RAIZ, caixa, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao"
 
@@ -100,13 +100,48 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Brava Jaguatirica: cupê de fibra ---------------------------------------------
+
+def faixas_gt_jaguatirica():
+    """Faixa branca nas portas com BRAVA GT na ponta de trás."""
+    from comum import Malha, nova_img, ret, texto, largura_texto, salvar_png, pasta_temporaria
+    w, h = 256, 24
+    img = nova_img(w, h, (0.95, 0.95, 0.93))
+    ret(img, 0, 0, w, 3, (0.03, 0.03, 0.03))
+    ret(img, 0, h - 3, w, h, (0.03, 0.03, 0.03))
+    x = w - largura_texto("BRAVA GT", 2, 2) - 8
+    texto(img, "BRAVA GT", x, 7, 2, (0.03, 0.03, 0.03), 2)
+    faixa = material("faixa_gt", (1, 1, 1), 0.1, 0.5, salvar_png("jaguatirica_faixa_gt", img, pasta_temporaria()))
+    m = Malha("faixas_gt")
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    y0, y1, z0, z1 = -0.80, 0.88, 0.44, 0.52
+    for lado in (1, -1):
+        x = lado * 0.826
+        if lado == 1:
+            m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], faixa, uvs)
+        else:
+            m.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], faixa, uvs)
+    m.objeto()
+
+
+def kit_esporte_jaguatirica():
+    """Aba levantada na ponta da tampa do motor e defletor preto sob o nariz."""
+    pintura = material("pintura", (0.20, 0.45, 0.10), 0.35, 0.22)
+    preto = material("defletor", (0.03, 0.03, 0.035), 0.05, 0.6)
+    solido_extrudado("aba", [(-1.70, 0.835), (-1.93, 0.822), (-1.955, 0.875), (-1.89, 0.87), (-1.70, 0.85)],
+                     -0.66, 0.66, pintura, 0.010)
+    caixa("defletor", (-0.70, 1.86, 0.215), (0.70, 2.07, 0.26), preto, 0.012)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("brava_jaguatirica_faixas_gt", faixas_gt_jaguatirica),
+                        ("brava_jaguatirica_kit_esporte", kit_esporte_jaguatirica)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
