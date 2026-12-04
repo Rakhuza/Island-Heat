@@ -3,9 +3,9 @@ extends Resource
 ## Peça de estilo que se instala no carro: aerofólio, aros, faróis ou
 ## lanternas. Só muda a aparência; a física não muda. Cada peça é um .tres em
 ## veiculos/dados/pecas_visuais/<categoria>/ apontando para o .glb em
-## assets/modelos/personalizacao/.
+## assets/modelos/personalizacao/<categoria>/.
 ##
-## Como o CarroVisual monta cada categoria (ver docs/*-personalizados.md):
+## Como o CarroVisual monta cada categoria (ver docs/personalizacao.md):
 ##   aerofolio  filho da raiz do modelo, transformação identidade;
 ##   aros       um em cada roda, em X = ±ModeloCarro.deslocamento_aro, girado
 ##              180° em Y nas rodas da esquerda;

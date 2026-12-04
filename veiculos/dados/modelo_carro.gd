@@ -9,7 +9,7 @@ extends Resource
 ## Posição na lista de carros da garagem (menor primeiro).
 @export var ordem: int = 0
 ## Onde fica o aro personalizado em cada roda (X local, para fora), em metros.
-## Ver docs/aros-personalizados.md.
+## Ver docs/personalizacao.md.
 @export var deslocamento_aro: float = 0.08
 @export_multiline var descricao: String = ""
 ## Massa em kg.
