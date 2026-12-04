@@ -29,6 +29,7 @@ No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. 
 | Castellani Rocca | 0,0945 | −0,0945 |
 | Brava Jaguatirica | 0,08025 | −0,08025 |
 | Brava Onça | 0,08025 | −0,08025 |
+| Brava Maracajá | 0,0945 | −0,0945 |
 
 Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
 

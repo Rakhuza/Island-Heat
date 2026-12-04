@@ -306,6 +306,16 @@ def onca_redondas(l):
     for x, acab in ((-.170,"cristal"),(0,"freio"),(.170,"freio")):
         l.disco(x,0,.066,"cromo",.015)
         l.disco(x,0,.056,acab,.020)
+def maracaja_quadradas(l):
+    l.barra(0,0,.306,.126,"grafite",.012)
+    l.barra(.070,0,.140,.100,"freio",.020)
+    l.barra(-.085,0,.100,.100,"cristal",.020)
+
+
+def maracaja_fume(l):
+    l.barra(0,0,.306,.126,"grafite",.012)
+    l.barra(0,0,.280,.100,"rubi",.016)
+    l.barra(.020,0,.240,.026,"freio",.022)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -374,5 +384,7 @@ for nome, desenho in (("redondas",jaguatirica_redondas),("fume",jaguatirica_fume
     gerar("brava_jaguatirica_"+nome, desenho, (.56,-1.956,.62),.366,.126)
 for nome, desenho in (("fume",onca_fume),("redondas",onca_redondas)):
     gerar("brava_onca_"+nome, desenho, (.57,-2.156,.68),.546,.166)
+for nome, desenho in (("quadradas",maracaja_quadradas),("fume",maracaja_fume)):
+    gerar("brava_maracaja_"+nome, desenho, (.51,-1.786,.56),.306,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

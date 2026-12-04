@@ -261,6 +261,13 @@ def onca_quatro_redondos(lado, m):
 def onca_amarelos(lado, m):
     for x in (-.090,.090):
         projetor(lado*x,0,.072,m["marfim"],m)
+def maracaja_duplos(lado, m):
+    for x in (-.062,.062):
+        projetor(lado*x,0,.052,m["vidro"],m)
+
+
+def maracaja_amarelos(lado, m):
+    projetor(0,0,.064,m["marfim"],m)
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -328,5 +335,7 @@ for nome, desenho in (("duplos",jaguatirica_duplos),("amarelos",jaguatirica_amar
     gerar("brava_jaguatirica_"+nome,desenho,.585,2.020,.54,.276,.146)
 for nome, desenho in (("quatro_redondos",onca_quatro_redondos),("amarelos",onca_amarelos)):
     gerar("brava_onca_"+nome,desenho,.595,1.67,.722,.368,.320,True)
+for nome, desenho in (("duplos",maracaja_duplos),("amarelos",maracaja_amarelos)):
+    gerar("brava_maracaja_"+nome,desenho,.49,1.887,.54,.266,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

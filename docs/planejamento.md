@@ -396,6 +396,12 @@ escamoteáveis, teto solar, para-choques na cor do carro e dourado nos
 detalhes (filete, emblemas e rodas). O carro do novo-rico dos anos 80;
 aparece no leilão de colecionador. A persiana traseira e o kit turbo são
 peças de estilo.
+**Brava Maracajá (buggy de praia).** Buggy de fibra do fim dos anos 70,
+sobre mecânica de carro popular com o motor a ar atrás, à mostra:
+banheira aberta sem portas nem teto, paralamas altos, para-brisa baixo,
+santantônio e pneus largos. Leve e à vontade na areia e na terra; o carro
+da cidade litorânea e das estradas de terra até ela. A capota de lona e a
+prancha de surfe com estepe são peças de estilo.
 
 # Carreira, reputação e prestígio
 
