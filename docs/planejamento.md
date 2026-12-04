@@ -278,6 +278,13 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Lucienne Velours (sedã médio).** Sedã francês de quatro portas dos anos
+90, feito para o conforto: linhas arredondadas, cintura em cunha, faróis
+finos e largos, para-choques na cor do carro com faixa cinza e calotas de
+plástico. Macio e muito estável em curva, mas pesado demais para levar
+preparação forte. O teto solar de vidro e a aba de porta-malas são peças
+de estilo.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
