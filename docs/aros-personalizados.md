@@ -12,6 +12,7 @@ No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. 
 | Vetra Carcará | 0,08025 | −0,08025 |
 | Vetra Seriema | 0,08025 | −0,08025 |
 | Montana Boiadeiro | 0,09450 | −0,09450 |
+| Montana Capataz | 0,09450 | −0,09450 |
 
 Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
 

@@ -96,6 +96,16 @@ def boiadeiro_retangular(lado, m):
 def boiadeiro_milha(lado, m):
     projetor(-lado*.015,.035,.120,m["marfim"],m)
     barra("seta",0,-.125,.25,.035,.022,m["ambar"])
+def capataz_quadruplo(lado, m):
+    for x in (-.100,.100):
+        barra("moldura",x,0,.185,.135,.019,m["metal"])
+        barra("lente",x,0,.165,.115,.026,m["vidro"])
+
+
+def capataz_redondo(lado, m):
+    for x in (-.110,.040):
+        projetor(lado*x,.005,.066,m["vidro"],m)
+    barra("pisca",lado*.160,.005,.050,.120,.022,m["ambar"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -129,5 +139,7 @@ for nome, desenho in (("quadruplo",carcara_quadruplo),("fume",carcara_fume)):
     gerar("vetra_carcara_"+nome,desenho,.585,2.036,.6225,.376,.161)
 for nome, desenho in (("retangular_duplo",boiadeiro_retangular),("milha",boiadeiro_milha)):
     gerar("montana_boiadeiro_"+nome,desenho,.675,2.317,.70,.316,.316)
+for nome, desenho in (("quadruplo",capataz_quadruplo),("redondo_duplo",capataz_redondo)):
+    gerar("montana_capataz_"+nome,desenho,.64,2.249,.595,.406,.156)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

@@ -297,6 +297,12 @@ frente alta com grade cromada larga e faróis redondos, capô comprido,
 cabine simples, caçamba funda com o nome da marca estampado na tampa,
 lanternas verticais e para-choques cromados. Pesada e alta, forte na
 reta e na arrancada, casa com o distrito industrial e a zona rural.
+**Montana Capataz (sedã de frota).** Sedã de quatro portas e tração
+traseira dos anos 80, na versão simples das frotas: três volumes, faróis
+retangulares largos, para-choques cromados e rodas de aço com calotinha.
+É o carro de polícia e de táxi da ilha: o giroflex com as faixas de
+polícia e o luminoso de táxi são peças de estilo. Pode servir de base
+para as viaturas da polícia quando ela entrar no jogo.
 
 # Carreira, reputação e prestígio
 

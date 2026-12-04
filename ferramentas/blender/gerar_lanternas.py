@@ -119,6 +119,20 @@ def boiadeiro_fita(l):
     for z in (-.08,-.02,.04,.10):
         l.barra(0,z,.074,.008,"cromo",.027)
     l.barra(0,-.135,.066,.040,"cristal")
+def capataz_frisos(l):
+    l.barra(.020,.0,.540,.105,"freio")
+    for x in (-.20,-.12,-.04,.04,.12,.20):
+        l.barra(x,.0,.008,.112,"cromo",.027)
+    l.barra(-.278,.0,.050,.105,"cristal")
+    l.barra(.296,.0,.016,.105,"ambar",.024)
+
+
+def capataz_blocos(l):
+    for x in (-.090,.090):
+        l.barra(x,.0,.165,.110,"freio")
+        l.barra(x,.035,.165,.012,"rubi",.026)
+    l.barra(-.245,.0,.110,.110,"cristal")
+    l.barra(.250,.0,.105,.110,"ambar")
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -153,5 +167,7 @@ for nome, desenho in (("tres_redondas",seriema_redondas),("barra",seriema_barra)
     gerar("vetra_seriema_"+nome, desenho, (.665,-1.990,.74),.216,.246)
 for nome, desenho in (("blocos",boiadeiro_blocos),("fita",boiadeiro_fita)):
     gerar("montana_boiadeiro_"+nome, desenho, (.8075,-2.326,.785),.091,.336)
+for nome, desenho in (("frisos",capataz_frisos),("blocos",capataz_blocos)):
+    gerar("montana_capataz_"+nome, desenho, (.535,-2.292,.665),.636,.136)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

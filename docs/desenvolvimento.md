@@ -62,6 +62,7 @@ res://
       modelos/             vetra_sabia.tres, vetra_carcara.tres, montana_tropeiro.tres, kaizen_hayate.tres
       modelos/             vetra_sabia.tres, vetra_seriema.tres, montana_tropeiro.tres, kaizen_hayate.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, montana_boiadeiro.tres, kaizen_hayate.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, montana_capataz.tres, kaizen_hayate.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -201,6 +202,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Quarto carro: **Vetra Carcará**, sedã esportivo de duas portas irmão do Sabiá (1110 kg), com modelo 3D (`gerar_vetra_carcara.py`) e duas opções de aerofólio, faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
 - Mais um carro: **Vetra Seriema**, picape compacta derivada do Sabiá (1080 kg), com modelo 3D (`gerar_vetra_seriema.py`), rack com faróis de milha e capota marítima (categoria aerofólio), duas lanternas próprias, e os faróis do Sabiá. Por enquanto fica liberada na garagem como os outros.
 - Mais um carro: **Montana Boiadeiro**, picape grande de tração traseira (1650 kg), com modelo 3D (`gerar_montana_boiadeiro.py`), santantônio cromado e capota alta (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
+- Mais um carro: **Montana Capataz**, sedã de frota de 4 portas (1420 kg), com modelo 3D (`gerar_montana_capataz.py`), giroflex de polícia e luminoso de táxi (categoria aerofólio, com as faixas das portas) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros; é candidato a viatura quando a polícia entrar (fase 4).
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
