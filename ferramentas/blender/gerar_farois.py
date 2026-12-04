@@ -149,6 +149,17 @@ def velours_fume(lado, m):
     barra("lente_fume",0,0,.42,.100,.018,m["mascara"])
     barra("refletor",-lado*.040,.004,.28,.050,.021,m["metal"])
     barra("pisca",lado*.170,0,.060,.070,.022,m["ambar"])
+def escapade_duplos(lado, m):
+    for x in (-.095,.075):
+        barra("moldura",lado*x,0,.17,.17,.016,m["metal"])
+        projetor(lado*x,0,.068,m["vidro"],m)
+    barra("pisca",lado*.180,0,.030,.15,.022,m["ambar"])
+
+
+def escapade_amarelos(lado, m):
+    barra("lente",-lado*.020,0,.36,.17,.020,m["marfim"])
+    barra("divisao",-lado*.020,0,.006,.17,.024,m["friso"])
+    barra("pisca",lado*.180,0,.030,.15,.022,m["ambar"])
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -192,5 +203,7 @@ for nome, desenho in (("amarelos",brise_amarelos),("grade_pedra",brise_grade_ped
     gerar("lucienne_brise_"+nome,desenho,.53,1.780,.585,.236,.236)
 for nome, desenho in (("projetores",velours_projetores),("fume",velours_fume)):
     gerar("lucienne_velours_"+nome,desenho,.57,2.218,.585,.426,.106)
+for nome, desenho in (("duplos",escapade_duplos),("amarelos",escapade_amarelos)):
+    gerar("lucienne_escapade_"+nome,desenho,.60,2.208,.61,.406,.186)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)

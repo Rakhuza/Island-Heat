@@ -67,6 +67,7 @@ res://
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, kaizen_kumo.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, lucienne_brise.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, lucienne_velours.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, lucienne_escapade.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -211,6 +212,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Mais um carro: **Kaizen Kumo**, van kei de cabine avançada (990 kg), com modelo 3D (`gerar_kaizen_kumo.py`) mais estreito que a bitola da física, bagageiro e kit de entregas (categoria aerofólio, com as faixas laterais) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
 - Primeiro carro da Lucienne: **Lucienne Brise**, compacto popular dos anos 70 (850 kg), com modelo 3D (`gerar_lucienne_brise.py`) mais estreito que a bitola da física, teto solar de lona e bagageiro cromado (categoria aerofólio), faróis amarelos e com grade de pedra, e duas lanternas. Por enquanto fica liberado na garagem como os outros.
 - Mais um carro: **Lucienne Velours**, sedã médio de 4 portas dos anos 90 (1250 kg), com modelo 3D (`gerar_lucienne_velours.py`), teto solar de vidro e aba de porta-malas (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberado na garagem como os outros.
+- Mais um carro: **Lucienne Escapade**, perua de 4 portas dos anos 80 (1220 kg), com modelo 3D (`gerar_lucienne_escapade.py`) e barras de teto de fábrica, bicicletas e caixa de teto (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto fica liberada na garagem como os outros.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

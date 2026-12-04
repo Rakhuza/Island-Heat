@@ -325,6 +325,11 @@ finos e largos, para-choques na cor do carro com faixa cinza e calotas de
 plástico. Macio e muito estável em curva, mas pesado demais para levar
 preparação forte. O teto solar de vidro e a aba de porta-malas são peças
 de estilo.
+**Lucienne Escapade (perua).** Break francesa dos anos 80, comprida e
+prática: quatro portas, teto longo com barras de bagageiro, tampa
+traseira quase em pé, faróis retangulares, para-choques e faixas laterais
+de plástico preto. Suspensão macia e estável em curva. As bicicletas e a
+caixa de teto são peças de estilo que apoiam nas barras de fábrica.
 
 # Carreira, reputação e prestígio
 

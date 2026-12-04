@@ -17,6 +17,7 @@ No modelo visual, instancie o mesmo GLB em roda_dd, roda_td, roda_de e roda_te. 
 | Kaizen Kumo | 0,08025 | −0,08025 |
 | Lucienne Brise | 0,08025 | −0,08025 |
 | Lucienne Velours | 0,08025 | −0,08025 |
+| Lucienne Escapade | 0,08025 | −0,08025 |
 
 Y e Z são zero. Os deslocamentos posicionam o fundo de cada aro à frente da face texturizada original. Para editar os quatro desenhos e gerar os GLBs novamente, execute na raiz do projeto:
 
