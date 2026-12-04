@@ -60,7 +60,7 @@ res://
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
       modelos/             um .tres por carro, 24 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
-                           kaizen_hayate.tres, …; veja a tabela no README)
+                           kaizen_hayate.tres, …; a lista está em docs/carros.md)
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
