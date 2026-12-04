@@ -121,6 +121,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Halvorsen Rattler](docs/halvorsen-rattler.png)
 
 **Halvorsen Rattler**, o primeiro carro da Halvorsen: muscle car fastback de duas portas do fim dos anos 60, de V8 grande. Capô comprido com tomada de ar, grade preta de ponta a ponta com um farol redondo em cada canto, para-choques cromados finos, teto que desce inteiro até a traseira curta com aba integrada, tomada falsa no paralama traseiro, painel traseiro com três lanternas de cada lado, escape quádruplo e rodas de cinco raios com pneus largos de letras brancas. Sai de fábrica laranja queimado. Na linha Aerofólio, ganha as **faixas de corrida** ou o **kit de arrancada** (blower saindo do capô).
+![Halvorsen Kingsnake](docs/halvorsen-kingsnake.png)
+
+**Halvorsen Kingsnake**, o cupê de luxo da Halvorsen: duas portas, meio dos anos 70, enorme e pesado, um "barco". Capô longo e plano com mascote, grade cromada alta em cascata, dois faróis quadrados de cada lado, para-choques cromados grossos com protetores de borracha, teto landau de vinil com janelinha de ópera, saias nas rodas de trás, frisos cromados, lanternas largas e calotas raiadas com pneus de faixa branca. Sai de fábrica champanhe. Na linha Aerofólio, ganha o **estepe continental** ou os **chifres texanos** no capô.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -140,6 +143,7 @@ blender --background --python ferramentas/blender/gerar_steiner_granit.py
 blender --background --python ferramentas/blender/gerar_steiner_marmor.py
 blender --background --python ferramentas/blender/gerar_steiner_basalt.py
 blender --background --python ferramentas/blender/gerar_halvorsen_rattler.py
+blender --background --python ferramentas/blender/gerar_halvorsen_kingsnake.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -203,6 +207,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Steiner Marmor | 1480 kg | sim |
 | Steiner Basalt | 1560 kg | sim |
 | Halvorsen Rattler | 1520 kg | sim |
+| Halvorsen Kingsnake | 1820 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

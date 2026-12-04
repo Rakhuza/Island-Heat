@@ -72,6 +72,7 @@ res://
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, steiner_marmor.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, steiner_basalt.tres
       modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, halvorsen_rattler.tres
+      modelos/             vetra_sabia.tres, montana_tropeiro.tres, kaizen_hayate.tres, halvorsen_kingsnake.tres
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
       marcas/              fase 2
@@ -221,6 +222,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - Cupê GT da Steiner: **Steiner Marmor**, duas portas do fim dos anos 70 (1480 kg), com modelo 3D (`gerar_steiner_marmor.py`), teto de vinil e kit esportivo (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a estabilidade da marca depende de uma preparação base por modelo, que hoje é global.
 - Perua executiva da Steiner: **Steiner Basalt**, quatro portas do começo dos anos 90 (1560 kg), com modelo 3D (`gerar_steiner_basalt.py`), aba de teto e kit aerodinâmico (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso a diferencia na pilotagem; a estabilidade da marca depende de uma preparação base por modelo, que hoje é global.
 - Primeiro carro da Halvorsen: **Halvorsen Rattler**, muscle car fastback de 2 portas do fim dos anos 60 (1520 kg), com modelo 3D (`gerar_halvorsen_rattler.py`) e o pneu largo do Tropeiro, faixas de corrida e kit de arrancada (categoria aerofólio) e duas opções de faróis e lanternas. Por enquanto só o peso o diferencia na pilotagem; a força na reta da marca depende de uma preparação base por modelo, que hoje é global.
+- Cupê de luxo da Halvorsen: **Halvorsen Kingsnake**, 2 portas do meio dos anos 70 (1820 kg, o mais pesado), com modelo 3D (`gerar_halvorsen_kingsnake.py`), estepe continental e chifres texanos (categoria aerofólio) e duas opções de faróis (uma com tampas na cor do carro) e lanternas. Por enquanto só o peso o diferencia na pilotagem; a força na reta da marca depende de uma preparação base por modelo, que hoje é global.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.

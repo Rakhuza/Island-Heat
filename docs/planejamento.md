@@ -352,6 +352,12 @@ grade preta com faróis redondos nos cantos, teto que desce até a traseira
 curta, escape quádruplo e pneus largos. Imbatível na reta e pesado nas
 curvas; o carro do distrito industrial. As faixas de corrida e o kit de
 arrancada (blower no capô) são peças de estilo.
+**Halvorsen Kingsnake (cupê de luxo).** Cupê americano de duas portas do
+meio dos anos 70, enorme: capô longo com mascote, grade cromada alta,
+faróis quadrados, teto landau de vinil com janelinha de ópera, saias nas
+rodas de trás e cromo para todo lado. O carro mais pesado da ilha; voa na
+reta e sofre nas curvas. O estepe continental e os chifres texanos são
+peças de estilo.
 
 # Carreira, reputação e prestígio
 

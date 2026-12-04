@@ -229,6 +229,16 @@ def rattler_redondas(l):
     for x in (-.13,.13):
         l.disco(x,0,.060,"cromo",.016)
         l.disco(x,0,.050,"freio",.021)
+def kingsnake_verticais(l):
+    l.barra(0,0,.646,.146,"cromo",.012)
+    for i in range(5):
+        l.barra(-.240+i*.120,0,.080,.120,"freio",.020)
+
+
+def kingsnake_fume(l):
+    l.barra(0,0,.646,.146,"grafite",.012)
+    l.barra(0,0,.620,.120,"rubi",.016)
+    l.barra(.030,0,.540,.030,"freio",.022)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -283,5 +293,7 @@ for nome, desenho in (("cristal",basalt_cristal),("vermelhas",basalt_vermelhas))
     gerar("steiner_basalt_"+nome, desenho, (.63,-2.366,.74),.426,.246)
 for nome, desenho in (("faixa",rattler_faixa),("redondas",rattler_redondas)):
     gerar("halvorsen_rattler_"+nome, desenho, (.53,-2.246,.69),.546,.146)
+for nome, desenho in (("verticais",kingsnake_verticais),("fume",kingsnake_fume)):
+    gerar("halvorsen_kingsnake_"+nome, desenho, (.52,-2.426,.65),.646,.146)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

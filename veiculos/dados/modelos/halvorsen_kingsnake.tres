@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/halvorsen_kingsnake.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kingsnake"
+marca = "Halvorsen"
+ordem = 16
+deslocamento_aro = 0.08025
+descricao = "Cupê de luxo americano dos anos 70, enorme: teto landau de vinil, janelinha de ópera, saias nas rodas e cromo para todo lado. V8 gigante, o mais pesado da ilha; voa na reta e sofre nas curvas."
+massa = 1820.0
+preparacao_padrao = ExtResource("2")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.5, 0.4, 0.24, 1)
+tamanho_carroceria = Vector3(1.84, 0.62, 5.0)
+posicao_carroceria = Vector3(0, 0.0, 0.0)
+tamanho_cabine = Vector3(1.5, 0.38, 1.75)
+posicao_cabine = Vector3(0, 0.5, 0.58)
