@@ -278,6 +278,12 @@ anos 80: nariz em cunha com faróis escamoteáveis, que sobem à noite,
 pintura em dois tons, vidro traseiro longo e inclinado, aerofólio e rodas
 de oito raios. No protótipo, fica estacionado no encontro do posto.
 
+**Lucienne Escapade (perua).** Break francesa dos anos 80, comprida e
+prática: quatro portas, teto longo com barras de bagageiro, tampa
+traseira quase em pé, faróis retangulares, para-choques e faixas laterais
+de plástico preto. Suspensão macia e estável em curva. As bicicletas e a
+caixa de teto são peças de estilo que apoiam nas barras de fábrica.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

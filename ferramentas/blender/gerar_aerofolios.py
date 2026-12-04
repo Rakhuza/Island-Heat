@@ -100,13 +100,58 @@ def cauda_hayate():
                      0.011, ajuste=envolver_laterais)
 
 
+# --- Lucienne Escapade: perua --------------------------------------------------
+
+def bicicletas_escapade():
+    """Suporte com duas bicicletas sobre as barras de teto de fábrica."""
+    from comum import caixa, cilindro
+    preto = material("suporte_bike", (0.03, 0.033, 0.036), 0.3, 0.45)
+    pneu = material("pneu_bike", (0.02, 0.02, 0.02), 0.0, 0.9)
+    aro = material("aro_bike", (0.70, 0.71, 0.73), 0.9, 0.25)
+    for y in (-1.70, -0.40):
+        caixa("travessa", (-0.68, y - 0.025, 1.53), (0.68, y + 0.025, 1.56), preto, 0.006)
+    for x, cor in ((-0.30, (0.10, 0.35, 0.70)), (0.30, (0.90, 0.75, 0.10))):
+        quadro = material("quadro_bike_%d" % int(x * 10 + 10), cor, 0.4, 0.35)
+        caixa("trilho", (x - 0.03, -1.80, 1.56), (x + 0.03, -0.25, 1.58), preto, 0.004)
+        for y in (-1.53, -0.50):
+            cilindro("pneu", (x, y, 1.86), 0.30, 0.035, "X", pneu, 16)
+            cilindro("aro", (x, y, 1.86), 0.25, 0.04, "X", aro, 16)
+        caixa("tubo_sup", (x - 0.018, -1.25, 2.06), (x + 0.018, -0.72, 2.09), quadro, 0.006)
+        caixa("tubo_inf", (x - 0.018, -1.08, 1.84), (x + 0.018, -0.70, 1.87), quadro, 0.006)
+        caixa("selim_tubo", (x - 0.018, -1.12, 1.84), (x + 0.018, -1.08, 2.14), quadro, 0.004)
+        caixa("selim", (x - 0.05, -1.20, 2.14), (x + 0.05, -1.04, 2.17), preto, 0.01)
+        caixa("garfo", (x - 0.018, -0.72, 1.86), (x + 0.018, -0.68, 2.16), quadro, 0.004)
+        caixa("guidao", (x - 0.20, -0.72, 2.16), (x + 0.20, -0.68, 2.19), preto, 0.006)
+        caixa("traseira", (x - 0.018, -1.55, 1.85), (x + 0.018, -1.08, 1.88), quadro, 0.004)
+
+
+def caixa_teto_escapade():
+    """Caixa de teto arredondada sobre as barras de fábrica."""
+    from comum import caixa
+    cinza = material("caixa_teto_cinza", (0.12, 0.13, 0.14), 0.3, 0.35)
+    preto = material("caixa_teto_preto", (0.03, 0.033, 0.036), 0.3, 0.45)
+
+    def afinar(co):
+        if co.y > -0.70:
+            t = (co.y + 0.70) / 0.38
+            co.z -= 0.08 * t * t * max(0.0, co.z - 1.58) / 0.22
+        return co
+
+    solido_extrudado("caixa", [(-1.80, 1.555), (-1.82, 1.70), (-1.72, 1.80), (-0.60, 1.79),
+                     (-0.34, 1.68), (-0.32, 1.57)], -0.46, 0.46, cinza, 0.05, segmentos=3, ajuste=afinar)
+    for y in (-1.60, -0.55):
+        caixa("garra", (-0.66, y - 0.03, 1.53), (0.66, y + 0.03, 1.565), preto, 0.006)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
                         ("vetra_sabia_ponte_rali", ponte_sabia),
                         ("montana_tropeiro_asa_turismo", asa_turismo_tropeiro),
-                        ("kaizen_hayate_cauda_integrada", cauda_hayate)):
+                        ("kaizen_hayate_cauda_integrada", cauda_hayate),
+                        ("lucienne_escapade_bicicletas", bicicletas_escapade),
+                        ("lucienne_escapade_caixa_teto", caixa_teto_escapade)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

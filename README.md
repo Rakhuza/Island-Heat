@@ -82,11 +82,16 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 
 **Kaizen Hayate**, o esportivo japonês da serra, estacionado no encontro: cupê de 3 portas dos anos 80, com nariz em cunha, pintura em dois tons (branco em cima, preto embaixo), vidro traseiro longo, aerofólio e rodas de 8 raios. Os **faróis escamoteáveis** sobem quando os postes acendem (das 18h15 às 6h15) e descem de manhã.
 
-Os três seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
+![Lucienne Escapade](docs/lucienne-escapade.png)
+
+**Lucienne Escapade**, a perua da Lucienne: break francesa dos anos 80, comprida e prática, com quatro portas, teto longo com barras de bagageiro de fábrica, tampa traseira quase em pé, faróis retangulares com a grade de barras entre eles, para-choques e faixas laterais de plástico preto, lanternas verticais nas colunas e calotas com furinhos. Na linha Aerofólio, leva **duas bicicletas** ou uma **caixa de teto** sobre as barras.
+
+Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
 ```
 blender --background --python ferramentas/blender/gerar_vetra_sabia.py
 blender --background --python ferramentas/blender/gerar_montana_tropeiro.py
+blender --background --python ferramentas/blender/gerar_lucienne_escapade.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -130,13 +135,14 @@ ferramentas/blender/          scripts do Blender que geram os modelos (fora do p
 
 ### Carros e pilotos
 
-Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e, se houver, o modelo 3D. Por enquanto há três:
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e, se houver, o modelo 3D. Por enquanto há quatro:
 
 | Modelo | Massa | Modelo 3D |
 |---|---|---|
 | Vetra Sabiá | 1150 kg | sim |
 | Montana Tropeiro | 1380 kg | sim |
 | Kaizen Hayate | 1040 kg | sim |
+| Lucienne Escapade | 1220 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
