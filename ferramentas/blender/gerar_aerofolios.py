@@ -391,6 +391,32 @@ def bagageiro_brise():
     caixa("mala", (-0.40, -0.95, 1.54), (0.30, -0.30, 1.72), couro, 0.03)
     for y in (-0.80, -0.45):
         caixa("cinta", (-0.41, y - 0.02, 1.535), (0.31, y + 0.02, 1.725), cinta, 0.0)
+# --- Lucienne Velours: sedã médio ---------------------------------------------
+
+def teto_solar_velours():
+    """Teto solar de vidro escuro com moldura preta."""
+    from comum import Malha, caixa
+    vidro = material("vidro_teto", (0.03, 0.045, 0.06), 0.6, 0.05)
+    preto = material("moldura_teto", (0.03, 0.033, 0.036), 0.3, 0.45)
+    for x0, x1, y0, y1 in ((-0.46, 0.46, -0.79, -0.75), (-0.46, 0.46, -0.20, -0.16),
+                           (-0.46, -0.42, -0.79, -0.16), (0.42, 0.46, -0.79, -0.16)):
+        caixa("moldura", (x0, y0, 1.398), (x1, y1, 1.410), preto, 0.003)
+    m = Malha("vidro_teto")
+    m.face([(-0.42, -0.75, 1.406), (0.42, -0.75, 1.406), (0.42, -0.20, 1.406), (-0.42, -0.20, 1.406)], vidro)
+    m.objeto()
+
+
+def aba_velours():
+    """Aba discreta na ponta do porta-malas, na cor do carro."""
+    pintura = material("pintura", (0.22, 0.32, 0.42), 0.35, 0.32)
+
+    def pontas(co):
+        t = max(0.0, (abs(co.x) - 0.60) / 0.18)
+        co.z -= 0.012 * t
+        return co
+
+    solido_extrudado("aba", [(-1.96, 0.902), (-2.19, 0.897), (-2.225, 0.94), (-2.08, 0.925)],
+                     -0.78, 0.78, pintura, 0.01, ajuste=pontas)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -414,6 +440,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("kaizen_kumo_entregas", entregas_kumo)):
                         ("lucienne_brise_teto_lona", teto_lona_brise),
                         ("lucienne_brise_bagageiro", bagageiro_brise)):
+                        ("lucienne_velours_teto_solar", teto_solar_velours),
+                        ("lucienne_velours_aba", aba_velours)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

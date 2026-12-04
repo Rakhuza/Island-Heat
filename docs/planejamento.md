@@ -319,6 +319,12 @@ para-choques cromados com garras, tampa traseira quase em pé e rodas de
 aço com calota inteira. Leve e barato, muito estável em curva e frágil
 quando preparado demais. O teto solar de lona, o bagageiro cromado e os
 faróis amarelos são peças de estilo.
+**Lucienne Velours (sedã médio).** Sedã francês de quatro portas dos anos
+90, feito para o conforto: linhas arredondadas, cintura em cunha, faróis
+finos e largos, para-choques na cor do carro com faixa cinza e calotas de
+plástico. Macio e muito estável em curva, mas pesado demais para levar
+preparação forte. O teto solar de vidro e a aba de porta-malas são peças
+de estilo.
 
 # Carreira, reputação e prestígio
 

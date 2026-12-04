@@ -103,6 +103,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Lucienne Brise](docs/lucienne-brise.png)
 
 **Lucienne Brise**, o primeiro carro da Lucienne: compacto popular francês dos anos 70, de teto alto e muita área de vidro. Dois faróis redondos grandes com a grade fina entre eles, para-choques cromados finos com garras, tampa traseira quase em pé, lanternas verticais pequenas, frisos cromados e rodas de aço com calota inteira. Na linha Aerofólio, ganha um **teto solar de lona** ou um **bagageiro cromado com mala**; nos faróis, os **amarelos** à francesa.
+![Lucienne Velours](docs/lucienne-velours.png)
+
+**Lucienne Velours**, o sedã médio da Lucienne: quatro portas, anos 90, feito para o conforto. Linhas arredondadas com a cintura subindo em cunha para trás, nariz baixo com faróis finos e largos e grade estreita, para-choques na cor do carro com faixa cinza de proteção, lanternas largas com LUCIENNE entre elas e calotas de plástico. Na linha Aerofólio, ganha um **teto solar de vidro** ou uma **aba de porta-malas**.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -116,6 +119,7 @@ blender --background --python ferramentas/blender/gerar_montana_capataz.py
 blender --background --python ferramentas/blender/gerar_kaizen_arashi.py
 blender --background --python ferramentas/blender/gerar_kaizen_kumo.py
 blender --background --python ferramentas/blender/gerar_lucienne_brise.py
+blender --background --python ferramentas/blender/gerar_lucienne_velours.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -173,6 +177,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Kaizen Arashi | 980 kg | sim |
 | Kaizen Kumo | 990 kg | sim |
 | Lucienne Brise | 850 kg | sim |
+| Lucienne Velours | 1250 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
