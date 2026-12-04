@@ -130,6 +130,9 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 ![Castellani Torre](docs/castellani-torre.png)
 
 **Castellani Torre**, o primeiro carro da Castellani: GT italiano de duas portas do começo dos anos 60, com V12 na frente. Nariz baixo e afinado, faróis redondos em nichos com moldura cromada, grade oval de colmeia com o escudo da marca, capô longo com tomada de ar, três saídas de ar atrás da roda dianteira, cabine pequena e recuada, fastback curto até a traseira cortada com aba integrada, lanternas redondas, para-choquinhos cromados, escape quádruplo e rodas raiadas com porca central. Sai de fábrica vermelho de corrida. Na linha Aerofólio, ganha o **número de corrida** (o 7 nas portas e no capô) ou o **bagageiro de viagem** com mala de couro.
+![Castellani Bastione](docs/castellani-bastione.png)
+
+**Castellani Bastione**, o supercarro em cunha da Castellani: duas portas, meio dos anos 70, V12 central. Baixíssimo e anguloso, com faróis escamoteáveis que sobem à noite (como os do Hayate), para-brisa quase deitado, tomada NACA na porta, entradas de ar com aletas atrás das portas, tomadas elevadas sobre os ombros, tampa do motor com venezianas, grade preta entre as lanternas, escape quádruplo e rodas de cinco furos com pneus largos. Sai de fábrica amarelo. Na linha Aerofólio, ganha a **asa em V** ou os **paralamas alargados** com lábio dianteiro.
 
 Os quatro seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/*.glb`) são gerados por scripts do Blender. Para mudar alguma coisa, edite o script e rode de novo:
 
@@ -152,6 +155,7 @@ blender --background --python ferramentas/blender/gerar_halvorsen_rattler.py
 blender --background --python ferramentas/blender/gerar_halvorsen_kingsnake.py
 blender --background --python ferramentas/blender/gerar_halvorsen_sidewinder.py
 blender --background --python ferramentas/blender/gerar_castellani_torre.py
+blender --background --python ferramentas/blender/gerar_castellani_bastione.py
 blender --background --python ferramentas/blender/gerar_kaizen_hayate.py -- --previa   # também renderiza imagens em ferramentas/blender/previa/
 ```
 
@@ -218,6 +222,7 @@ Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): n
 | Halvorsen Kingsnake | 1820 kg | sim |
 | Halvorsen Sidewinder | 1440 kg | sim |
 | Castellani Torre | 1150 kg | sim |
+| Castellani Bastione | 1290 kg | sim |
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 

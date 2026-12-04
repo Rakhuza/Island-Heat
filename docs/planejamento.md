@@ -369,6 +369,12 @@ afinado, faróis redondos em nichos cromados, grade oval, saídas de ar nos
 paralamas, traseira cortada e rodas raiadas. Raro, caro e de manutenção
 mais cara ainda; a peça dos leilões de colecionador. O número de corrida
 e o bagageiro de viagem são peças de estilo.
+**Castellani Bastione (supercarro em cunha).** Supercarro italiano de duas
+portas do meio dos anos 70, com V12 central: baixíssimo e anguloso, faróis
+escamoteáveis, para-brisa quase deitado, entradas de ar enormes atrás das
+portas e tampa do motor com venezianas. O carro de pôster da Castellani,
+caro de comprar e mais caro de manter. A asa em V e os paralamas
+alargados são peças de estilo.
 
 # Carreira, reputação e prestígio
 

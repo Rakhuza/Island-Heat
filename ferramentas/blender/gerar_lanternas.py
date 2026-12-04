@@ -261,6 +261,17 @@ def torre_retangulares(l):
     l.barra(0,0,.386,.110,"cromo",.012)
     l.barra(.030,0,.300,.080,"freio",.018)
     l.barra(-.150,0,.060,.080,"cristal",.018)
+def bastione_redondas(l):
+    l.barra(0,0,.486,.146,"grafite",.012)
+    for x in (-.120,.120):
+        l.disco(x,0,.060,"cromo",.015)
+        l.disco(x,0,.050,"freio",.020)
+
+
+def bastione_fume(l):
+    l.barra(0,0,.486,.146,"grafite",.012)
+    l.barra(0,0,.460,.120,"rubi",.016)
+    l.barra(.020,0,.400,.030,"freio",.022)
 
 
 def gerar(nome, desenho, centro, largura, altura):
@@ -321,5 +332,7 @@ for nome, desenho in (("inteira",sidewinder_inteira),("cristal",sidewinder_crist
     gerar("halvorsen_sidewinder_"+nome, desenho, (.56,-2.326,.71),.566,.146)
 for nome, desenho in (("tres_redondas",torre_tres_redondas),("retangulares",torre_retangulares)):
     gerar("castellani_torre_"+nome, desenho, (.55,-2.206,.70),.386,.126)
+for nome, desenho in (("redondas",bastione_redondas),("fume",bastione_fume)):
+    gerar("castellani_bastione_"+nome, desenho, (.62,-2.156,.69),.486,.146)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)

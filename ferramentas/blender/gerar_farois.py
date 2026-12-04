@@ -227,6 +227,15 @@ def torre_abertos(lado, m):
 def torre_amarelos(lado, m):
     barra("nicho",0,0,.240,.130,.010,m["mascara"])
     projetor(lado*(-.010),0,.058,m["marfim"],m)
+def bastione_retangulares(lado, m):
+    for x in (-.090,.090):
+        for z in (-.072,.072):
+            barra("lente",lado*x,z,.160,.120,.016,m["vidro"])
+
+
+def bastione_amarelos(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.074,m["marfim"],m)
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
@@ -286,5 +295,7 @@ for nome, desenho in (("quatro_finos",sidewinder_quatro_finos),("fume",sidewinde
     gerar("halvorsen_sidewinder_"+nome,desenho,.60,2.307,.6325,.406,.071)
 for nome, desenho in (("abertos",torre_abertos),("amarelos",torre_amarelos)):
     gerar("castellani_torre_"+nome,desenho,.62,2.207,.565,.246,.136)
+for nome, desenho in (("retangulares",bastione_retangulares),("amarelos",bastione_amarelos)):
+    gerar("castellani_bastione_"+nome,desenho,.595,1.67,.677,.368,.320,True)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
