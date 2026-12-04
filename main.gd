@@ -128,8 +128,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		resgate.reposicionar()
 	elif event.is_action_pressed("voltar_garagem"):
 		voltar_garagem()
+	elif event.is_action_pressed("farois"):
+		var visual := carro.get_node("Visual") as CarroVisual
+		var acesos := visual.alternar_farois()
+		Eventos.aviso.emit("Faróis acesos" if acesos else "Faróis apagados")
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
+		# Na livre, o carro deixa de receber os comandos usados para mover a câmera.
+		if camera.modo == CameraPerseguicao.Modo.LIVRE:
+			carro.definir_controlador(ControladorPiloto.new())
+		else:
+			carro.definir_controlador(ControladorJogador.new())
+		var aviso: String = "Câmera: %s" % CameraPerseguicao.NOMES[camera.modo]
+		if camera.modo == CameraPerseguicao.Modo.LIVRE:
+			aviso += ". WASD/analógico: mover; Espaço/Shift ou RT/LT: altura; botão direito + mouse/analógico direito: olhar."
+		Eventos.aviso.emit(aviso)
 	elif event.is_action_pressed("esperar"):
 		esperar()
 	elif event.is_action_pressed("interagir"):
@@ -179,7 +192,10 @@ func _on_peca_escolhida(categoria: String, id_peca: String) -> void:
 
 
 func _on_garagem_fechada() -> void:
-	carro.definir_controlador(ControladorJogador.new())
+	if camera.modo == CameraPerseguicao.Modo.LIVRE:
+		carro.definir_controlador(ControladorPiloto.new())
+	else:
+		carro.definir_controlador(ControladorJogador.new())
 	camera.vitrine = false
 	Eventos.aviso.emit("%s pronto. Saia da garagem para começar a corrida." % garagem.modelo_atual().nome_completo())
 

@@ -1,10 +1,12 @@
 class_name CameraPerseguicao
 extends Camera3D
 ## Câmera que segue um carro. Modo 0: atrás do carro, afastando e abrindo o
-## campo de visão com a velocidade. Modo 1: de dentro do carro.
+## campo de visão com a velocidade. Modos seguintes: interna, frontal, capô e livre.
 ## Com vitrine ligada (menu da garagem), gira devagar em volta do carro parado.
 
-const MODOS := 2
+enum Modo { PERSEGUICAO, INTERNA, FRONTAL, CAPO, LIVRE }
+const MODOS := 5
+const NOMES := ["Perseguição", "Interna", "Frontal", "Capô", "Livre"]
 
 ## Carro seguido.
 var alvo: Carro
@@ -38,8 +40,27 @@ func alternar_modo() -> void:
 	modo = (modo + 1) % MODOS
 
 
+# Arrastar com o botão direito permite olhar sem prender o cursor nos menus.
+func _unhandled_input(event: InputEvent) -> void:
+	if modo == Modo.LIVRE and not vitrine and event is InputEventMouseMotion:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			rotation.y -= event.relative.x * 0.003
+			rotation.x = clampf(rotation.x - event.relative.y * 0.003, -1.5, 1.5)
+
+
 func _process(delta: float) -> void:
 	if alvo == null:
+		return
+	# A câmera livre mantém a posição no mundo, independente do movimento do carro.
+	if modo == Modo.LIVRE and not vitrine:
+		var giro := Input.get_vector("camera_olhar_esquerda", "camera_olhar_direita", "camera_olhar_cima", "camera_olhar_baixo")
+		rotation.y -= giro.x * delta * 2.0
+		rotation.x = clampf(rotation.x - giro.y * delta * 2.0, -1.5, 1.5)
+		var movimento := Input.get_vector("esquerda", "direita", "camera_avancar", "camera_recuar")
+		var deslocamento := global_basis * Vector3(movimento.x, 0, movimento.y)
+		deslocamento += Vector3.UP * Input.get_axis("camera_descer", "camera_subir")
+		global_position += deslocamento.limit_length() * 12.0 * delta
+		fov = 70.0
 		return
 	var base := alvo.global_transform.basis
 	var frente := -base.z
@@ -64,7 +85,21 @@ func _process(delta: float) -> void:
 		olhar = alvo.global_position + frente * 4.0 + Vector3.UP * 0.8
 		global_position = global_position.lerp(alvo_pos, clampf(delta * 6.0, 0.0, 1.0))
 		fov = lerpf(fov, 70.0 + clampf(vel * 0.35, 0.0, 15.0), delta * 3.0)
+	elif modo == Modo.FRONTAL:
+		# Fica à frente do carro e olha para sua dianteira.
+		global_position = alvo.global_position + frente * 6.0 + Vector3.UP * 1.6
+		olhar = alvo.global_position + Vector3.UP * 0.5
+		fov = 60.0
+	elif modo == Modo.CAPO:
+		# Usa a borda dianteira da cabine para ficar junto ao para-brisa de cada modelo.
+		var modelo := alvo.modelo
+		var z := modelo.posicao_cabine.z - modelo.tamanho_cabine.z * 0.5 - 0.15
+		var altura := modelo.posicao_carroceria.y + modelo.tamanho_carroceria.y * 0.5 + 0.3
+		global_position = alvo.global_transform * Vector3(0, altura, z)
+		olhar = alvo.global_transform * Vector3(0, altura, z - 20.0)
+		fov = 75.0
 	else:
+		fov = 70.0
 		global_position = alvo.global_transform * Vector3(0, 0.75, -0.6)
 		olhar = alvo.global_transform * Vector3(0, 0.6, -20)
 	if not global_position.is_equal_approx(olhar):

@@ -88,6 +88,13 @@ else
 	echo "ok     freio e ré"
 fi
 
+if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/camera.tscn 2>&1 | grep -q "CAMERA OK"; then
+	echo "ok     câmeras: modos, enquadramento e comandos livres"
+else
+	echo "FALHA  câmeras"
+	falhas=$((falhas + 1))
+fi
+
 echo
 if [[ $falhas -eq 0 ]]; then
 	echo "Todos os testes passaram."
