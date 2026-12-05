@@ -4,8 +4,9 @@ extends RigidBody3D
 ## aderência por piso e câmbio automático.
 ##
 ## Contrato:
-##   recebe   um ModeloCarro (massa, colisão, aparência), uma Preparacao (o
-##            setup), uma Personalizacao (opcional) e um ControladorPiloto
+##   recebe   um ModeloCarro (massa, ficha de desempenho, colisão, aparência),
+##            uma Preparacao (o setup, ajustada à ficha do modelo em
+##            preparacao_final), uma Personalizacao (opcional) e um ControladorPiloto
 ##            (quem dirige);
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
 ##            derrapando, teleportar(), trocar_modelo(), personalizar(),
@@ -20,6 +21,7 @@ signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
 
+## A preparação escolhida (o que a garagem e o HUD mostram).
 @export var preparacao: Preparacao
 ## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
 @export var modelo: ModeloCarro
@@ -45,6 +47,9 @@ const POSICOES := [
 	Vector3(-0.82, -0.05, 1.25),  # traseira esquerda
 	Vector3(0.82, -0.05, 1.25),   # traseira direita
 ]
+
+## A preparação ajustada à ficha do modelo: é o que a física usa.
+var preparacao_final: Preparacao
 
 ## Quem dirige. Sem controlador, o carro fica parado.
 var controlador: ControladorPiloto
@@ -88,6 +93,7 @@ func _ready() -> void:
 	mat.friction = 0.3
 	physics_material_override = mat
 	_montar_colisao()
+	_ajustar_preparacao()
 
 
 ## Troca o carro por outro modelo, mantendo posição, preparação e controlador.
@@ -102,6 +108,7 @@ func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null
 			remove_child(filho)
 			filho.queue_free()
 	_montar_colisao()
+	_ajustar_preparacao()
 	modelo_mudou.emit()
 
 
@@ -119,6 +126,11 @@ func cor_pintura() -> Color:
 
 func aplicar_preparacao(p: Preparacao) -> void:
 	preparacao = p
+	_ajustar_preparacao()
+
+
+func _ajustar_preparacao() -> void:
+	preparacao_final = preparacao.ajustada_para(modelo) if preparacao != null else null
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -150,9 +162,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if preparacao == null:
+	if preparacao_final == null:
 		return
-	var p := preparacao
+	var p := preparacao_final
 	var base := global_transform.basis
 	var up := base.y
 	var frente := -base.z
@@ -227,7 +239,7 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	var forca_freio_roda := _massa * GRAVIDADE * 1.1 * intensidade_freio / 4.0
+	var forca_freio_roda := _massa * GRAVIDADE * 1.1 * p.freio * intensidade_freio / 4.0
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state

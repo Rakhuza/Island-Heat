@@ -86,7 +86,7 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 
 ### Os carros
 
-São 24 carros de 8 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani e Brava, três de cada. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. O catálogo com fotos, a massa de cada um e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
+São 24 carros de 8 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani e Brava, três de cada. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
 
 ![Vetra Sabiá](docs/imagens/carros/vetra-sabia.png)
 
@@ -125,7 +125,7 @@ docs/                         planejamento, desenvolvimento, carros, personaliza
 
 ### Carros e pilotos
 
-Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, preparação de fábrica, cor, colisão e o modelo 3D. Um carro novo é um `.tres` novo e o seu `.glb`; a lista com as massas está em [docs/carros.md](docs/carros.md).
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o modelo 3D. A física usa a preparação escolhida ajustada à ficha (`Preparacao.ajustada_para()`); o Vetra Sabiá é o carro de referência, com que a preparação vale como está. Um carro novo é um `.tres` novo e o seu `.glb`; as fichas estão em [docs/carros.md](docs/carros.md), e `testes/ferramentas/ficha.tscn` mede todos os carros numa reta.
 
 Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
 
@@ -160,5 +160,5 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 - Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
 - Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
-- Preparação base por modelo, para cada marca se diferenciar na pilotagem e não só na massa.
+- Rever a força do motor e a transferência de peso, para a potência aparecer na aceleração e não só na velocidade final (ver [docs/carros.md](docs/carros.md)).
 - Tela de pausa com "Voltar ao menu".

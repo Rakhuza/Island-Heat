@@ -61,7 +61,7 @@ func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
 		if d1.length() > 0.1 and d2.length() > 0.1:
 			curva = rad_to_deg(d1.angle_to(d2))
 	# A velocidade de curva cresce com a raiz da aderência disponível (como um piloto faria).
-	var mu := carro.preparacao.aderencia_no(carro.piso_atual)
+	var mu := carro.preparacao_final.aderencia_no(carro.piso_atual)
 	var v_curva := velocidade_curva * ritmo * sqrt(mu / 1.3)
 	var v_alvo := lerpf(velocidade_reta * ritmo, v_curva, clampf(curva / 70.0, 0.0, 1.0))
 	var kmh := carro.velocidade_kmh()

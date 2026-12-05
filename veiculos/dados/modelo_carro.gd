@@ -1,8 +1,19 @@
 class_name ModeloCarro
 extends Resource
-## Um modelo de carro: identidade, massa, colisão e aparência.
+## Um modelo de carro: identidade, massa, ficha de desempenho, colisão e
+## aparência. A ficha (potência, velocidade máxima, tração, aderência,
+## agilidade, freios) é o que diferencia os carros na pilotagem: a preparação
+## escolhida é ajustada a ela por Preparacao.ajustada_para().
 ## Todos os modelos usam, por enquanto, as mesmas posições de roda e o mesmo
 ## raio (Carro.POSICOES e Carro.RAIO_RODA).
+
+enum Tracao { TRASEIRA, DIANTEIRA, INTEGRAL }
+
+const NOMES_TRACAO := {
+	Tracao.TRASEIRA: "traseira",
+	Tracao.DIANTEIRA: "dianteira",
+	Tracao.INTEGRAL: "integral",
+}
 
 @export var nome: String = ""
 @export var marca: String = ""
@@ -16,6 +27,25 @@ extends Resource
 @export var massa: float = 1150.0
 ## Preparação com que o carro sai de fábrica.
 @export var preparacao_padrao: Preparacao
+
+@export_group("Desempenho")
+## Potência do motor, em cv. A força nas rodas cresce na proporção da potência;
+## a aceleração depende dela e da massa.
+@export var potencia: float = 80.0
+## Velocidade máxima de fábrica, em km/h, com a preparação de asfalto. As
+## marchas de qualquer preparação crescem na mesma proporção.
+@export var velocidade_maxima: float = 195.0
+## Eixo que recebe a força do motor. A preparação de terra aproxima qualquer
+## carro da tração integral.
+@export var tracao: Tracao = Tracao.TRASEIRA
+## Multiplicador da aderência dos pneus em qualquer piso (chassi, bitola, pneus).
+@export_range(0.5, 1.5, 0.01) var aderencia: float = 1.0
+## Multiplicador extra da aderência na terra e na grama (vão livre, pneu, curso).
+@export_range(0.5, 1.5, 0.01) var aderencia_terra: float = 1.0
+## Multiplicador do ângulo de esterço: mais = vira mais fechado.
+@export_range(0.5, 1.5, 0.01) var agilidade: float = 1.0
+## Multiplicador da força de freio.
+@export_range(0.5, 1.5, 0.01) var freios: float = 1.0
 
 @export_group("Aparência")
 ## Cena do modelo 3D (.glb). Vazio = carro desenhado com caixas.
@@ -41,6 +71,22 @@ func id() -> String:
 ## "Montana Tropeiro" (só a primeira palavra da marca).
 func nome_completo() -> String:
 	return ("%s %s" % [marca.get_slice(" ", 0), nome]).strip_edges()
+
+
+func nome_tracao() -> String:
+	return NOMES_TRACAO.get(tracao, "")
+
+
+## Notas brutas da ficha, para comparar carros (o showroom normaliza entre
+## todos os modelos). Maior é melhor em todas.
+func notas() -> Dictionary:
+	return {
+		"aceleracao": potencia / massa,
+		"velocidade": velocidade_maxima,
+		"curvas": aderencia * agilidade,
+		"freios": freios * aderencia,
+		"terra": aderencia * aderencia_terra * (1.3 if tracao == Tracao.INTEGRAL else 1.0),
+	}
 
 
 ## Todos os modelos da pasta, na ordem da garagem.
