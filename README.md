@@ -125,18 +125,18 @@ docs/                         planejamento, desenvolvimento, carros, personaliza
 
 ### Carros e pilotos
 
-Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o modelo 3D. A física usa a preparação escolhida ajustada à ficha (`Preparacao.ajustada_para()`); o Vetra Sabiá é o carro de referência, com que a preparação vale como está. Um carro novo é um `.tres` novo e o seu `.glb`; as fichas estão em [docs/carros.md](docs/carros.md), e `testes/ferramentas/ficha.tscn` mede todos os carros numa reta.
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o modelo 3D. A física usa a preparação escolhida ajustada à ficha (`Preparacao.ajustada_para()`): o motor entrega a potência do carro (força = potência ÷ velocidade, até o limite dos pneus), e o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha. Um carro novo é um `.tres` novo e o seu `.glb`; as fichas estão em [docs/carros.md](docs/carros.md), e `testes/ferramentas/ficha.tscn` mede todos os carros numa reta.
 
-Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,6 é o do Dimas.
+Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,8 é o do Dimas. A IA mede o raio das curvas e das lombadas da linha de corrida e freia antes delas conforme a aderência do carro, então serve para qualquer carro.
 
 ### Tempos medidos pelo piloto automático
 
 | Rota | Prep. asfalto | Prep. terra |
 |---|---|---|
-| Estrada antiga | **50,08 s** | 56,85 s |
-| Atalho de terra | 66,38 s | **46,84 s** |
+| Estrada antiga | **51,79 s** | 56,67 s |
+| Atalho de terra | 58,67 s | **47,44 s** |
 
-Medidos com o Jolt e a colisão do Vetra Sabiá.
+Medidos com o Jolt e o Vetra Sabiá. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,14 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
 Cada preparação vence na sua rota, e a melhor rota depende da preparação, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
@@ -160,5 +160,5 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 
 - Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
 - Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
-- Rever a força do motor e a transferência de peso, para a potência aparecer na aceleração e não só na velocidade final (ver [docs/carros.md](docs/carros.md)).
+- Experimentar os carros com jogadores e ajustar as fichas (`veiculos/dados/modelos/*.tres`) pelo que eles sentirem.
 - Tela de pausa com "Voltar ao menu".

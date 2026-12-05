@@ -1,68 +1,73 @@
 # Os carros do Island Heat
 
-São 24 carros de 8 marcas, todos com modelo 3D. Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, massa, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 24 carros de 8 marcas, todos com modelo 3D. Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
 
-Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`: a força do motor cresce com a potência, as marchas e o corte crescem com a velocidade máxima, a aderência, o esterço e o freio são multiplicados, e a preparação de terra aproxima qualquer carro da tração integral. O Vetra Sabiá é o carro de referência (80 cv, 195 km/h, tração traseira, multiplicadores 1,00): com ele, a preparação vale exatamente como está no `.tres`, e os tempos de referência dos testes não mudaram.
+Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`, e é essa versão que a física usa (`Carro.preparacao_final`).
+
+Como cada número age na pilotagem:
+
+- **Potência:** o motor entrega potência, então a força nas rodas é potência ÷ velocidade. Abaixo de uma certa velocidade, quem limita são os pneus; acima, a potência. Um carro forte patina mais e por mais tempo na arrancada, e puxa muito mais na retomada.
+- **Velocidade máxima:** é a que o carro alcança numa reta longa com a preparação de asfalto (em 45 s, chega a uns 97% dela). O arrasto do ar de cada carro é calculado para isso: com pouca potência e velocidade alta, o carro é aerodinâmico; com muita potência e velocidade baixa (o Kingsnake), é um tijolo. A preparação de terra, de marchas curtas, acelera um pouco mais e chega menos longe.
+- **Tração:** traseira, dianteira ou integral. A integral usa as quatro rodas e sai melhor de todas na arrancada. Acelerar e frear não passam peso de um eixo para o outro (a força dos pneus é aplicada na altura do centro de massa): no chão, como num carro de verdade, os carros potentes ficavam instáveis. A preparação de terra aproxima qualquer carro da integral.
+- **Aderência, terra, agilidade e freios** multiplicam os números da preparação.
 
 | Marca | Modelo | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios |
 |---|---|---|---|---|---|---|---|---|---|
-| Vetra | Sabiá | 1150 kg | 80 cv | 195 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 |
-| Vetra | Carcará | 1110 kg | 105 cv | 210 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 |
-| Vetra | Seriema | 1080 kg | 75 cv | 180 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 |
-| Montana | Tropeiro | 1380 kg | 150 cv | 205 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 |
-| Montana | Boiadeiro | 1650 kg | 165 cv | 185 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 |
-| Montana | Capataz | 1420 kg | 130 cv | 195 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 |
-| Kaizen | Hayate | 1040 kg | 130 cv | 215 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 |
-| Kaizen | Arashi | 980 kg | 120 cv | 205 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 |
-| Kaizen | Kumo | 990 kg | 60 cv | 150 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 |
-| Lucienne | Brise | 850 kg | 55 cv | 165 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 |
-| Lucienne | Velours | 1250 kg | 110 cv | 200 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 |
-| Lucienne | Escapade | 1220 kg | 95 cv | 190 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 |
-| Steiner | Granit | 1300 kg | 195 cv | 235 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 |
-| Steiner | Marmor | 1480 kg | 200 cv | 230 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 |
-| Steiner | Basalt | 1560 kg | 190 cv | 245 km/h | traseira | 1,10 | 1,00 | 0,95 | 1,10 |
-| Halvorsen | Rattler | 1520 kg | 320 cv | 260 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 |
-| Halvorsen | Kingsnake | 1820 kg | 280 cv | 230 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 |
-| Halvorsen | Sidewinder | 1440 kg | 290 cv | 270 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 |
-| Castellani | Torre | 1150 kg | 240 cv | 245 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 |
-| Castellani | Bastione | 1290 kg | 330 cv | 265 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 |
-| Castellani | Rocca | 1420 kg | 360 cv | 275 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 |
-| Brava | Jaguatirica | 780 kg | 85 cv | 185 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
-| Brava | Onça | 1250 kg | 170 cv | 225 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
-| Brava | Maracajá | 650 kg | 60 cv | 150 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
+| Vetra | Sabiá | 1150 kg | 80 cv | 160 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 |
+| Vetra | Carcará | 1110 kg | 105 cv | 180 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 |
+| Vetra | Seriema | 1080 kg | 75 cv | 150 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 |
+| Montana | Tropeiro | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 |
+| Montana | Boiadeiro | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 |
+| Montana | Capataz | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 |
+| Kaizen | Hayate | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 |
+| Kaizen | Arashi | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 |
+| Kaizen | Kumo | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 |
+| Lucienne | Brise | 850 kg | 55 cv | 140 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 |
+| Lucienne | Velours | 1250 kg | 110 cv | 185 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 |
+| Lucienne | Escapade | 1220 kg | 95 cv | 175 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 |
+| Steiner | Granit | 1300 kg | 195 cv | 225 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 |
+| Steiner | Marmor | 1480 kg | 200 cv | 220 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 |
+| Steiner | Basalt | 1560 kg | 190 cv | 235 km/h | integral | 1,10 | 1,00 | 0,95 | 1,10 |
+| Halvorsen | Rattler | 1520 kg | 320 cv | 235 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 |
+| Halvorsen | Kingsnake | 1820 kg | 280 cv | 200 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 |
+| Halvorsen | Sidewinder | 1440 kg | 290 cv | 245 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 |
+| Castellani | Torre | 1150 kg | 240 cv | 240 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 |
+| Castellani | Bastione | 1290 kg | 330 cv | 270 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 |
+| Castellani | Rocca | 1420 kg | 360 cv | 290 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 |
+| Brava | Jaguatirica | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
+| Brava | Onça | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
+| Brava | Maracajá | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
 
-A velocidade máxima da ficha é a do corte do motor. Na pista, o arrasto e o amortecimento do corpo param o carro antes dela.
+Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferramentas/ficha.tscn`), e tempos do piloto automático no sprint do trecho, pela Estrada antiga com a preparação de asfalto e pelo Atalho de terra com a de terra (`testes/autopiloto.tscn -- modelo=<id>`). O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde.
 
-Medidas com a preparação de asfalto, numa reta plana de asfalto (`testes/ferramentas/ficha.tscn`; "—" quando o carro não chega lá):
+| Carro | 0–100 km/h | 60–120 km/h | 400 m | Vel. alcançada | 100–0 km/h | Estrada antiga | Atalho de terra |
+|---|---|---|---|---|---|---|---|
+| Vetra Sabiá | 6,9 s | 7,8 s | 15,2 s | 155 km/h | 25,7 m | 51,79 s | 47,44 s |
+| Vetra Carcará | 5,2 s | 5,2 s | 13,8 s | 174 km/h | 24,4 m | 49,40 s | 44,82 s |
+| Vetra Seriema | 7,1 s | 8,2 s | 15,4 s | 145 km/h | 26,7 m | 52,78 s | 47,34 s |
+| Montana Tropeiro | 4,9 s | 4,4 s | 13,5 s | 184 km/h | 27,9 m | 50,83 s | 44,54 s |
+| Montana Boiadeiro | 5,4 s | 5,2 s | 14,1 s | 160 km/h | 29,2 m | 52,07 s | 44,43 s |
+| Montana Capataz | 5,5 s | 5,5 s | 14,1 s | 169 km/h | 27,1 m | 51,35 s | 45,71 s |
+| Kaizen Hayate | 4,2 s | 3,8 s | 12,7 s | 194 km/h | 23,8 m | 47,51 s | 42,36 s |
+| Kaizen Arashi | 4,3 s | 3,9 s | 12,9 s | 184 km/h | 23,7 m | 47,72 s | 43,41 s |
+| Kaizen Kumo | 8,6 s | 11,9 s | 16,3 s | 126 km/h | 28,1 m | 55,16 s | 50,85 s |
+| Lucienne Brise | 7,7 s | 9,7 s | 15,8 s | 136 km/h | 24,1 m | 52,27 s | 47,69 s |
+| Lucienne Velours | 5,5 s | 5,6 s | 14,1 s | 179 km/h | 24,5 m | 49,57 s | 44,22 s |
+| Lucienne Escapade | 6,2 s | 6,5 s | 14,7 s | 169 km/h | 25,1 m | 51,04 s | 45,32 s |
+| Steiner Granit | 3,7 s | 3,0 s | 12,0 s | 218 km/h | 22,5 m | 45,88 s | 41,57 s |
+| Steiner Marmor | 4,1 s | 3,4 s | 12,5 s | 213 km/h | 24,5 m | 48,51 s | 43,33 s |
+| Steiner Basalt | 3,5 s | 3,7 s | 12,0 s | 228 km/h | 23,7 m | 47,16 s | 41,72 s |
+| Halvorsen Rattler | 4,2 s | 2,6 s | 11,9 s | 228 km/h | 29,5 m | 51,47 s | 44,82 s |
+| Halvorsen Kingsnake | 4,6 s | 3,2 s | 12,9 s | 194 km/h | 31,2 m | 52,52 s | 46,86 s |
+| Halvorsen Sidewinder | 4,0 s | 2,5 s | 11,8 s | 237 km/h | 27,8 m | 50,11 s | 43,78 s |
+| Castellani Torre | 3,7 s | 2,4 s | 11,6 s | 232 km/h | 25,6 m | 48,71 s | 43,74 s |
+| Castellani Bastione | 3,6 s | 2,2 s | 11,0 s | 262 km/h | 24,6 m | 47,53 s | 43,42 s |
+| Castellani Rocca | 3,4 s | 2,1 s | 10,8 s | 281 km/h | 23,5 m | 46,35 s | 41,54 s |
+| Brava Jaguatirica | 4,9 s | 4,8 s | 13,6 s | 160 km/h | 25,7 m | 49,97 s | 43,75 s |
+| Brava Onça | 4,2 s | 3,4 s | 12,6 s | 208 km/h | 25,6 m | 49,10 s | 43,21 s |
+| Brava Maracajá | 6,0 s | 7,7 s | 15,0 s | 126 km/h | 26,3 m | 52,17 s | 46,67 s |
 
-| Carro | 0–100 km/h | 60–120 km/h | 400 m | Vel. alcançada | 100–0 km/h |
-|---|---|---|---|---|---|
-| Vetra Sabiá | 6,0 s | 10,3 s | 15,4 s | 122 km/h | 29,1 m |
-| Vetra Carcará | 5,1 s | 4,2 s | 14,2 s | 135 km/h | 27,9 m |
-| Vetra Seriema | 6,6 s | — | 16,0 s | 113 km/h | 30,3 m |
-| Montana Tropeiro | 5,8 s | 4,5 s | 14,4 s | 143 km/h | 31,7 m |
-| Montana Boiadeiro | 6,2 s | 5,1 s | 15,0 s | 134 km/h | 33,3 m |
-| Montana Capataz | 5,8 s | 4,8 s | 14,8 s | 132 km/h | 30,3 m |
-| Kaizen Hayate | 4,8 s | 3,6 s | 13,4 s | 150 km/h | 27,8 m |
-| Kaizen Arashi | 4,8 s | 3,6 s | 13,6 s | 145 km/h | 27,8 m |
-| Kaizen Kumo | — | — | 17,6 s | 99 km/h | 30,6 m |
-| Lucienne Brise | 7,2 s | — | 16,3 s | 104 km/h | 28,6 m |
-| Lucienne Velours | 4,2 s | 4,3 s | 13,9 s | 130 km/h | 29,1 m |
-| Lucienne Escapade | 4,8 s | 6,6 s | 14,7 s | 121 km/h | 29,1 m |
-| Steiner Granit | 4,6 s | 3,4 s | 12,8 s | 169 km/h | 25,9 m |
-| Steiner Marmor | 5,1 s | 3,9 s | 13,4 s | 164 km/h | 27,2 m |
-| Steiner Basalt | 4,8 s | 3,6 s | 13,1 s | 163 km/h | 27,1 m |
-| Halvorsen Rattler | 6,2 s | 5,0 s | 14,4 s | 191 km/h | 33,4 m |
-| Halvorsen Kingsnake | 6,7 s | 5,5 s | 14,8 s | 172 km/h | 35,2 m |
-| Halvorsen Sidewinder | 5,8 s | 4,5 s | 13,9 s | 199 km/h | 31,7 m |
-| Castellani Torre | 5,4 s | 4,2 s | 13,5 s | 188 km/h | 29,0 m |
-| Castellani Bastione | 5,1 s | 3,9 s | 13,2 s | 209 km/h | 27,0 m |
-| Castellani Rocca | 4,8 s | 3,6 s | 12,8 s | 214 km/h | 26,2 m |
-| Brava Jaguatirica | 5,4 s | 4,7 s | 14,7 s | 130 km/h | 29,8 m |
-| Brava Onça | 5,4 s | 4,2 s | 13,7 s | 160 km/h | 29,1 m |
-| Brava Maracajá | 6,3 s | — | 16,3 s | 109 km/h | 30,8 m |
-
-**Limite atual da física:** a força do motor do carro de referência já passa do limite dos pneus motrizes até perto de 100 km/h, e um carro mais potente passa ainda mais, até mais alto. Por isso, abaixo de uns 150 km/h a aceleração depende quase só da aderência, da tração e da massa, não da potência: o Hayate, o Arashi, o Basalt e o Rocca, todos com aderência 1,10, fazem a mesma retomada de 3,6 s, e o Rattler, com 0,90, fica atrás de todos eles. A potência hoje aparece na velocidade alcançada e no fim dos 400 m. Os Lucienne, de tração dianteira, saem melhor que os de tração traseira de potência parecida porque o carro transfere peso para a frente ao acelerar, ao contrário de um carro de verdade. O Steiner Basalt, que seria de tração integral, sai com tração traseira até a física da tração ser revista: com tração nas quatro rodas, ele fazia o 0–100 em 2,3 s, muito à frente de todos.
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
 
 O mais leve é o Brava Maracajá (650 kg); o mais pesado, o Halvorsen Kingsnake (1820 kg).
 

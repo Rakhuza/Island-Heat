@@ -29,10 +29,11 @@ const NOMES_TRACAO := {
 @export var preparacao_padrao: Preparacao
 
 @export_group("Desempenho")
-## Potência do motor, em cv. A força nas rodas cresce na proporção da potência;
-## a aceleração depende dela e da massa.
+## Potência do motor, em cv. A força nas rodas é potência ÷ velocidade, até o
+## limite dos pneus: a aceleração depende dela, da massa e da aderência.
 @export var potencia: float = 80.0
-## Velocidade máxima de fábrica, em km/h, com a preparação de asfalto. As
+## Velocidade máxima de fábrica, em km/h, com a preparação de asfalto: é a que
+## o carro alcança numa reta longa (o arrasto do ar é calibrado para isso). As
 ## marchas de qualquer preparação crescem na mesma proporção.
 @export var velocidade_maxima: float = 195.0
 ## Eixo que recebe a força do motor. A preparação de terra aproxima qualquer

@@ -1,21 +1,45 @@
 class_name ControladorIA
 extends ControladorPiloto
-## Piloto automático: segue uma linha de corrida e ajusta a velocidade pela
-## curvatura à frente e pela aderência do piso. Serve para os testes de tempo
-## e é a base dos rivais.
+## Piloto automático: segue uma linha de corrida e ajusta a velocidade pelas
+## curvas e lombadas à frente, pela aderência do piso e pela velocidade máxima
+## do carro. Freia antes das curvas contando a distância até elas. Serve para
+## os testes de tempo e é a base dos rivais.
 
 ## Pontos da linha de corrida, em ordem.
 var caminho := PackedVector3Array()
-## Velocidade máxima que a IA busca nas retas, em km/h.
-var velocidade_reta := 165.0
-## Velocidade de curva fechada com aderência 1,3, em km/h.
-var velocidade_curva := 52.0
-## Multiplica as duas velocidades acima: 1,0 é o piloto automático dos testes;
+## Velocidade máxima que a IA busca nas retas, em km/h. 0 = a do carro.
+var velocidade_reta := 0.0
+## Fração da aderência que a IA usa nas curvas (aceleração lateral = uso ×
+## aderência × g).
+var uso_aderencia := 0.75
+## Multiplica todas as velocidades-alvo: 1,0 é o piloto automático dos testes;
 ## valores menores deixam o rival mais lento e previsível.
 var ritmo := 1.0
 
+## Velocidade que a IA buscou no último quadro, em km/h (para testes e depuração).
+var velocidade_alvo := 0.0
 
-func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
+## Fração da aderência que a IA conta usar para frear antes de uma curva.
+const FATOR_FRENAGEM := 0.5
+## Distância para cada lado usada para medir o raio da linha num ponto, em m.
+const MEIA_BASE_RAIO := 12.0
+## Numa lombada, a IA aceita ficar até este tanto mais leve (v² ≤ fator × g × raio).
+const FATOR_CRISTA := 1.2
+const GRAVIDADE := 9.8
+
+## Raio horizontal e raio de crista (lombada) da linha em cada ponto, em m.
+## INF = reta ou baixada. Calculados quando o caminho muda.
+## Aderência que a IA conta ter: segue a do piso, mas na grama cai devagar,
+## para uma roda fora da pista ao cortar uma curva não virar uma freada brusca.
+var _mu := -1.0
+## Tempo (s) para a aderência esperada cair até a do piso novo.
+const TEMPO_QUEDA_ADERENCIA := 1.5
+
+var _raios := PackedFloat32Array()
+var _cristas := PackedFloat32Array()
+
+
+func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	comando.zerar()
 	if caminho.size() < 2:
 		return
@@ -48,22 +72,30 @@ func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
 	var ang := rad_to_deg(frente.normalized().signed_angle_to(para.normalized(), Vector3.UP))
 	var dir := clampf(-ang / 20.0, -1.0, 1.0)
 
-	# Velocidade-alvo pela curvatura à frente
-	var curva := 0.0
-	var a0 := melhor
-	var a1 := mini(melhor + 12, caminho.size() - 1)
-	var a2 := mini(melhor + 30, caminho.size() - 1)
-	if a2 > a1 and a1 > a0:
-		var d1 := caminho[a1] - caminho[a0]
-		var d2 := caminho[a2] - caminho[a1]
-		d1.y = 0
-		d2.y = 0
-		if d1.length() > 0.1 and d2.length() > 0.1:
-			curva = rad_to_deg(d1.angle_to(d2))
-	# A velocidade de curva cresce com a raiz da aderência disponível (como um piloto faria).
-	var mu := carro.preparacao_final.aderencia_no(carro.piso_atual)
-	var v_curva := velocidade_curva * ritmo * sqrt(mu / 1.3)
-	var v_alvo := lerpf(velocidade_reta * ritmo, v_curva, clampf(curva / 70.0, 0.0, 1.0))
+	# Velocidade-alvo: a menor entre a deste ponto e a de cada ponto à frente,
+	# descontada a distância que dá para frear até lá.
+	if _raios.size() != caminho.size():
+		_medir_caminho()
+	var mu_piso := carro.preparacao_final.aderencia_no(carro.piso_atual)
+	if _mu < 0.0 or mu_piso > _mu or carro.piso_atual != Pisos.GRAMA:
+		_mu = mu_piso
+	else:
+		_mu = move_toward(_mu, mu_piso, (_mu - mu_piso) * delta / TEMPO_QUEDA_ADERENCIA + 0.05 * delta)
+	var mu := _mu
+	var v_reta := (velocidade_reta if velocidade_reta > 0.0 else carro.preparacao_final.velocidade_maxima) * ritmo / 3.6
+	var desaceleracao := mu * GRAVIDADE * FATOR_FRENAGEM
+	var alcance := vel * vel / (2.0 * desaceleracao) + 20.0
+	var v_alvo := v_reta
+	var dist := 0.0
+	var j := melhor
+	while j < caminho.size() - 1 and dist <= alcance:
+		var v_ponto := minf(v_reta, ritmo * sqrt(uso_aderencia * mu * GRAVIDADE * _raios[j]))
+		v_ponto = minf(v_ponto, ritmo * sqrt(FATOR_CRISTA * GRAVIDADE * _cristas[j]))
+		v_alvo = minf(v_alvo, sqrt(v_ponto * v_ponto + 2.0 * desaceleracao * dist))
+		dist += caminho[j].distance_to(caminho[j + 1])
+		j += 1
+	v_alvo *= 3.6
+	velocidade_alvo = v_alvo
 	var kmh := carro.velocidade_kmh()
 
 	comando.direcao = dir
@@ -71,3 +103,45 @@ func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
 		comando.acelerar = 1.0
 	elif kmh > v_alvo + 8:
 		comando.frear = clampf((kmh - v_alvo) / 30.0, 0.2, 1.0)
+
+
+## Mede, para cada ponto do caminho, o raio da curva (no plano) e o da crista
+## (no perfil), usando os pontos a MEIA_BASE_RAIO metros para cada lado.
+func _medir_caminho() -> void:
+	var n := caminho.size()
+	_raios.resize(n)
+	_cristas.resize(n)
+	for i in n:
+		var a := _ponto_a_distancia(i, -1)
+		var b := _ponto_a_distancia(i, 1)
+		_raios[i] = INF
+		_cristas[i] = INF
+		if a == i or b == i:
+			continue
+		var pa := Vector2(caminho[a].x, caminho[a].z)
+		var pi := Vector2(caminho[i].x, caminho[i].z)
+		var pb := Vector2(caminho[b].x, caminho[b].z)
+		var dois_area := absf((pi - pa).cross(pb - pa))
+		if dois_area > 0.01:
+			_raios[i] = pa.distance_to(pi) * pi.distance_to(pb) * pb.distance_to(pa) / (2.0 * dois_area)
+		var da := pa.distance_to(pi)
+		var db := pi.distance_to(pb)
+		if da > 0.1 and db > 0.1:
+			var rampa_antes := (caminho[i].y - caminho[a].y) / da
+			var rampa_depois := (caminho[b].y - caminho[i].y) / db
+			var curvatura := (rampa_antes - rampa_depois) / ((da + db) * 0.5)
+			if curvatura > 0.0001:
+				_cristas[i] = 1.0 / curvatura
+
+
+## Índice do ponto a pelo menos MEIA_BASE_RAIO metros de i, andando no sentido dado.
+func _ponto_a_distancia(i: int, sentido: int) -> int:
+	var k := i
+	var d := 0.0
+	while d < MEIA_BASE_RAIO:
+		var proximo := k + sentido
+		if proximo < 0 or proximo >= caminho.size():
+			break
+		d += caminho[k].distance_to(caminho[proximo])
+		k = proximo
+	return k

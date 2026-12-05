@@ -13,13 +13,13 @@ TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
 REFERENCIAS=(
-	"asfalto 0 50.08"
-	"asfalto 1 56.85"
-	"terra 0 66.38"
-	"terra 1 46.84"
+	"asfalto 0 51.79"
+	"asfalto 1 56.67"
+	"terra 0 58.67"
+	"terra 1 47.44"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
-REFERENCIA_RIVAL=59.48
+REFERENCIA_RIVAL=61.14
 falhas=0
 
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
