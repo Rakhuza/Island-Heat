@@ -197,7 +197,8 @@ func _atualizar() -> void:
 	var detalhe := ""
 	match linha_atual:
 		"carro", "pintura":
-			detalhe = "%s\n%d kg" % [modelo.descricao, int(modelo.massa)]
+			detalhe = "%s\n%d cv · %d kg · %d km/h · tração %s" % [modelo.descricao, roundi(modelo.potencia),
+				roundi(modelo.massa), roundi(modelo.velocidade_maxima), modelo.nome_tracao()]
 		"preparacao":
 			detalhe = preparacoes[_indice_prep].descricao
 		_:

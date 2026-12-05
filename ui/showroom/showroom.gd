@@ -1,7 +1,8 @@
 class_name Showroom
 extends Node
 ## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco, com
-## marca, massa, preparação e descrição.
+## marca, ficha (potência, massa, velocidade máxima, tração), barras que
+## comparam o carro com os outros, preparação e descrição.
 ##
 ## Controles: ←→ troca de carro, ↑↓ pula de marca, N alterna dia e noite (abre
 ## os faróis escamoteáveis), arrastar com o mouse gira a câmera, a roda
@@ -12,7 +13,17 @@ extends Node
 
 const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const POS_PAINEL := Vector2(1060, 90)
-const TAMANHO_PAINEL := Vector2(490, 540)
+const TAMANHO_PAINEL := Vector2(490, 650)
+## Barras da ficha: chave em ModeloCarro.notas() e nome na tela.
+const BARRAS := [
+	["aceleracao", "Potência/peso"],
+	["velocidade", "Velocidade"],
+	["curvas", "Curvas"],
+	["freios", "Freios"],
+	["terra", "Terra"],
+]
+const Y_BARRAS := 330.0
+const LARGURA_BARRA := 250.0
 ## Radianos de giro da câmera por pixel arrastado.
 const GIRO_POR_PIXEL := 0.008
 
@@ -26,6 +37,10 @@ var _contador: Label
 var _ficha: Label
 var _descricao: Label
 var _amostra: ColorRect
+## Preenchimento de cada barra, na ordem de BARRAS.
+var _barras: Array[ColorRect] = []
+## Menor e maior nota de cada barra entre todos os modelos.
+var _faixas := {}
 var _botao_noite: Button
 var _arrastando := false
 
@@ -49,12 +64,13 @@ func _ready() -> void:
 	_marca = EstiloMenu.texto("", 22, p + Vector2(26, 22), EstiloMenu.COR_DESTAQUE)
 	_nome = EstiloMenu.texto("", 44, p + Vector2(24, 52), Color.WHITE)
 	_contador = EstiloMenu.texto("", 18, p + Vector2(26, 118), Color(0.65, 0.65, 0.7))
-	_ficha = EstiloMenu.texto("", 20, p + Vector2(26, 160), Color(0.88, 0.88, 0.88))
-	_ficha.add_theme_constant_override("line_spacing", 6)
+	_ficha = EstiloMenu.texto("", 18, p + Vector2(26, 154), Color(0.88, 0.88, 0.88))
+	_ficha.add_theme_constant_override("line_spacing", 4)
 	_amostra = ColorRect.new()
 	_amostra.size = Vector2(22, 22)
-	_amostra.position = p + Vector2(TAMANHO_PAINEL.x - 50, 232)
-	_descricao = EstiloMenu.texto("", 18, p + Vector2(26, 280), Color(0.8, 0.8, 0.82))
+	_amostra.position = p + Vector2(TAMANHO_PAINEL.x - 50, 280)
+	_montar_barras(tela, p)
+	_descricao = EstiloMenu.texto("", 18, p + Vector2(26, Y_BARRAS + BARRAS.size() * 26.0 + 16.0), Color(0.8, 0.8, 0.82))
 	_descricao.custom_minimum_size = Vector2(TAMANHO_PAINEL.x - 52, 0)
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD
 	for c: Control in [_marca, _nome, _contador, _ficha, _amostra, _descricao]:
@@ -87,9 +103,41 @@ func mostrar(novo_indice: int) -> void:
 	_nome.text = m.nome
 	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
 	var prep := m.preparacao_padrao.nome if m.preparacao_padrao != null else "—"
-	_ficha.text = "Massa: %d kg\nPreparação de fábrica: %s\nCor de fábrica:" % [roundi(m.massa), prep]
+	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s\nPreparação de fábrica: %s\nCor de fábrica:" % [
+		roundi(m.potencia), roundi(m.massa), roundi(m.velocidade_maxima), m.nome_tracao(), prep]
+	var notas := m.notas()
+	for i in BARRAS.size():
+		var chave: String = BARRAS[i][0]
+		var faixa: Vector2 = _faixas[chave]
+		var t := 1.0 if faixa.y <= faixa.x else inverse_lerp(faixa.x, faixa.y, float(notas[chave]))
+		_barras[i].size.x = LARGURA_BARRA * lerpf(0.08, 1.0, t)
 	_amostra.color = m.cor
 	_descricao.text = m.descricao
+
+
+## As barras comparam o carro com todos os outros: a ponta esquerda é o pior
+## modelo naquela nota e a direita, o melhor.
+func _montar_barras(tela: CanvasLayer, p: Vector2) -> void:
+	for chave: String in BARRAS.map(func(b: Array) -> String: return b[0]):
+		var faixa := Vector2(INF, -INF)
+		for m in modelos:
+			var n := float(m.notas()[chave])
+			faixa = Vector2(minf(faixa.x, n), maxf(faixa.y, n))
+		_faixas[chave] = faixa
+	for i in BARRAS.size():
+		var y := p.y + Y_BARRAS + i * 26.0
+		tela.add_child(EstiloMenu.texto(BARRAS[i][1], 16, Vector2(p.x + 26, y - 4), Color(0.75, 0.75, 0.8)))
+		var fundo := ColorRect.new()
+		fundo.color = Color(1, 1, 1, 0.12)
+		fundo.position = Vector2(p.x + 190, y + 4)
+		fundo.size = Vector2(LARGURA_BARRA, 10)
+		tela.add_child(fundo)
+		var barra := ColorRect.new()
+		barra.color = EstiloMenu.COR_DESTAQUE
+		barra.position = fundo.position
+		barra.size = Vector2(0, 10)
+		tela.add_child(barra)
+		_barras.append(barra)
 
 
 func mudar(passo: int) -> void:

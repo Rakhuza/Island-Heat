@@ -10,4 +10,4 @@ nome = "Dimas"
 descricao = "Frequenta o encontro do posto perto do trevo. Montana Tropeiro azul, sempre pela Estrada antiga."
 modelo = ExtResource("2")
 rota_preferida = "asfalto"
-ritmo = 0.6
+ritmo = 0.8
