@@ -53,7 +53,7 @@ res://
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
     dados/
       preparacao.gd        Resource de preparação (setup)
-      modelo_carro.gd      Resource de modelo: massa, colisão, cor, modelo 3D
+      modelo_carro.gd      Resource de modelo: massa, ficha de desempenho, colisão, cor, modelo 3D
       personalizacao.gd    Resource do que o jogador mudou no carro (pintura; depois rodas, vidros…)
       paleta_pintura.gd    Resource com as cores que se pode escolher
       paletas/             pintura.tres
@@ -127,7 +127,7 @@ res://
     menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
     unidade/               testes de regras: economia, reputação, aposta
-    ferramentas/           fotos.*, teste_re.*
+    ferramentas/           fotos.*, teste_re.*, ficha.* (mede todos os carros numa reta)
   docs/                    planejamento.md, desenvolvimento.md, carros.md, personalizacao.md
     imagens/               mapa, trecho, carros/ e personalizacao/
 ```
@@ -140,7 +140,7 @@ O que cada sistema oferece e do que depende. Mudar o interior de um sistema é l
 
 | Sistema | Recebe | Oferece |
 |---|---|---|
-| Carro | um `ModeloCarro`, uma `Preparacao`, um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
+| Carro | um `ModeloCarro` (com a ficha de desempenho), uma `Preparacao` (ajustada à ficha), um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
 | Controladores | estado do carro, linha de corrida (IA) | `preencher(comando)`, chamado pelo carro no início de cada quadro de física |
 | Mundo / trecho | — | estradas com piso, `transform_largada(vaga)`, `marcador(nome)`, `linha_de_corrida(rota, vaga)` para a IA, sol, ambiente e luzes noturnas |
 | Relógio | — | `hora`, `texto()`, `esta_entre()`, `adiantar()`; sinal global `hora_mudou` |
@@ -192,7 +192,7 @@ Feito:
 
 - Modelos 3D do Vetra Sabiá, do Montana Tropeiro e do Kaizen Hayate (com faróis escamoteáveis que abrem à noite), ligados pelo `CarroVisual`; a colisão de cada carro acompanha o seu formato. Geradores do Blender em `ferramentas/blender/` (`comum.py` e um script por carro).
 - Carros como dados (`ModeloCarro`): Vetra Sabiá, Montana Tropeiro e Kaizen Hayate, com massa própria. Os três com modelo 3D.
-- Primeiro rival (Dimas, `Piloto` em `pilotos/elenco/`), usando o `ControladorIA` com um `ritmo` que o deixa batível (≈ 60 s pela Estrada antiga). Corre com o Montana Tropeiro; o Kaizen fica estacionado no encontro.
+- Primeiro rival (Dimas, `Piloto` em `pilotos/elenco/`), usando o `ControladorIA` com um `ritmo` que o deixa batível (≈ 61 s pela Estrada antiga). Corre com o Montana Tropeiro; o Kaizen fica estacionado no encontro.
 - Prova com colocação: `GerenciadorCorrida` aceita rivais, e o painel mostra a posição e o placar. Carros colidem entre si.
 - Relógio do jogo (autoload `Relogio`) e ciclo de dia e noite; H na garagem passa uma hora.
 - Trevo: avenida até uma alça que sobe para a rodovia, com abertura no guarda-corpo e barreiras nas pontas da rodovia.
@@ -208,13 +208,14 @@ Falta:
 
 Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
-- **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem e só a massa os diferencia na pilotagem: a identidade das marcas (Steiner estável, Halvorsen forte na reta, Castellani potente) depende de uma preparação base por modelo, que hoje é global. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
+- **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
+- **Ficha de desempenho por carro** (dezembro de 2026): cada `ModeloCarro` tem potência, velocidade máxima, tração e multiplicadores de aderência, terra, agilidade e freios, e o carro usa a preparação escolhida ajustada a essa ficha (`Preparacao.ajustada_para()`, em `Carro.preparacao_final`). O motor passou a entregar potência e o arrasto de cada carro é calculado pela ficha (ver decisões). A IA mede o raio das curvas e lombadas e freia antes delas, e serve para qualquer carro. O showroom mostra a ficha e barras que comparam o carro com os outros; `testes/ferramentas/ficha.tscn` mede todos numa reta, e `testes/autopiloto.tscn -- modelo=<id>` faz o sprint com qualquer carro.
 - **Câmeras** frontal, de capô e livre, além da de perseguição e da interna, e comando de faróis (L), que também abre e fecha os escamoteáveis.
 - **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
 
 Falta:
 
-- Preparação base por modelo, para as marcas se diferenciarem na pilotagem.
+- Ajustar as fichas dos carros pelo que os jogadores sentirem.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
@@ -266,8 +267,9 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Física por potência** (4 de dezembro de 2026). A força do motor era uma força fixa multiplicada pela marcha, e cada carro ficava preso no limite dos pneus até perto de 150 km/h; a velocidade final era segurada pelo amortecimento padrão do corpo rígido (`linear_damp` 0,1), não pelo ar. Agora o motor entrega potência (força = potência ÷ velocidade, até o limite dos pneus), o carro não tem `linear_damp`, o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha, o rolamento caiu de 6 para 1,5 N·s/m por roda, entrou um freio motor e o freio passou de 1,1 para 1,5 g. A força longitudinal dos pneus passou a ser aplicada na altura do centro de massa (era 0,2 m acima, o que afundava a frente ao acelerar e tirava tração dos carros de tração traseira); no chão, os carros potentes ficavam instáveis. A IA passou a frear antes das curvas pela distância e a medir o raio das curvas e lombadas, porque a de antes só funcionava com carros que não passavam de 120 km/h. Os tempos de referência ficaram perto dos de antes (51,79 / 56,67 / 58,67 / 47,44 s), e o Vetra Sabiá passou a ter 160 km/h de velocidade máxima.
 - **Encontro libera o rival** (3 de dezembro de 2026). O rival não aparece na prova até o jogador falar com ele no encontro, à noite. Isso dá motivo para explorar e usar o relógio, e o progresso fica salvo. A largada continua na garagem.
-- **Rival batível pelo ritmo** (3 de dezembro de 2026). A IA do rival é a mesma do piloto automático, com as velocidades multiplicadas por `ritmo` (0,6 no Dimas). Assim um rival novo é só um `.tres`, e a dificuldade é um número.
+- **Rival batível pelo ritmo** (3 de dezembro de 2026). A IA do rival é a mesma do piloto automático, com as velocidades multiplicadas por `ritmo` (0,8 no Dimas desde a física por potência; era 0,6). Assim um rival novo é só um `.tres`, e a dificuldade é um número.
 - **Motor de física: Jolt** (2 de dezembro de 2026). Fixado no `project.godot`. O projeto usava a física antiga da Godot, que ainda é o padrão na 4.7. Com o Jolt, os tempos do piloto automático mudaram no máximo 0,2 s: 50,56 e 57,09 s na Estrada antiga, 66,47 e 46,86 s no Atalho de terra. Motivos: desempenho com muitos carros, menos solavancos nas emendas das estradas e do terreno, e é o motor que a Godot vai priorizar.
 
 # 11. Decisões em aberto

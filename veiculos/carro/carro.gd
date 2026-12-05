@@ -1,11 +1,14 @@
 class_name Carro
 extends RigidBody3D
 ## Física do carro arcade: suspensão por raycast (uma por roda), pneus com
-## aderência por piso e câmbio automático.
+## aderência por piso e câmbio automático. O motor entrega potência (força =
+## potência ÷ velocidade, limitada pelos pneus); o ar e o rolamento seguram o
+## carro na velocidade máxima da ficha.
 ##
 ## Contrato:
-##   recebe   um ModeloCarro (massa, colisão, aparência), uma Preparacao (o
-##            setup), uma Personalizacao (opcional) e um ControladorPiloto
+##   recebe   um ModeloCarro (massa, ficha de desempenho, colisão, aparência),
+##            uma Preparacao (o setup, ajustada à ficha do modelo em
+##            preparacao_final), uma Personalizacao (opcional) e um ControladorPiloto
 ##            (quem dirige);
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
 ##            derrapando, teleportar(), trocar_modelo(), personalizar(),
@@ -20,6 +23,7 @@ signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
 
+## A preparação escolhida (o que a garagem e o HUD mostram).
 @export var preparacao: Preparacao
 ## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
 @export var modelo: ModeloCarro
@@ -33,6 +37,23 @@ const COR_PADRAO := Color(0.85, 0.32, 0.1)
 const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
+## Resistência ao rolamento de cada roda no chão, em N por m/s.
+const ROLAMENTO := 1.5
+## Abaixo desta velocidade (m/s) a força do motor para de crescer (potência ÷
+## velocidade iria ao infinito parado; os pneus limitam bem antes).
+const VELOCIDADE_MIN_POTENCIA := 3.0
+## Altura acima do chão em que a força longitudinal dos pneus é aplicada: a do
+## centro de massa (≈ 0,2 m), para acelerar e frear não passarem peso de um
+## eixo para o outro. Mais alto, o carro afunda a frente ao acelerar e a
+## tração traseira perde força; mais baixo (no chão, como num carro de
+## verdade), os carros potentes ficam instáveis nas freadas e saídas de curva.
+const ALTURA_FORCA_LONGITUDINAL := 0.2
+## Força de freio total, em fração do peso (os pneus limitam antes).
+const FREIO_MAXIMO := 1.5
+## Freio motor ao soltar o acelerador, em fração do peso.
+const FREIO_MOTOR := 0.08
+## O corte do motor tira a força nos últimos tantos % da velocidade máxima.
+const FAIXA_CORTE := 0.04
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
 const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
@@ -45,6 +66,9 @@ const POSICOES := [
 	Vector3(-0.82, -0.05, 1.25),  # traseira esquerda
 	Vector3(0.82, -0.05, 1.25),   # traseira direita
 ]
+
+## A preparação ajustada à ficha do modelo: é o que a física usa.
+var preparacao_final: Preparacao
 
 ## Quem dirige. Sem controlador, o carro fica parado.
 var controlador: ControladorPiloto
@@ -82,12 +106,17 @@ func _ready() -> void:
 	can_sleep = false
 	continuous_cd = true
 	angular_damp = 0.6
+	# Sem amortecimento linear: quem freia o carro é o ar e o rolamento, e a
+	# velocidade máxima da ficha é a que ele alcança.
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.0
 	collision_layer = 2
 	collision_mask = 1 | 2 # cenário e outros carros
 	var mat := PhysicsMaterial.new()
 	mat.friction = 0.3
 	physics_material_override = mat
 	_montar_colisao()
+	_ajustar_preparacao()
 
 
 ## Troca o carro por outro modelo, mantendo posição, preparação e controlador.
@@ -102,6 +131,7 @@ func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null
 			remove_child(filho)
 			filho.queue_free()
 	_montar_colisao()
+	_ajustar_preparacao()
 	modelo_mudou.emit()
 
 
@@ -119,6 +149,11 @@ func cor_pintura() -> Color:
 
 func aplicar_preparacao(p: Preparacao) -> void:
 	preparacao = p
+	_ajustar_preparacao()
+
+
+func _ajustar_preparacao() -> void:
+	preparacao_final = preparacao.ajustada_para(modelo) if preparacao != null else null
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -150,9 +185,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if preparacao == null:
+	if preparacao_final == null:
 		return
-	var p := preparacao
+	var p := preparacao_final
 	var base := global_transform.basis
 	var up := base.y
 	var frente := -base.z
@@ -205,15 +240,14 @@ func _physics_process(delta: float) -> void:
 		else:
 			em_re = true
 
-	# --- Força do motor (marchas curtas = mais força na mesma velocidade) ---
+	# --- Força do motor: potência ÷ velocidade, até o limite dos pneus ---
 	var forca_total := 0.0
 	var dando_re := false
 	var intensidade_freio := 0.0
 	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
-		var teto := p.marchas[marcha - 1]
-		var mult := 1.6 * sqrt(40.0 / teto)
-		var corte := clampf(1.0 - pow(veloc / p.velocidade_maxima, 2.0), 0.0, 1.0)
-		forca_total = p.forca_motor * mult * corte * acel
+		var v_ms := maxf(veloc / 3.6, VELOCIDADE_MIN_POTENCIA)
+		var corte := clampf((p.velocidade_maxima - veloc) / (p.velocidade_maxima * FAIXA_CORTE), 0.0, 1.0)
+		forca_total = p.potencia_rodas / v_ms * corte * acel
 	elif acel_apertado:
 		# W andando de ré: freia primeiro.
 		intensidade_freio = acel
@@ -227,7 +261,7 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	var forca_freio_roda := _massa * GRAVIDADE * 1.1 * intensidade_freio / 4.0
+	var forca_freio_roda := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio / 4.0
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state
@@ -294,7 +328,9 @@ func _physics_process(delta: float) -> void:
 			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)
 		if freio_mao and not dianteira:
 			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
-		f_long -= v_long * 6.0
+		f_long -= v_long * ROLAMENTO
+		if not acel_apertado and not dando_re:
+			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * FREIO_MOTOR / 4.0, absf(v_long) * massa_roda / delta)
 
 		# Círculo de atrito: a soma não passa do limite do pneu
 		var f := Vector2(f_long, f_lat)
@@ -303,9 +339,11 @@ func _physics_process(delta: float) -> void:
 			if absf(v_lat) > 2.0:
 				derrapando = true
 
-		# Aplica perto da altura do centro de massa para o carro não capotar à toa
-		var ponto_forca := ponto + up * 0.4 - global_position
-		apply_force(frente_roda * f.x + lado * f.y, ponto_forca)
+		# A força longitudinal vai na altura do centro de massa (ver
+		# ALTURA_FORCA_LONGITUDINAL); a lateral, um pouco acima, para o carro
+		# não capotar à toa nas curvas.
+		apply_force(frente_roda * f.x, ponto + up * ALTURA_FORCA_LONGITUDINAL - global_position)
+		apply_force(lado * f.y, ponto + up * 0.4 - global_position)
 
 		giro_rodas[i] += v_long / RAIO_RODA * delta
 
@@ -322,7 +360,7 @@ func _physics_process(delta: float) -> void:
 
 	# Arrasto do ar e pressão aerodinâmica
 	var v := linear_velocity
-	apply_central_force(-v * v.length() * 0.42)
+	apply_central_force(-v * v.length() * p.arrasto)
 	if rodas_no_chao > 0:
 		apply_central_force(-up * v.length() * 18.0)
 	else:

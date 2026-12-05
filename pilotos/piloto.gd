@@ -17,7 +17,7 @@ extends Resource
 ## Id da rota que o piloto prefere quando a prova tem mais de uma ("asfalto", "terra").
 @export var rota_preferida: String = ""
 ## 1,0 = piloto automático dos testes. Menor = mais lento.
-@export_range(0.4, 1.1, 0.01) var ritmo: float = 0.6
+@export_range(0.4, 1.1, 0.01) var ritmo: float = 0.8
 
 
 func preparacao_efetiva() -> Preparacao:
