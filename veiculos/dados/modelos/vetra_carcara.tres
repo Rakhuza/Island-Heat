@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Carcará"
 marca = "Vetra"
+ano = 1991
 ordem = 3
 deslocamento_aro = 0.08025
 descricao = "Sedã esportivo de duas portas dos anos 90, irmão do Sabiá: mais baixo e mais leve, com porta-malas saliente, paralamas alargados, faróis de neblina e escape duplo. O carro de racha da Vetra."

@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Basalt"
 marca = "Steiner"
+ano = 1992
 ordem = 14
 deslocamento_aro = 0.08025
 descricao = "Perua executiva alemã do começo dos anos 90. Por fora, discreta como um carro de diretor; por baixo do capô, um V8. Um sleeper de luxo."

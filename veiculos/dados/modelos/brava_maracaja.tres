@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Maracajá"
 marca = "Brava"
+ano = 1978
 ordem = 23
 deslocamento_aro = 0.0945
 descricao = "Buggy de fibra do fim dos anos 70, sobre mecânica de carro popular com o motor a ar atrás, à mostra. Sem portas nem teto, leve e à vontade na areia e na terra; o carro da cidade litorânea."

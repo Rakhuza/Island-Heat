@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Arashi"
 marca = "Kaizen"
+ano = 1990
 ordem = 7
 deslocamento_aro = 0.077875
 descricao = "Roadster japonês dos anos 90, de dois lugares e tração traseira. Leve e ágil, feito para as curvas da serra."

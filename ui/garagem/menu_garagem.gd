@@ -168,7 +168,7 @@ func _indice_peca(categoria: String, opcoes: Array[PecaVisual]) -> int:
 func _valor(linha: String) -> String:
 	match linha:
 		"carro":
-			return garagem.modelo_atual().nome_completo()
+			return garagem.modelo_atual().nome_com_ano()
 		"pintura":
 			return "De fábrica" if _indice_cor < 0 else paleta.nomes[_indice_cor]
 		"preparacao":
