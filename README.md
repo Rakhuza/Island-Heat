@@ -6,7 +6,7 @@ Jogo de corrida de rua numa ilha brasileira fictícia, feito na Godot. Este repo
 - [Plano de desenvolvimento](docs/desenvolvimento.md): arquitetura, convenções e fases
 - [Os carros](docs/carros.md): os 24 carros, por marca, e como os modelos são feitos
 - [Personalização](docs/personalizacao.md): pintura e peças de estilo
-- [Mapa da ilha](docs/imagens/mapa-ilha.png) e [área do primeiro trecho jogável](docs/imagens/trecho-jogavel.png)
+- [Mapa da ilha](docs/imagens/mapa-ilha.png)
 
 ![Mapa da ilha](docs/imagens/mapa-ilha.png)
 

@@ -505,12 +505,16 @@ polícia, o pátio e os leilões fazem parte da trama.
 
 # Primeiro protótipo proposto para PC
 
-O primeiro trecho jogável fica na borda sudeste da capital, perto do
-Atalho de terra e da entrada da Estrada antiga. Em uma área pequena, ele
-reúne a saída do bairro, a mudança de aderência ao entrar na terra e as
-primeiras curvas da serra, e já representa a identidade da ilha antes da
-construção do mapa inteiro. Para isso, o mapa ganha uma ligação curta de
-terra entre o Atalho de terra e um mirante na Estrada antiga.
+O trecho do protótipo foi feito sobre a versão antiga do mapa e não
+segue a escala nem o traçado atuais. Ele serve para testar pilotagem,
+rotas e preparações, e a ilha definitiva será construída a partir do
+mapa atual.
+
+O primeiro trecho jogável representa um bairro na borda da capital,
+com uma entrada para a Estrada antiga e um atalho de terra. Em uma área
+pequena, ele reúne a saída do bairro, a mudança de aderência ao entrar
+na terra e as primeiras curvas da serra, e já representa a identidade
+da ilha antes da construção do mapa inteiro.
 
 **Pilotagem.** Um carro, uma garagem e o trecho de bairro do canto
 sudeste da capital. Testar retas, frenagens e curvas com teclado e
