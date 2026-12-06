@@ -25,6 +25,7 @@ O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem
 
 - **Iniciar** leva ao trecho, na garagem.
 - **Showroom** mostra os 24 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Ilha (prévia)** é um passeio livre pela ilha inteira, com o seu carro (veja abaixo).
 - **Sair** fecha o jogo.
 
 Teclado, controle (direcional e A) e mouse funcionam no menu.
@@ -46,6 +47,16 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 **Relógio:** a hora anda sozinha (um dia do jogo dura 24 minutos) e muda o céu, o sol, a lua e os postes. A sessão começa às 18h30. Parado na garagem, H passa uma hora.
 
 **Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Montana Tropeiro azul. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 60 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
+
+### A ilha (prévia)
+
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox: as vias estão pintadas no terreno, sem prédios nem sinalização, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas.
+
+Não há corrida nem encontros. T troca a preparação (parado), R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
+
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+
+![Relevo da ilha](docs/imagens/relevo-ilha.png)
 
 ### Controles
 
@@ -101,14 +112,17 @@ veiculos/carro/               física do carro, visual, comando do piloto, resga
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/dados/               ModeloCarro, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
-mundo/                        pisos, ciclo de dia e noite e trechos (sudeste_capital: graybox gerado em código)
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmeras: perseguição, interna, frontal, capô e livre
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
-testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida e ferramentas
+passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
+addons/terrain_3d/            plugin Terrain3D 1.1.0
+testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
+assets/terreno/               relevo, pisos e cores da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
 docs/                         planejamento, desenvolvimento, carros, personalização e imagens/
 ```
@@ -142,7 +156,7 @@ Cada preparação vence na sua rota, e a melhor rota depende da preparação, qu
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, e freio e ré) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh
@@ -159,6 +173,6 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 ### Próximos passos sugeridos
 
 - Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
-- Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
+- Trocar os blocos do cenário por modelos; na ilha, trocar as vias pintadas por malhas com meio-fio e pontes.
 - Experimentar os carros com jogadores e ajustar as fichas (`veiculos/dados/modelos/*.tres`) pelo que eles sentirem.
 - Tela de pausa com "Voltar ao menu".
