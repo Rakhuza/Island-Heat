@@ -295,6 +295,11 @@ barato, que aceitam pouca preparação. Os modelos têm nomes de montanhas
 chinesas: o sedã popular Huashan, o jipe 4x4 Kunlun e a limusine oficial
 Taishan.
 
+**Morikawa (Japão).** O contraponto da Kaizen: engenharia ousada, com
+turbo, tração integral e motor girando alto. Forte no rali e na terra. Os
+modelos têm nomes de animais em japonês: o hatch Kitsune, o sedã de rali
+Ookami e o cupê de motor central Taka.
+
 Cada região favorece algumas marcas: Halvorsen e Montana no distrito
 industrial, Kaizen e Lucienne na serra, Steiner e Castellani no
 autódromo, e Brava e Castellani nos leilões de colecionador. Para o

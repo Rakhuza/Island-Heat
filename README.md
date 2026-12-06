@@ -4,7 +4,7 @@ Jogo de corrida de rua numa ilha brasileira fictícia, feito na Godot. Este repo
 
 - [Planejamento do jogo](docs/planejamento.md): história, ilha, marcas, carreira
 - [Plano de desenvolvimento](docs/desenvolvimento.md): arquitetura, convenções e fases
-- [Os carros](docs/carros.md): os 27 carros, por marca, e como os modelos são feitos
+- [Os carros](docs/carros.md): os 30 carros, por marca, e como os modelos são feitos
 - [Personalização](docs/personalizacao.md): pintura e peças de estilo
 - [Mapa da ilha](docs/imagens/mapa-ilha.png)
 
@@ -24,7 +24,7 @@ Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a f
 O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem) girando num palco ao fundo:
 
 - **Iniciar** leva ao trecho, na garagem.
-- **Showroom** mostra os 27 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Showroom** mostra os 30 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
 - **Sair** fecha o jogo.
 
 Teclado, controle (direcional e A) e mouse funcionam no menu.
@@ -67,7 +67,7 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 **Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
 
-**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os 27 carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
+**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os 30 carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
 
 **Peças de estilo** (só aparência): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
 
@@ -86,7 +86,7 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 
 ### Os carros
 
-São 27 carros de 9 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava e Hongxing, três de cada. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
+São 30 carros de 10 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava, Hongxing e Morikawa, três de cada. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
 
 ![Vetra Sabiá](docs/imagens/carros/vetra-sabia.png)
 
