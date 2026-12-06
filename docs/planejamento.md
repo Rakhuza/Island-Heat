@@ -56,9 +56,8 @@ beira-mar, com retas longas, e também recebe a arrancada oficial.
 
 **Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
 estradas de terra e de paralelepípedo ligada à capital por uma única
-avenida. Pouca
-vigilância, rachas em vicinais retas e um celeiro onde pode aparecer um
-carro raro à venda.
+avenida. Pouca vigilância, rachas em vicinais retas e um celeiro onde
+pode aparecer um carro raro à venda.
 
 
 **Vias.** A ilha tem uma hierarquia de vias com regras claras:
