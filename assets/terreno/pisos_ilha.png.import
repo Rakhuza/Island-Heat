@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4jg3ugysva3j"
+path="res://.godot/imported/pisos_ilha.png-d4364d913f879589f874c80fce5f24ab.image"
+
+[deps]
+
+source_file="res://assets/terreno/pisos_ilha.png"
+dest_files=["res://.godot/imported/pisos_ilha.png-d4364d913f879589f874c80fce5f24ab.image"]
+
+[params]
+

@@ -289,8 +289,12 @@ func _physics_process(delta: float) -> void:
 
 		var piso := Pisos.ASFALTO
 		var corpo: Object = hit["collider"]
-		if corpo != null and corpo.has_meta("piso"):
-			piso = str(corpo.get_meta("piso"))
+		if corpo != null:
+			# Terrenos grandes (TerrenoIlha) dizem o piso de cada ponto.
+			if corpo.has_method("piso_em"):
+				piso = str(corpo.call("piso_em", ponto))
+			elif corpo.has_meta("piso"):
+				piso = str(corpo.get_meta("piso"))
 		pisos[piso] = int(pisos.get(piso, 0)) + 1
 
 		# Mola e amortecedor

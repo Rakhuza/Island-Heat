@@ -1,6 +1,6 @@
 extends Node
 ## Teste do menu inicial e do showroom: o menu mostra o carro do jogador e os
-## três botões, que levam a cenas que existem; o showroom passa por todos os
+## quatro botões, que levam a cenas que existem; o showroom passa por todos os
 ## carros (cada um com o seu modelo 3D, assentado na plataforma), pula de
 ## marca, abre os faróis escamoteáveis à noite e devolve a hora do jogo ao sair.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/menu.tscn
@@ -18,10 +18,10 @@ func _rodar() -> void:
 	var menu: MenuInicial = load("res://ui/menus/menu_inicial.tscn").instantiate()
 	add_child(menu)
 	await _quadros(5)
-	_conferir(menu.botoes.size() == 3, "três botões no menu")
-	_conferir(menu.botoes[0].text == "Iniciar" and menu.botoes[1].text == "Showroom", "Iniciar e Showroom")
+	_conferir(menu.botoes.size() == 4, "quatro botões no menu")
+	_conferir(menu.botoes[0].text == "Iniciar" and menu.botoes[1].text == "Showroom" and menu.botoes[2].text == "Ilha (prévia)", "Iniciar, Showroom e Ilha")
 	_conferir(menu.botoes[0].has_focus(), "Iniciar começa escolhido")
-	_conferir(ResourceLoader.exists(MenuInicial.CENA_JOGO) and ResourceLoader.exists(MenuInicial.CENA_SHOWROOM), "cenas do menu existem")
+	_conferir(ResourceLoader.exists(MenuInicial.CENA_JOGO) and ResourceLoader.exists(MenuInicial.CENA_SHOWROOM) and ResourceLoader.exists(MenuInicial.CENA_ILHA), "cenas do menu existem")
 	_conferir(menu.palco.carro != null and menu.palco.carro.modelo.id() == "vetra_sabia", "carro do jogador no palco")
 	_conferir(Relogio.pausado, "relógio parado no menu")
 	menu.queue_free()

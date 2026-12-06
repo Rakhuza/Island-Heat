@@ -5,6 +5,10 @@ Lê docs/imagens/mapa-ilha-desenho.png (regiões por cor e vias) e produz:
   assets/terreno/relevo_ilha.png    mapa de alturas em 16 bits (tons de cinza)
   assets/terreno/relevo_ilha.r16    as mesmas alturas em bruto (uint16, little-endian)
   assets/terreno/relevo_ilha.json   escala: metros por pixel e altura mínima e máxima
+  assets/terreno/pisos_ilha.png     piso de cada pixel (0 grama, 1 asfalto, 2 terra,
+                                    3 paralelepípedo), com a largura de cada via
+  assets/terreno/cores_ilha.png     cores do graybox (mapa de cores do Terrain3D):
+                                    vegetação, praia, rocha e vias
   docs/imagens/relevo-ilha.png      prévia colorida, com sombreado, curvas e vias
 
 Escala: 40 km de rodovia no desenho (ver docs/desenvolvimento.md), cerca de
@@ -90,6 +94,23 @@ RAMPA_MAX = {
 DEFORMACAO_RAIOS_M = (600.0, 300.0, 150.0)  # passes de deformação da paisagem
 MEIA_PISTA_M = 8.0      # faixa plana de cada lado do eixo da via
 TALUDE = 0.5            # inclinação dos taludes de corte e aterro (1:2)
+
+# Largura de cada tipo de via (em metros) e o piso dela no jogo.
+LARGURA_VIA = {
+    "rodovia": 16.0, "ligacao": 10.0, "avenida": 14.0, "rua": 9.0,
+    "estrada_antiga": 8.0, "paralelepipedo": 7.0, "terra": 7.0,
+}
+# Índices gravados em pisos_ilha.png (iguais aos de mundo/ilha/terreno_ilha.gd).
+PISO_GRAMA, PISO_ASFALTO, PISO_TERRA, PISO_PARALELEPIPEDO = 0, 1, 2, 3
+PISO_VIA = {
+    "rodovia": PISO_ASFALTO, "ligacao": PISO_ASFALTO, "avenida": PISO_ASFALTO, "rua": PISO_ASFALTO,
+    "estrada_antiga": PISO_ASFALTO, "paralelepipedo": PISO_PARALELEPIPEDO, "terra": PISO_TERRA,
+}
+# Cores do graybox (multiplicam a textura clara do terreno).
+COR_PISO = {
+    PISO_ASFALTO: (62, 62, 66), PISO_TERRA: (150, 110, 70), PISO_PARALELEPIPEDO: (112, 102, 96),
+}
+COR_RODOVIA = (50, 50, 54)
 
 # Quanto alisar o terreno sob cada tipo de via (raio do alisamento, em metros).
 ALISAR_VIA = {
@@ -343,6 +364,42 @@ def relevo_longe_das_vias(h, reg, malha_vias, terra, mpp, rng):
     return np.where(terra, np.maximum(h, 1.0), h)
 
 
+def superficies(h, malha_vias, grafo, terra, mpp):
+    """Piso e cor de cada pixel. As vias saem do eixo (esqueleto) com a largura
+    do seu tipo, para não herdarem a grossura do traço do desenho."""
+    ys, xs, _, _ = grafo
+    nomes = list(LARGURA_VIA)
+    # Tipo de cada ponto do eixo: o da via desenhada mais próxima.
+    tipo_px = -np.ones(h.shape, np.int8)
+    for i, n in enumerate(nomes):
+        tipo_px[malha_vias[n]] = i
+    _, (iy, ix) = ndimage.distance_transform_edt(tipo_px < 0, return_indices=True)
+    tipo_eixo = tipo_px[iy[ys, xs], ix[ys, xs]]
+    eixo = np.zeros(h.shape, np.int8) - 1
+    eixo[ys, xs] = tipo_eixo
+    dist, (ey, ex) = ndimage.distance_transform_edt(eixo < 0, return_indices=True)
+    tipo = eixo[ey, ex]
+    meia = np.array([LARGURA_VIA[n] / 2.0 for n in nomes])[tipo]
+    # No mínimo 1 pixel para cada lado do eixo, para a via não ter falhas na diagonal.
+    na_via = (dist * mpp <= np.maximum(meia, mpp * 1.01)) & terra
+
+    pisos = np.full(h.shape, PISO_GRAMA, np.uint8)
+    pisos[na_via] = np.array([PISO_VIA[n] for n in nomes], np.uint8)[tipo[na_via]]
+
+    # Terreno: fundo do mar, praia, campo, mata mais escura no alto e rocha no íngreme.
+    paradas = [(-25, (150, 140, 105)), (0, (200, 188, 140)), (2.5, (214, 200, 150)), (5, (120, 152, 78)),
+               (80, (98, 138, 64)), (200, (88, 124, 60)), (360, (104, 120, 72))]
+    xs_p = np.array([p[0] for p in paradas], float)
+    cor = np.stack([np.interp(h, xs_p, [p[1][c] for p in paradas]) for c in range(3)], axis=2)
+    rocha = suave((declividade(h, mpp) - 45.0) / 40.0)[..., None]
+    cor = cor * (1 - rocha) + np.array((122, 116, 106)) * rocha
+    for piso, c in COR_PISO.items():
+        cor[pisos == piso] = c
+    cor[na_via & (tipo == nomes.index("rodovia"))] = COR_RODOVIA
+    rgba = np.dstack([np.clip(cor, 0, 255).astype(np.uint8), np.full(h.shape, 128, np.uint8)])
+    return pisos, rgba
+
+
 def declividade(h, mpp):
     gy, gx = np.gradient(h, mpp)
     return np.hypot(gx, gy) * 100.0  # em %
@@ -431,6 +488,11 @@ def main() -> None:
         "conversao": "altura_m = altura_min_m + valor / 65535 * (altura_max_m - altura_min_m)",
         "origem": "docs/imagens/mapa-ilha-desenho.png, gerado por ferramentas/mapa/gerar_relevo.py",
     }
+    pisos, cores = superficies(h, malha_vias, grafo, terra, mpp)
+    Image.fromarray(pisos).save(SAIDA_DADOS / "pisos_ilha.png", optimize=True)
+    Image.fromarray(cores).save(SAIDA_DADOS / "cores_ilha.png", optimize=True)
+    info["pisos"] = "pisos_ilha.png: 0 grama, 1 asfalto, 2 terra, 3 paralelepipedo"
+    info["cores"] = "cores_ilha.png: RGBA, alfa 128 (rugosidade sem mudança no Terrain3D)"
     (SAIDA_DADOS / "relevo_ilha.json").write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n")
     previa(h, malha_vias, terra, mpp, SAIDA_PREVIA)
 
