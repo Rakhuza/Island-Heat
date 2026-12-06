@@ -68,8 +68,10 @@ cruza a serra até o entroncamento da baixada, de onde um ramo sobe a
 península até o autódromo da ponta e outro segue pela costa até a
 cidade litorânea. Do canto sudeste da capital, a rodovia da serra desce
 pelo meio da mata até a mesma cidade litorânea. Com isso, as rodovias
-formam uma grande volta pela ilha. Servem ao deslocamento rápido e à
-velocidade máxima, e a polícia rodoviária é mais presente.
+formam uma grande volta pela ilha. Os entroncamentos entre rodovias,
+no canto sudeste da capital e no nordeste do distrito, têm alças e não
+cruzam em nível. Servem ao deslocamento rápido e à velocidade máxima, e
+a polícia rodoviária é mais presente.
 
 **Ligações com a rodovia.** Só se entra ou sai da rodovia pelas
 ligações, os trevos e alças marcados no mapa. Em qualquer outro
