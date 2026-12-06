@@ -362,6 +362,19 @@ def mesa_cromadas(l):
         l.disco(0,z,.054,acab,.020)
 
 
+def grillo_redondas(l):
+    l.barra(0,0,.106,.186,"grafite",.012)
+    for z, acab in ((.045,"ambar"),(-.045,"freio")):
+        l.disco(0,z,.042,"cromo",.015)
+        l.disco(0,z,.034,acab,.020)
+
+
+def grillo_cromadas(l):
+    l.barra(0,0,.106,.186,"cromo",.012)
+    l.barra(0,.050,.080,.060,"ambar",.018)
+    l.barra(0,-.030,.080,.090,"freio",.020)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
@@ -413,3 +426,5 @@ for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)
 for nome, desenho in (("quadradas",mesa_quadradas),("cromadas",mesa_cromadas)):
     gerar("bridger_mesa_"+nome, desenho, (.69,-1.744,.865),.146,.256)
+for nome, desenho in (("redondas",grillo_redondas),("cromadas",grillo_cromadas)):
+    gerar("ricci_grillo_"+nome, desenho, (.47,-1.508,.55),.106,.186)

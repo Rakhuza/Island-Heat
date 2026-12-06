@@ -312,6 +312,15 @@ def mesa_halogenos(lado, m):
         barra("grade_protetora",0,h,.20,.010,.044,m["metal"])
 
 
+def grillo_amarelos(lado, m):
+    projetor(0,0,.066,m["marfim"],m)
+
+
+def grillo_viseira(lado, m):
+    projetor(0,-.010,.060,m["vidro"],m)
+    barra("viseira",0,.055,.150,.030,.050,m["mascara"])
+
+
 DESTINO.mkdir(parents=True,exist_ok=True)
 for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
@@ -361,3 +370,5 @@ for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
 for nome, desenho in (("amarelos",mesa_amarelos),("halogenos",mesa_halogenos)):
     gerar("bridger_mesa_"+nome,desenho,.565,1.866,.915,.236,.236)
+for nome, desenho in (("amarelos",grillo_amarelos),("viseira",grillo_viseira)):
+    gerar("ricci_grillo_"+nome,desenho,.41,1.382,.62,.156,.156)

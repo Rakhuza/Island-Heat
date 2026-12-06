@@ -905,6 +905,37 @@ def rack_milha_mesa():
         cilindro("lente", (x, 0.325, z + 0.20), 0.072, 0.012, "Y", lente, 16)
 
 
+# --- Ricci Grillo: microcarro ---------------------------------------------------
+
+def tampa_aberta_grillo():
+    """Tampa do motor entreaberta, presa por duas hastes, para o motor respirar."""
+    pintura = material("pintura", (0.30, 0.62, 0.80), 0.2, 0.3)
+    haste = material("haste_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    escuro = material("motor_escuro", (0.03, 0.03, 0.03), 0.0, 0.9)
+    caixa("vao", (-0.28, -1.535, 0.46), (0.28, -1.50, 0.72), escuro, 0.0)
+    solido_extrudado("tampa", [(-1.50, 0.72), (-1.53, 0.73), (-1.72, 0.97), (-1.69, 0.985)],
+                     -0.29, 0.29, pintura, 0.008)
+    for x in (-0.25, 0.25):
+        h = cilindro("haste", (x, -1.60, 0.62), 0.008, 0.30, "Z", haste, 6)
+        h.rotation_euler = (math.radians(-35), 0, 0)
+
+
+def bagageiro_grillo():
+    """Bagageiro cromado sobre a tampa do motor, com uma mala de couro."""
+    cromo = material("bagageiro_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    couro = material("mala_couro", (0.40, 0.22, 0.10), 0.0, 0.6)
+    tira = material("mala_tira", (0.10, 0.06, 0.03), 0.0, 0.7)
+    for x in (-0.34, 0.34):
+        caixa("trilho", (x - 0.012, -1.50, 0.84), (x + 0.012, -1.12, 0.86), cromo, 0.004)
+        for y in (-1.46, -1.16):
+            caixa("pe", (x - 0.01, y - 0.01, 0.74), (x + 0.01, y + 0.01, 0.85), cromo, 0.003)
+    for y in (-1.48, -1.31, -1.14):
+        caixa("travessa", (-0.34, y - 0.01, 0.84), (0.34, y + 0.01, 0.86), cromo, 0.003)
+    caixa("mala", (-0.26, -1.44, 0.86), (0.26, -1.18, 1.02), couro, 0.02)
+    for x in (-0.14, 0.14):
+        caixa("tira", (x - 0.02, -1.45, 0.855), (x + 0.02, -1.17, 1.025), tira, 0.004)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -955,7 +986,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("brava_maracaja_capota", capota_maracaja),
                         ("brava_maracaja_prancha", prancha_maracaja),
                         ("bridger_mesa_guincho", guincho_mesa),
-                        ("bridger_mesa_rack_milha", rack_milha_mesa)):
+                        ("bridger_mesa_rack_milha", rack_milha_mesa),
+                        ("ricci_grillo_tampa_aberta", tampa_aberta_grillo),
+                        ("ricci_grillo_bagageiro", bagageiro_grillo)):
     if not pedida(nome):
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
