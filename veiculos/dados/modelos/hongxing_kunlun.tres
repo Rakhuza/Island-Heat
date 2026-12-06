@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/hongxing_kunlun.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kunlun"
+marca = "Hongxing"
+ordem = 25
+deslocamento_aro = 0.0945
+descricao = "Jipe militar chinês dos anos 70, de capota de lona e tração integral. Lento e pesado no asfalto, mas passa por onde nenhum outro carro passa."
+massa = 1450.0
+preparacao_padrao = ExtResource("2")
+potencia = 75.0
+velocidade_maxima = 115.0
+tracao = 2
+aderencia = 0.9
+aderencia_terra = 1.35
+agilidade = 0.9
+freios = 0.9
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.22, 0.25, 0.14, 1)
+tamanho_carroceria = Vector3(1.72, 0.65, 3.95)
+posicao_carroceria = Vector3(0, 0.125, 0)
+tamanho_cabine = Vector3(1.6, 0.75, 2.4)
+posicao_cabine = Vector3(0, 0.825, 0.72)

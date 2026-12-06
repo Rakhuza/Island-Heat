@@ -916,6 +916,49 @@ def preto_bico():
     return material("bico_preto", (0.03, 0.03, 0.03), 0.0, 0.7)
 
 
+# --- Hongxing Kunlun: jipe 4x4 -------------------------------------------------
+
+def quebra_mato_kunlun():
+    """Quebra-mato tubular preto na frente, com o guincho no para-choque."""
+    aco = material("quebra_mato_aco", (0.04, 0.04, 0.045), 0.45, 0.5)
+    vermelho = material("gancho_guincho", (0.70, 0.07, 0.04), 0.2, 0.45)
+    cabo = material("cabo_aco", (0.45, 0.46, 0.47), 0.8, 0.4)
+    for x in (-0.84, -0.42, 0.42, 0.84):
+        cilindro("vertical", (x, 2.16, 0.775), 0.025, 0.47, "Z", aco, 8)
+        caixa("pe", (x - 0.03, 2.05, 0.44), (x + 0.03, 2.16, 0.51), aco, 0.005)
+    for z in (0.76, 1.00):
+        cilindro("horizontal", (0, 2.16, z), 0.025, 1.73, "X", aco, 8)
+    cilindro("tambor", (0, 2.04, 0.61), 0.075, 0.42, "X", aco, 12)
+    caixa("motor_guincho", (0.22, 1.98, 0.55), (0.36, 2.10, 0.68), aco, 0.01)
+    cilindro("enrolado", (0, 2.04, 0.61), 0.065, 0.30, "X", cabo, 12)
+    caixa("cabo", (-0.01, 2.10, 0.58), (0.01, 2.18, 0.60), cabo, 0.0)
+    caixa("gancho", (-0.03, 2.17, 0.54), (0.03, 2.22, 0.62), vermelho, 0.01)
+
+
+def expedicao_kunlun():
+    """Snorkel na coluna direita, dois galões atrás e uma pá presa no capô."""
+    preto = material("snorkel_preto", (0.03, 0.03, 0.032), 0.1, 0.6)
+    galao = material("galao_verde", (0.17, 0.20, 0.10), 0.1, 0.6)
+    aco = material("suporte_aco", (0.05, 0.05, 0.05), 0.4, 0.55)
+    madeira = material("cabo_madeira", (0.45, 0.30, 0.15), 0.0, 0.8)
+    lamina = material("lamina_pa", (0.30, 0.31, 0.30), 0.7, 0.45)
+    cilindro("entrada", (0.90, 0.84, 1.00), 0.05, 0.20, "X", preto, 10)
+    cilindro("tubo", (0.98, 0.80, 1.40), 0.05, 0.82, "Z", preto, 10)
+    caixa("cabeca", (0.92, 0.68, 1.79), (1.04, 0.92, 1.89), preto, 0.03)
+    for z in (1.20, 1.60):
+        caixa("presilha", (0.86, 0.77, z), (0.99, 0.83, z + 0.03), aco, 0.004)
+    for x0 in (0.10, 0.38):
+        caixa("galao", (x0, -2.10, 0.80), (x0 + 0.24, -1.96, 1.18), galao, 0.02)
+        caixa("alca", (x0 + 0.05, -2.08, 1.18), (x0 + 0.19, -1.98, 1.21), galao, 0.005)
+        caixa("tampa", (x0 + 0.17, -2.07, 1.18), (x0 + 0.22, -2.02, 1.22), aco, 0.003)
+    caixa("suporte_galoes", (0.08, -2.12, 0.78), (0.64, -1.94, 0.81), aco, 0.004)
+    caixa("cinta_galoes", (0.08, -2.115, 1.02), (0.64, -2.105, 1.05), aco, 0.0)
+    cilindro("cabo_pa", (-0.48, 1.12, 1.085), 0.018, 0.80, "Y", madeira, 8)
+    caixa("lamina", (-0.58, 1.50, 1.065), (-0.38, 1.76, 1.09), lamina, 0.01)
+    for y in (0.85, 1.35):
+        caixa("presilha_pa", (-0.52, y - 0.02, 1.06), (-0.44, y + 0.02, 1.11), aco, 0.003)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -966,7 +1009,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("brava_maracaja_capota", capota_maracaja),
                         ("brava_maracaja_prancha", prancha_maracaja),
                         ("hongxing_huashan_kit_rali", kit_rali_huashan),
-                        ("hongxing_huashan_bagageiro", bagageiro_huashan)):
+                        ("hongxing_huashan_bagageiro", bagageiro_huashan),
+                        ("hongxing_kunlun_quebra_mato", quebra_mato_kunlun),
+                        ("hongxing_kunlun_expedicao", expedicao_kunlun)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
