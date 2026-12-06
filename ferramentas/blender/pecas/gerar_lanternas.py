@@ -388,6 +388,20 @@ def wren_fume(l):
     l.disco(0,0,.026,"freio",.020)
 
 
+def izoard_fume(l):
+    l.barra(0,0,.376,.146,"grafite",.012)
+    l.barra(-.040,0,.280,.110,"rubi",.016)
+    l.barra(-.040,0,.260,.030,"freio",.022)
+    l.barra(.145,0,.060,.110,"ambar",.018)
+
+
+def izoard_faixa(l):
+    l.barra(0,0,.376,.146,"grafite",.012)
+    for z in (-.035,.035):
+        l.barra(0,z,.350,.040,"freio",.020)
+    l.barra(.150,0,.040,.020,"cristal",.022)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
@@ -443,3 +457,5 @@ for nome, desenho in (("redondas",grillo_redondas),("cromadas",grillo_cromadas))
     gerar("ricci_grillo_"+nome, desenho, (.47,-1.508,.55),.106,.186)
 for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
     gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
+for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
+    gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)

@@ -979,6 +979,60 @@ def kit_corrida_wren():
             caixa("fivela", (x - 0.02, y - 0.03, 0.60), (x + 0.02, y + 0.03, 0.69), couro, 0.004)
 
 
+# --- Vernay Izoard: hot hatch ----------------------------------------------------
+
+def teto_solar_izoard():
+    """Teto solar de vidro fumê basculado, com o defletor preto na frente."""
+    vidro = material("teto_fume", (0.04, 0.05, 0.06), 0.6, 0.05)
+    preto = material("moldura_teto", (0.035, 0.035, 0.037), 0.0, 0.6)
+    caixa("moldura", (-0.40, -0.62, 1.345), (0.40, 0.02, 1.36), preto, 0.004)
+    solido_extrudado("vidro_teto", [(-0.58, 1.36), (0.0, 1.36), (0.0, 1.375), (-0.58, 1.43)],
+                     -0.36, 0.36, vidro, 0.004)
+    solido_extrudado("defletor", [(0.02, 1.35), (0.10, 1.35), (0.12, 1.39), (0.08, 1.39)],
+                     -0.42, 0.42, preto, 0.004)
+
+
+def adesivos_rali_izoard():
+    """Faixas tricolores nas laterais, número nas portas e VERNAY no para-brisa."""
+    from comum import Malha, nova_img, pasta_temporaria, salvar_png, texto, largura_texto
+    pasta = pasta_temporaria()
+    img = nova_img(128, 16, (0, 0, 0))
+    img[..., 3] = 0.0
+    x = (128 - largura_texto("VERNAY", 2, 2)) // 2
+    texto(img, "VERNAY", x, 1, 2, (0.95, 0.95, 0.95), 2)
+    faixa_pb = material("faixa_parabrisa", (1, 1, 1), 0.0, 0.5, salvar_png("izoard_pb", img, pasta), recorte=True)
+    pb = material("faixa_azul", (0.05, 0.12, 0.45), 0.0, 0.5)
+    n = 64
+    img = nova_img(n, n, (0.95, 0.95, 0.93))
+    texto(img, "12", 13, 18, 4, (0.05, 0.05, 0.05), 2)
+    numero = material("numero_rali", (1, 1, 1), 0.0, 0.5, salvar_png("izoard_numero", img, pasta))
+    cores = (material("faixa_azul2", (0.05, 0.12, 0.45), 0.0, 0.5),
+             material("faixa_branca", (0.92, 0.92, 0.90), 0.0, 0.5),
+             material("faixa_vermelha", (0.70, 0.04, 0.04), 0.0, 0.5))
+    m = Malha("adesivos")
+    uvs = [(1, 0), (0, 0), (0, 1), (1, 1)]
+    for lado in (1, -1):
+        x = lado * 0.815
+        for i, cor in enumerate(cores):
+            z0 = 0.40 + i * 0.045
+            q = [(x, 0.70, z0), (x, -0.70, z0), (x, -0.70, z0 + 0.035), (x, 0.70, z0 + 0.035)]
+            m.face(q if lado == 1 else list(reversed(q)), cor)
+        q = [(x + lado * 0.002, 0.05, 0.56), (x + lado * 0.002, -0.35, 0.56),
+             (x + lado * 0.002, -0.35, 0.82), (x + lado * 0.002, 0.05, 0.82)]
+        m.face(q if lado == 1 else list(reversed(q)), numero, uvs if lado == 1 else [(0, 0), (1, 0), (1, 1), (0, 1)][::-1])
+    # Faixa do para-brisa, no alto do vidro.
+    b, c = (0.70, 0.92), (0.16, 1.31)
+    def ponto(t, s):
+        y = b[0] + (c[0] - b[0]) * t
+        z = b[1] + (c[1] - b[1]) * t
+        return (s, y + 0.012, z + 0.012)
+    q = [ponto(0.80, 0.60), ponto(0.80, -0.60), ponto(0.97, -0.60), ponto(0.97, 0.60)]
+    m.face(q[::-1], pb)
+    m.face([ponto(0.86, 0.50), ponto(0.86, -0.50), ponto(0.95, -0.50), ponto(0.95, 0.50)][::-1], faixa_pb,
+           [(1, 0), (0, 0), (0, 1), (1, 1)][::-1])
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1033,7 +1087,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("ricci_grillo_tampa_aberta", tampa_aberta_grillo),
                         ("ricci_grillo_bagageiro", bagageiro_grillo),
                         ("ashcombe_wren_capota", capota_wren),
-                        ("ashcombe_wren_kit_corrida", kit_corrida_wren)):
+                        ("ashcombe_wren_kit_corrida", kit_corrida_wren),
+                        ("vernay_izoard_teto_solar", teto_solar_izoard),
+                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard)):
     if not pedida(nome):
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)

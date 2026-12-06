@@ -333,6 +333,18 @@ def wren_rali(lado, m):
         barra("grade_pedra",x,0,.008,.150,.044,m["metal"])
 
 
+def izoard_quatro(lado, m):
+    for x in (-.105,.095):
+        projetor(lado*x,0,.050,m["vidro"],m)
+    barra("seta",lado*.190,0,.030,.090,.020,m["ambar"])
+
+
+def izoard_amarelos(lado, m):
+    barra("refletor",-lado*.030,0,.330,.095,.015,m["metal"])
+    barra("lente_amarela",-lado*.030,0,.310,.080,.022,m["marfim"])
+    barra("seta",lado*.180,0,.040,.080,.020,m["ambar"])
+
+
 DESTINO.mkdir(parents=True,exist_ok=True)
 for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
@@ -386,3 +398,5 @@ for nome, desenho in (("amarelos",grillo_amarelos),("viseira",grillo_viseira)):
     gerar("ricci_grillo_"+nome,desenho,.41,1.382,.62,.156,.156)
 for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
     gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)
+for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
+    gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
