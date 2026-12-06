@@ -335,6 +335,18 @@ def ookami_amarelos(lado, m):
     barra("pisca",lado*.160,0,.050,.076,.022,m["ambar"])
 
 
+def taka_amarelos(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.072,m["marfim"],m)
+
+
+def taka_quatro_retangulares(lado, m):
+    for x in (-.090,.090):
+        for z in (-.065,.065):
+            barra("moldura",lado*x,z,.165,.115,.012,m["metal"])
+            barra("lente",lado*x,z,.150,.100,.016,m["vidro"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -414,3 +426,5 @@ for nome, desenho in (("projetores",kitsune_projetores),("fume",kitsune_fume)):
     gerar("morikawa_kitsune_"+nome,desenho,.54,2.048,.5425,.486,.091)
 for nome, desenho in (("projetores",ookami_projetores),("amarelos",ookami_amarelos)):
     gerar("morikawa_ookami_"+nome,desenho,.60,2.158,.58,.406,.106)
+for nome, desenho in (("amarelos",taka_amarelos),("quatro_retangulares",taka_quatro_retangulares)):
+    gerar("morikawa_taka_"+nome,desenho,.595,1.58,.712,.368,.320,True)

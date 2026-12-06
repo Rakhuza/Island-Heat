@@ -1085,6 +1085,34 @@ def pintura_equipe_ookami():
     m.objeto()
 
 
+# --- Morikawa Taka: cupê de motor central --------------------------------------
+
+def teto_t_taka():
+    """Teto T: dois painéis de vidro fumê no teto, com a barra no meio."""
+    from comum import Malha
+    fume = material("vidro_fume", (0.02, 0.025, 0.03), 0.7, 0.05)
+    moldura = material("moldura_teto", (0.03, 0.03, 0.035), 0.2, 0.5)
+    m = Malha("teto_t")
+    z = 1.193
+    for x0, x1 in ((-0.52, -0.07), (0.07, 0.52)):
+        m.face([(x0, -0.82, z), (x1, -0.82, z), (x1, -0.28, z), (x0, -0.28, z)], moldura)
+        m.face([(x0 + 0.03, -0.79, z + 0.002), (x1 - 0.03, -0.79, z + 0.002),
+                (x1 - 0.03, -0.31, z + 0.002), (x0 + 0.03, -0.31, z + 0.002)], fume)
+    m.objeto()
+
+
+def asa_pista_taka():
+    """Asa alta preta na tampa do motor, em dois pés, com placas laterais."""
+    preto = material("asa_pista_grafite", (0.035, 0.040, 0.045), 0.25, 0.36)
+    for x in (-0.52, 0.52):
+        solido_extrudado("pe", [(-1.58, 0.91), (-1.70, 0.91), (-1.80, 1.10), (-1.72, 1.10)],
+                         x - 0.025, x + 0.025, preto, 0.006)
+    solido_extrudado("asa", [(-1.66, 1.10), (-1.68, 1.125), (-1.92, 1.14), (-1.95, 1.115), (-1.80, 1.09)],
+                     -0.80, 0.80, preto, 0.008)
+    for x in (-0.81, 0.81):
+        caixa("placa", (x - 0.008, -1.96, 1.05), (x + 0.008, -1.64, 1.16), preto, 0.004)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1143,7 +1171,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("morikawa_kitsune_aba_teto", aba_teto_kitsune),
                         ("morikawa_kitsune_kit_pista", kit_pista_kitsune),
                         ("morikawa_ookami_kit_rali", kit_rali_ookami),
-                        ("morikawa_ookami_pintura_equipe", pintura_equipe_ookami)):
+                        ("morikawa_ookami_pintura_equipe", pintura_equipe_ookami),
+                        ("morikawa_taka_teto_t", teto_t_taka),
+                        ("morikawa_taka_asa_pista", asa_pista_taka)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")
