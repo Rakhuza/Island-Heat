@@ -220,14 +220,14 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 - **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
 - **Ficha de desempenho por carro** (dezembro de 2026): cada `ModeloCarro` tem potência, velocidade máxima, tração e multiplicadores de aderência, terra, agilidade e freios, e o carro usa a preparação escolhida ajustada a essa ficha (`Preparacao.ajustada_para()`, em `Carro.preparacao_final`). O motor passou a entregar potência e o arrasto de cada carro é calculado pela ficha (ver decisões). A IA mede o raio das curvas e lombadas e freia antes delas, e serve para qualquer carro. O showroom mostra a ficha e barras que comparam o carro com os outros; `testes/ferramentas/ficha.tscn` mede todos numa reta, e `testes/autopiloto.tscn -- modelo=<id>` faz o sprint com qualquer carro.
 - **Geometria por carro** (dezembro de 2026): cada `ModeloCarro` tem os seus eixos, bitola e raio de roda (grupo Rodas), que a física e o `CarroVisual` usam; o padrão é o dos 24 primeiros carros.
-- **Quatro marcas novas** (planejadas em dezembro de 2026): Bridger (EUA, 4x4), Ashcombe (Inglaterra, esportivos de fibra), Ricci (Itália, populares) e Vernay (França, rali), três carros cada (36 ao todo), descritas no [planejamento](planejamento.md). Ordem: um carro por marca primeiro, o que testa algo novo (Bridger Mesa, Ricci Grillo, Ashcombe Wren, Vernay Izoard), depois os outros, aproveitando geradores (o Turini parte do Izoard, a Timberline divide a frente com a Badlands, o Merlin e o Volpino usam o escamoteável do Hayate). Fichas propostas:
+- **Quatro marcas novas** (planejadas em dezembro de 2026): Bridger (EUA, 4x4), Ashcombe (Inglaterra, esportivos de fibra), Ricci (Itália, populares) e Vernay (França, rali), três carros cada (36 ao todo), descritas no [planejamento](planejamento.md). Ordem: um carro por marca primeiro, o que testa algo novo (Bridger Mesa, Ricci Grillo, Ashcombe Wren e Vernay Izoard, já no jogo), depois os outros, aproveitando geradores (o Turini parte do Izoard, a Timberline divide a frente com a Badlands, o Merlin e o Volpino usam o escamoteável do Hayate). Fichas propostas:
 
   | Carro | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Entre-eixos | Roda |
   |---|---|---|---|---|---|---|---|---|---|---|---|
-  | Bridger Mesa | 1972 | 1450 kg | 110 cv | 140 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 | 2,25 m | 0,38 m |
+  | Bridger Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 | 2,25 m | 0,38 m |
   | Bridger Badlands | 1985 | 1790 kg | 190 cv | 165 km/h | integral | 0,85 | 1,35 | 0,80 | 0,80 | 2,95 m | 0,40 m |
   | Bridger Timberline | 1988 | 1780 kg | 170 cv | 175 km/h | integral | 0,90 | 1,20 | 0,80 | 0,90 | 2,75 m | 0,37 m |
-  | Ashcombe Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,15 | 0,85 | 1,25 | 1,20 | 2,25 m | 0,30 m |
+  | Ashcombe Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 | 2,25 m | 0,30 m |
   | Ashcombe Lapwing | 1975 | 1150 kg | 140 cv | 205 km/h | traseira | 1,05 | 0,90 | 1,05 | 1,05 | 2,55 m | 0,33 m |
   | Ashcombe Merlin | 1981 | 1050 kg | 210 cv | 240 km/h | traseira | 1,15 | 0,85 | 1,15 | 1,15 | 2,45 m | 0,33 m |
   | Ricci Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 | 1,85 m | 0,28 m |
@@ -235,7 +235,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
   | Ricci Volpino | 1976 | 900 kg | 75 cv | 170 km/h | traseira | 1,10 | 0,90 | 1,15 | 1,05 | 2,20 m | 0,30 m |
   | Vernay Galibier | 1971 | 720 kg | 125 cv | 210 km/h | traseira | 1,00 | 1,20 | 1,20 | 1,05 | 2,10 m | 0,30 m |
   | Vernay Turini | 1982 | 970 kg | 200 cv | 215 km/h | traseira | 1,05 | 1,25 | 1,10 | 1,05 | 2,40 m | 0,31 m |
-  | Vernay Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,10 | 1,10 | 1,00 | 2,40 m | 0,30 m |
+  | Vernay Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 | 2,40 m | 0,30 m |
 
   A pane elétrica da Ashcombe e a pouca robustez dos Ricci dependem do dano e do potencial de preparação; até lá, as marcas se distinguem só pela ficha.
 - **Câmeras** frontal, de capô e livre, além da de perseguição e da interna, e comando de faróis (L), que também abre e fecha os escamoteáveis.

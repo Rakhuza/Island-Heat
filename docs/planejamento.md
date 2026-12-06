@@ -475,7 +475,7 @@ começo dos anos 70, curto e quadrado: grade reta com faróis redondos,
 para-brisa que rebate, capota de lona ou teto rígido removível,
 para-choques de aço, estepe pendurado na traseira e pneus de cravo.
 Tração 4x4 e entre-eixos curto: ágil na terra, mas inclina e sacode nas
-curvas rápidas do asfalto. O santantônio, o guincho dianteiro e os
+curvas rápidas do asfalto. O guincho dianteiro e o rack de teto com
 faróis de milha são peças de estilo.
 
 **Bridger Badlands (picape 4x4).** Picape americana de cabine estendida
@@ -498,8 +498,8 @@ dos anos 60, quase só chassi e motor: carroceria de alumínio estreita,
 nariz curto com faróis redondos soltos, paralamas de moto separados da
 carroceria, sem portas nem teto e para-brisa baixinho. Um dos carros mais
 leves da ilha, freia e contorna como poucos, mas os faróis pequenos
-iluminam pouco à noite. A capota de lona e o para-brisa de corrida são
-peças de estilo.
+iluminam pouco à noite. A capota de lona e o kit de corrida são peças de
+estilo.
 
 **Ashcombe Lapwing (shooting brake).** GT inglês de três portas do meio
 dos anos 70, de fibra: frente longa e baixa com quatro faróis redondos,

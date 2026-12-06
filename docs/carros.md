@@ -1,6 +1,6 @@
 # Os carros do Island Heat
 
-São 24 carros de 8 marcas, todos com modelo 3D. Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 28 carros de 12 marcas, todos com modelo 3D (as quatro marcas mais novas, Bridger, Ashcombe, Ricci e Vernay, têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`, e é essa versão que a física usa (`Carro.preparacao_final`).
 
@@ -37,6 +37,10 @@ Como cada número age na pilotagem:
 | Brava | Jaguatirica | 1971 | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
 | Brava | Onça | 1985 | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
 | Brava | Maracajá | 1978 | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
+| Bridger | Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 |
+| Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 |
+| Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 |
+| Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 |
 
 Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferramentas/ficha.tscn`), e tempos do piloto automático no sprint do trecho, pela Estrada antiga com a preparação de asfalto e pelo Atalho de terra com a de terra (`testes/autopiloto.tscn -- modelo=<id>`). O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde.
 
@@ -66,10 +70,14 @@ Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferrame
 | Brava Jaguatirica | 4,9 s | 4,8 s | 13,6 s | 160 km/h | 25,7 m | 49,97 s | 43,75 s |
 | Brava Onça | 4,2 s | 3,4 s | 12,6 s | 208 km/h | 25,6 m | 49,10 s | 43,21 s |
 | Brava Maracajá | 6,0 s | 7,7 s | 15,0 s | 126 km/h | 26,3 m | 52,17 s | 46,67 s |
+| Bridger Mesa | 5,2 s | 6,3 s | 14,1 s | 140 km/h | 29,8 m | 53,97 s | 45,62 s |
+| Ricci Grillo | 14,8 s | — | 18,3 s | 102 km/h | 26,5 m | 57,56 s | 57,82 s |
+| Ashcombe Wren | 3,8 s | 3,2 s | 12,5 s | 165 km/h | 22,5 m | 47,00 s | 43,47 s |
+| Vernay Izoard | 4,5 s | 3,9 s | 13,1 s | 184 km/h | 25,0 m | 48,95 s | 42,77 s |
 
 No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
 
-O mais leve é o Brava Maracajá (650 kg); o mais pesado, o Halvorsen Kingsnake (1820 kg).
+O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Halvorsen Kingsnake (1820 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
 
 ## Vetra (Brasil)
 
@@ -198,6 +206,38 @@ Fora-de-série artesanal e raro: carrocerias de fibra sobre mecânica de outras 
 ![Brava Maracajá](imagens/carros/brava-maracaja.png)
 
 **Brava Maracajá**, o buggy de praia da Brava: fibra, fim dos anos 70, sobre mecânica de carro popular com o motor a ar atrás, à mostra. Banheira aberta sem portas nem teto, nariz curto com faróis redondos, paralamas altos sobre as rodas, para-brisa baixo com moldura, santantônio, bancos concha, volante, motor com filtro de ar e escapamentos, lanternas redondas e rodas brancas com o pneu largo do Tropeiro. Sai de fábrica verde-água. Na linha Aerofólio, ganha a **capota de lona** ou a **prancha de surfe com estepe**.
+
+## Bridger (EUA)
+
+Jipes, picapes e utilitários de tração 4x4, fortes na terra e lentos e inclinados nas curvas do asfalto.
+
+![Bridger Mesa](imagens/carros/bridger-mesa.png)
+
+**Bridger Mesa**, o primeiro carro da Bridger: jipe americano de duas portas do começo dos anos 70, curto e quadrado, com tração 4x4. Grade de fendas verticais com BRIDGER em cima e um farol redondo em cada ponta, para-brisa em pé com moldura, capota de lona com janelas de plástico, meias portas com dobradiças à mostra, alargadores pretos, para-choques de aço com ganchos, estepe pendurado na traseira e rodas de aço brancas com pneus grandes de cravo. Sai de fábrica cáqui. Entre-eixos de 2,25 m e roda de 0,38 m. Na linha Aerofólio, ganha o **guincho com quebra-mato** ou o **rack de teto com quatro faróis de milha**, que acendem com os faróis.
+
+## Ashcombe (Inglaterra)
+
+Esportivos pequenos de fibra, feitos por uma fábrica pequena: levíssimos, ótimos de curva e de freio. A parte elétrica caprichosa depende do sistema de dano, que ainda não existe.
+
+![Ashcombe Wren](imagens/carros/ashcombe-wren.png)
+
+**Ashcombe Wren**, o primeiro carro da Ashcombe: roadster inglês de dois lugares dos anos 60, quase só chassi e motor. Corpo estreito com nariz de alumínio sem pintura, grade pequena de colmeia e o emblema amarelo, rodas de fora com braços de suspensão à mostra, paralamas de moto na frente e abaulados atrás, faróis em cuias cromadas sobre hastes, cockpit aberto com bancos de couro e volante de madeira, para-brisa baixinho, santantônio, escape lateral e estepe na traseira. Sai de fábrica verde inglês. Entre-eixos de 2,25 m, bitola de 1,32 m e roda de 0,30 m. Na linha Aerofólio, ganha a **capota de lona** ou o **kit de corrida** (número 3 nas laterais e tiras de couro no capô).
+
+## Ricci (Itália)
+
+Populares de motor pequeno, leves e baratos, que cabem em qualquer viela.
+
+![Ricci Grillo](imagens/carros/ricci-grillo.png)
+
+**Ricci Grillo**, o primeiro carro da Ricci: microcarro italiano de duas portas dos anos 60, minúsculo e arredondado, com dois cilindros a ar atrás. Frente lisa sem grade com o bigode cromado da marca, faróis redondos saltados, teto de lona enrolado, tampa do motor com venezianas, para-choques finos com garras e rodas pequeninhas com calota. Sai de fábrica azul de praia. Entre-eixos de 1,85 m, bitola de 1,12 m e roda de 0,28 m. Na linha Aerofólio, ganha a **tampa do motor entreaberta** ou o **bagageiro com mala**.
+
+## Vernay (França)
+
+Esportivos de rali, leves e de traseira nervosa, fortes na terra e no paralelepípedo.
+
+![Vernay Izoard](imagens/carros/vernay-izoard.png)
+
+**Vernay Izoard**, o primeiro carro da Vernay: hot hatch francês de três portas e tração dianteira do meio dos anos 80. Linhas retas, faróis retangulares finos com a grade estreita e o losango da marca, para-choques pretos com filete vermelho, saias e bordas de paralama pretas, aba no fim do teto, tampa traseira inclinada, lanternas largas e rodas de chapa furada. Sai de fábrica branco. Entre-eixos de 2,40 m e roda de 0,30 m. Na linha Aerofólio, ganha o **teto solar** basculado ou os **adesivos de rali** (faixas tricolores, número 12 nas portas e VERNAY no para-brisa).
 
 ## Como os modelos são feitos
 
