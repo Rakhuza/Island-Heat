@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Kitsune"
 marca = "Morikawa"
-ordem = 27
+ano = 1988
+ordem = 43
 deslocamento_aro = 0.08025
 descricao = "Hatch japonês dos anos 80, de tração dianteira e motor de giro alto. Leve, baixo e esperto nas curvas fechadas."
 massa = 900.0

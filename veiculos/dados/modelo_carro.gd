@@ -1,11 +1,11 @@
 class_name ModeloCarro
 extends Resource
-## Um modelo de carro: identidade, massa, ficha de desempenho, colisão e
+## Um modelo de carro: identidade (nome, marca, ano), massa, ficha de desempenho, colisão e
 ## aparência. A ficha (potência, velocidade máxima, tração, aderência,
 ## agilidade, freios) é o que diferencia os carros na pilotagem: a preparação
 ## escolhida é ajustada a ela por Preparacao.ajustada_para().
-## Todos os modelos usam, por enquanto, as mesmas posições de roda e o mesmo
-## raio (Carro.POSICOES e Carro.RAIO_RODA).
+## Cada modelo tem a sua geometria de rodas (grupo Rodas: eixos, bitola e raio);
+## os valores padrão são os de Carro.POSICOES e Carro.RAIO_RODA.
 
 enum Tracao { TRASEIRA, DIANTEIRA, INTEGRAL }
 
@@ -17,6 +17,8 @@ const NOMES_TRACAO := {
 
 @export var nome: String = ""
 @export var marca: String = ""
+## Ano do modelo (0 = sem ano).
+@export var ano: int = 0
 ## Posição na lista de carros da garagem (menor primeiro).
 @export var ordem: int = 0
 ## Onde fica o aro personalizado em cada roda (X local, para fora), em metros.
@@ -57,6 +59,16 @@ const NOMES_TRACAO := {
 @export var altura_modelo: float = -0.60
 @export var cor := Color(0.85, 0.32, 0.1)
 
+@export_group("Rodas")
+## Distância do eixo dianteiro ao centro do carro, em metros (para a frente).
+@export var eixo_dianteiro: float = 1.30
+## Distância do eixo traseiro ao centro do carro, em metros (para trás).
+@export var eixo_traseiro: float = 1.25
+## Meia bitola: distância do centro da roda ao meio do carro, em metros.
+@export var meia_bitola: float = 0.82
+## Raio da roda com o pneu, em metros.
+@export var raio_roda: float = 0.33
+
 @export_group("Colisão")
 @export var tamanho_carroceria := Vector3(1.7, 0.55, 4.0)
 @export var posicao_carroceria := Vector3(0, 0.05, 0)
@@ -72,6 +84,28 @@ func id() -> String:
 ## "Montana Tropeiro" (só a primeira palavra da marca).
 func nome_completo() -> String:
 	return ("%s %s" % [marca.get_slice(" ", 0), nome]).strip_edges()
+
+
+## Marca, modelo e ano: "Vetra Sabiá 1986".
+func nome_com_ano() -> String:
+	return nome_completo() if ano <= 0 else "%s %d" % [nome_completo(), ano]
+
+
+## Posições das rodas no corpo do carro (frente = -Z), na ordem de Carro.POSICOES:
+## dianteira esquerda, dianteira direita, traseira esquerda, traseira direita.
+func posicoes_rodas() -> Array[Vector3]:
+	var y := -0.05
+	return [
+		Vector3(-meia_bitola, y, -eixo_dianteiro),
+		Vector3(meia_bitola, y, -eixo_dianteiro),
+		Vector3(-meia_bitola, y, eixo_traseiro),
+		Vector3(meia_bitola, y, eixo_traseiro),
+	]
+
+
+## Entre-eixos, em metros.
+func entre_eixos() -> float:
+	return eixo_dianteiro + eixo_traseiro
 
 
 func nome_tracao() -> String:

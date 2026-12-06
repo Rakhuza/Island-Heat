@@ -1,13 +1,15 @@
 class_name MenuInicial
 extends Node
 ## Menu inicial: o carro atual do jogador num palco ao fundo e os botões
-## Iniciar, Showroom e Sair. É a cena de abertura do jogo.
+## Iniciar, Showroom, Ilha (prévia) e Sair. É a cena de abertura do jogo.
 ##
 ## Contrato: só lê a GaragemJogador para mostrar o carro; não grava nada.
-## Iniciar troca para CENA_JOGO, Showroom para CENA_SHOWROOM.
+## Iniciar troca para CENA_JOGO, Showroom para CENA_SHOWROOM e Ilha para
+## CENA_ILHA (passeio livre pela ilha inteira).
 
 const CENA_JOGO := "res://main.tscn"
 const CENA_SHOWROOM := "res://ui/showroom/showroom.tscn"
+const CENA_ILHA := "res://passeio_ilha.tscn"
 
 var palco: PalcoVitrine
 var botoes: Array[Button] = []
@@ -33,7 +35,7 @@ func _ready() -> void:
 	tela.add_child(EstiloMenu.texto("Corridas de rua na ilha", 26, Vector2(96, 240), Color(0.85, 0.85, 0.9)))
 
 	var y := 400.0
-	for item: Array in [["Iniciar", iniciar], ["Showroom", abrir_showroom], ["Sair", sair]]:
+	for item: Array in [["Iniciar", iniciar], ["Showroom", abrir_showroom], ["Ilha (prévia)", abrir_ilha], ["Sair", sair]]:
 		var b := EstiloMenu.botao(item[0], Vector2(90, y))
 		b.pressed.connect(item[1])
 		tela.add_child(b)
@@ -41,7 +43,7 @@ func _ready() -> void:
 		y += 78.0
 	botoes[0].grab_focus.call_deferred()
 
-	tela.add_child(EstiloMenu.texto("Seu carro: %s" % garagem.modelo_atual().nome_completo(), 20,
+	tela.add_child(EstiloMenu.texto("Seu carro: %s" % garagem.modelo_atual().nome_com_ano(), 20,
 		Vector2(96, 790), Color(0.75, 0.75, 0.8)))
 	tela.add_child(EstiloMenu.texto("↑↓ escolher   Enter: confirmar", 16, Vector2(96, 830), Color(0.6, 0.6, 0.65)))
 
@@ -52,6 +54,10 @@ func iniciar() -> void:
 
 func abrir_showroom() -> void:
 	get_tree().change_scene_to_file(CENA_SHOWROOM)
+
+
+func abrir_ilha() -> void:
+	get_tree().change_scene_to_file(CENA_ILHA)
 
 
 func sair() -> void:

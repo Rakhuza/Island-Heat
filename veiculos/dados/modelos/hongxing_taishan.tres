@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Taishan"
 marca = "Hongxing"
-ordem = 26
+ano = 1972
+ordem = 42
 deslocamento_aro = 0.08025
 descricao = "Limusine oficial chinesa dos anos 70, com V8 e cortinas nas janelas de trás. Enorme e pesada; anda bem em linha reta e sofre em qualquer curva."
 massa = 2050.0

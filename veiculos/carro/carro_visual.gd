@@ -9,7 +9,7 @@ extends Node3D
 ## Peças de estilo da Personalizacao (aerofólio, aros, faróis, lanternas) são
 ## montadas sobre o modelo, como descrito em PecaVisual.
 
-## Nós das rodas no modelo 3D, na mesma ordem de Carro.POSICOES.
+## Nós das rodas no modelo 3D, na mesma ordem de Carro.posicoes.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
 ## Material do modelo que recebe a cor do carro.
 const MATERIAL_PINTURA := "pintura"
@@ -83,9 +83,9 @@ func _process(delta: float) -> void:
 	if _carro == null:
 		return
 	for i in 4:
-		var local: Vector3 = Carro.POSICOES[i]
+		var local: Vector3 = _carro.posicoes[i]
 		var pivo := _pivos[i]
-		pivo.position = local - Vector3.UP * (_carro.distancia_rodas[i] - Carro.RAIO_RODA)
+		pivo.position = local - Vector3.UP * (_carro.distancia_rodas[i] - _carro.raio_roda)
 		if i < 2:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
 		_giros[i].rotation.x = -_carro.giro_rodas[i]
@@ -150,7 +150,7 @@ func _montar() -> void:
 
 	for i in 4:
 		var pivo := Node3D.new()
-		pivo.position = Carro.POSICOES[i]
+		pivo.position = _carro.posicoes[i]
 		add_child(pivo)
 		var giro := Node3D.new()
 		pivo.add_child(giro)
@@ -162,7 +162,7 @@ func _montar() -> void:
 		if roda != null:
 			# A roda passa a seguir a suspensão e o esterço. O modelo põe as rodas
 			# um pouco para dentro da posição da física (só no visual).
-			var dx := roda.position.x - (Carro.POSICOES[i] as Vector3).x
+			var dx := roda.position.x - _carro.posicoes[i].x
 			roda.get_parent().remove_child(roda)
 			giro.add_child(roda)
 			roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
@@ -184,7 +184,7 @@ func _instalar_pecas(modelo_3d: Node3D, m: ModeloCarro) -> void:
 			continue
 		match categoria:
 			"aros":
-				_instalar_aros(modelo_3d, peca, m.deslocamento_aro)
+				_instalar_aros(modelo_3d, peca, m.deslocamento_aro, m.raio_roda / Carro.RAIO_RODA)
 			"lanternas":
 				# A peça traz a sua própria malha "lanternas"; a de fábrica sai.
 				var original := modelo_3d.find_child("lanternas", true, false)
@@ -208,7 +208,8 @@ func _instalar_pecas(modelo_3d: Node3D, m: ModeloCarro) -> void:
 
 
 ## Um aro em cada roda, para fora da face de fábrica; girado nas da esquerda.
-func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float) -> void:
+## Os aros são feitos para a roda padrão e crescem na proporção do raio.
+func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float, escala: float) -> void:
 	for nome: String in RODAS_MODELO:
 		var roda := modelo_3d.find_child(nome, true, false) as Node3D
 		if roda == null:
@@ -218,6 +219,7 @@ func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float) ->
 		aro.position = Vector3(-deslocamento if esquerda else deslocamento, 0, 0)
 		if esquerda:
 			aro.rotation_degrees = Vector3(0, 180, 0)
+		aro.scale = Vector3.ONE * escala
 		roda.add_child(aro)
 
 
@@ -296,8 +298,8 @@ func _roda_caixas(giro: Node3D) -> void:
 	aro.metallic = 0.8
 	var pneu := MeshInstance3D.new()
 	var cil := CylinderMesh.new()
-	cil.top_radius = Carro.RAIO_RODA
-	cil.bottom_radius = Carro.RAIO_RODA
+	cil.top_radius = _carro.raio_roda
+	cil.bottom_radius = _carro.raio_roda
 	cil.height = 0.26
 	pneu.mesh = cil
 	pneu.material_override = borracha

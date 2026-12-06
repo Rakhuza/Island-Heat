@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Sidewinder"
 marca = "Halvorsen"
+ano = 1987
 ordem = 17
 deslocamento_aro = 0.0945
 descricao = "Muscle hatch americano do fim dos anos 80: baixo, em cunha, teto T e V8. A geração mais leve da Halvorsen e o carro de racha da época."

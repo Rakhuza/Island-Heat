@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Hayate"
 marca = "Kaizen"
+ano = 1985
 ordem = 2
 deslocamento_aro = 0.077875
 descricao = "Esportivo japonês dos anos 80, leve e de giro alto, feito para a serra. Faróis escamoteáveis que abrem à noite."

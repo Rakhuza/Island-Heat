@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Ookami"
 marca = "Morikawa"
-ordem = 28
+ano = 1992
+ordem = 44
 deslocamento_aro = 0.0945
 descricao = "Sedã japonês dos anos 90, na versão de homologação para o rali: turbo e tração integral. Rápido no asfalto e na terra."
 massa = 1250.0

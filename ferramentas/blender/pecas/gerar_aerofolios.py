@@ -11,6 +11,14 @@ from comum import np, RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/aerofolio"
 
+# Com argumentos depois de "--", gera só as peças cujo nome começa por um deles
+# (ex.: -- bridger_mesa_).
+_ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def pedida(nome):
+    return not _ARGS or any(nome.startswith(a) for a in _ARGS)
+
 
 def aba_sabia():
     borracha = material("poliuretano_grafite", (0.055, 0.060, 0.064), aspereza=0.54)
@@ -861,6 +869,171 @@ def prancha_maracaja():
     cilindro("estepe_roda", (0.0, 1.32, 0.83), 0.19, 0.20, "Z", roda, 20)
 
 
+# --- Bridger Mesa: jipe curto ----------------------------------------------------
+
+def guincho_mesa():
+    """Guincho no para-choque e quebra-mato de tubo na frente da grade."""
+    preto = material("tubo_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    aco = material("guincho_aco", (0.40, 0.41, 0.42), 0.7, 0.4)
+    yf = 1.84
+    caixa("base_guincho", (-0.26, yf + 0.15, 0.44), (0.26, yf + 0.30, 0.50), preto, 0.01)
+    cilindro("tambor", (0.0, yf + 0.23, 0.56), 0.075, 0.38, "X", aco, 14)
+    for x in (-0.21, 0.21):
+        caixa("flange", (x - 0.02, yf + 0.15, 0.48), (x + 0.02, yf + 0.31, 0.66), preto, 0.006)
+    caixa("rolete", (-0.08, yf + 0.30, 0.50), (0.08, yf + 0.34, 0.60), aco, 0.008)
+    for x in (-0.44, 0.44):
+        cilindro("montante", (x, yf + 0.17, 0.83), 0.028, 0.50, "Z", preto, 10)
+    cilindro("travessa_alta", (0.0, yf + 0.17, 1.08), 0.028, 0.92, "X", preto, 10)
+    cilindro("travessa_meio", (0.0, yf + 0.17, 0.80), 0.024, 0.88, "X", preto, 10)
+
+
+def rack_milha_mesa():
+    """Rack de teto com quatro faróis de milha na frente (acendem com os faróis)."""
+    preto = material("rack_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    cromo = material("milha_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    lente = material("lente_milha", (0.95, 0.90, 0.70), 0.2, 0.15, emissao=0.6)
+    z = 1.74
+    for x in (-0.68, 0.68):
+        caixa("trilho", (x - 0.025, -1.55, z + 0.05), (x + 0.025, 0.22, z + 0.09), preto, 0.006)
+        for y in (-1.45, -0.55, 0.12):
+            caixa("pe", (x - 0.03, y - 0.03, z - 0.01), (x + 0.03, y + 0.03, z + 0.06), preto, 0.004)
+    for y in (-1.20, -0.50):
+        caixa("travessa", (-0.68, y - 0.02, z + 0.06), (0.68, y + 0.02, z + 0.09), preto, 0.004)
+    caixa("barra_luzes", (-0.70, 0.18, z + 0.06), (0.70, 0.24, z + 0.11), preto, 0.006)
+    for x in (-0.48, -0.16, 0.16, 0.48):
+        caixa("suporte", (x - 0.02, 0.20, z + 0.10), (x + 0.02, 0.24, z + 0.15), preto, 0.004)
+        cilindro("corpo", (x, 0.27, z + 0.20), 0.085, 0.10, "Y", cromo, 16)
+        cilindro("lente", (x, 0.325, z + 0.20), 0.072, 0.012, "Y", lente, 16)
+
+
+# --- Ricci Grillo: microcarro ---------------------------------------------------
+
+def tampa_aberta_grillo():
+    """Tampa do motor entreaberta, presa por duas hastes, para o motor respirar."""
+    pintura = material("pintura", (0.30, 0.62, 0.80), 0.2, 0.3)
+    haste = material("haste_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    escuro = material("motor_escuro", (0.03, 0.03, 0.03), 0.0, 0.9)
+    caixa("vao", (-0.28, -1.535, 0.46), (0.28, -1.50, 0.72), escuro, 0.0)
+    solido_extrudado("tampa", [(-1.50, 0.72), (-1.53, 0.73), (-1.72, 0.97), (-1.69, 0.985)],
+                     -0.29, 0.29, pintura, 0.008)
+    for x in (-0.25, 0.25):
+        h = cilindro("haste", (x, -1.60, 0.62), 0.008, 0.30, "Z", haste, 6)
+        h.rotation_euler = (math.radians(-35), 0, 0)
+
+
+def bagageiro_grillo():
+    """Bagageiro cromado sobre a tampa do motor, com uma mala de couro."""
+    cromo = material("bagageiro_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    couro = material("mala_couro", (0.40, 0.22, 0.10), 0.0, 0.6)
+    tira = material("mala_tira", (0.10, 0.06, 0.03), 0.0, 0.7)
+    for x in (-0.34, 0.34):
+        caixa("trilho", (x - 0.012, -1.50, 0.84), (x + 0.012, -1.12, 0.86), cromo, 0.004)
+        for y in (-1.46, -1.16):
+            caixa("pe", (x - 0.01, y - 0.01, 0.74), (x + 0.01, y + 0.01, 0.85), cromo, 0.003)
+    for y in (-1.48, -1.31, -1.14):
+        caixa("travessa", (-0.34, y - 0.01, 0.84), (0.34, y + 0.01, 0.86), cromo, 0.003)
+    caixa("mala", (-0.26, -1.44, 0.86), (0.26, -1.18, 1.02), couro, 0.02)
+    for x in (-0.14, 0.14):
+        caixa("tira", (x - 0.02, -1.45, 0.855), (x + 0.02, -1.17, 1.025), tira, 0.004)
+
+
+# --- Ashcombe Wren: roadster minimalista ------------------------------------------
+
+def capota_wren():
+    """Capota de lona do alto do para-brisa até atrás do santantônio, com janelinha."""
+    from comum import Malha
+    lona = material("lona", (0.10, 0.10, 0.09), 0.0, 0.85)
+    vidro = material("vidro", (0.03, 0.045, 0.06), 0.6, 0.05)
+    solido_extrudado("capota", [(0.30, 0.93), (0.20, 0.99), (-0.86, 1.00), (-1.22, 0.70),
+                                (-1.18, 0.68), (-0.84, 0.97), (0.20, 0.96), (0.30, 0.90)],
+                     -0.38, 0.38, lona, 0.012)
+    m = Malha("janela_capota")
+    m.face([(-0.22, -1.07, 0.80), (0.22, -1.07, 0.80), (0.22, -0.92, 0.95), (-0.22, -0.92, 0.95)][::-1], vidro)
+    m.objeto()
+
+
+def kit_corrida_wren():
+    """Círculos brancos com o número 3 nas laterais e tiras de couro no capô."""
+    from comum import Malha, nova_img, pasta_temporaria, salvar_png, texto
+    n = 64
+    img = nova_img(n, n, (0, 0, 0))
+    img[..., 3] = 0.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    img[np.hypot(xx - 31.5, yy - 31.5) < 30] = (0.95, 0.95, 0.93, 1)
+    texto(img, "3", 22, 11, 6, (0.05, 0.05, 0.05), 1)
+    numero = material("numero_corrida", (1, 1, 1), 0.0, 0.5,
+                      salvar_png("wren_numero", img, pasta_temporaria()), recorte=True)
+    couro = material("tira_couro", (0.22, 0.11, 0.05), 0.0, 0.6)
+    m = Malha("numeros")
+    uvs = [(1, 0), (0, 0), (0, 1), (1, 1)]
+    y0, y1, z0, z1 = -0.42, -0.08, 0.36, 0.70
+    for lado in (1, -1):
+        x = lado * 0.392
+        if lado == 1:
+            m.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], numero, uvs)
+        else:
+            m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], numero, uvs)
+    m.objeto()
+    for y in (0.78, 1.10):
+        caixa("tira", (-0.30, y - 0.025, 0.665), (0.30, y + 0.025, 0.685), couro, 0.004)
+        for x in (-0.31, 0.31):
+            caixa("fivela", (x - 0.02, y - 0.03, 0.60), (x + 0.02, y + 0.03, 0.69), couro, 0.004)
+
+
+# --- Vernay Izoard: hot hatch ----------------------------------------------------
+
+def teto_solar_izoard():
+    """Teto solar de vidro fumê basculado, com o defletor preto na frente."""
+    vidro = material("teto_fume", (0.04, 0.05, 0.06), 0.6, 0.05)
+    preto = material("moldura_teto", (0.035, 0.035, 0.037), 0.0, 0.6)
+    caixa("moldura", (-0.40, -0.62, 1.345), (0.40, 0.02, 1.36), preto, 0.004)
+    solido_extrudado("vidro_teto", [(-0.58, 1.36), (0.0, 1.36), (0.0, 1.375), (-0.58, 1.43)],
+                     -0.36, 0.36, vidro, 0.004)
+    solido_extrudado("defletor", [(0.02, 1.35), (0.10, 1.35), (0.12, 1.39), (0.08, 1.39)],
+                     -0.42, 0.42, preto, 0.004)
+
+
+def adesivos_rali_izoard():
+    """Faixas tricolores nas laterais, número nas portas e VERNAY no para-brisa."""
+    from comum import Malha, nova_img, pasta_temporaria, salvar_png, texto, largura_texto
+    pasta = pasta_temporaria()
+    img = nova_img(128, 16, (0, 0, 0))
+    img[..., 3] = 0.0
+    x = (128 - largura_texto("VERNAY", 2, 2)) // 2
+    texto(img, "VERNAY", x, 1, 2, (0.95, 0.95, 0.95), 2)
+    faixa_pb = material("faixa_parabrisa", (1, 1, 1), 0.0, 0.5, salvar_png("izoard_pb", img, pasta), recorte=True)
+    pb = material("faixa_azul", (0.05, 0.12, 0.45), 0.0, 0.5)
+    n = 64
+    img = nova_img(n, n, (0.95, 0.95, 0.93))
+    texto(img, "12", 13, 18, 4, (0.05, 0.05, 0.05), 2)
+    numero = material("numero_rali", (1, 1, 1), 0.0, 0.5, salvar_png("izoard_numero", img, pasta))
+    cores = (material("faixa_azul2", (0.05, 0.12, 0.45), 0.0, 0.5),
+             material("faixa_branca", (0.92, 0.92, 0.90), 0.0, 0.5),
+             material("faixa_vermelha", (0.70, 0.04, 0.04), 0.0, 0.5))
+    m = Malha("adesivos")
+    uvs = [(1, 0), (0, 0), (0, 1), (1, 1)]
+    for lado in (1, -1):
+        x = lado * 0.815
+        for i, cor in enumerate(cores):
+            z0 = 0.40 + i * 0.045
+            q = [(x, 0.70, z0), (x, -0.70, z0), (x, -0.70, z0 + 0.035), (x, 0.70, z0 + 0.035)]
+            m.face(q if lado == 1 else list(reversed(q)), cor)
+        q = [(x + lado * 0.002, 0.05, 0.56), (x + lado * 0.002, -0.35, 0.56),
+             (x + lado * 0.002, -0.35, 0.82), (x + lado * 0.002, 0.05, 0.82)]
+        m.face(q if lado == 1 else list(reversed(q)), numero, uvs if lado == 1 else [(0, 0), (1, 0), (1, 1), (0, 1)][::-1])
+    # Faixa do para-brisa, no alto do vidro.
+    b, c = (0.70, 0.92), (0.16, 1.31)
+    def ponto(t, s):
+        y = b[0] + (c[0] - b[0]) * t
+        z = b[1] + (c[1] - b[1]) * t
+        return (s, y + 0.012, z + 0.012)
+    q = [ponto(0.80, 0.60), ponto(0.80, -0.60), ponto(0.97, -0.60), ponto(0.97, 0.60)]
+    m.face(q[::-1], pb)
+    m.face([ponto(0.86, 0.50), ponto(0.86, -0.50), ponto(0.95, -0.50), ponto(0.95, 0.50)][::-1], faixa_pb,
+           [(1, 0), (0, 0), (0, 1), (1, 1)][::-1])
+    m.objeto()
+
+
 # --- Hongxing Huashan: sedã popular --------------------------------------------
 
 def kit_rali_huashan():
@@ -1162,6 +1335,14 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("brava_onca_kit_turbo", kit_turbo_onca),
                         ("brava_maracaja_capota", capota_maracaja),
                         ("brava_maracaja_prancha", prancha_maracaja),
+                        ("bridger_mesa_guincho", guincho_mesa),
+                        ("bridger_mesa_rack_milha", rack_milha_mesa),
+                        ("ricci_grillo_tampa_aberta", tampa_aberta_grillo),
+                        ("ricci_grillo_bagageiro", bagageiro_grillo),
+                        ("ashcombe_wren_capota", capota_wren),
+                        ("ashcombe_wren_kit_corrida", kit_corrida_wren),
+                        ("vernay_izoard_teto_solar", teto_solar_izoard),
+                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard),
                         ("hongxing_huashan_kit_rali", kit_rali_huashan),
                         ("hongxing_huashan_bagageiro", bagageiro_huashan),
                         ("hongxing_kunlun_quebra_mato", quebra_mato_kunlun),
@@ -1174,6 +1355,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("morikawa_ookami_pintura_equipe", pintura_equipe_ookami),
                         ("morikawa_taka_teto_t", teto_t_taka),
                         ("morikawa_taka_asa_pista", asa_pista_taka)):
+    if not pedida(nome):
+        continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

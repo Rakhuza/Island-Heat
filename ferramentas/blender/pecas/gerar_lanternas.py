@@ -1,4 +1,4 @@
-"""Gera sessenta pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
+"""Gera quarenta e oito pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
 from pathlib import Path
 import sys
 
@@ -8,6 +8,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # comum.py
 from comum import RAIZ, caixa, cilindro, material, unir
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/lanternas"
+
+# Com argumentos depois de "--", gera só as peças cujo nome começa por um deles
+# (ex.: -- bridger_mesa_).
+_ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def pedida(nome):
+    return not _ARGS or any(nome.startswith(a) for a in _ARGS)
 
 
 class Lanterna:
@@ -394,6 +402,8 @@ def taka_fume(l):
 
 
 def gerar(nome, desenho, centro, largura, altura):
+    if not pedida(nome):
+        return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
         "grafite": material("grafite",(.021,.024,.027),.23,.37),
@@ -412,6 +422,59 @@ def gerar(nome, desenho, centro, largura, altura):
     unir("acabamento", [o for o in objetos if o not in freios])
     unir("lanternas", freios)
     bpy.ops.export_scene.gltf(filepath=str(DESTINO/(nome+".glb")), export_format="GLB")
+
+
+def mesa_quadradas(l):
+    l.barra(0,0,.146,.256,"grafite",.012)
+    l.barra(0,.060,.120,.110,"freio",.020)
+    l.barra(0,-.068,.120,.080,"cristal",.020)
+
+
+def mesa_cromadas(l):
+    l.barra(0,0,.146,.256,"grafite",.012)
+    for z, acab in ((.062,"freio"),(-.062,"ambar")):
+        l.disco(0,z,.064,"cromo",.015)
+        l.disco(0,z,.054,acab,.020)
+
+
+def grillo_redondas(l):
+    l.barra(0,0,.106,.186,"grafite",.012)
+    for z, acab in ((.045,"ambar"),(-.045,"freio")):
+        l.disco(0,z,.042,"cromo",.015)
+        l.disco(0,z,.034,acab,.020)
+
+
+def grillo_cromadas(l):
+    l.barra(0,0,.106,.186,"cromo",.012)
+    l.barra(0,.050,.080,.060,"ambar",.018)
+    l.barra(0,-.030,.080,.090,"freio",.020)
+
+
+def wren_duplas(l):
+    l.barra(0,0,.096,.096,"grafite",.012)
+    l.disco(-.010,0,.040,"cromo",.015)
+    l.disco(-.010,0,.032,"freio",.020)
+    l.disco(.040,-.030,.016,"ambar",.020)
+
+
+def wren_fume(l):
+    l.barra(0,0,.096,.096,"grafite",.012)
+    l.disco(0,0,.044,"rubi",.016)
+    l.disco(0,0,.026,"freio",.020)
+
+
+def izoard_fume(l):
+    l.barra(0,0,.376,.146,"grafite",.012)
+    l.barra(-.040,0,.280,.110,"rubi",.016)
+    l.barra(-.040,0,.260,.030,"freio",.022)
+    l.barra(.145,0,.060,.110,"ambar",.018)
+
+
+def izoard_faixa(l):
+    l.barra(0,0,.376,.146,"grafite",.012)
+    for z in (-.035,.035):
+        l.barra(0,z,.350,.040,"freio",.020)
+    l.barra(.150,0,.040,.020,"cristal",.022)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -463,6 +526,14 @@ for nome, desenho in (("quadradas",maracaja_quadradas),("fume",maracaja_fume)):
     gerar("brava_maracaja_"+nome, desenho, (.51,-1.786,.56),.306,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)
+for nome, desenho in (("quadradas",mesa_quadradas),("cromadas",mesa_cromadas)):
+    gerar("bridger_mesa_"+nome, desenho, (.69,-1.744,.865),.146,.256)
+for nome, desenho in (("redondas",grillo_redondas),("cromadas",grillo_cromadas)):
+    gerar("ricci_grillo_"+nome, desenho, (.47,-1.508,.55),.106,.186)
+for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
+    gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
+for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
+    gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
 for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):
     gerar("hongxing_huashan_"+nome, desenho, (.685,-2.127,.65),.216,.306)
 for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas)):

@@ -4,7 +4,7 @@ Jogo de corrida de rua numa ilha brasileira fictícia, feito na Godot. Este repo
 
 - [Planejamento do jogo](docs/planejamento.md): história, ilha, marcas, carreira
 - [Plano de desenvolvimento](docs/desenvolvimento.md): arquitetura, convenções e fases
-- [Os carros](docs/carros.md): os 30 carros, por marca, e como os modelos são feitos
+- [Os carros](docs/carros.md): os 34 carros, por marca, e como os modelos são feitos
 - [Personalização](docs/personalizacao.md): pintura e peças de estilo
 - [Mapa da ilha](docs/imagens/mapa-ilha.png)
 
@@ -24,7 +24,8 @@ Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a f
 O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem) girando num palco ao fundo:
 
 - **Iniciar** leva ao trecho, na garagem.
-- **Showroom** mostra os 30 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Showroom** mostra os 34 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Ilha (prévia)** é um passeio livre pela ilha inteira, com o seu carro (veja abaixo).
 - **Sair** fecha o jogo.
 
 Teclado, controle (direcional e A) e mouse funcionam no menu.
@@ -47,6 +48,16 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 **Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Montana Tropeiro azul. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 60 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
 
+### A ilha (prévia)
+
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox: as vias estão pintadas no terreno, sem prédios nem sinalização, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas.
+
+Não há corrida nem encontros. T troca a preparação (parado), R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
+
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+
+![Relevo da ilha](docs/imagens/relevo-ilha.png)
+
 ### Controles
 
 | Ação | Teclado | Controle |
@@ -67,7 +78,7 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 **Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
 
-**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os 30 carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
+**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os 34 carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
 
 **Peças de estilo** (só aparência): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
 
@@ -86,7 +97,7 @@ Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor d
 
 ### Os carros
 
-São 30 carros de 10 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava, Hongxing e Morikawa, três de cada. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
+São 34 carros de 14 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava, Hongxing e Morikawa, três de cada, e as novas Bridger, Ashcombe, Ricci e Vernay, com um carro cada por enquanto. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
 
 ![Vetra Sabiá](docs/imagens/carros/vetra-sabia.png)
 
@@ -101,14 +112,17 @@ veiculos/carro/               física do carro, visual, comando do piloto, resga
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/dados/               ModeloCarro, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
-mundo/                        pisos, ciclo de dia e noite e trechos (sudeste_capital: graybox gerado em código)
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmeras: perseguição, interna, frontal, capô e livre
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
-testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida e ferramentas
+passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
+addons/terrain_3d/            plugin Terrain3D 1.1.0
+testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
+assets/terreno/               relevo, pisos e cores da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
 docs/                         planejamento, desenvolvimento, carros, personalização e imagens/
 ```
@@ -142,7 +156,7 @@ Cada preparação vence na sua rota, e a melhor rota depende da preparação, qu
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, e freio e ré) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh
@@ -159,6 +173,6 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 ### Próximos passos sugeridos
 
 - Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
-- Trocar os blocos do cenário por modelos e usar o Terrain3D quando o traçado estiver aprovado.
+- Trocar os blocos do cenário por modelos; na ilha, trocar as vias pintadas por malhas com meio-fio e pontes.
 - Experimentar os carros com jogadores e ajustar as fichas (`veiculos/dados/modelos/*.tres`) pelo que eles sentirem.
 - Tela de pausa com "Voltar ao menu".

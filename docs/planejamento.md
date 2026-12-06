@@ -283,11 +283,26 @@ cidade litorânea.
 **Halvorsen (EUA).** Muscle cars de V8 grande, imbatíveis na reta e
 pesados nas curvas.
 
+**Bridger (EUA).** Jipes, picapes e utilitários de tração 4x4, fortes na
+terra e lentos e inclinados nas curvas do asfalto.
+
+**Ashcombe (Inglaterra).** Esportivos pequenos de fibra, feitos por uma
+fábrica pequena: levíssimos, ótimos de curva e de freio, com uma parte
+elétrica caprichosa que dá pane mais que a média quando o carro está
+gasto.
+
 **Castellani (Itália).** Superesportivos potentes, com manutenção e
 reparo mais caros que a média.
 
+**Ricci (Itália).** Populares de motor pequeno, leves e baratos, que
+cabem em qualquer viela. As versões esportivas de fábrica têm giro alto
+e pouca robustez para preparação forte.
+
 **Lucienne (França).** Compactos de suspensão afinada, muito estáveis em
 curva e frágeis quando preparados demais.
+
+**Vernay (França).** Esportivos de rali, leves e de traseira nervosa,
+fortes na terra e no paralelepípedo e pouco confortáveis.
 
 **Hongxing (China).** "Estrela Vermelha": fábrica estatal de projetos
 antigos. Carros pesados, lentos e simples, duros de quebrar e de conserto
@@ -301,8 +316,10 @@ modelos têm nomes de animais em japonês: o hatch Kitsune, o sedã de rali
 Ookami e o cupê de motor central Taka.
 
 Cada região favorece algumas marcas: Halvorsen e Montana no distrito
-industrial, Kaizen e Lucienne na serra, Steiner e Castellani no
-autódromo, e Brava e Castellani nos leilões de colecionador. Para o
+industrial, Kaizen, Lucienne e Ashcombe na serra, Steiner e Castellani no
+autódromo, Bridger na zona rural e na vila da serra, Vernay nas redes de
+terra e de paralelepípedo, Ricci nas ruas da capital e na cidade
+litorânea, e Brava e Castellani nos leilões de colecionador. Para o
 primeiro protótipo bastam três modelos: um Vetra usado, um Montana e um
 Kaizen.
 
@@ -463,6 +480,96 @@ banheira aberta sem portas nem teto, paralamas altos, para-brisa baixo,
 santantônio e pneus largos. Leve e à vontade na areia e na terra; o carro
 da cidade litorânea e das estradas de terra até ela. A capota de lona e a
 prancha de surfe com estepe são peças de estilo.
+
+**Bridger Mesa (jipe curto).** Utilitário americano de duas portas do
+começo dos anos 70, curto e quadrado: grade reta com faróis redondos,
+para-brisa que rebate, capota de lona ou teto rígido removível,
+para-choques de aço, estepe pendurado na traseira e pneus de cravo.
+Tração 4x4 e entre-eixos curto: ágil na terra, mas inclina e sacode nas
+curvas rápidas do asfalto. O guincho dianteiro e o rack de teto com
+faróis de milha são peças de estilo.
+
+**Bridger Badlands (picape 4x4).** Picape americana de cabine estendida
+do meio dos anos 80, com V8 e tração 4x4: frente larga com grade em
+grelha e faróis retangulares duplos, suspensão elevada, alargadores nos
+paralamas, caçamba com o nome da marca estampado na tampa e pneus
+grandes de terra. Mais lenta que a Montana Boiadeiro no asfalto e muito
+melhor fora dele; a picape das estradas de terra e da zona rural. A
+barra de luzes no teto e o snorkel são peças de estilo.
+
+**Bridger Timberline (utilitário de luxo).** Utilitário americano de
+quatro portas do fim dos anos 80, comprido e caro: painéis laterais
+imitando madeira, muito cromo, faróis quadrados, barras de teto e rodas
+de liga raiadas. Tração 4x4, macio e pesado; o carro dos moradores da
+vila da serra, que sobe as estradas de terra sem sujar o couro dos
+bancos. O bagageiro de teto e o protetor de grade são peças de estilo.
+
+**Ashcombe Wren (roadster minimalista).** Roadster inglês de dois lugares
+dos anos 60, quase só chassi e motor: carroceria de alumínio estreita,
+nariz curto com faróis redondos soltos, paralamas de moto separados da
+carroceria, sem portas nem teto e para-brisa baixinho. Um dos carros mais
+leves da ilha, freia e contorna como poucos, mas os faróis pequenos
+iluminam pouco à noite. A capota de lona e o kit de corrida são peças de
+estilo.
+
+**Ashcombe Lapwing (shooting brake).** GT inglês de três portas do meio
+dos anos 70, de fibra: frente longa e baixa com quatro faróis redondos,
+teto comprido que termina numa tampa traseira toda de vidro, cintura alta
+e rodas de liga de cinco raios. Seis cilindros na frente; mais pesado que
+os irmãos e o mais confortável da marca na estrada, com a mesma elétrica
+caprichosa. As faixas laterais e o bagageiro de teto são peças de estilo.
+
+**Ashcombe Merlin (cupê de motor central).** Esportivo inglês de duas
+portas do começo dos anos 80, de fibra e em cunha: faróis escamoteáveis,
+para-brisa inclinado, aletas pretas nas janelas atrás das portas e
+quatro cilindros turbo atrás dos bancos. Um supercarro de bolso: bem
+menos potente que um Castellani, mas leve e afiado na Estrada antiga. O
+turbo demora a encher. A asa traseira e as faixas com o nome da marca
+são peças de estilo.
+
+**Ricci Grillo (microcarro).** Carrinho italiano de duas portas dos anos
+60, minúsculo e arredondado: frente lisa sem grade, faróis redondos
+saltados, teto de lona que enrola até a traseira, dois cilindros a ar
+atrás e rodas pequeninhas. O carro mais lento da ilha e o que melhor
+passa nas vielas da capital; preparado, vira uma brincadeira de giro
+alto. A tampa do motor entreaberta e o bagageiro sobre ela são peças de
+estilo.
+
+**Ricci Calabrone (hatch turbo).** Hatch italiano de três portas do fim
+dos anos 80, quadrado e alto, na versão turbo de fábrica: faróis
+retangulares, grade com filete vermelho, para-choques pretos com
+defletor e faróis de neblina, faixas laterais com o nome da versão e
+rodas de liga. Barato, leve e muito rápido para o tamanho, mas o motor
+pequeno sofre com preparação forte; o carro de racha das ruas da
+capital. O aerofólio de teto e as faixas de rali são peças de estilo.
+
+**Ricci Volpino (targa de motor central).** Pequeno esportivo italiano de
+dois lugares do meio dos anos 70: cunha baixa, faróis escamoteáveis,
+teto targa que se guarda no capô dianteiro, para-choques pretos e motor
+de carro popular atrás dos bancos. O motor central mais barato da ilha:
+pouca potência, mas equilíbrio de carro caro. O teto rígido na cor do
+carro e o bagageiro sobre a tampa traseira são peças de estilo.
+
+**Vernay Galibier (berlinette de rali).** Cupê francês de duas portas do
+começo dos anos 70, pequeno e baixo, de fibra sobre chassi tubular, com
+o motor atrás do eixo traseiro: frente arredondada com quatro faróis
+redondos, teto curto, traseira caída com tomadas de ar e rodas de liga
+estreitas. Leve e nervoso, gira de traseira com facilidade; o carro das
+descidas de paralelepípedo. Os faróis de rali extras e o número de prova
+são peças de estilo.
+
+**Vernay Turini (hatch de motor central).** Hatch francês de três portas
+do começo dos anos 80, na versão de homologação para o rali: carroceria
+de compacto popular com o motor turbo no lugar do banco de trás,
+paralamas traseiros enormes com entradas de ar, defletor fundo e rodas
+largas. Raro e caro, rápido na terra e traiçoeiro no limite. O painel de
+faróis de rali e os para-barros são peças de estilo.
+
+**Vernay Izoard (hot hatch).** Hatch francês de três portas e tração
+dianteira do meio dos anos 80: linhas retas, faróis retangulares, filete
+vermelho nos para-choques, saias pretas e rodas de liga. A porta de
+entrada da Vernay, barato e bom em tudo, de traseira solta quando se tira
+o pé na curva. O teto solar e os adesivos de rali são peças de estilo.
 
 # Carreira, reputação e prestígio
 

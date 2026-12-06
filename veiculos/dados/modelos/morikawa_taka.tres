@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Taka"
 marca = "Morikawa"
-ordem = 29
+ano = 1989
+ordem = 45
 deslocamento_aro = 0.08025
 descricao = "Cupê japonês dos anos 80, de motor central e dois lugares. Pequeno e em cunha, vira na hora; faróis escamoteáveis que abrem à noite."
 massa = 1050.0

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Roda todos os testes automáticos sem abrir janela.
+# A ilha usa o Terrain3D (addons/terrain_3d), que precisa das bibliotecas do
+# seu sistema em addons/terrain_3d/bin (o repositório traz Windows e Linux).
 # Uso: GODOT=/caminho/para/godot testes/rodar_todos.sh
 # (no Windows, rode pelo Git Bash: GODOT="/c/Godot/Godot_v4.7.1-stable_win64_console.exe" testes/rodar_todos.sh)
 #
@@ -92,6 +94,15 @@ if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/c
 	echo "ok     câmeras: modos, enquadramento e comandos livres"
 else
 	echo "FALHA  câmeras"
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/ilha.tscn 2>&1)
+if grep -q "ILHA OK" <<<"$saida"; then
+	echo "ok     ilha: relevo no Terrain3D, pisos e colisão"
+else
+	echo "FALHA  ilha"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
 
