@@ -23,6 +23,13 @@ do Mar. Toda a sua extensão estará aberta desde o início. O contorno e a
 divisão em cinco regiões estão definidos no mapa abaixo. A serra
 atravessa a ilha em diagonal e separa o planalto do litoral.
 
+**Escala.** As rodovias duplicadas somam 40 km. Com isso, a ilha mede
+cerca de 13 × 8 km, com uns 59 km² de terra e cerca de 340 km de vias:
+140 km de ruas asfaltadas, 70 km de avenidas, 40 km de estradas de
+terra, 40 km de rodovias, 33 km de paralelepípedo, 6,5 km de Estrada
+antiga e 11 km de alças. Na capital, os quarteirões têm uns 300 m de
+lado. Os valores são medidos no desenho, à razão de 9 m por pixel.
+
 **Capital no planalto.** Ocupa o oeste da ilha, cercada por um anel de
 rodovia duplicada. Bairros, avenidas iluminadas e oficinas de
 personalização. Quarteirões curtos permitem aprender atalhos. Uma
