@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Escapade"
 marca = "Lucienne"
+ano = 1983
 ordem = 11
 deslocamento_aro = 0.08025
 descricao = "Perua francesa dos anos 80, comprida e prática, com barras de teto de fábrica. Suspensão macia e estável em curva; leva a família e as bicicletas para a serra."

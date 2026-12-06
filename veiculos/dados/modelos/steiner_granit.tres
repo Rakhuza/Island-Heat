@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Granit"
 marca = "Steiner"
+ano = 1988
 ordem = 12
 deslocamento_aro = 0.08025
 descricao = "Sedã esportivo alemão do fim dos anos 80, na versão de homologação para o campeonato de turismo. Firme, estável e caro; feito para o autódromo."

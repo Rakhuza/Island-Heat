@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Rocca"
 marca = "Castellani"
+ano = 1988
 ordem = 20
 deslocamento_aro = 0.0945
 descricao = "Supercarro italiano do fim dos anos 80, largo e chato, com V12 central e aletas nas laterais. O mais moderno e o mais rápido da Castellani; manutenção de carro de corrida."

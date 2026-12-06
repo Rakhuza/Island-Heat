@@ -39,6 +39,8 @@ func _rodar() -> void:
 		vistos[carro.modelo.id()] = true
 		_conferir(carro.get_node_or_null("Visual/Modelo") != null, "%s com modelo 3D" % carro.modelo.id())
 		_conferir(sala._nome.text == carro.modelo.nome, "painel mostra o %s" % carro.modelo.nome)
+		_conferir(carro.modelo.ano >= 1950 and carro.modelo.ano <= 2000 and sala._marca.text.ends_with(str(carro.modelo.ano)),
+			"%s com ano (%d) no painel" % [carro.modelo.id(), carro.modelo.ano])
 		await _tecla("ui_right")
 	_conferir(vistos.size() == total, "passou por todos os carros")
 	_conferir(sala.indice == 0, "volta ao primeiro depois do último")
