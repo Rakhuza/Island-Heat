@@ -10,3 +10,6 @@ mono_crash.*.json
 # Prévias renderizadas pelo gerador de modelos
 ferramentas/blender/previa/
 __pycache__/
+
+# Relevo em bruto, gerado por ferramentas/mapa/gerar_relevo.py
+assets/terreno/relevo_ilha.r16

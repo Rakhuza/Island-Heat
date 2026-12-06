@@ -30,6 +30,15 @@ terra, 40 km de rodovias, 33 km de paralelepípedo, 6,5 km de Estrada
 antiga e 11 km de alças. Na capital, os quarteirões têm uns 300 m de
 lado. Os valores são medidos no desenho, à razão de 9 m por pixel.
 
+**Relevo.** O planalto fica a uns 250 a 300 m junto à serra e desce
+para oeste e para o sul até uns 100 m perto da costa, onde termina em
+barrancos sobre o mar. A serra chega a cerca de 360 m nos morros e cai
+em escarpa até a baixada, uma planície de 0 a 30 m com alguns morros
+isolados. As vias mandam no relevo: nenhuma passa da rampa máxima do
+seu tipo (7% nas rodovias, 8% nas avenidas e alças, 10% na Estrada
+antiga, 12% nas ruas e no paralelepípedo e 14% na terra). O mapa de
+relevo fica em `docs/imagens/relevo-ilha.png`.
+
 **Capital no planalto.** Ocupa o oeste da ilha, cercada por um anel de
 rodovia duplicada. Bairros, avenidas iluminadas e oficinas de
 personalização. Quarteirões curtos permitem aprender atalhos. Uma

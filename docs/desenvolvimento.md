@@ -109,6 +109,7 @@ res://
     celular/               fase 4
 
   assets/
+    terreno/               relevo_ilha.png (16 bits), relevo_ilha.json; relevo_ilha.r16 é gerado
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -116,6 +117,7 @@ res://
     comum.py               peças comuns: texturas, carroceria, cabine, rodas, exportação
     carros/                gerar_<id>.py, um por carro
     pecas/                 gerar_aerofolios.py, gerar_aros.py, gerar_farois.py, gerar_lanternas.py
+  ferramentas/mapa/        rotular_mapa.py (mapa com legenda) e gerar_relevo.py (mapa de alturas)
   main.tscn, main.gd       monta a sessão e liga os sistemas
 
   testes/
@@ -268,6 +270,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 # 10. Decisões tomadas
 
 - **Escala da ilha: 40 km de rodovia** (6 de dezembro de 2026). Medido no desenho do mapa, dá cerca de 9 m por pixel, uma ilha de 13 × 8 km (59 km²) e uns 340 km de vias. Foi comparada com 77 km de rodovia (25 × 16 km, 220 km², 655 km de vias); a escala menor deixa os quarteirões da capital com uns 300 m, os deslocamentos curtos e bem menos mapa para construir. As regiões da fase 4 seguem essa escala.
+- **Relevo gerado a partir do mapa** (6 de dezembro de 2026). `ferramentas/mapa/gerar_relevo.py` lê o desenho e gera o mapa de alturas em `assets/terreno/` (PNG de 16 bits, `.r16` e um `.json` com a escala: 4,49 m por pixel, de −25 a 361 m). Cada região tem um perfil (planalto inclinado para oeste, escarpa da serra, baixada), as vias têm rampa máxima por tipo e a paisagem é deformada na direção do perfil das vias, para que sobre pouco corte e aterro (mediana 0 m, 95% abaixo de 15 m nas rodovias). Morros e espigões só aparecem longe das vias. Por causa das rampas, o planalto ficou mais baixo que o de Curitiba: as vias desenhadas não dão comprimento para descer mais de uns 300 m. O `.r16` não vai para o Git; o script o gera de novo.
 - **O trecho do protótipo não segue o mapa** (6 de dezembro de 2026). O trecho do sudeste da capital foi feito sobre a versão antiga do mapa e sem regra de escala. Ele serve só para testar pilotagem, rotas e preparações; a ilha da fase 4 é construída a partir do mapa atual, sem tentar encaixar o trecho nela.
 - **Física por potência** (4 de dezembro de 2026). A força do motor era uma força fixa multiplicada pela marcha, e cada carro ficava preso no limite dos pneus até perto de 150 km/h; a velocidade final era segurada pelo amortecimento padrão do corpo rígido (`linear_damp` 0,1), não pelo ar. Agora o motor entrega potência (força = potência ÷ velocidade, até o limite dos pneus), o carro não tem `linear_damp`, o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha, o rolamento caiu de 6 para 1,5 N·s/m por roda, entrou um freio motor e o freio passou de 1,1 para 1,5 g. A força longitudinal dos pneus passou a ser aplicada na altura do centro de massa (era 0,2 m acima, o que afundava a frente ao acelerar e tirava tração dos carros de tração traseira); no chão, os carros potentes ficavam instáveis. A IA passou a frear antes das curvas pela distância e a medir o raio das curvas e lombadas, porque a de antes só funcionava com carros que não passavam de 120 km/h. Os tempos de referência ficaram perto dos de antes (51,79 / 56,67 / 58,67 / 47,44 s), e o Vetra Sabiá passou a ter 160 km/h de velocidade máxima.
 - **Encontro libera o rival** (3 de dezembro de 2026). O rival não aparece na prova até o jogador falar com ele no encontro, à noite. Isso dá motivo para explorar e usar o relógio, e o progresso fica salvo. A largada continua na garagem.
