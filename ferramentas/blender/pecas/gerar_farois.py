@@ -321,6 +321,18 @@ def grillo_viseira(lado, m):
     barra("viseira",0,.055,.150,.030,.050,m["mascara"])
 
 
+def wren_amarelos(lado, m):
+    projetor(0,0,.066,m["marfim"],m)
+
+
+def wren_rali(lado, m):
+    projetor(0,0,.060,m["vidro"],m)
+    for h in (-.025,.025):
+        barra("grade_pedra",0,h,.150,.008,.044,m["metal"])
+    for x in (-.025,.025):
+        barra("grade_pedra",x,0,.008,.150,.044,m["metal"])
+
+
 DESTINO.mkdir(parents=True,exist_ok=True)
 for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
@@ -372,3 +384,5 @@ for nome, desenho in (("amarelos",mesa_amarelos),("halogenos",mesa_halogenos)):
     gerar("bridger_mesa_"+nome,desenho,.565,1.866,.915,.236,.236)
 for nome, desenho in (("amarelos",grillo_amarelos),("viseira",grillo_viseira)):
     gerar("ricci_grillo_"+nome,desenho,.41,1.382,.62,.156,.156)
+for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
+    gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)

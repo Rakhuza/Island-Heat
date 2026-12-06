@@ -936,6 +936,49 @@ def bagageiro_grillo():
         caixa("tira", (x - 0.02, -1.45, 0.855), (x + 0.02, -1.17, 1.025), tira, 0.004)
 
 
+# --- Ashcombe Wren: roadster minimalista ------------------------------------------
+
+def capota_wren():
+    """Capota de lona do alto do para-brisa até atrás do santantônio, com janelinha."""
+    from comum import Malha
+    lona = material("lona", (0.10, 0.10, 0.09), 0.0, 0.85)
+    vidro = material("vidro", (0.03, 0.045, 0.06), 0.6, 0.05)
+    solido_extrudado("capota", [(0.30, 0.93), (0.20, 0.99), (-0.86, 1.00), (-1.22, 0.70),
+                                (-1.18, 0.68), (-0.84, 0.97), (0.20, 0.96), (0.30, 0.90)],
+                     -0.38, 0.38, lona, 0.012)
+    m = Malha("janela_capota")
+    m.face([(-0.22, -1.07, 0.80), (0.22, -1.07, 0.80), (0.22, -0.92, 0.95), (-0.22, -0.92, 0.95)][::-1], vidro)
+    m.objeto()
+
+
+def kit_corrida_wren():
+    """Círculos brancos com o número 3 nas laterais e tiras de couro no capô."""
+    from comum import Malha, nova_img, pasta_temporaria, salvar_png, texto
+    n = 64
+    img = nova_img(n, n, (0, 0, 0))
+    img[..., 3] = 0.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    img[np.hypot(xx - 31.5, yy - 31.5) < 30] = (0.95, 0.95, 0.93, 1)
+    texto(img, "3", 22, 11, 6, (0.05, 0.05, 0.05), 1)
+    numero = material("numero_corrida", (1, 1, 1), 0.0, 0.5,
+                      salvar_png("wren_numero", img, pasta_temporaria()), recorte=True)
+    couro = material("tira_couro", (0.22, 0.11, 0.05), 0.0, 0.6)
+    m = Malha("numeros")
+    uvs = [(1, 0), (0, 0), (0, 1), (1, 1)]
+    y0, y1, z0, z1 = -0.42, -0.08, 0.36, 0.70
+    for lado in (1, -1):
+        x = lado * 0.392
+        if lado == 1:
+            m.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], numero, uvs)
+        else:
+            m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], numero, uvs)
+    m.objeto()
+    for y in (0.78, 1.10):
+        caixa("tira", (-0.30, y - 0.025, 0.665), (0.30, y + 0.025, 0.685), couro, 0.004)
+        for x in (-0.31, 0.31):
+            caixa("fivela", (x - 0.02, y - 0.03, 0.60), (x + 0.02, y + 0.03, 0.69), couro, 0.004)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -988,7 +1031,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("bridger_mesa_guincho", guincho_mesa),
                         ("bridger_mesa_rack_milha", rack_milha_mesa),
                         ("ricci_grillo_tampa_aberta", tampa_aberta_grillo),
-                        ("ricci_grillo_bagageiro", bagageiro_grillo)):
+                        ("ricci_grillo_bagageiro", bagageiro_grillo),
+                        ("ashcombe_wren_capota", capota_wren),
+                        ("ashcombe_wren_kit_corrida", kit_corrida_wren)):
     if not pedida(nome):
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)

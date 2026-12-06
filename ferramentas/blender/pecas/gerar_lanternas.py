@@ -375,6 +375,19 @@ def grillo_cromadas(l):
     l.barra(0,-.030,.080,.090,"freio",.020)
 
 
+def wren_duplas(l):
+    l.barra(0,0,.096,.096,"grafite",.012)
+    l.disco(-.010,0,.040,"cromo",.015)
+    l.disco(-.010,0,.032,"freio",.020)
+    l.disco(.040,-.030,.016,"ambar",.020)
+
+
+def wren_fume(l):
+    l.barra(0,0,.096,.096,"grafite",.012)
+    l.disco(0,0,.044,"rubi",.016)
+    l.disco(0,0,.026,"freio",.020)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
@@ -428,3 +441,5 @@ for nome, desenho in (("quadradas",mesa_quadradas),("cromadas",mesa_cromadas)):
     gerar("bridger_mesa_"+nome, desenho, (.69,-1.744,.865),.146,.256)
 for nome, desenho in (("redondas",grillo_redondas),("cromadas",grillo_cromadas)):
     gerar("ricci_grillo_"+nome, desenho, (.47,-1.508,.55),.106,.186)
+for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
+    gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
