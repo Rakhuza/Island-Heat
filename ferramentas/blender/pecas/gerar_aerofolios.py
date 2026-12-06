@@ -860,6 +860,62 @@ def prancha_maracaja():
     cilindro("estepe_roda", (0.0, 1.32, 0.83), 0.19, 0.20, "Z", roda, 20)
 
 
+# --- Hongxing Huashan: sedã popular --------------------------------------------
+
+def kit_rali_huashan():
+    """Barra com quatro faróis de longo alcance no teto e o número 83 nas portas."""
+    from comum import Malha, largura_texto, nova_img, pasta_temporaria, salvar_png, texto
+    preto = material("barra_rali", (0.03, 0.033, 0.036), 0.3, 0.45)
+    lente = material("lente_rali", (0.95, 0.88, 0.62), 0.1, 0.15, emissao=0.6)
+    for x in (-0.55, 0.55):
+        caixa("pe_barra", (x - 0.03, 0.02, 1.44), (x + 0.03, 0.12, 1.52), preto, 0.005)
+    cilindro("barra", (0, 0.07, 1.53), 0.02, 1.26, "X", preto, 8)
+    for x in (-0.45, -0.15, 0.15, 0.45):
+        cilindro("caixa_farol", (x, 0.12, 1.565), 0.075, 0.09, "Y", preto, 16)
+        cilindro("lente", (x, 0.166, 1.565), 0.062, 0.01, "Y", lente, 16)
+    n = 64
+    img = nova_img(n, n, (0, 0, 0))
+    img[..., 3] = 0.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    d = np.hypot(xx - 31.5, yy - 31.5)
+    img[d < 31] = (0.96, 0.96, 0.94, 1)
+    img[(d > 28) & (d < 31)] = (0.05, 0.05, 0.05, 1)
+    x = (n - largura_texto("83", 4, 2)) // 2
+    texto(img, "83", x, 18, 4, (0.03, 0.03, 0.03), 2)
+    numero = material("numero_83", (1, 1, 1), 0.1, 0.5,
+                      salvar_png("huashan_numero", img, pasta_temporaria()), recorte=True)
+    m = Malha("numeros_rali")
+    _decal_lateral(m, numero, 0.02, 0.28, 0.50, 0.76, 0.835)
+    m.objeto()
+
+
+def bagageiro_huashan():
+    """Bagageiro cromado nas calhas, com caixa de papelão, galão e um fardo de lona."""
+    cromo = material("bagageiro_cromado", (0.80, 0.80, 0.82), 1.0, 0.18)
+    papelao = material("papelao", (0.62, 0.47, 0.30), 0.0, 0.9)
+    galao = material("galao_vermelho", (0.70, 0.07, 0.04), 0.1, 0.5)
+    lona = material("lona_azul", (0.10, 0.28, 0.62), 0.0, 0.8)
+    corda = material("corda", (0.75, 0.70, 0.55), 0.0, 0.9)
+    for x in (-0.66, 0.66):
+        for y in (-0.88, 0.02):
+            caixa("pe", (x - 0.025, y - 0.03, 1.42), (x + 0.025, y + 0.03, 1.50), cromo, 0.005)
+        cilindro("trilho", (x * 0.95, -0.43, 1.50), 0.015, 1.04, "Y", cromo, 8)
+    for y in (-0.88, -0.43, 0.02):
+        cilindro("travessa", (0, y, 1.50), 0.013, 1.26, "X", cromo, 8)
+    caixa("caixa", (-0.52, -0.84, 1.515), (0.02, -0.30, 1.75), papelao, 0.01)
+    caixa("fita_caixa", (-0.53, -0.58, 1.515), (0.03, -0.56, 1.755), corda, 0.0)
+    caixa("galao", (0.14, -0.80, 1.515), (0.40, -0.52, 1.80), galao, 0.03)
+    caixa("alca_galao", (0.20, -0.70, 1.80), (0.34, -0.62, 1.83), galao, 0.01)
+    cilindro("bico_galao", (0.36, -0.58, 1.83), 0.02, 0.05, "Z", preto_bico(), 8)
+    cilindro("fardo", (0.0, -0.12, 1.60), 0.09, 0.95, "X", lona, 12)
+    for x in (-0.30, 0.30):
+        cilindro("amarra", (x, -0.12, 1.60), 0.093, 0.03, "X", corda, 12)
+
+
+def preto_bico():
+    return material("bico_preto", (0.03, 0.03, 0.03), 0.0, 0.7)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -908,7 +964,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("brava_onca_persiana", persiana_onca),
                         ("brava_onca_kit_turbo", kit_turbo_onca),
                         ("brava_maracaja_capota", capota_maracaja),
-                        ("brava_maracaja_prancha", prancha_maracaja)):
+                        ("brava_maracaja_prancha", prancha_maracaja),
+                        ("hongxing_huashan_kit_rali", kit_rali_huashan),
+                        ("hongxing_huashan_bagageiro", bagageiro_huashan)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

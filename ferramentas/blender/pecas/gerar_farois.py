@@ -270,6 +270,19 @@ def maracaja_amarelos(lado, m):
     projetor(0,0,.064,m["marfim"],m)
 
 
+def huashan_amarelos(lado, m):
+    for x in (-.088,.090):
+        projetor(lado*x,0,.072,m["marfim"],m)
+
+
+def huashan_retangulares(lado, m):
+    barra("moldura",-lado*.020,0,.300,.150,.019,m["metal"])
+    barra("lente",-lado*.020,0,.280,.130,.026,m["vidro"])
+    for d in (-.09,-.045,0,.045,.09):
+        barra("nervura",-lado*.020+d,0,.005,.115,.030,m["friso"])
+    barra("pisca",lado*.150,0,.040,.130,.022,m["ambar"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -339,3 +352,5 @@ for nome, desenho in (("duplos",maracaja_duplos),("amarelos",maracaja_amarelos))
     gerar("brava_maracaja_"+nome,desenho,.49,1.887,.54,.266,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
+for nome, desenho in (("amarelos",huashan_amarelos),("retangulares",huashan_retangulares)):
+    gerar("hongxing_huashan_"+nome,desenho,.60,2.109,.615,.366,.176)

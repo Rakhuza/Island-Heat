@@ -318,6 +318,19 @@ def maracaja_fume(l):
     l.barra(.020,0,.240,.026,"freio",.022)
 
 
+def huashan_redondas(l):
+    for z in (.075,-.035):
+        l.disco(0,z,.058,"cromo",.015)
+        l.disco(0,z,.049,"freio",.022)
+    l.barra(0,-.120,.150,.036,"cristal")
+
+
+def huashan_fume(l):
+    l.barra(0,0,.190,.280,"rubi",.016)
+    l.barra(0,.050,.170,.110,"freio",.022)
+    l.barra(0,-.105,.170,.040,"cristal",.020)
+
+
 def gerar(nome, desenho, centro, largura, altura):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
@@ -388,3 +401,5 @@ for nome, desenho in (("quadradas",maracaja_quadradas),("fume",maracaja_fume)):
     gerar("brava_maracaja_"+nome, desenho, (.51,-1.786,.56),.306,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)
+for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):
+    gerar("hongxing_huashan_"+nome, desenho, (.685,-2.127,.65),.216,.306)
