@@ -59,7 +59,7 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             um .tres por carro, 24 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
+      modelos/             um .tres por carro, 27 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
                            kaizen_hayate.tres, …; a lista está em docs/carros.md)
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
@@ -126,7 +126,7 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
-    menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
+    menu.*                 menu inicial e showroom: botões, os 27 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*, ficha.* (mede todos os carros numa reta)
@@ -211,6 +211,7 @@ Falta:
 Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
 - **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
+- **Hongxing** (dezembro de 2026), a nona marca, chinesa: o sedã Huashan, o jipe Kunlun e a limusine Taishan, com modelo 3D e as mesmas duas opções de aerofólio, faróis e lanternas (27 carros ao todo).
 - **Ficha de desempenho por carro** (dezembro de 2026): cada `ModeloCarro` tem potência, velocidade máxima, tração e multiplicadores de aderência, terra, agilidade e freios, e o carro usa a preparação escolhida ajustada a essa ficha (`Preparacao.ajustada_para()`, em `Carro.preparacao_final`). O motor passou a entregar potência e o arrasto de cada carro é calculado pela ficha (ver decisões). A IA mede o raio das curvas e lombadas e freia antes delas, e serve para qualquer carro. O showroom mostra a ficha e barras que comparam o carro com os outros; `testes/ferramentas/ficha.tscn` mede todos numa reta, e `testes/autopiloto.tscn -- modelo=<id>` faz o sprint com qualquer carro.
 - **Câmeras** frontal, de capô e livre, além da de perseguição e da interna, e comando de faróis (L), que também abre e fecha os escamoteáveis.
 - **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.

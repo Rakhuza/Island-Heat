@@ -1,6 +1,6 @@
 # Os carros do Island Heat
 
-São 24 carros de 8 marcas, todos com modelo 3D. Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 27 carros de 9 marcas, todos com modelo 3D. Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`, e é essa versão que a física usa (`Carro.preparacao_final`).
 
@@ -37,6 +37,9 @@ Como cada número age na pilotagem:
 | Brava | Jaguatirica | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
 | Brava | Onça | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
 | Brava | Maracajá | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
+| Hongxing | Huashan | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 |
+| Hongxing | Kunlun | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 |
+| Hongxing | Taishan | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 |
 
 Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferramentas/ficha.tscn`), e tempos do piloto automático no sprint do trecho, pela Estrada antiga com a preparação de asfalto e pelo Atalho de terra com a de terra (`testes/autopiloto.tscn -- modelo=<id>`). O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde.
 
@@ -66,10 +69,13 @@ Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferrame
 | Brava Jaguatirica | 4,9 s | 4,8 s | 13,6 s | 160 km/h | 25,7 m | 49,97 s | 43,75 s |
 | Brava Onça | 4,2 s | 3,4 s | 12,6 s | 208 km/h | 25,6 m | 49,10 s | 43,21 s |
 | Brava Maracajá | 6,0 s | 7,7 s | 15,0 s | 126 km/h | 26,3 m | 52,17 s | 46,67 s |
+| Hongxing Huashan | 6,8 s | 7,7 s | 15,2 s | 150 km/h | 27,7 m | 52,47 s | 47,33 s |
+| Hongxing Kunlun | 10,6 s | — | 17,0 s | 111 km/h | 28,0 m | 56,82 s | 52,22 s |
+| Hongxing Taishan | 5,5 s | 5,1 s | 14,1 s | 174 km/h | 32,3 m | 53,34 s | 49,32 s |
 
-No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. Os Hongxing ficam no fim: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 111 km/h e não chega aos 120 km/h da retomada (—).
 
-O mais leve é o Brava Maracajá (650 kg); o mais pesado, o Halvorsen Kingsnake (1820 kg).
+O mais leve é o Brava Maracajá (650 kg); o mais pesado, o Hongxing Taishan (2050 kg).
 
 ## Vetra (Brasil)
 
@@ -199,6 +205,22 @@ Fora-de-série artesanal e raro: carrocerias de fibra sobre mecânica de outras 
 
 **Brava Maracajá**, o buggy de praia da Brava: fibra, fim dos anos 70, sobre mecânica de carro popular com o motor a ar atrás, à mostra. Banheira aberta sem portas nem teto, nariz curto com faróis redondos, paralamas altos sobre as rodas, para-brisa baixo com moldura, santantônio, bancos concha, volante, motor com filtro de ar e escapamentos, lanternas redondas e rodas brancas com o pneu largo do Tropeiro. Sai de fábrica verde-água. Na linha Aerofólio, ganha a **capota de lona** ou a **prancha de surfe com estepe**.
 
+## Hongxing (China)
+
+"Estrela Vermelha": fábrica estatal de projetos antigos. Carros pesados, lentos e simples, duros de quebrar e de conserto barato. Os modelos têm nomes de montanhas chinesas.
+
+![Hongxing Huashan](imagens/carros/hongxing-huashan.png)
+
+**Hongxing Huashan**, o sedã popular da Hongxing: quatro portas e tração traseira dos anos 80, feito sobre um projeto europeu antigo. Três volumes quadrados, estreito e alto, com muito vidro e quebra-ventos nas portas da frente, dois faróis redondos de cada lado em moldura cromada, grade de barras com a estrela vermelha no meio, para-choques cromados finos com garras de borracha, piscas âmbar no para-choque, lanternas verticais nas quinas, frisos cromados, para-barros e calotas cromadas com a estrela. Sai de fábrica creme. Na linha Aerofólio, ganha o **kit de rali** (barra com quatro faróis no teto e o número 83 nas portas) ou o **bagageiro de feira** (caixa de papelão, galão e fardo de lona).
+
+![Hongxing Kunlun](imagens/carros/hongxing-kunlun.png)
+
+**Hongxing Kunlun**, o jipe 4x4 da Hongxing: militar, de quatro portas e tração integral, dos anos 70 e 80. Caixa alta e reta, capô plano, para-brisa quase em pé de duas folhas, capota de lona com janelas de plástico, grade de fendas com a estrela entre dois faróis redondos, abas largas nos para-lamas, para-choque de barra preta com ganchos vermelhos, estribos, estepe na tampa traseira, antena de rádio alta, chassi e eixos à mostra e pneus de cravos. Sai de fábrica verde-oliva. Na linha Aerofólio, ganha o **quebra-mato com guincho** ou o **kit de expedição** (snorkel, dois galões atrás e uma pá no capô).
+
+![Hongxing Taishan](imagens/carros/hongxing-taishan.png)
+
+**Hongxing Taishan**, a limusine oficial da Hongxing: quatro portas, anos 70, V8 e tração traseira. Enorme, alta e solene, com balanços longos, grade grande em leque com a estrela no alto, dois faróis redondos de cada lado, mascote com bandeirinha vermelha no capô, retrovisores nos para-lamas, para-choques cromados maciços com garras, friso cromado de ponta a ponta, cortinas creme nas janelas de trás, pequenas barbatanas com lanternas verticais "de palácio", escape duplo e calotas cromadas com pneus de faixa branca. Sai de fábrica preto. Na linha Aerofólio, ganha as **bandeirinhas** nos para-lamas ou os **alto-falantes de comitiva** com giroflex no teto.
+
 ## Como os modelos são feitos
 
 Todos seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/<id>.glb`) são gerados por scripts do Blender, um por carro, em `ferramentas/blender/carros/gerar_<id>.py`. Para mudar alguma coisa, edite o script e rode de novo na raiz do projeto:
@@ -211,7 +233,7 @@ blender --background --python ferramentas/blender/carros/gerar_kaizen_hayate.py 
 for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python "$s"; done
 ```
 
-Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
+Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
 - As medidas seguem a física de `veiculos/carro/carro.gd`: entre-eixos de 2,55 m e roda de 0,33 m, iguais para todos os carros por enquanto. Se mudar `POSICOES` ou `RAIO_RODA`, ajuste `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`.

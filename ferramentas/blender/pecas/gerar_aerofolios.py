@@ -897,6 +897,7 @@ def bagageiro_huashan():
     galao = material("galao_vermelho", (0.70, 0.07, 0.04), 0.1, 0.5)
     lona = material("lona_azul", (0.10, 0.28, 0.62), 0.0, 0.8)
     corda = material("corda", (0.75, 0.70, 0.55), 0.0, 0.9)
+    bico = material("bico_preto", (0.03, 0.03, 0.03), 0.0, 0.7)
     for x in (-0.66, 0.66):
         for y in (-0.88, 0.02):
             caixa("pe", (x - 0.025, y - 0.03, 1.42), (x + 0.025, y + 0.03, 1.50), cromo, 0.005)
@@ -907,14 +908,10 @@ def bagageiro_huashan():
     caixa("fita_caixa", (-0.53, -0.58, 1.515), (0.03, -0.56, 1.755), corda, 0.0)
     caixa("galao", (0.14, -0.80, 1.515), (0.40, -0.52, 1.80), galao, 0.03)
     caixa("alca_galao", (0.20, -0.70, 1.80), (0.34, -0.62, 1.83), galao, 0.01)
-    cilindro("bico_galao", (0.36, -0.58, 1.83), 0.02, 0.05, "Z", preto_bico(), 8)
+    cilindro("bico_galao", (0.36, -0.58, 1.83), 0.02, 0.05, "Z", bico, 8)
     cilindro("fardo", (0.0, -0.12, 1.60), 0.09, 0.95, "X", lona, 12)
     for x in (-0.30, 0.30):
         cilindro("amarra", (x, -0.12, 1.60), 0.093, 0.03, "X", corda, 12)
-
-
-def preto_bico():
-    return material("bico_preto", (0.03, 0.03, 0.03), 0.0, 0.7)
 
 
 # --- Hongxing Kunlun: jipe 4x4 -------------------------------------------------

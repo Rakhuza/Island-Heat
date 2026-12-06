@@ -1,4 +1,4 @@
-"""Gera quarenta e oito pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
+"""Gera cinquenta e quatro pares de lanternas. O nó lanternas reúne apenas as lentes de freio."""
 from pathlib import Path
 import sys
 

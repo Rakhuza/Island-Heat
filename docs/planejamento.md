@@ -289,6 +289,12 @@ reparo mais caros que a média.
 **Lucienne (França).** Compactos de suspensão afinada, muito estáveis em
 curva e frágeis quando preparados demais.
 
+**Hongxing (China).** "Estrela Vermelha": fábrica estatal de projetos
+antigos. Carros pesados, lentos e simples, duros de quebrar e de conserto
+barato, que aceitam pouca preparação. Os modelos têm nomes de montanhas
+chinesas: o sedã popular Huashan, o jipe 4x4 Kunlun e a limusine oficial
+Taishan.
+
 Cada região favorece algumas marcas: Halvorsen e Montana no distrito
 industrial, Kaizen e Lucienne na serra, Steiner e Castellani no
 autódromo, e Brava e Castellani nos leilões de colecionador. Para o
