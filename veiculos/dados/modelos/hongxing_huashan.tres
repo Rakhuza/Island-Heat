@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Huashan"
 marca = "Hongxing"
-ordem = 24
+ano = 1983
+ordem = 40
 deslocamento_aro = 0.08025
 descricao = "Sedã chinês dos anos 80, feito sobre um projeto europeu antigo. Quadrado, estreito e lento, mas simples de consertar e duro de quebrar."
 massa = 1180.0

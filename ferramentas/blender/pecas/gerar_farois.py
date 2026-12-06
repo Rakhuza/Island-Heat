@@ -1,4 +1,4 @@
-"""Cinquenta e dois pares de faróis dianteiros. +Y aponta para a frente no Blender."""
+"""Quarenta e oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
 from pathlib import Path
 import math
 import sys
@@ -10,6 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # comum.py
 from comum import RAIZ, caixa, cilindro, material, unir
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/farois"
+
+# Com argumentos depois de "--", gera só as peças cujo nome começa por um deles
+# (ex.: -- bridger_mesa_).
+_ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def pedida(nome):
+    return not _ARGS or any(nome.startswith(a) for a in _ARGS)
 
 
 def acabamentos():
@@ -309,6 +317,8 @@ def taishan_quadrados(lado, m):
 
 
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
+    if not pedida(nome):
+        return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
     for lado, sufixo in ((-1,"e"), (1,"d")):
@@ -328,6 +338,49 @@ def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
         else:
             conjunto.data.transform(Matrix.Translation((lado*x,y,z)))
     bpy.ops.export_scene.gltf(filepath=str(DESTINO/(nome+".glb")), export_format="GLB")
+
+
+def mesa_amarelos(lado, m):
+    projetor(0,0,.098,m["marfim"],m)
+
+
+def mesa_halogenos(lado, m):
+    projetor(0,0,.098,m["vidro"],m)
+    for h in (-.04,0,.04):
+        barra("grade_protetora",0,h,.20,.010,.044,m["metal"])
+
+
+def grillo_amarelos(lado, m):
+    projetor(0,0,.066,m["marfim"],m)
+
+
+def grillo_viseira(lado, m):
+    projetor(0,-.010,.060,m["vidro"],m)
+    barra("viseira",0,.055,.150,.030,.050,m["mascara"])
+
+
+def wren_amarelos(lado, m):
+    projetor(0,0,.066,m["marfim"],m)
+
+
+def wren_rali(lado, m):
+    projetor(0,0,.060,m["vidro"],m)
+    for h in (-.025,.025):
+        barra("grade_pedra",0,h,.150,.008,.044,m["metal"])
+    for x in (-.025,.025):
+        barra("grade_pedra",x,0,.008,.150,.044,m["metal"])
+
+
+def izoard_quatro(lado, m):
+    for x in (-.105,.095):
+        projetor(lado*x,0,.050,m["vidro"],m)
+    barra("seta",lado*.190,0,.030,.090,.020,m["ambar"])
+
+
+def izoard_amarelos(lado, m):
+    barra("refletor",-lado*.030,0,.330,.095,.015,m["metal"])
+    barra("lente_amarela",-lado*.030,0,.310,.080,.022,m["marfim"])
+    barra("seta",lado*.180,0,.040,.080,.020,m["ambar"])
 
 
 DESTINO.mkdir(parents=True,exist_ok=True)
@@ -377,6 +430,14 @@ for nome, desenho in (("duplos",maracaja_duplos),("amarelos",maracaja_amarelos))
     gerar("brava_maracaja_"+nome,desenho,.49,1.887,.54,.266,.146)
 for nome, desenho in (("bifocal",hayate_bifocal),("persiana",hayate_persiana)):
     gerar("kaizen_hayate_"+nome,desenho,.595,1.67,.752,.368,.320,True)
+for nome, desenho in (("amarelos",mesa_amarelos),("halogenos",mesa_halogenos)):
+    gerar("bridger_mesa_"+nome,desenho,.565,1.866,.915,.236,.236)
+for nome, desenho in (("amarelos",grillo_amarelos),("viseira",grillo_viseira)):
+    gerar("ricci_grillo_"+nome,desenho,.41,1.382,.62,.156,.156)
+for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
+    gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)
+for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
+    gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
 for nome, desenho in (("amarelos",huashan_amarelos),("retangulares",huashan_retangulares)):
     gerar("hongxing_huashan_"+nome,desenho,.60,2.109,.615,.366,.176)
 for nome, desenho in (("amarelos",kunlun_amarelos),("grade",kunlun_grade)):

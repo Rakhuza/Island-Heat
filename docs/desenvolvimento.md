@@ -59,7 +59,7 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             um .tres por carro, 27 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
+      modelos/             um .tres por carro, 31 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
                            kaizen_hayate.tres, …; a lista está em docs/carros.md)
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
@@ -74,7 +74,9 @@ res://
         sudeste_capital.tscn
         gerador.gd         monta o trecho em graybox e expõe marcadores
         rotas.tres         pontos das rotas em dados — quando o traçado for editado no editor
-    ilha/                  fase 4
+    ilha/                  a ilha inteira (fase 4), em graybox
+      ilha.tscn, ilha.gd   terreno, mar, céu e sol; transform_largada() e marcadores
+      terreno_ilha.gd      TerrenoIlha (Terrain3D): importa o relevo, pinta as cores e diz o piso de cada ponto
 
   corridas/
     evento_corrida.gd      Resource: tipo, largada, checkpoints, chegada, regras
@@ -109,7 +111,9 @@ res://
     celular/               fase 4
 
   assets/
-    terreno/               relevo_ilha.png (16 bits), relevo_ilha.json; relevo_ilha.r16 é gerado
+    terreno/               gerados por ferramentas/mapa/gerar_relevo.py: relevo_ilha.r16 (alturas
+                           que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
+                           (escala), pisos_ilha.png (piso por pixel) e cores_ilha.png (cores do graybox)
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -118,7 +122,9 @@ res://
     carros/                gerar_<id>.py, um por carro
     pecas/                 gerar_aerofolios.py, gerar_aros.py, gerar_farois.py, gerar_lanternas.py
   ferramentas/mapa/        rotular_mapa.py (mapa com legenda) e gerar_relevo.py (mapa de alturas)
+  addons/terrain_3d/       plugin Terrain3D 1.1.0 (bibliotecas de Windows e Linux x86_64)
   main.tscn, main.gd       monta a sessão e liga os sistemas
+  passeio_ilha.tscn, .gd   passeio livre pela ilha inteira (menu inicial → Ilha)
 
   testes/
     rodar_todos.sh         roda tudo e compara com os tempos de referência
@@ -126,8 +132,9 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
-    menu.*                 menu inicial e showroom: botões, os 27 carros, dia e noite
+    menu.*                 menu inicial e showroom: botões, os 31 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
+    ilha.*                 relevo no Terrain3D, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, teste_re.*, ficha.* (mede todos os carros numa reta)
   docs/                    planejamento.md, desenvolvimento.md, carros.md, personalizacao.md
@@ -211,8 +218,27 @@ Falta:
 Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa paleta de época e peças de estilo (aerofólio, aros, faróis e lanternas), tudo salvo por carro em `GaragemJogador`. O carro troca de modelo sem ser recriado (`Carro.trocar_modelo()`); o `CarroVisual` monta as peças da `Personalizacao` sobre o modelo e só se remonta quando as peças mudam.
 
 - **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
-- **Hongxing** (dezembro de 2026), a nona marca, chinesa: o sedã Huashan, o jipe Kunlun e a limusine Taishan, com modelo 3D e as mesmas duas opções de aerofólio, faróis e lanternas (27 carros ao todo).
+- **Hongxing** (dezembro de 2026), a nona marca, chinesa: o sedã Huashan, o jipe Kunlun e a limusine Taishan, com modelo 3D e as mesmas duas opções de aerofólio, faróis e lanternas. Ficam depois das quatro marcas novas na ordem da garagem (`ordem` 40 a 42).
 - **Ficha de desempenho por carro** (dezembro de 2026): cada `ModeloCarro` tem potência, velocidade máxima, tração e multiplicadores de aderência, terra, agilidade e freios, e o carro usa a preparação escolhida ajustada a essa ficha (`Preparacao.ajustada_para()`, em `Carro.preparacao_final`). O motor passou a entregar potência e o arrasto de cada carro é calculado pela ficha (ver decisões). A IA mede o raio das curvas e lombadas e freia antes delas, e serve para qualquer carro. O showroom mostra a ficha e barras que comparam o carro com os outros; `testes/ferramentas/ficha.tscn` mede todos numa reta, e `testes/autopiloto.tscn -- modelo=<id>` faz o sprint com qualquer carro.
+- **Geometria por carro** (dezembro de 2026): cada `ModeloCarro` tem os seus eixos, bitola e raio de roda (grupo Rodas), que a física e o `CarroVisual` usam; o padrão é o dos 24 primeiros carros.
+- **Quatro marcas novas** (planejadas em dezembro de 2026): Bridger (EUA, 4x4), Ashcombe (Inglaterra, esportivos de fibra), Ricci (Itália, populares) e Vernay (França, rali), três carros cada (36 ao todo), descritas no [planejamento](planejamento.md). Ordem: um carro por marca primeiro, o que testa algo novo (Bridger Mesa, Ricci Grillo, Ashcombe Wren e Vernay Izoard, já no jogo), depois os outros, aproveitando geradores (o Turini parte do Izoard, a Timberline divide a frente com a Badlands, o Merlin e o Volpino usam o escamoteável do Hayate). Fichas propostas:
+
+  | Carro | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Entre-eixos | Roda |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Bridger Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 | 2,25 m | 0,38 m |
+  | Bridger Badlands | 1985 | 1790 kg | 190 cv | 165 km/h | integral | 0,85 | 1,35 | 0,80 | 0,80 | 2,95 m | 0,40 m |
+  | Bridger Timberline | 1988 | 1780 kg | 170 cv | 175 km/h | integral | 0,90 | 1,20 | 0,80 | 0,90 | 2,75 m | 0,37 m |
+  | Ashcombe Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 | 2,25 m | 0,30 m |
+  | Ashcombe Lapwing | 1975 | 1150 kg | 140 cv | 205 km/h | traseira | 1,05 | 0,90 | 1,05 | 1,05 | 2,55 m | 0,33 m |
+  | Ashcombe Merlin | 1981 | 1050 kg | 210 cv | 240 km/h | traseira | 1,15 | 0,85 | 1,15 | 1,15 | 2,45 m | 0,33 m |
+  | Ricci Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 | 1,85 m | 0,28 m |
+  | Ricci Calabrone | 1988 | 850 kg | 115 cv | 195 km/h | dianteira | 1,00 | 1,00 | 1,10 | 1,00 | 2,35 m | 0,30 m |
+  | Ricci Volpino | 1976 | 900 kg | 75 cv | 170 km/h | traseira | 1,10 | 0,90 | 1,15 | 1,05 | 2,20 m | 0,30 m |
+  | Vernay Galibier | 1971 | 720 kg | 125 cv | 210 km/h | traseira | 1,00 | 1,20 | 1,20 | 1,05 | 2,10 m | 0,30 m |
+  | Vernay Turini | 1982 | 970 kg | 200 cv | 215 km/h | traseira | 1,05 | 1,25 | 1,10 | 1,05 | 2,40 m | 0,31 m |
+  | Vernay Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 | 2,40 m | 0,30 m |
+
+  A pane elétrica da Ashcombe e a pouca robustez dos Ricci dependem do dano e do potencial de preparação; até lá, as marcas se distinguem só pela ficha.
 - **Câmeras** frontal, de capô e livre, além da de perseguição e da interna, e comando de faróis (L), que também abre e fecha os escamoteáveis.
 - **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
 
@@ -234,7 +260,10 @@ Falta:
 
 ## Fase 4: a ilha
 
-- Terrain3D e modelos no lugar dos blocos, quando o traçado do trecho estiver aprovado.
+Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O relevo gerado a partir do mapa entra num `TerrenoIlha` (`mundo/ilha/`), com cores por altitude e declividade, as vias pintadas com a largura do seu tipo e o piso de cada ponto (o carro lê asfalto, terra ou paralelepípedo nas vias e grama fora delas). O menu inicial tem **Ilha (prévia)**, um passeio livre com o carro da garagem, sem corrida nem encontros (`passeio_ilha.tscn`).
+
+- Vias como malhas (com meio-fio, faixas e pontes), no lugar das vias pintadas no terreno, que têm a resolução do relevo (4,5 m por pixel).
+- Modelos no lugar dos blocos e prédios na capital, no distrito e nas vilas.
 - Divisão do mapa em regiões carregadas sob demanda.
 - Polícia com calor por região, calendário e celular.
 
@@ -271,7 +300,8 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 # 10. Decisões tomadas
 
 - **Escala da ilha: 40 km de rodovia** (6 de dezembro de 2026). Medido no desenho do mapa, dá cerca de 9 m por pixel, uma ilha de 13 × 8 km (59 km²) e uns 340 km de vias. Foi comparada com 77 km de rodovia (25 × 16 km, 220 km², 655 km de vias); a escala menor deixa os quarteirões da capital com uns 300 m, os deslocamentos curtos e bem menos mapa para construir. As regiões da fase 4 seguem essa escala.
-- **Relevo gerado a partir do mapa** (6 de dezembro de 2026). `ferramentas/mapa/gerar_relevo.py` lê o desenho e gera o mapa de alturas em `assets/terreno/` (PNG de 16 bits, `.r16` e um `.json` com a escala: 4,49 m por pixel, de −25 a 361 m). Cada região tem um perfil (planalto inclinado para oeste, escarpa da serra, baixada), as vias têm rampa máxima por tipo e a paisagem é deformada na direção do perfil das vias, para que sobre pouco corte e aterro (mediana 0 m, 95% abaixo de 15 m nas rodovias). Morros e espigões só aparecem longe das vias. Por causa das rampas, o planalto ficou mais baixo que o de Curitiba: as vias desenhadas não dão comprimento para descer mais de uns 300 m. O `.r16` não vai para o Git; o script o gera de novo.
+- **Terrain3D adotado para a ilha** (6 de dezembro de 2026). Versão 1.1.0, em `addons/terrain_3d/`, só com as bibliotecas de Windows e Linux x86_64 (as outras ficam no pacote oficial). O relevo é importado a cada carga a partir de `assets/terreno/relevo_ilha.r16` (menos de 1 s), sem salvar os dados do Terrain3D: a fonte do relevo continua sendo o `gerar_relevo.py`, e o `.r16` passou a ir para o Git. Um pixel do relevo é um vértice (4,49 m). A colisão é dinâmica e acompanha o carro (uns 290 m em volta); a completa levava 5 s para montar. O piso vem de `pisos_ilha.png`: o carro pergunta `piso_em(ponto)` a corpos que cobrem vários pisos, e continua lendo o metadado `piso` nos outros. O trecho do protótipo segue em blocos, como antes. Para exportar o jogo, inclua `assets/terreno/*.r16` e `*.json` no filtro de arquivos que não são recursos.
+- **Relevo gerado a partir do mapa** (6 de dezembro de 2026). `ferramentas/mapa/gerar_relevo.py` lê o desenho e gera o mapa de alturas em `assets/terreno/` (PNG de 16 bits, `.r16` e um `.json` com a escala: 4,49 m por pixel, de −25 a 361 m). Cada região tem um perfil (planalto inclinado para oeste, escarpa da serra, baixada), as vias têm rampa máxima por tipo e a paisagem é deformada na direção do perfil das vias, para que sobre pouco corte e aterro (mediana 0 m, 95% abaixo de 15 m nas rodovias). Morros e espigões só aparecem longe das vias. Por causa das rampas, o planalto ficou mais baixo que o de Curitiba: as vias desenhadas não dão comprimento para descer mais de uns 300 m. O `.r16` vai para o Git desde a adoção do Terrain3D (ver abaixo), porque é ele que o jogo lê.
 - **O trecho do protótipo não segue o mapa** (6 de dezembro de 2026). O trecho do sudeste da capital foi feito sobre a versão antiga do mapa e sem regra de escala. Ele serve só para testar pilotagem, rotas e preparações; a ilha da fase 4 é construída a partir do mapa atual, sem tentar encaixar o trecho nela.
 - **Física por potência** (4 de dezembro de 2026). A força do motor era uma força fixa multiplicada pela marcha, e cada carro ficava preso no limite dos pneus até perto de 150 km/h; a velocidade final era segurada pelo amortecimento padrão do corpo rígido (`linear_damp` 0,1), não pelo ar. Agora o motor entrega potência (força = potência ÷ velocidade, até o limite dos pneus), o carro não tem `linear_damp`, o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha, o rolamento caiu de 6 para 1,5 N·s/m por roda, entrou um freio motor e o freio passou de 1,1 para 1,5 g. A força longitudinal dos pneus passou a ser aplicada na altura do centro de massa (era 0,2 m acima, o que afundava a frente ao acelerar e tirava tração dos carros de tração traseira); no chão, os carros potentes ficavam instáveis. A IA passou a frear antes das curvas pela distância e a medir o raio das curvas e lombadas, porque a de antes só funcionava com carros que não passavam de 120 km/h. Os tempos de referência ficaram perto dos de antes (51,79 / 56,67 / 58,67 / 47,44 s), e o Vetra Sabiá passou a ter 160 km/h de velocidade máxima.
 - **Encontro libera o rival** (3 de dezembro de 2026). O rival não aparece na prova até o jogador falar com ele no encontro, à noite. Isso dá motivo para explorar e usar o relógio, e o progresso fica salvo. A largada continua na garagem.
@@ -281,5 +311,4 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 # 11. Decisões em aberto
 
 - **Ferramenta de testes de unidade:** GUT ou gdUnit4.
-- **Quando adotar o Terrain3D:** depois de aprovar o traçado do trecho (proposta: fase 4) ou já na fase 1.
 - **Registro de decisões:** cada decisão importante vira uma nota curta em `docs/decisoes/` (contexto, decisão, consequência), para lembrar o porquê depois.

@@ -2,3 +2,6 @@
 *.png binary
 *.docx binary
 *.glb binary
+*.r16 binary
+*.dll binary
+*.so binary

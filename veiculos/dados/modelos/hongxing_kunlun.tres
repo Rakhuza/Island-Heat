@@ -8,7 +8,8 @@
 script = ExtResource("1")
 nome = "Kunlun"
 marca = "Hongxing"
-ordem = 25
+ano = 1979
+ordem = 41
 deslocamento_aro = 0.0945
 descricao = "Jipe militar chinês dos anos 70, de capota de lona e tração integral. Lento e pesado no asfalto, mas passa por onde nenhum outro carro passa."
 massa = 1450.0

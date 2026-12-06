@@ -8,10 +8,10 @@ Cada peça é um `PecaVisual` (`.tres`) em `veiculos/dados/pecas_visuais/<catego
 
 | Categoria | Por carro | Peças | Nome do arquivo |
 |---|---|---|---|
-| `aerofolio` | 2 | 54 | `<id do carro>_<peça>` |
+| `aerofolio` | 2 | 62 | `<id do carro>_<peça>` |
 | `aros` | todos | 4 | `<peça>` (servem em todos) |
-| `farois` | 2 | 52 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
-| `lanternas` | 2 | 54 | `<id do carro>_<peça>` |
+| `farois` | 2 | 60 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
+| `lanternas` | 2 | 62 | `<id do carro>_<peça>` |
 
 **Peça nova de uma categoria que já existe:** gere o `.glb` e crie o `.tres`; não é preciso mexer em código. **Categoria nova:** precisa da regra de montagem em `CarroVisual._instalar_pecas()` e da linha no menu da garagem.
 
@@ -38,6 +38,12 @@ O deslocamento põe o fundo do aro à frente da face de fábrica e depende do pn
 | Do Sabiá | 0,08025 m | Sabiá, Carcará, Seriema, Kumo, Brise, Velours, Escapade, Granit, Marmor, Basalt, Kingsnake, Torre, Jaguatirica, Onça, Huashan, Taishan |
 | Largo, do Tropeiro | 0,0945 m | Tropeiro, Boiadeiro, Capataz, Rattler, Sidewinder, Bastione, Rocca, Maracajá, Kunlun |
 | Do Hayate | 0,077875 m | Hayate, Arashi |
+| De cravo, do Mesa | 0,1183 m | Mesa |
+| Do Izoard | 0,085 m | Izoard |
+| Do Wren | 0,0708 m | Wren |
+| Do Grillo | 0,0565 m | Grillo |
+
+Nos carros de roda maior ou menor que a padrão (0,33 m), o aro cresce ou diminui na proporção do raio.
 
 ![Aros personalizados](imagens/personalizacao/aros-personalizados.jpg)
 
@@ -71,4 +77,4 @@ blender -b --python-exit-code 1 -P ferramentas/blender/pecas/gerar_farois.py
 blender -b --python-exit-code 1 -P ferramentas/blender/pecas/gerar_lanternas.py
 ```
 
-Cada gerador refaz todas as peças da sua categoria. A exportação do Blender pode mudar alguns bytes de peças que não foram editadas; antes de fazer o commit, descarte o que não era para mudar (`git checkout -- <arquivo>`).
+Cada gerador refaz todas as peças da sua categoria; com um prefixo depois de `--`, só as de um carro (`... gerar_farois.py -- bridger_mesa_`). A exportação do Blender pode mudar alguns bytes de peças que não foram editadas; antes de fazer o commit, descarte o que não era para mudar (`git checkout -- <arquivo>`).

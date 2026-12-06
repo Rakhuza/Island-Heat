@@ -26,7 +26,10 @@ signal personalizacao_mudou
 ## A preparação escolhida (o que a garagem e o HUD mostram).
 @export var preparacao: Preparacao
 ## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
-@export var modelo: ModeloCarro
+@export var modelo: ModeloCarro:
+	set(valor):
+		modelo = valor
+		_aplicar_geometria()
 ## Personalização do dono (pintura…). Vazio = como sai de fábrica.
 @export var personalizacao: Personalizacao
 
@@ -34,6 +37,7 @@ signal personalizacao_mudou
 const MASSA_PADRAO := 1150.0
 ## Cor usada quando não há modelo nem personalização.
 const COR_PADRAO := Color(0.85, 0.32, 0.1)
+## Raio da roda sem modelo; cada modelo tem o seu (ModeloCarro.raio_roda).
 const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
@@ -59,7 +63,8 @@ const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
 const ATRASO_RE := 1.0
 
-## Posições das rodas no corpo do carro (frente = -Z).
+## Posições das rodas sem modelo (frente = -Z); cada modelo tem as suas
+## (ModeloCarro.posicoes_rodas()). Use posicoes, que vale para o modelo atual.
 const POSICOES := [
 	Vector3(-0.82, -0.05, -1.30), # dianteira esquerda
 	Vector3(0.82, -0.05, -1.30),  # dianteira direita
@@ -69,6 +74,11 @@ const POSICOES := [
 
 ## A preparação ajustada à ficha do modelo: é o que a física usa.
 var preparacao_final: Preparacao
+## Posições das rodas do modelo atual, na ordem de POSICOES (seguem o modelo
+## desde que ele é definido, antes mesmo do _ready).
+var posicoes: Array[Vector3] = [POSICOES[0], POSICOES[1], POSICOES[2], POSICOES[3]]
+## Raio da roda do modelo atual.
+var raio_roda := RAIO_RODA
 
 ## Quem dirige. Sem controlador, o carro fica parado.
 var controlador: ControladorPiloto
@@ -133,6 +143,15 @@ func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null
 	_montar_colisao()
 	_ajustar_preparacao()
 	modelo_mudou.emit()
+
+
+func _aplicar_geometria() -> void:
+	if modelo != null:
+		posicoes = modelo.posicoes_rodas()
+		raio_roda = modelo.raio_roda
+	else:
+		posicoes = [POSICOES[0], POSICOES[1], POSICOES[2], POSICOES[3]]
+		raio_roda = RAIO_RODA
 
 
 func personalizar(nova: Personalizacao) -> void:
@@ -265,14 +284,14 @@ func _physics_process(delta: float) -> void:
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state
-	var comprimento := p.curso_suspensao + RAIO_RODA
+	var comprimento := p.curso_suspensao + raio_roda
 	var massa_roda := _massa / 4.0
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
 
 	for i in 4:
-		var local: Vector3 = POSICOES[i]
+		var local: Vector3 = posicoes[i]
 		var origem := global_transform * local
 		var q := PhysicsRayQueryParameters3D.create(origem, origem - up * comprimento, 1)
 		q.exclude = [get_rid()]
@@ -289,8 +308,12 @@ func _physics_process(delta: float) -> void:
 
 		var piso := Pisos.ASFALTO
 		var corpo: Object = hit["collider"]
-		if corpo != null and corpo.has_meta("piso"):
-			piso = str(corpo.get_meta("piso"))
+		if corpo != null:
+			# Terrenos grandes (TerrenoIlha) dizem o piso de cada ponto.
+			if corpo.has_method("piso_em"):
+				piso = str(corpo.call("piso_em", ponto))
+			elif corpo.has_meta("piso"):
+				piso = str(corpo.get_meta("piso"))
 		pisos[piso] = int(pisos.get(piso, 0)) + 1
 
 		# Mola e amortecedor
@@ -345,7 +368,7 @@ func _physics_process(delta: float) -> void:
 		apply_force(frente_roda * f.x, ponto + up * ALTURA_FORCA_LONGITUDINAL - global_position)
 		apply_force(lado * f.y, ponto + up * 0.4 - global_position)
 
-		giro_rodas[i] += v_long / RAIO_RODA * delta
+		giro_rodas[i] += v_long / raio_roda * delta
 
 	# Piso predominante
 	var novo_piso := piso_atual

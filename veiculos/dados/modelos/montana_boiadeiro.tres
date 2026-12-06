@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Boiadeiro"
 marca = "Montana Motores"
+ano = 1979
 ordem = 5
 deslocamento_aro = 0.0945
 descricao = "Picape grande dos anos 70 e 80, de tração traseira e V8. Pesada e alta, forte na arrancada e de reta, lenta para virar."

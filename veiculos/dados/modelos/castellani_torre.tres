@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Torre"
 marca = "Castellani"
+ano = 1962
 ordem = 18
 deslocamento_aro = 0.08025
 descricao = "GT italiano do começo dos anos 60, com V12 na frente e carroceria feita à mão. Raro, caro e de manutenção mais cara ainda; peça de leilão de colecionador."

@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Rattler"
 marca = "Halvorsen"
+ano = 1969
 ordem = 15
 deslocamento_aro = 0.0945
 descricao = "Muscle car americano do fim dos anos 60: fastback, V8 grande e pneus largos. Imbatível na reta, pesado nas curvas; o carro do distrito industrial."

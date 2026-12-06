@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Jaguatirica"
 marca = "Brava"
+ano = 1971
 ordem = 21
 deslocamento_aro = 0.08025
 descricao = "Fora-de-série brasileiro do começo dos anos 70: carroceria de fibra feita à mão sobre mecânica de carro popular, com o motor a ar atrás. Só o buggy da marca é mais leve, e quase ninguém tem um."

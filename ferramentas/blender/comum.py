@@ -32,6 +32,20 @@ EIXO_DIANT = 1.30
 EIXO_TRAS = -1.25
 
 
+def geometria(eixo_diant=None, eixo_tras=None, raio_roda=None):
+    """Troca a geometria das rodas para um carro fora do padrão. Chame antes de
+    `from comum import *` no script do carro, para os nomes já virem certos, e
+    copie os mesmos valores para o grupo Rodas do ModeloCarro (.tres):
+    eixo_dianteiro = eixo_diant, eixo_traseiro = -eixo_tras, raio_roda."""
+    global EIXO_DIANT, EIXO_TRAS, RAIO_RODA
+    if eixo_diant is not None:
+        EIXO_DIANT = eixo_diant
+    if eixo_tras is not None:
+        EIXO_TRAS = eixo_tras
+    if raio_roda is not None:
+        RAIO_RODA = raio_roda
+
+
 # ================================================================== texturas
 # Desenhadas em arrays numpy (linha 0 = topo) e salvas como PNG.
 

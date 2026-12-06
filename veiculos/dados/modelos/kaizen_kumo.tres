@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Kumo"
 marca = "Kaizen"
+ano = 1993
 ordem = 8
 deslocamento_aro = 0.08025
 descricao = "Van kei japonesa dos anos 90, de cabine avançada e porta corrediça. Alta, estreita e lenta, mas cabe em qualquer viela; boa para entregas."
