@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Capataz"
 marca = "Montana Motores"
+ano = 1984
 ordem = 6
 deslocamento_aro = 0.0945
 descricao = "Sedã de quatro portas dos anos 80, de tração traseira e seis cilindros, na versão de frota. Vira viatura da polícia ou táxi."

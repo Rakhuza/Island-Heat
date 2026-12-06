@@ -41,7 +41,7 @@ func _ready() -> void:
 		y += 78.0
 	botoes[0].grab_focus.call_deferred()
 
-	tela.add_child(EstiloMenu.texto("Seu carro: %s" % garagem.modelo_atual().nome_completo(), 20,
+	tela.add_child(EstiloMenu.texto("Seu carro: %s" % garagem.modelo_atual().nome_com_ano(), 20,
 		Vector2(96, 790), Color(0.75, 0.75, 0.8)))
 	tela.add_child(EstiloMenu.texto("↑↓ escolher   Enter: confirmar", 16, Vector2(96, 830), Color(0.6, 0.6, 0.65)))
 

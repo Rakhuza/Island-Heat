@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Velours"
 marca = "Lucienne"
+ano = 1994
 ordem = 10
 deslocamento_aro = 0.08025
 descricao = "Sedã médio francês dos anos 90, de quatro portas, feito para o conforto. Macio e muito estável em curva, mas pesado demais para levar preparação forte."

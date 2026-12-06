@@ -1,7 +1,7 @@
 class_name Showroom
 extends Node
 ## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco, com
-## marca, ficha (potência, massa, velocidade máxima, tração), barras que
+## marca, ano, ficha (potência, massa, velocidade máxima, tração), barras que
 ## comparam o carro com os outros, preparação e descrição.
 ##
 ## Controles: ←→ troca de carro, ↑↓ pula de marca, N alterna dia e noite (abre
@@ -99,7 +99,7 @@ func mostrar(novo_indice: int) -> void:
 	indice = posmod(novo_indice, modelos.size())
 	var m := modelos[indice]
 	palco.mostrar(m)
-	_marca.text = m.marca.to_upper()
+	_marca.text = m.marca.to_upper() if m.ano <= 0 else "%s · %d" % [m.marca.to_upper(), m.ano]
 	_nome.text = m.nome
 	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
 	var prep := m.preparacao_padrao.nome if m.preparacao_padrao != null else "—"

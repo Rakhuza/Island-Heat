@@ -1,6 +1,6 @@
 class_name ModeloCarro
 extends Resource
-## Um modelo de carro: identidade, massa, ficha de desempenho, colisão e
+## Um modelo de carro: identidade (nome, marca, ano), massa, ficha de desempenho, colisão e
 ## aparência. A ficha (potência, velocidade máxima, tração, aderência,
 ## agilidade, freios) é o que diferencia os carros na pilotagem: a preparação
 ## escolhida é ajustada a ela por Preparacao.ajustada_para().
@@ -17,6 +17,8 @@ const NOMES_TRACAO := {
 
 @export var nome: String = ""
 @export var marca: String = ""
+## Ano do modelo (0 = sem ano).
+@export var ano: int = 0
 ## Posição na lista de carros da garagem (menor primeiro).
 @export var ordem: int = 0
 ## Onde fica o aro personalizado em cada roda (X local, para fora), em metros.
@@ -72,6 +74,11 @@ func id() -> String:
 ## "Montana Tropeiro" (só a primeira palavra da marca).
 func nome_completo() -> String:
 	return ("%s %s" % [marca.get_slice(" ", 0), nome]).strip_edges()
+
+
+## Marca, modelo e ano: "Vetra Sabiá 1986".
+func nome_com_ano() -> String:
+	return nome_completo() if ano <= 0 else "%s %d" % [nome_completo(), ano]
 
 
 func nome_tracao() -> String:

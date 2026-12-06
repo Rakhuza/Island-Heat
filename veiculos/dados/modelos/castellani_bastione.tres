@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Bastione"
 marca = "Castellani"
+ano = 1975
 ordem = 19
 deslocamento_aro = 0.0945
 descricao = "Supercarro italiano dos anos 70 em forma de cunha, com V12 central e faróis escamoteáveis. Baixíssimo, largo e barulhento; o carro de pôster da Castellani, caro de comprar e mais caro de manter."

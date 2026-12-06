@@ -8,6 +8,7 @@
 script = ExtResource("1")
 nome = "Brise"
 marca = "Lucienne"
+ano = 1974
 ordem = 9
 deslocamento_aro = 0.08025
 descricao = "Compacto popular francês dos anos 70, de teto alto e faróis redondos. Leve, barato e muito estável em curva, mas frágil quando preparado demais."
