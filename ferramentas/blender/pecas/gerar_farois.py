@@ -278,6 +278,44 @@ def maracaja_amarelos(lado, m):
     projetor(0,0,.064,m["marfim"],m)
 
 
+def huashan_amarelos(lado, m):
+    for x in (-.088,.090):
+        projetor(lado*x,0,.072,m["marfim"],m)
+
+
+def huashan_retangulares(lado, m):
+    barra("moldura",-lado*.020,0,.300,.150,.019,m["metal"])
+    barra("lente",-lado*.020,0,.280,.130,.026,m["vidro"])
+    for d in (-.09,-.045,0,.045,.09):
+        barra("nervura",-lado*.020+d,0,.005,.115,.030,m["friso"])
+    barra("pisca",lado*.150,0,.040,.130,.022,m["ambar"])
+
+
+def kunlun_amarelos(lado, m):
+    projetor(0,.025,.105,m["marfim"],m)
+    barra("seta",0,-.115,.090,.026,.022,m["ambar"])
+
+
+def kunlun_grade(lado, m):
+    projetor(0,.025,.105,m["vidro"],m)
+    for z in (-.040,.025,.090):
+        barra("grade_protetora",0,z,.230,.010,.048,m["metal"])
+    barra("haste",0,.025,.010,.230,.048,m["metal"])
+    barra("seta",0,-.115,.090,.026,.022,m["ambar"])
+
+
+def taishan_amarelos(lado, m):
+    for x in (-.110,.110):
+        projetor(lado*x,0,.095,m["marfim"],m)
+
+
+def taishan_quadrados(lado, m):
+    for x in (-.110,.110):
+        barra("moldura",lado*x,0,.195,.185,.019,m["metal"])
+        barra("lente",lado*x,0,.170,.160,.026,m["vidro"])
+        barra("friso",lado*x,0,.170,.008,.030,m["friso"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     if not pedida(nome):
         return
@@ -400,3 +438,9 @@ for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
     gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)
 for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
     gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
+for nome, desenho in (("amarelos",huashan_amarelos),("retangulares",huashan_retangulares)):
+    gerar("hongxing_huashan_"+nome,desenho,.60,2.109,.615,.366,.176)
+for nome, desenho in (("amarelos",kunlun_amarelos),("grade",kunlun_grade)):
+    gerar("hongxing_kunlun_"+nome,desenho,.63,1.958,.76,.306,.286)
+for nome, desenho in (("amarelos",taishan_amarelos),("quadrados",taishan_quadrados)):
+    gerar("hongxing_taishan_"+nome,desenho,.66,2.497,.73,.446,.226)

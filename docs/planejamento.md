@@ -304,6 +304,12 @@ curva e frágeis quando preparados demais.
 **Vernay (França).** Esportivos de rali, leves e de traseira nervosa,
 fortes na terra e no paralelepípedo e pouco confortáveis.
 
+**Hongxing (China).** "Estrela Vermelha": fábrica estatal de projetos
+antigos. Carros pesados, lentos e simples, duros de quebrar e de conserto
+barato, que aceitam pouca preparação. Os modelos têm nomes de montanhas
+chinesas: o sedã popular Huashan, o jipe 4x4 Kunlun e a limusine oficial
+Taishan.
+
 Cada região favorece algumas marcas: Halvorsen e Montana no distrito
 industrial, Kaizen, Lucienne e Ashcombe na serra, Steiner e Castellani no
 autódromo, Bridger na zona rural e na vila da serra, Vernay nas redes de

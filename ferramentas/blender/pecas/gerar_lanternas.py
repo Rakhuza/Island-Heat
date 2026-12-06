@@ -326,6 +326,44 @@ def maracaja_fume(l):
     l.barra(.020,0,.240,.026,"freio",.022)
 
 
+def huashan_redondas(l):
+    for z in (.075,-.035):
+        l.disco(0,z,.058,"cromo",.015)
+        l.disco(0,z,.049,"freio",.022)
+    l.barra(0,-.120,.150,.036,"cristal")
+
+
+def huashan_fume(l):
+    l.barra(0,0,.190,.280,"rubi",.016)
+    l.barra(0,.050,.170,.110,"freio",.022)
+    l.barra(0,-.105,.170,.040,"cristal",.020)
+
+
+def kunlun_blecaute(l):
+    for x in (-.035,.035):
+        l.barra(x,.030,.050,.024,"freio")
+    l.barra(0,-.035,.100,.020,"ambar")
+
+
+def kunlun_quadradas(l):
+    l.barra(-.038,0,.072,.120,"freio")
+    l.barra(.040,.025,.068,.070,"ambar")
+    l.barra(.040,-.040,.068,.040,"cristal")
+
+
+def taishan_fume(l):
+    l.barra(0,.030,.080,.400,"rubi",.016)
+    l.barra(0,.080,.060,.200,"freio",.022)
+    l.barra(0,-.195,.080,.060,"ambar",.020)
+
+
+def taishan_blocos(l):
+    for z in (.165,.060,-.045):
+        l.barra(0,z,.076,.090,"cromo")
+        l.barra(0,z,.064,.078,"freio",.023)
+    l.barra(0,-.150,.076,.090,"cristal")
+
+
 def gerar(nome, desenho, centro, largura, altura):
     if not pedida(nome):
         return
@@ -459,3 +497,9 @@ for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
     gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
 for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
     gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
+for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):
+    gerar("hongxing_huashan_"+nome, desenho, (.685,-2.127,.65),.216,.306)
+for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas)):
+    gerar("hongxing_kunlun_"+nome, desenho, (.74,-1.947,.65),.166,.146)
+for nome, desenho in (("fume",taishan_fume),("blocos",taishan_blocos)):
+    gerar("hongxing_taishan_"+nome, desenho, (.83,-2.730,.7525),.096,.471)

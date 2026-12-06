@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/hongxing_taishan.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Taishan"
+marca = "Hongxing"
+ano = 1972
+ordem = 42
+deslocamento_aro = 0.08025
+descricao = "Limusine oficial chinesa dos anos 70, com V8 e cortinas nas janelas de trás. Enorme e pesada; anda bem em linha reta e sofre em qualquer curva."
+massa = 2050.0
+preparacao_padrao = ExtResource("2")
+potencia = 200.0
+velocidade_maxima = 180.0
+tracao = 0
+aderencia = 0.85
+aderencia_terra = 0.85
+agilidade = 0.7
+freios = 0.75
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.025, 0.025, 0.03, 1)
+tamanho_carroceria = Vector3(1.84, 0.62, 5.3)
+posicao_carroceria = Vector3(0, 0.01, 0.1)
+tamanho_cabine = Vector3(1.6, 0.55, 2.2)
+posicao_cabine = Vector3(0, 0.61, 0.525)
