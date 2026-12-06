@@ -9,6 +9,14 @@ from comum import RAIZ, caixa, cilindro, material, unir
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/lanternas"
 
+# Com argumentos depois de "--", gera só as peças cujo nome começa por um deles
+# (ex.: -- bridger_mesa_).
+_ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def pedida(nome):
+    return not _ARGS or any(nome.startswith(a) for a in _ARGS)
+
 
 class Lanterna:
     """Coordenadas locais em metros: x positivo aponta para fora da carroceria."""
@@ -319,6 +327,8 @@ def maracaja_fume(l):
 
 
 def gerar(nome, desenho, centro, largura, altura):
+    if not pedida(nome):
+        return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
         "grafite": material("grafite",(.021,.024,.027),.23,.37),
@@ -337,6 +347,19 @@ def gerar(nome, desenho, centro, largura, altura):
     unir("acabamento", [o for o in objetos if o not in freios])
     unir("lanternas", freios)
     bpy.ops.export_scene.gltf(filepath=str(DESTINO/(nome+".glb")), export_format="GLB")
+
+
+def mesa_quadradas(l):
+    l.barra(0,0,.146,.256,"grafite",.012)
+    l.barra(0,.060,.120,.110,"freio",.020)
+    l.barra(0,-.068,.120,.080,"cristal",.020)
+
+
+def mesa_cromadas(l):
+    l.barra(0,0,.146,.256,"grafite",.012)
+    for z, acab in ((.062,"freio"),(-.062,"ambar")):
+        l.disco(0,z,.064,"cromo",.015)
+        l.disco(0,z,.054,acab,.020)
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
@@ -388,3 +411,5 @@ for nome, desenho in (("quadradas",maracaja_quadradas),("fume",maracaja_fume)):
     gerar("brava_maracaja_"+nome, desenho, (.51,-1.786,.56),.306,.126)
 for nome, desenho in (("duplo_anel",hayate_duplo_anel),("degraus",hayate_degraus)):
     gerar("kaizen_hayate_"+nome, desenho, (.55,-1.968,.6775),.5,.186)
+for nome, desenho in (("quadradas",mesa_quadradas),("cromadas",mesa_cromadas)):
+    gerar("bridger_mesa_"+nome, desenho, (.69,-1.744,.865),.146,.256)

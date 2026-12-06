@@ -10,6 +10,14 @@ from comum import np, RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/aerofolio"
 
+# Com argumentos depois de "--", gera só as peças cujo nome começa por um deles
+# (ex.: -- bridger_mesa_).
+_ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def pedida(nome):
+    return not _ARGS or any(nome.startswith(a) for a in _ARGS)
+
 
 def aba_sabia():
     borracha = material("poliuretano_grafite", (0.055, 0.060, 0.064), aspereza=0.54)
@@ -860,6 +868,43 @@ def prancha_maracaja():
     cilindro("estepe_roda", (0.0, 1.32, 0.83), 0.19, 0.20, "Z", roda, 20)
 
 
+# --- Bridger Mesa: jipe curto ----------------------------------------------------
+
+def guincho_mesa():
+    """Guincho no para-choque e quebra-mato de tubo na frente da grade."""
+    preto = material("tubo_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    aco = material("guincho_aco", (0.40, 0.41, 0.42), 0.7, 0.4)
+    yf = 1.84
+    caixa("base_guincho", (-0.26, yf + 0.15, 0.44), (0.26, yf + 0.30, 0.50), preto, 0.01)
+    cilindro("tambor", (0.0, yf + 0.23, 0.56), 0.075, 0.38, "X", aco, 14)
+    for x in (-0.21, 0.21):
+        caixa("flange", (x - 0.02, yf + 0.15, 0.48), (x + 0.02, yf + 0.31, 0.66), preto, 0.006)
+    caixa("rolete", (-0.08, yf + 0.30, 0.50), (0.08, yf + 0.34, 0.60), aco, 0.008)
+    for x in (-0.44, 0.44):
+        cilindro("montante", (x, yf + 0.17, 0.83), 0.028, 0.50, "Z", preto, 10)
+    cilindro("travessa_alta", (0.0, yf + 0.17, 1.08), 0.028, 0.92, "X", preto, 10)
+    cilindro("travessa_meio", (0.0, yf + 0.17, 0.80), 0.024, 0.88, "X", preto, 10)
+
+
+def rack_milha_mesa():
+    """Rack de teto com quatro faróis de milha na frente (acendem com os faróis)."""
+    preto = material("rack_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    cromo = material("milha_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    lente = material("lente_milha", (0.95, 0.90, 0.70), 0.2, 0.15, emissao=0.6)
+    z = 1.74
+    for x in (-0.68, 0.68):
+        caixa("trilho", (x - 0.025, -1.55, z + 0.05), (x + 0.025, 0.22, z + 0.09), preto, 0.006)
+        for y in (-1.45, -0.55, 0.12):
+            caixa("pe", (x - 0.03, y - 0.03, z - 0.01), (x + 0.03, y + 0.03, z + 0.06), preto, 0.004)
+    for y in (-1.20, -0.50):
+        caixa("travessa", (-0.68, y - 0.02, z + 0.06), (0.68, y + 0.02, z + 0.09), preto, 0.004)
+    caixa("barra_luzes", (-0.70, 0.18, z + 0.06), (0.70, 0.24, z + 0.11), preto, 0.006)
+    for x in (-0.48, -0.16, 0.16, 0.48):
+        caixa("suporte", (x - 0.02, 0.20, z + 0.10), (x + 0.02, 0.24, z + 0.15), preto, 0.004)
+        cilindro("corpo", (x, 0.27, z + 0.20), 0.085, 0.10, "Y", cromo, 16)
+        cilindro("lente", (x, 0.325, z + 0.20), 0.072, 0.012, "Y", lente, 16)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -908,7 +953,11 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("brava_onca_persiana", persiana_onca),
                         ("brava_onca_kit_turbo", kit_turbo_onca),
                         ("brava_maracaja_capota", capota_maracaja),
-                        ("brava_maracaja_prancha", prancha_maracaja)):
+                        ("brava_maracaja_prancha", prancha_maracaja),
+                        ("bridger_mesa_guincho", guincho_mesa),
+                        ("bridger_mesa_rack_milha", rack_milha_mesa)):
+    if not pedida(nome):
+        continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

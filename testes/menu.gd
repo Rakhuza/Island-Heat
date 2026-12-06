@@ -32,7 +32,8 @@ func _rodar() -> void:
 	add_child(sala)
 	await _quadros(5)
 	var total := sala.modelos.size()
-	_conferir(total == 24, "24 carros no showroom (%d)" % total)
+	var esperado := ModeloCarro.carregar_todos().size()
+	_conferir(total == esperado and total >= 24, "todos os %d carros no showroom (%d)" % [esperado, total])
 	var vistos := {}
 	for i in total:
 		var carro := sala.palco.carro
