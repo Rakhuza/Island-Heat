@@ -356,6 +356,19 @@ def taishan_blocos(l):
     l.barra(0,-.150,.076,.090,"cristal")
 
 
+def kitsune_fume(l):
+    l.barra(0,0,.360,.096,"rubi",.016)
+    l.barra(.040,0,.260,.030,"freio",.022)
+    l.barra(-.150,0,.050,.070,"cristal",.020)
+
+
+def kitsune_blocos(l):
+    for x in (-.020,.080):
+        l.barra(x,0,.090,.090,"freio")
+    l.barra(-.135,0,.090,.090,"cristal")
+    l.barra(.160,0,.040,.090,"ambar")
+
+
 def gerar(nome, desenho, centro, largura, altura):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
@@ -432,3 +445,5 @@ for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas
     gerar("hongxing_kunlun_"+nome, desenho, (.74,-1.947,.65),.166,.146)
 for nome, desenho in (("fume",taishan_fume),("blocos",taishan_blocos)):
     gerar("hongxing_taishan_"+nome, desenho, (.83,-2.730,.7525),.096,.471)
+for nome, desenho in (("fume",kitsune_fume),("blocos",kitsune_blocos)):
+    gerar("morikawa_kitsune_"+nome, desenho, (.61,-1.846,.5875),.386,.121)

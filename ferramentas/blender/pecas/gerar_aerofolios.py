@@ -998,6 +998,44 @@ def alto_falantes_taishan():
     cilindro("tampa_giroflex", (0, -0.02, 1.67), 0.075, 0.02, "Z", cromo, 12)
 
 
+# --- Morikawa Kitsune: hatch esportivo -----------------------------------------
+
+def aba_teto_kitsune():
+    """Aba no fim do teto, sobre o vidro traseiro deitado, na cor do carro."""
+    pintura = material("pintura", (0.72, 0.05, 0.04), 0.35, 0.32)
+
+    def baixar_pontas(co):
+        ponta = max(0, (abs(co.x) - 0.50) / 0.12)
+        co.z -= 0.015 * ponta
+        return co
+
+    solido_extrudado("aba", [(-0.76, 1.272), (-0.80, 1.300), (-1.06, 1.312), (-1.08, 1.290), (-0.90, 1.262)],
+                     -0.62, 0.62, pintura, 0.008, ajuste=baixar_pontas)
+
+
+def kit_pista_kitsune():
+    """Splitter, gancho de reboque vermelho e a faixa MORIKAWA no alto do para-brisa."""
+    from comum import Malha, largura_texto, nova_img, pasta_temporaria, salvar_png, texto
+    preto = material("splitter", (0.03, 0.03, 0.035), 0.05, 0.6)
+    vermelho = material("gancho_reboque", (0.80, 0.08, 0.04), 0.2, 0.45)
+    solido_extrudado("splitter", [(2.00, 0.235), (2.20, 0.235), (2.21, 0.25), (2.00, 0.255)],
+                     -0.80, 0.80, preto, 0.004)
+    caixa("gancho_base", (0.52, 2.12, 0.30), (0.60, 2.17, 0.33), vermelho, 0.005)
+    caixa("gancho", (0.54, 2.16, 0.27), (0.58, 2.20, 0.36), vermelho, 0.008)
+    w, h = 256, 32
+    img = nova_img(w, h, (0.95, 0.95, 0.93))
+    x = (w - largura_texto("MORIKAWA", 4, 2)) // 2
+    texto(img, "MORIKAWA", x, 2, 4, (0.70, 0.05, 0.04), 2)
+    faixa = material("faixa_parabrisa", (1, 1, 1), 0.1, 0.5, salvar_png("kitsune_parabrisa", img, pasta_temporaria()))
+    m = Malha("faixa_parabrisa")
+
+    def p(t, x):                     # plano do para-brisa, de (0.55, 0.80) a (-0.10, 1.28)
+        return (x, 0.55 - 0.65 * t + 0.012, 0.80 + 0.48 * t + 0.010)
+    m.face([p(0.85, 0.58), p(0.85, -0.58), p(0.97, -0.56), p(0.97, 0.56)], faixa,
+           [(0, 0), (1, 0), (1, 1), (0, 1)])
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1052,7 +1090,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("hongxing_kunlun_quebra_mato", quebra_mato_kunlun),
                         ("hongxing_kunlun_expedicao", expedicao_kunlun),
                         ("hongxing_taishan_bandeirinhas", bandeirinhas_taishan),
-                        ("hongxing_taishan_alto_falantes", alto_falantes_taishan)):
+                        ("hongxing_taishan_alto_falantes", alto_falantes_taishan),
+                        ("morikawa_kitsune_aba_teto", aba_teto_kitsune),
+                        ("morikawa_kitsune_kit_pista", kit_pista_kitsune)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

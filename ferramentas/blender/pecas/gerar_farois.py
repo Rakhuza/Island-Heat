@@ -308,6 +308,20 @@ def taishan_quadrados(lado, m):
         barra("friso",lado*x,0,.170,.008,.030,m["friso"])
 
 
+def kitsune_projetores(lado, m):
+    barra("moldura",0,0,.47,.078,.016,m["mascara"])
+    for x in (-.150,-.060,.030):
+        projetor(lado*x,0,.032,m["vidro"],m)
+    barra("pisca",lado*.180,0,.070,.050,.022,m["ambar"])
+
+
+def kitsune_fume(lado, m):
+    barra("lente_fume",0,0,.47,.078,.018,m["mascara"])
+    barra("refletor",-lado*.040,.004,.34,.034,.021,m["metal"])
+    barra("guia",-lado*.040,-.026,.36,.008,.024,m["friso"])
+    barra("pisca",lado*.190,0,.060,.060,.022,m["ambar"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -383,3 +397,5 @@ for nome, desenho in (("amarelos",kunlun_amarelos),("grade",kunlun_grade)):
     gerar("hongxing_kunlun_"+nome,desenho,.63,1.958,.76,.306,.286)
 for nome, desenho in (("amarelos",taishan_amarelos),("quadrados",taishan_quadrados)):
     gerar("hongxing_taishan_"+nome,desenho,.66,2.497,.73,.446,.226)
+for nome, desenho in (("projetores",kitsune_projetores),("fume",kitsune_fume)):
+    gerar("morikawa_kitsune_"+nome,desenho,.54,2.048,.5425,.486,.091)

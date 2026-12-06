@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/morikawa_kitsune.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kitsune"
+marca = "Morikawa"
+ordem = 27
+deslocamento_aro = 0.08025
+descricao = "Hatch japonês dos anos 80, de tração dianteira e motor de giro alto. Leve, baixo e esperto nas curvas fechadas."
+massa = 900.0
+preparacao_padrao = ExtResource("2")
+potencia = 115.0
+velocidade_maxima = 195.0
+tracao = 1
+aderencia = 1.1
+aderencia_terra = 0.95
+agilidade = 1.15
+freios = 1.05
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.72, 0.05, 0.04, 1)
+tamanho_carroceria = Vector3(1.66, 0.52, 3.95)
+posicao_carroceria = Vector3(0, -0.04, -0.1)
+tamanho_cabine = Vector3(1.45, 0.46, 2.2)
+posicao_cabine = Vector3(0, 0.45, 0.585)
