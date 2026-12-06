@@ -343,6 +343,19 @@ def kunlun_quadradas(l):
     l.barra(.040,-.040,.068,.040,"cristal")
 
 
+def taishan_fume(l):
+    l.barra(0,.030,.080,.400,"rubi",.016)
+    l.barra(0,.080,.060,.200,"freio",.022)
+    l.barra(0,-.195,.080,.060,"ambar",.020)
+
+
+def taishan_blocos(l):
+    for z in (.165,.060,-.045):
+        l.barra(0,z,.076,.090,"cromo")
+        l.barra(0,z,.064,.078,"freio",.023)
+    l.barra(0,-.150,.076,.090,"cristal")
+
+
 def gerar(nome, desenho, centro, largura, altura):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
@@ -417,3 +430,5 @@ for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):
     gerar("hongxing_huashan_"+nome, desenho, (.685,-2.127,.65),.216,.306)
 for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas)):
     gerar("hongxing_kunlun_"+nome, desenho, (.74,-1.947,.65),.166,.146)
+for nome, desenho in (("fume",taishan_fume),("blocos",taishan_blocos)):
+    gerar("hongxing_taishan_"+nome, desenho, (.83,-2.730,.7525),.096,.471)

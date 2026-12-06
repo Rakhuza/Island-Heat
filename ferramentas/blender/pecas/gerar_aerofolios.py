@@ -6,6 +6,7 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # comum.py
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "carros"))  # estrela da Hongxing
 from comum import np, RAIZ, caixa, cilindro, material, solido_extrudado
 
 DESTINO = Path(RAIZ) / "assets/modelos/personalizacao/aerofolio"
@@ -959,6 +960,47 @@ def expedicao_kunlun():
         caixa("presilha_pa", (-0.52, y - 0.02, 1.06), (-0.44, y + 0.02, 1.11), aco, 0.003)
 
 
+# --- Hongxing Taishan: limusine oficial ----------------------------------------
+
+def bandeirinhas_taishan():
+    """Duas bandeirinhas vermelhas com a estrela, em mastros cromados nos para-lamas."""
+    from comum import Malha, nova_img, pasta_temporaria, salvar_png
+    from gerar_hongxing_huashan import DOURADO, estrela
+    cromo = material("mastro_cromado", (0.80, 0.80, 0.82), 1.0, 0.15)
+    img = nova_img(48, 32, (0.75, 0.05, 0.04))
+    estrela(img, 10, 9, 6, DOURADO)
+    bandeira = material("bandeira_estrela", (1, 1, 1), 0.0, 0.6,
+                        salvar_png("taishan_bandeira", img, pasta_temporaria()))
+    m = Malha("bandeiras")
+    for lado in (1, -1):
+        x = lado * 0.78
+        caixa("base_mastro", (x - 0.025, 2.28, 0.86), (x + 0.025, 2.33, 0.89), cromo, 0.005)
+        cilindro("mastro", (x, 2.305, 1.06), 0.006, 0.36, "Z", cromo, 6)
+        cilindro("ponta", (x, 2.305, 1.245), 0.012, 0.02, "Z", cromo, 6)
+        y0, y1, z0, z1 = 2.10, 2.30, 1.08, 1.21
+        # dos dois lados da bandeira; a estrela fica junto do mastro
+        m.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], bandeira,
+               [(0, 0), (1, 0), (1, 1), (0, 1)])
+        m.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], bandeira,
+               [(1, 0), (0, 0), (0, 1), (1, 1)])
+    m.objeto()
+
+
+def alto_falantes_taishan():
+    """Dois alto-falantes de comitiva no teto e o giroflex vermelho entre eles."""
+    cromo = material("alto_falante_cromado", (0.80, 0.80, 0.82), 1.0, 0.18)
+    preto = material("suporte_preto", (0.03, 0.03, 0.035), 0.3, 0.5)
+    vermelho = material("lente_giroflex", (0.85, 0.04, 0.03), 0.1, 0.15, emissao=1.2)
+    caixa("base", (-0.50, -0.10, 1.515), (0.50, 0.10, 1.54), preto, 0.01)
+    for x in (-0.36, 0.36):
+        caixa("pe", (x - 0.04, -0.04, 1.54), (x + 0.04, 0.04, 1.60), preto, 0.005)
+        cilindro("corneta", (x, 0.04, 1.65), 0.07, 0.26, "Y", cromo, 14)
+        cilindro("boca", (x, 0.18, 1.65), 0.11, 0.03, "Y", cromo, 14)
+        cilindro("fundo", (x, -0.10, 1.65), 0.05, 0.05, "Y", preto, 10)
+    cilindro("giroflex", (0, -0.02, 1.60), 0.07, 0.12, "Z", vermelho, 12)
+    cilindro("tampa_giroflex", (0, -0.02, 1.67), 0.075, 0.02, "Z", cromo, 12)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1011,7 +1053,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("hongxing_huashan_kit_rali", kit_rali_huashan),
                         ("hongxing_huashan_bagageiro", bagageiro_huashan),
                         ("hongxing_kunlun_quebra_mato", quebra_mato_kunlun),
-                        ("hongxing_kunlun_expedicao", expedicao_kunlun)):
+                        ("hongxing_kunlun_expedicao", expedicao_kunlun),
+                        ("hongxing_taishan_bandeirinhas", bandeirinhas_taishan),
+                        ("hongxing_taishan_alto_falantes", alto_falantes_taishan)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

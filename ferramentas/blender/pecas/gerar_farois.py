@@ -296,6 +296,18 @@ def kunlun_grade(lado, m):
     barra("seta",0,-.115,.090,.026,.022,m["ambar"])
 
 
+def taishan_amarelos(lado, m):
+    for x in (-.110,.110):
+        projetor(lado*x,0,.095,m["marfim"],m)
+
+
+def taishan_quadrados(lado, m):
+    for x in (-.110,.110):
+        barra("moldura",lado*x,0,.195,.185,.019,m["metal"])
+        barra("lente",lado*x,0,.170,.160,.026,m["vidro"])
+        barra("friso",lado*x,0,.170,.008,.030,m["friso"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = acabamentos()
@@ -369,3 +381,5 @@ for nome, desenho in (("amarelos",huashan_amarelos),("retangulares",huashan_reta
     gerar("hongxing_huashan_"+nome,desenho,.60,2.109,.615,.366,.176)
 for nome, desenho in (("amarelos",kunlun_amarelos),("grade",kunlun_grade)):
     gerar("hongxing_kunlun_"+nome,desenho,.63,1.958,.76,.306,.286)
+for nome, desenho in (("amarelos",taishan_amarelos),("quadrados",taishan_quadrados)):
+    gerar("hongxing_taishan_"+nome,desenho,.66,2.497,.73,.446,.226)
