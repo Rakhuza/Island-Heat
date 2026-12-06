@@ -1036,6 +1036,55 @@ def kit_pista_kitsune():
     m.objeto()
 
 
+# --- Morikawa Ookami: sedã de rali ---------------------------------------------
+
+def kit_rali_ookami():
+    """Painel de quatro faróis de rali na ponta do capô e tomada de ar no teto."""
+    preto = material("painel_rali", (0.03, 0.03, 0.035), 0.3, 0.45)
+    lente = material("lente_rali", (0.95, 0.90, 0.70), 0.1, 0.15, emissao=0.6)
+    pintura = material("pintura", (0.06, 0.12, 0.38), 0.4, 0.3)
+    solido_extrudado("painel", [(1.96, 0.70), (2.10, 0.69), (2.12, 0.84), (2.04, 0.85)],
+                     -0.58, 0.58, preto, 0.012)
+    for x in (-0.42, -0.14, 0.14, 0.42):
+        cilindro("aro", (x, 2.115, 0.77), 0.064, 0.02, "Y", preto, 16)
+        cilindro("lente", (x, 2.126, 0.77), 0.054, 0.01, "Y", lente, 16)
+    solido_extrudado("tomada_teto", [(-0.35, 1.355), (0.02, 1.355), (0.04, 1.40), (-0.30, 1.375)],
+                     -0.16, 0.16, pintura, 0.01)
+    caixa("boca_teto", (-0.13, 0.036, 1.36), (0.13, 0.046, 1.395), preto, 0.003)
+
+
+def pintura_equipe_ookami():
+    """Faixas brancas e vermelhas nas laterais, o número 5 nas portas e MORIKAWA no para-brisa."""
+    from comum import Malha, largura_texto, nova_img, pasta_temporaria, ret, salvar_png, texto
+    pasta = pasta_temporaria()
+    faixas = nova_img(8, 32, (0.95, 0.95, 0.93))
+    ret(faixas, 0, 0, 8, 7, (0.80, 0.06, 0.04))
+    faixa = material("faixas_equipe", (1, 1, 1), 0.1, 0.45, salvar_png("ookami_faixas", faixas, pasta))
+    n = 64
+    img = nova_img(n, n, (0, 0, 0))
+    img[..., 3] = 0.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    img[(np.abs(xx - 31.5) < 26) & (np.abs(yy - 31.5) < 30)] = (0.96, 0.96, 0.94, 1)
+    x = (n - largura_texto("5", 6)) // 2
+    texto(img, "5", x, 11, 6, (0.80, 0.06, 0.04))
+    numero = material("numero_5", (1, 1, 1), 0.1, 0.5, salvar_png("ookami_numero", img, pasta), recorte=True)
+    w, h = 256, 32
+    banner = nova_img(w, h, (0.95, 0.95, 0.93))
+    x = (w - largura_texto("MORIKAWA", 4, 2)) // 2
+    texto(banner, "MORIKAWA", x, 2, 4, (0.06, 0.12, 0.38), 2)
+    faixa_pb = material("faixa_parabrisa", (1, 1, 1), 0.1, 0.5, salvar_png("ookami_parabrisa", banner, pasta))
+    m = Malha("pintura_equipe")
+    for y0, y1 in ((-2.10, -1.70), (-0.80, 0.84), (1.74, 2.08)):     # entre as caixas de roda
+        _decal_lateral(m, faixa, y0, y1, 0.40, 0.50, 0.856)
+    _decal_lateral(m, numero, -0.10, 0.30, 0.52, 0.74, 0.857)
+
+    def p(t, x):                     # plano do para-brisa, de (0.52, 0.82) a (-0.02, 1.36)
+        return (x, 0.52 - 0.54 * t + 0.012, 0.82 + 0.54 * t + 0.010)
+    m.face([p(0.85, 0.60), p(0.85, -0.60), p(0.97, -0.58), p(0.97, 0.58)], faixa_pb,
+           [(0, 0), (1, 0), (1, 1), (0, 1)])
+    m.objeto()
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1092,7 +1141,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("hongxing_taishan_bandeirinhas", bandeirinhas_taishan),
                         ("hongxing_taishan_alto_falantes", alto_falantes_taishan),
                         ("morikawa_kitsune_aba_teto", aba_teto_kitsune),
-                        ("morikawa_kitsune_kit_pista", kit_pista_kitsune)):
+                        ("morikawa_kitsune_kit_pista", kit_pista_kitsune),
+                        ("morikawa_ookami_kit_rali", kit_rali_ookami),
+                        ("morikawa_ookami_pintura_equipe", pintura_equipe_ookami)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     construir()
     bpy.ops.export_scene.gltf(filepath=str(DESTINO / (nome + ".glb")), export_format="GLB")

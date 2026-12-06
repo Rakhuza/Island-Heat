@@ -369,6 +369,18 @@ def kitsune_blocos(l):
     l.barra(.160,0,.040,.090,"ambar")
 
 
+def ookami_fume(l):
+    l.barra(0,0,.460,.120,"rubi",.016)
+    l.barra(.020,.020,.400,.036,"freio",.022)
+    l.barra(-.170,-.035,.090,.030,"cristal",.020)
+
+
+def ookami_redondas(l):
+    for x, acab in ((-.150,"cristal"),(0,"freio"),(.150,"freio")):
+        l.disco(x,0,.060,"cromo",.015)
+        l.disco(x,0,.051,acab,.020)
+
+
 def gerar(nome, desenho, centro, largura, altura):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materiais = {
@@ -447,3 +459,5 @@ for nome, desenho in (("fume",taishan_fume),("blocos",taishan_blocos)):
     gerar("hongxing_taishan_"+nome, desenho, (.83,-2.730,.7525),.096,.471)
 for nome, desenho in (("fume",kitsune_fume),("blocos",kitsune_blocos)):
     gerar("morikawa_kitsune_"+nome, desenho, (.61,-1.846,.5875),.386,.121)
+for nome, desenho in (("fume",ookami_fume),("redondas",ookami_redondas)):
+    gerar("morikawa_ookami_"+nome, desenho, (.58,-2.186,.67),.486,.146)
