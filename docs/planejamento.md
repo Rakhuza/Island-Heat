@@ -39,13 +39,14 @@ fica no distrito, perto da divisa com a capital.
 
 **Serra.** Faixa diagonal de mata do sudoeste ao norte da ilha, com
 estradas sinuosas e mirantes. O mirante principal fica na Estrada
-antiga, no meio da serra. Uma subida premia quem conserva velocidade nas
-curvas. Na volta, a mesma estrada vira uma prova de descida com outros
-pontos de frenagem.
+antiga, no fim da descida, já perto da baixada e de frente para o
+litoral. Uma subida premia quem conserva velocidade nas curvas. Na
+volta, a mesma estrada vira uma prova de descida com outros pontos de
+frenagem.
 
 **Vila da serra.** No alto da serra, a nordeste, fica um bairro de
-padrão de vida mais alto, com ruas de paralelepípedo. A baixa aderência
-do calçamento faz da vila o lugar do drift na ilha.
+padrão de vida mais alto, cercado de mata e estradas de terra, perto da
+rodovia que cruza o norte da serra.
 
 **Baixada e litoral.** Todo o sudeste, com três núcleos: a cidade
 litorânea do sul, com o encontro da orla; o bairro portuário em volta do
@@ -54,25 +55,34 @@ nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
 beira-mar, com retas longas, e também recebe a arrancada oficial.
 
 **Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
-estradas de terra ligada à capital por uma única avenida. Pouca
+estradas de terra e de paralelepípedo ligada à capital por uma única
+avenida. Pouca
 vigilância, rachas em vicinais retas e um celeiro onde pode aparecer um
 carro raro à venda.
 
 
 **Vias.** A ilha tem uma hierarquia de vias com regras claras:
 
-**Rodovias duplicadas.** Acesso controlado: são o anel da capital, a
-rodovia norte, que passa pelo distrito industrial, e a rodovia da serra,
-no centro. Servem ao deslocamento rápido e à velocidade máxima, e a
-polícia rodoviária é mais presente.
+**Rodovias duplicadas.** Acesso controlado. O anel envolve a capital e
+o distrito industrial. Do canto nordeste do distrito, a rodovia norte
+cruza a serra até o entroncamento da baixada, de onde um ramo sobe a
+península até o autódromo da ponta e outro segue pela costa até a
+cidade litorânea. Do canto sudeste da capital, a rodovia da serra desce
+pelo meio da mata até a mesma cidade litorânea. Com isso, as rodovias
+formam uma grande volta pela ilha. Servem ao deslocamento rápido e à
+velocidade máxima, e a polícia rodoviária é mais presente.
 
-**Avenidas.** As ruas principais. São as únicas com trevos ou alças de
-acesso às rodovias.
+**Ligações com a rodovia.** Só se entra ou sai da rodovia pelas
+ligações, os trevos e alças marcados no mapa. Em qualquer outro
+cruzamento a rodovia passa por cima, em uma ponte, ou a rua passa por
+baixo, em uma trincheira.
 
-**Ruas asfaltadas.** Cruzam as rodovias por trincheiras, por baixo, ou
-por pontes, por cima, sem acesso a elas. Conhecê-las permite despistar
-quem está na rodovia, já que a polícia sabe que só se sai dela pelos
-trevos.
+**Avenidas.** As ruas principais da capital, do distrito e dos núcleos
+do litoral, onde ficam a maior parte das ligações com a rodovia.
+
+**Ruas asfaltadas.** A malha comum dos bairros. Conhecer as ruas que
+cruzam a rodovia sem ligação permite despistar quem está nela, já que a
+polícia sabe que só se sai da rodovia pelas ligações.
 
 **Estrada antiga da serra.** Asfalto estreito e sinuoso que sai da borda
 leste da capital, atravessa a serra pelo meio e desce até perto do
@@ -84,12 +94,15 @@ delas sobe pela borda oeste da serra, e outra desce até a cidade
 litorânea, criando um atalho de terra pouco patrulhado. Favorecem carros
 com tração e suspensão alta.
 
-**Paralelepípedo.** Calçamento das ruas da vila da serra. Tem pouca
-aderência e é usado para drift.
+**Paralelepípedo.** Ruas antigas calçadas que formam uma rede própria:
+cobrem a zona rural, atravessam a serra em vários pontos até a baixada e
+aparecem nas bordas da capital e do distrito. Têm pouca aderência e são
+o piso do drift. Os cruzamentos em triângulo do mapa são entroncamentos
+dessa rede.
 
-Com isso, há três formas de descer a serra até o litoral, cada uma com a
-sua preparação ideal: rodovia para potência, estrada antiga para
-agilidade e frenagem, e terra para tração.
+Com isso, há quatro formas de descer a serra até o litoral, cada uma com
+a sua preparação ideal: rodovia para potência, estrada antiga para
+agilidade e frenagem, terra para tração e paralelepípedo para drift.
 
 # Exploração, calendário e corridas
 
