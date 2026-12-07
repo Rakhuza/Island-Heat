@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Limitador de giro de rua"
+descricao = "O motor corta um pouco mais tarde: a marcha estica mais longe."
+categoria = "limitador"
+nivel = 1
+preco_base = 300
+potencial = 0
+alimentacao = 0
+efeitos = {
+"corte_giro": 1.015
+}

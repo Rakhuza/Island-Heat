@@ -75,7 +75,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Admissão e carburação | Fúria | Dustbowl | Fratelli Rovere |
 | Escape | Fúria | Dustbowl | Fratelli Rovere |
 | Cabeçote e comando | Fúria | Tengu Racing | Fratelli Rovere |
-| Forjados | Fúria | Dustbowl | Tengu Racing |
+| Forjados | Fúria | Dustbowl | Fratelli Rovere |
 | Arrefecimento | Geleira | Ferradura | Nordkühl |
 | Ignição e módulo | Faísca | Tengu Racing | Ohmberg Elektronik |
 | Limitador e controle de largada | Faísca | Dustbowl | Ohmberg Elektronik |
@@ -88,7 +88,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Pneus | Caiçara | Asfaltec | Valcorsa |
 | Rodas leves | Raio de Ouro | Kumori | Corsini |
 | Aerodinâmica | Vento Sul | Kazeyama | Corsini |
-| Nitro | Foguete | Relâmpago | Dustbowl |
+| Nitro | Foguete | Dustbowl | Relâmpago |
 
 ### Elenco de marcas
 
@@ -107,7 +107,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Foguete | Brasil | nitro barato e arriscado |
 | Ferradura | Brasil | robusta e durável, média em tudo |
 | Asfaltec | Brasil | pneus de rua equilibrados |
-| Relâmpago | Brasil | nitro especialista |
+| Relâmpago | Brasil | nitro especialista, premium |
 | Tengu Racing | Japão | giro alto, serra |
 | Kumori | Japão | rodas leves |
 | Kazeyama | Japão | aerodinâmica |
@@ -122,14 +122,23 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 
 Traços de marca: rendimento, durabilidade, caráter e consumo de potencial. Preço = base da categoria × nível × marca. Lojas por região: Dustbowl e Fúria no distrito industrial, Tengu e Arceau na serra, Waldner e Rovere perto do autódromo, Caiçara na zona rural e no litoral. As marcas são os patrocinadores do planejamento: o adesivo da marca no carro dá desconto nas peças dela.
 
-Dados: `MarcaPeca` (`.tres`) em `veiculos/dados/pecas/marcas/`; `PecaDesempenho` (`.tres`) em `veiculos/dados/pecas/<categoria>/`, apontando para marca e nível. Marca ou peça nova é um arquivo novo, sem mexer em script.
+Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de preço em tudo o que fabrica). Por isso os forjados premium são da Fratelli Rovere e o nitro premium é da Relâmpago, a especialista; a Dustbowl fica na intermediária.
+
+### Como está nos dados
+
+- `PecaDesempenho` (`.tres` em `veiculos/dados/pecas/<categoria>/`, id `<categoria>_<nível>`, como `escape_esportiva`): categoria, nível, preço base, potencial, alimentação em que serve (ignição só em carburador, módulo só em injeção) e `efeitos`, multiplicadores sobre a `Preparacao` (`forca_motor`, `velocidade_maxima`, `corte_giro`, suspensão, aderência, aderência fora de estrada, freio de mão, direção, freio). Os pneus apontam para um `CompostoPneu` (`veiculos/dados/pneus/`: rua, esportivo, semi-slick, misto, drift).
+- A peça não tem marca: o que o jogador compra é a peça de uma marca. `MarcaPeca` (`.tres` em `veiculos/dados/pecas/marcas/`): faixa, rendimento, multiplicador de preço, durabilidade e categorias que fabrica. Preço = preço base × marca. O ganho de cada efeito é multiplicado pelo rendimento (um escape de 1,04 da Paralela, 0,75, dá 1,03). Nos pneus, a marca muda só um quarto disso: quem manda é o composto.
+- `Montagem.pecas` guarda `{categoria: {"peca": id, "marca": id}}`. Ordem: fábrica → pneus → as outras peças. Peça inexistente, marca que não fabrica a categoria ou peça que não serve no carro são ignoradas.
+- A eletrônica destrava o motor: admissão, escape e cabeçote de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
+- O limitador mexe no `corte_giro`: estica a velocidade em que o motor corta sem mudar a potência; o ar segura o carro uns 6% acima da velocidade máxima da ficha. O câmbio encurta as marchas: mais força, menos final.
+- Marca ou peça nova é um arquivo novo, sem mexer em script.
 
 ## Ordem de entrega
 
 Primeira leva (sem física nova):
 
 1. ✅ **Carros de fábrica:** grupo "De fábrica" e `alimentacao` no `ModeloCarro`, `Montagem` vazia, remoção das preparações, novos tempos de referência. Feito em 7 de dezembro de 2026: o pneu de série é um `CompostoPneu` (`veiculos/dados/pneus/`: rua e misto); a Vetra Seriema, o Brava Maracajá e o Bridger Mesa saem com pneu misto e suspensão alta, os outros com o acerto que era a preparação Asfalto (os tempos deles no asfalto não mudaram). Referências: Sabiá e Seriema nas duas rotas. Com pneu de rua, o piloto automático não termina o Atalho de terra com quatro carros (Tropeiro, Torre, Basalt, Wren): sai da pista na grama e encalha. A IA não considera o pneu ao escolher a linha; anotar para quando os pneus de loja entrarem.
-2. **Peças como dados:** `PecaDesempenho`, `MarcaPeca` e as peças das categorias sem ⚙ (inclui ignição, módulo, limitador e instrumentos).
+2. ✅ **Peças como dados:** `PecaDesempenho`, `MarcaPeca` e as peças das categorias sem ⚙ (inclui ignição, módulo, limitador e instrumentos). Feito em 7 de dezembro de 2026: 47 peças (14 categorias em três níveis e cinco pneus) e as 25 marcas; a `Montagem` aplica as peças. Arrefecimento e instrumentos ainda não têm efeito (esperam o dano e a tela de instrumentos). O potencial é somado (`Montagem.potencial_usado()`), mas o carro ainda não tem limite nem fica instável: falta o `potencial` de cada `ModeloCarro`. Referências novas: o Sabiá com pneu misto (Caiçara) faz 47,73 s no Atalho de terra, e com tudo de competição, 47,37 s na Estrada antiga, o tempo de um Kaizen Hayate de fábrica.
 3. **Instalar e trocar:** estoque da garagem e save (`VERSAO` + migração).
 4. **Ajustes:** faixas abertas pelas peças, no menu da garagem, com a ficha mostrando antes e depois.
 

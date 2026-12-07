@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Molas e amortecedores esportivos"
+descricao = "Baixo e firme. Curva melhor no asfalto e sofre na terra."
+categoria = "suspensao"
+nivel = 2
+preco_base = 3000
+potencial = 2
+alimentacao = 0
+efeitos = {
+"curso_suspensao": 0.86,
+"rigidez_mola": 1.2,
+"amortecimento": 1.15,
+"aderencia": 1.02,
+"aderencia_fora_de_estrada": 0.93
+}

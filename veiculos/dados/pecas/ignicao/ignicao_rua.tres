@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Cabos e bobina esportivos"
+descricao = "Para carros de carburador. Faísca mais forte, um pouco mais de potência."
+categoria = "ignicao"
+nivel = 1
+preco_base = 250
+potencial = 1
+alimentacao = 1
+efeitos = {
+"forca_motor": 1.01
+}

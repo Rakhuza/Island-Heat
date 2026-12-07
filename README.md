@@ -87,7 +87,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 Cada carro sai de fábrica com o seu acerto (grupo De fábrica do `ModeloCarro`): alimentação (carburador ou injeção), pneu, altura, mola, amortecimento e relação do câmbio. Quase todos vêm com pneu de rua e suspensão baixa e firme; a Vetra Seriema, o Brava Maracajá e o Bridger Mesa vêm com pneu misto e suspensão alta e macia, e são os mais rápidos no Atalho de terra. Os pneus ficam em `veiculos/dados/pneus/*.tres`.
 
-As preparações prontas (Asfalto e Terra) saíram. O jogador vai adaptar o carro com peças de desempenho e ajustes: o plano está em [docs/tunagem.md](docs/tunagem.md) e é desenvolvido na branch `fase2/tunagem`.
+As preparações prontas (Asfalto e Terra) saíram. O jogador vai adaptar o carro com peças de desempenho e ajustes: o plano está em [docs/tunagem.md](docs/tunagem.md) e é desenvolvido na branch `fase2/tunagem`. As peças já existem como dados (47 peças em 14 categorias e três níveis, e 25 marcas fictícias, em `veiculos/dados/pecas/`) e a `Montagem` as aplica; a garagem ainda não as mostra.
 
 ### Os carros
 
@@ -104,7 +104,7 @@ main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento, Relogio
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               ModeloCarro, CompostoPneu, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
+veiculos/dados/               ModeloCarro, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
 mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
@@ -144,13 +144,13 @@ Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, montagem (
 | Estrada antiga | **51,79 s** | 57,77 s |
 | Atalho de terra | 58,67 s | **47,49 s** |
 
-Medidos com o Jolt e os carros como saem de fábrica. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,13 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
+Medidos com o Jolt e os carros como saem de fábrica. Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 47,73 s no Atalho de terra só com pneus mistos e 47,37 s na Estrada antiga com tudo de competição. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,13 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
 Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
 ### Testes
 
-Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

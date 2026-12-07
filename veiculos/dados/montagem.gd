@@ -6,11 +6,14 @@ extends Resource
 ## Personalizacao.
 ##
 ## Contrato: preparacao_para(modelo) devolve o acerto do carro (antes da ficha);
-## o Carro aplica a ficha com Preparacao.ajustada_para(). Hoje só há o acerto
-## de fábrica; as peças (etapa 2) e os ajustes (etapa 4) entram aqui, na ordem
-## fábrica → peças → ajustes (docs/tunagem.md).
+## o Carro aplica a ficha com Preparacao.ajustada_para(). A ordem é fábrica →
+## pneus → outras peças → ajustes (os ajustes entram na etapa 4 da tunagem,
+## docs/tunagem.md). Peça que não existe, marca que não a fabrica ou peça que
+## não serve no modelo (a ignição num carro de injeção) é ignorada: a montagem
+## pode passar de um carro para outro sem quebrar.
 
-## Peças instaladas: categoria -> id da peça. Vazio = peças de fábrica.
+## Peças instaladas: categoria -> {"peca": id da PecaDesempenho, "marca": id da
+## MarcaPeca}. Sem a categoria = peça de fábrica.
 @export var pecas: Dictionary = {}
 ## Ajustes: nome do ajuste -> valor. Sem o ajuste = posição de fábrica.
 @export var ajustes: Dictionary = {}
@@ -20,5 +23,76 @@ func esta_vazia() -> bool:
 	return pecas.is_empty() and ajustes.is_empty()
 
 
+## Instala a peça da marca na categoria dela (troca a que estava).
+func instalar(peca: PecaDesempenho, marca: MarcaPeca) -> void:
+	pecas[peca.categoria] = {"peca": peca.id(), "marca": marca.id()}
+
+
+## Volta a categoria à peça de fábrica.
+func remover(categoria: String) -> void:
+	pecas.erase(categoria)
+
+
+## A peça instalada na categoria, ou null (de fábrica ou desconhecida).
+func peca(categoria: String) -> PecaDesempenho:
+	var item: Variant = pecas.get(categoria, {})
+	if not item is Dictionary:
+		return null
+	return PecaDesempenho.todas().get(str((item as Dictionary).get("peca", "")), null)
+
+
+## A marca da peça instalada na categoria, ou null.
+func marca(categoria: String) -> MarcaPeca:
+	var item: Variant = pecas.get(categoria, {})
+	if not item is Dictionary:
+		return null
+	return MarcaPeca.todas().get(str((item as Dictionary).get("marca", "")), null)
+
+
+## Nível da eletrônica que vale no modelo (ignição ou módulo; 0 = de fábrica).
+func nivel_eletronica(modelo: ModeloCarro) -> int:
+	var nivel := 0
+	for cat: String in PecaDesempenho.CATEGORIAS_ELETRONICA:
+		var p := _valida(cat, modelo)
+		if p != null:
+			nivel = maxi(nivel, p.nivel)
+	return nivel
+
+
+## Pontos de potencial que as peças válidas no modelo consomem.
+func potencial_usado(modelo: ModeloCarro) -> int:
+	var total := 0
+	for cat: String in pecas:
+		var p := _valida(cat, modelo)
+		if p != null:
+			total += p.potencial
+	return total
+
+
 func preparacao_para(modelo: ModeloCarro) -> Preparacao:
-	return Preparacao.de_fabrica(modelo)
+	var p := Preparacao.de_fabrica(modelo)
+	if pecas.is_empty():
+		return p
+	var eletronica := nivel_eletronica(modelo)
+	# Pneus primeiro: eles trocam a aderência inteira, as outras peças multiplicam.
+	var ordem: Array = pecas.keys()
+	ordem.sort_custom(func(a: String, b: String) -> bool: return a == "pneus" and b != "pneus")
+	for cat: String in ordem:
+		var peca_cat := _valida(cat, modelo)
+		if peca_cat == null:
+			continue
+		var fator := marca(cat).rendimento
+		if cat in PecaDesempenho.CATEGORIAS_DESTRAVADAS and peca_cat.nivel >= 2 and peca_cat.nivel > eletronica:
+			fator *= PecaDesempenho.FRACAO_SEM_ELETRONICA
+		peca_cat.aplicar(p, fator)
+	return p
+
+
+## A peça da categoria, se ela existe, é da categoria, serve no modelo e a
+## marca a fabrica; senão null.
+func _valida(categoria: String, modelo: ModeloCarro) -> PecaDesempenho:
+	var p := peca(categoria)
+	var m := marca(categoria)
+	if p == null or m == null or p.categoria != categoria or not m.fabrica(categoria) or not p.serve_em(modelo):
+		return null
+	return p

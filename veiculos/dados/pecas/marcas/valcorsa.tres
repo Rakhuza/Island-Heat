@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Valcorsa"
+origem = "Itália"
+perfil = "Pneus de ponta, de quem fornece para o autódromo."
+faixa = 3
+rendimento = 1.06
+preco = 1.5
+durabilidade = 1.0
+categorias = PackedStringArray("pneus")
