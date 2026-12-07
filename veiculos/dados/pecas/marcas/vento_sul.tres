@@ -11,4 +11,4 @@ faixa = 1
 rendimento = 0.86
 preco = 0.7
 durabilidade = 0.9
-categorias = PackedStringArray("aerodinamica")
+categorias = PackedStringArray("aerodinamica", "alivio")

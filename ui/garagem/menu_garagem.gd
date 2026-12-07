@@ -450,6 +450,12 @@ func _comparar(antes: Montagem, depois: Montagem) -> String:
 	var d := depois.preparacao_para(modelo, visual).ajustada_para(modelo).resumo()
 	var itens: Array[String] = []
 	itens.append(_item("Potência", a["potencia"], d["potencia"], 0, " cv"))
+	if a["turbo"] > 0.0 or d["turbo"] > 0.0:
+		itens.append(_item("Turbo", a["turbo"] * 100.0, d["turbo"] * 100.0, 0, "%"))
+		if a["atraso_turbo"] > 0.0 or d["atraso_turbo"] > 0.0:
+			itens.append(_item("Enche em", a["atraso_turbo"], d["atraso_turbo"], 1, " s"))
+	if absf(a["massa"] - modelo.massa) > 0.5 or absf(d["massa"] - modelo.massa) > 0.5:
+		itens.append(_item("Massa", a["massa"], d["massa"], 0, " kg"))
 	itens.append(_item("Final", a["velocidade"], d["velocidade"], 0, " km/h"))
 	itens.append(_item("Asfalto", a["asfalto"], d["asfalto"], 2, ""))
 	itens.append(_item("Terra", a["terra"], d["terra"], 2, ""))

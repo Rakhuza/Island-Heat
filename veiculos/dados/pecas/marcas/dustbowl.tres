@@ -11,4 +11,4 @@ faixa = 2
 rendimento = 0.98
 preco = 1.0
 durabilidade = 0.9
-categorias = PackedStringArray("admissao", "escape", "forjado", "limitador", "controle_largada", "autoblocante", "nitro")
+categorias = PackedStringArray("admissao", "escape", "forjado", "limitador", "controle_largada", "autoblocante", "nitro", "sobrealimentacao")

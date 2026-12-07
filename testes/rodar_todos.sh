@@ -14,8 +14,9 @@
 # com a asa GT e a aerodinâmica de competição; e o Sabiá só com rodas de
 # magnésio e embreagem de competição (massa girante), e só com autoblocante e
 # barras de competição, equilíbrio para trás (chassi), e só com o nitro
-# esportivo da Dustbowl, que a IA liga nas retas, e só com o controle de
-# largada no giro do asfalto. "-" = de fábrica.
+# esportivo da Dustbowl, que a IA liga nas retas, só com o controle de
+# largada no giro do asfalto, só com o turbo esportivo (e a ignição que o
+# destrava) e só com o alívio de competição. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -38,6 +39,8 @@ REFERENCIAS=(
 	"asfalto vetra_sabia sabia_chassi - 51.10"
 	"asfalto vetra_sabia sabia_nitro - 51.27"
 	"asfalto vetra_sabia sabia_largada - 51.91"
+	"asfalto vetra_sabia sabia_turbo - 50.86"
+	"asfalto vetra_sabia sabia_alivio - 51.34"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -106,6 +109,15 @@ if grep -q "LARGADA OK" <<<"$saida"; then
 	echo "ok     largada: patinar sem controle e o giro do controle de largada"
 else
 	echo "FALHA  largada"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/turbo.tscn 2>&1)
+if grep -q "TURBO OK" <<<"$saida"; then
+	echo "ok     turbo, compressor e redução de peso"
+else
+	echo "FALHA  turbo, compressor e redução de peso"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

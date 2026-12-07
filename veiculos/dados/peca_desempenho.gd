@@ -17,18 +17,19 @@ extends Resource
 
 ## Categorias de peça, na ordem do menu. A segunda leva da tunagem trouxe
 ## controle de largada, embreagem, autoblocante, barras, rodas leves,
-## aerodinâmica e nitro.
+## aerodinâmica e nitro; depois vieram turbo ou compressor e redução de peso.
 const CATEGORIAS := [
-	"admissao", "escape", "cabecote", "forjado", "arrefecimento",
+	"admissao", "escape", "cabecote", "forjado", "sobrealimentacao", "arrefecimento",
 	"ignicao", "modulo", "limitador", "controle_largada", "instrumentos",
 	"cambio", "embreagem", "autoblocante", "suspensao", "barras", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
-	"aerodinamica", "nitro",
+	"aerodinamica", "alivio", "nitro",
 ]
 const NOMES_CATEGORIAS := {
 	"admissao": "Admissão",
 	"escape": "Escape",
 	"cabecote": "Cabeçote e comando",
 	"forjado": "Forjados",
+	"sobrealimentacao": "Turbo ou compressor",
 	"arrefecimento": "Arrefecimento",
 	"ignicao": "Ignição",
 	"modulo": "Módulo de injeção",
@@ -46,13 +47,14 @@ const NOMES_CATEGORIAS := {
 	"freios": "Freios",
 	"freio_de_mao": "Freio de mão",
 	"aerodinamica": "Aerodinâmica",
+	"alivio": "Redução de peso",
 	"nitro": "Nitro",
 }
 const NOMES_NIVEL := {1: "Rua", 2: "Esportiva", 3: "Competição", 4: "Exclusiva"}
 ## Peças de motor que a eletrônica destrava: de nível Esportiva para cima,
 ## acima do nível da ignição ou do módulo instalado, rendem só
 ## FRACAO_SEM_ELETRONICA do ganho.
-const CATEGORIAS_DESTRAVADAS := ["admissao", "escape", "cabecote"]
+const CATEGORIAS_DESTRAVADAS := ["admissao", "escape", "cabecote", "sobrealimentacao"]
 const CATEGORIAS_ELETRONICA := ["ignicao", "modulo"]
 const FRACAO_SEM_ELETRONICA := 0.6
 ## Nos pneus, a marca muda só esta fração da aderência que mudaria nas outras
@@ -66,10 +68,10 @@ const EFEITOS := [
 	"massa_rotativa_rodas", "massa_rotativa_motor",
 	"curso_suspensao", "rigidez_mola", "amortecimento",
 	"aderencia", "aderencia_fora_de_estrada", "aderencia_freio_de_mao",
-	"direcao_maxima", "direcao_em_alta", "freio",
+	"direcao_maxima", "direcao_em_alta", "freio", "fator_massa",
 ]
 ## Campos da Preparacao que uma peça pode somar (somas).
-const SOMAS := ["travamento", "nitro_duracao", "nitro_potencia", "controle_largada"]
+const SOMAS := ["travamento", "nitro_duracao", "nitro_potencia", "controle_largada", "ganho_turbo"]
 const PASTA := "res://veiculos/dados/pecas"
 
 static var _todas: Dictionary = {}
@@ -102,6 +104,11 @@ static var _todas: Dictionary = {}
 @export var pressao_traseira_kg: float = 0.0
 ## Arrasto que a peça soma, em fração do arrasto do carro.
 @export var arrasto: float = 0.0
+
+@export_group("Turbo")
+## Só turbo: segundos para a pressão encher acelerando (0 = compressor, que
+## entrega na hora). A marca melhor enche mais rápido (atraso ÷ fator).
+@export var atraso_turbo: float = 0.0
 
 
 ## Identificador estável (o nome do arquivo .tres), usado no save.
@@ -141,6 +148,8 @@ func aplicar(p: Preparacao, fator: float) -> void:
 		else:
 			push_warning("PecaDesempenho %s: soma desconhecida '%s'." % [id(), campo])
 	p.travamento = minf(p.travamento, 1.0)
+	if atraso_turbo > 0.0:
+		p.atraso_turbo = atraso_turbo / maxf(fator, 0.1)
 	for campo: String in efeitos:
 		var m := 1.0 + (float(efeitos[campo]) - 1.0) * fator
 		match campo:

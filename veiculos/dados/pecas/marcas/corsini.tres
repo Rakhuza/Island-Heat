@@ -6,9 +6,9 @@
 script = ExtResource("1")
 nome = "Corsini"
 origem = "Itália"
-perfil = "Rodas e aerodinâmica de ponta, desenhadas como joia."
+perfil = "Rodas, aerodinâmica e fibra de carbono de ponta, desenhadas como joia."
 faixa = 3
 rendimento = 1.06
 preco = 1.5
 durabilidade = 1.0
-categorias = PackedStringArray("rodas", "aerodinamica")
+categorias = PackedStringArray("rodas", "aerodinamica", "alivio")

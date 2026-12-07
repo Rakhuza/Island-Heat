@@ -11,4 +11,4 @@ faixa = 1
 rendimento = 0.88
 preco = 0.75
 durabilidade = 0.8
-categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado")
+categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado", "sobrealimentacao")

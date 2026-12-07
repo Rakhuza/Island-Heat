@@ -121,6 +121,16 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## passa do limite do ar, tira velocidade final (ver velocidade_final()).
 @export var arrasto_extra: float = 0.0
 
+@export_group("Turbo ou compressor")
+## Potência a mais com a pressão cheia, em fração (0,25 = 25% a mais).
+@export var ganho_turbo: float = 0.0
+## Segundos acelerando para a pressão encher (0 = compressor: na hora).
+@export var atraso_turbo: float = 0.0
+
+@export_group("Massa")
+## Multiplica a massa do modelo (redução de peso). 1 de fábrica.
+@export var fator_massa: float = 1.0
+
 @export_group("Nitro")
 ## Duração da garrafa cheia, em segundos de nitro ligado (0 = sem nitro).
 @export var nitro_duracao: float = 0.0
@@ -146,8 +156,10 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Calculados por ajustada_para() (não são editados no .tres):
 ## potência que chega às rodas, em W;
 var potencia_rodas := 0.0
-## coeficiente de arrasto do ar (força = arrasto × v², v em m/s).
+## coeficiente de arrasto do ar (força = arrasto × v², v em m/s);
 var arrasto := 0.42
+## massa do carro, em kg (a do modelo × fator_massa).
+var massa := 1150.0
 
 
 ## Quanto a força do motor rende a mais por girar menos massa, num carro de
@@ -197,11 +209,17 @@ func aderencia_no(piso: String) -> float:
 	return aderencia * float(aderencia_por_piso.get(piso, 0.8))
 
 
+## Potência nas rodas com a pressão do turbo cheia (ou o compressor), em W.
+func potencia_cheia() -> float:
+	return potencia_rodas * (1.0 + ganho_turbo)
+
+
 ## Velocidade final de verdade, em km/h, numa preparação já ajustada ao
 ## modelo: onde a força do motor (com o corte, que tira a força entre
 ## velocidade_maxima e FAIXA_CORTE acima dela) empata com o ar (com o arrasto
-## extra) e o rolamento. De fábrica, é a velocidade máxima da ficha; arrasto
-## extra ou relação longa a baixam, e potência a mais a sobe até o corte.
+## extra) e o rolamento, com a pressão do turbo cheia. De fábrica, é a
+## velocidade máxima da ficha; arrasto extra ou relação longa a baixam, e
+## potência a mais a sobe até o corte.
 func velocidade_final() -> float:
 	var k := arrasto * (1.0 + arrasto_extra)
 	var r := 4.0 * Carro.ROLAMENTO
@@ -212,7 +230,7 @@ func velocidade_final() -> float:
 	for _i in 40:
 		var v := (baixo + alto) * 0.5
 		var fracao := clampf((teto - v) / (corte * Carro.FAIXA_CORTE), 0.0, 1.0)
-		if potencia_rodas / v * fracao > k * v * v + r * v:
+		if potencia_cheia() / v * fracao > k * v * v + r * v:
 			baixo = v
 		else:
 			alto = v
@@ -220,13 +238,17 @@ func velocidade_final() -> float:
 
 
 ## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
-## potência nas rodas (cv), velocidade final (km/h, velocidade_final()),
+## potência nas rodas (cv, com o turbo cheio), turbo (ganho e atraso), massa,
+## velocidade final (km/h, velocidade_final()),
 ## aderência no asfalto e na terra, força de freio, pressão aerodinâmica,
 ## massa girante, travamento, equilíbrio entre eixos, nitro (potência a mais e
 ## duração da garrafa) e controle de largada (ganho no asfalto e na terra).
 func resumo() -> Dictionary:
 	return {
-		"potencia": potencia_rodas / WATTS_POR_CV,
+		"potencia": potencia_cheia() / WATTS_POR_CV,
+		"turbo": ganho_turbo,
+		"atraso_turbo": atraso_turbo,
+		"massa": massa,
 		"velocidade": velocidade_final(),
 		"asfalto": aderencia_no("asfalto"),
 		"terra": aderencia_no("terra"),
@@ -271,6 +293,7 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	var v_ar := m.velocidade_maxima * FOLGA_ARRASTO / 3.6
 	var rolamento := 4.0 * Carro.ROLAMENTO * v_ar * v_ar
 	p.arrasto = maxf((potencia_modelo - rolamento) / pow(v_ar, 3.0), ARRASTO_MINIMO)
+	p.massa = m.massa * fator_massa
 	p.aderencia = aderencia * m.aderencia
 	var por_piso := aderencia_por_piso.duplicate()
 	for piso: String in PISOS_FORA_DE_ESTRADA:
