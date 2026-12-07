@@ -1,6 +1,6 @@
 # Island Heat — instruções para o Claude
 
-Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano completo, com arquitetura, contratos entre sistemas e fases, está em `docs/desenvolvimento.md`; o design do jogo, em `docs/planejamento.md`. Leia os dois antes de mudanças grandes. O catálogo dos carros está em `docs/carros.md` as regras das peças de estilo em `docs/personalizacao.md` e o plano de tunagem (peças de desempenho, níveis, marcas e ajustes) em `docs/tunagem.md`; imagens em `docs/imagens/`.
+Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano completo, com arquitetura, contratos entre sistemas e fases, está em `docs/desenvolvimento.md`; o design do jogo, em `docs/planejamento.md`. Leia os dois antes de mudanças grandes. O catálogo dos carros está em `docs/carros.md`, as regras das peças de estilo em `docs/personalizacao.md` e o plano de tunagem (peças de desempenho, níveis, marcas e ajustes) em `docs/tunagem.md`; imagens em `docs/imagens/`.
 
 ## Arquitetura (resumo)
 
