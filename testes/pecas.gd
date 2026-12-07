@@ -4,7 +4,8 @@ extends Node
 ## marca, eletrônica destravando o motor, pneus trocando o composto, peça que
 ## não serve sendo ignorada, potencial e preço) e os ajustes (faixa aberta
 ## pela peça, efeito de cada um, tração só nos integrais, save), nitro
-## (potência e garrafa pela marca e pela vazão, corte acima da ficha).
+## (potência e garrafa pela marca e pela vazão, corte acima da ficha) e
+## controle de largada (ganho pelo giro e pelo piso).
 ## Uso: godot --headless --path . res://testes/pecas.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_massa_girante()
 	_chassi()
 	_nitro()
+	_largada()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -40,7 +42,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 65, "65 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 66, "66 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -271,6 +273,20 @@ func _nitro() -> void:
 	_conferir(is_zero_approx(sem_nitro.preparacao_para(SABIA).nitro_potencia), "vazão sem nitro não faz nada")
 	_conferir(p.fator_corte_nitro() > 1.0 and is_equal_approx(fabrica.fator_corte_nitro(), 1.0), "com nitro, o corte passa da ficha")
 	_conferir(rel.potencial_usado(SABIA) == 4, "nitro de competição consome 4 do potencial")
+
+
+func _largada() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA)
+	_conferir(is_zero_approx(fabrica.ganho_largada("asfalto")), "de fábrica: sem controle de largada")
+	var ctrl := _montar(SABIA, {"controle_largada": ["controle_largada_competicao", "ohmberg"]})
+	ctrl.ajustes = {"giro_largada": -0.5}
+	var baixo := ctrl.preparacao_para(SABIA)
+	_conferir(is_equal_approx(baixo.ganho_largada("asfalto"), Preparacao.GANHO_LARGADA * 1.07), "giro baixo: ganho cheio no asfalto")
+	_conferir(is_zero_approx(baixo.ganho_largada("terra")), "giro baixo: nada na terra")
+	ctrl.ajustes = {"giro_largada": 0.5}
+	var alto := ctrl.preparacao_para(SABIA)
+	_conferir(alto.ganho_largada("terra") > alto.ganho_largada("asfalto"), "giro alto: melhor na terra")
+	_conferir(Ajustes.amplitude("giro_largada", ctrl, SABIA) == 1.0, "o controle de largada abre o giro todo")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

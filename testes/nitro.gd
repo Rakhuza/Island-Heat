@@ -10,8 +10,9 @@ extends Node
 const MONTAGEM := preload("res://testes/dados/sabia_nitro.tres")
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
-## Quadros acelerando em cada medida (2,5 s a 120 fps).
-const QUADROS_MEDIDA := 300
+## Quadros acelerando em cada medida (4 s a 120 fps: até 50 km/h é a largada,
+## em que o pneu limita com ou sem nitro).
+const QUADROS_MEDIDA := 480
 
 
 ## Piloto do teste: acelera reto, com ou sem nitro.
@@ -149,7 +150,7 @@ func _a_frente(carro: Carro, local: Vector3) -> Transform3D:
 
 func _terminar() -> void:
 	if _falhas.is_empty():
-		print("NITRO OK (2,5 s acelerando: %.1f km/h sem nitro, %.1f com)" % [_v_sem, _v_com])
+		print("NITRO OK (4 s acelerando: %.1f km/h sem nitro, %.1f com)" % [_v_sem, _v_com])
 		get_tree().quit()
 	else:
 		for f in _falhas:

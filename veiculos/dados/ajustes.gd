@@ -12,7 +12,7 @@ extends RefCounted
 ## valor(). O plano está em docs/tunagem.md. Ignição, mapa do módulo e corte de
 ## giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça.
 
-const ORDEM := ["altura", "firmeza", "barras", "relacao", "balanco_freio", "travamento", "tracao", "asa", "vazao"]
+const ORDEM := ["altura", "firmeza", "barras", "relacao", "balanco_freio", "travamento", "tracao", "asa", "vazao", "giro_largada"]
 ## nome, peça (categoria de PecaDesempenho) que destrava, o que fica em cada
 ## ponta e a descrição.
 const DADOS := {
@@ -52,6 +52,10 @@ const DADOS := {
 	"vazao": {
 		"nome": "Vazão do nitro", "peca": "nitro", "menos": "Fraca", "mais": "Forte",
 		"descricao": "Forte, o nitro empurra mais e a garrafa acaba antes; fraca, empurra menos por mais tempo. Só faz efeito com nitro.",
+	},
+	"giro_largada": {
+		"nome": "Giro de largada", "peca": "controle_largada", "menos": "Baixo", "mais": "Alto",
+		"descricao": "Baixo sai melhor no asfalto; alto, na terra e na grama, onde o pneu precisa cavar. Só faz efeito com controle de largada.",
 	},
 }
 ## Até onde o ajuste vai, pelo nível da peça que o destrava (0 = de fábrica).
@@ -128,6 +132,8 @@ static func aplicar(p: Preparacao, ajuste: String, v: float) -> void:
 		"vazao":
 			p.nitro_potencia *= 1.0 + 0.4 * v
 			p.nitro_duracao *= 1.0 - 0.35 * v
+		"giro_largada":
+			p.giro_largada = v
 
 
 static func _multiplicar_pisos(p: Preparacao, pisos: Array, m: float) -> void:

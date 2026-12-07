@@ -49,34 +49,34 @@ Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do p
 
 | Carro | 0–100 km/h | 60–120 km/h | 400 m | Vel. alcançada | 100–0 km/h | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|---|
-| Vetra Sabiá | 7,0 s | 8,2 s | 15,3 s | 158 km/h | 25,5 m | 51,92 s | 58,72 s |
-| Vetra Carcará | 5,2 s | 5,4 s | 13,9 s | 178 km/h | 24,2 m | 49,52 s | — |
-| Vetra Seriema | 7,7 s | 9,0 s | 15,9 s | 148 km/h | 34,6 m | 57,97 s | 47,91 s |
-| Montana Tropeiro | 4,9 s | 4,5 s | 13,6 s | 188 km/h | 27,8 m | 50,67 s | 60,50 s |
-| Montana Boiadeiro | 5,5 s | 5,4 s | 14,2 s | 164 km/h | 29,0 m | 52,18 s | 57,41 s |
-| Montana Capataz | 5,6 s | 5,7 s | 14,2 s | 173 km/h | 26,9 m | 51,47 s | 67,96 s |
-| Kaizen Hayate | 4,2 s | 3,9 s | 12,8 s | 198 km/h | 23,8 m | 47,61 s | 57,46 s |
-| Kaizen Arashi | 4,3 s | 4,0 s | 13,0 s | 189 km/h | 23,6 m | 47,89 s | — |
-| Kaizen Kumo | 9,0 s | 14,3 s | 16,6 s | 129 km/h | 28,0 m | 55,37 s | 61,51 s |
-| Lucienne Brise | 8,0 s | 10,8 s | 16,0 s | 139 km/h | 23,9 m | 52,62 s | 56,75 s |
-| Lucienne Velours | 5,6 s | 5,7 s | 14,2 s | 182 km/h | 24,4 m | 49,68 s | 58,00 s |
-| Lucienne Escapade | 6,3 s | 6,7 s | 14,8 s | 172 km/h | 25,0 m | 51,17 s | 57,62 s |
-| Steiner Granit | 3,7 s | 3,1 s | 12,1 s | 223 km/h | 22,4 m | 45,87 s | 58,41 s |
-| Steiner Marmor | 4,1 s | 3,4 s | 12,6 s | 217 km/h | 24,5 m | 48,10 s | 61,52 s |
-| Steiner Basalt | 3,6 s | 3,8 s | 12,1 s | 229 km/h | 23,7 m | 47,17 s | 54,61 s |
-| Halvorsen Rattler | 4,2 s | 2,6 s | 12,0 s | 234 km/h | 29,2 m | 51,20 s | 67,40 s |
-| Halvorsen Kingsnake | 4,6 s | 3,3 s | 13,0 s | 199 km/h | 30,9 m | 52,54 s | 69,27 s |
-| Halvorsen Sidewinder | 4,0 s | 2,5 s | 11,8 s | 243 km/h | 27,8 m | 50,15 s | 65,51 s |
-| Castellani Torre | 3,8 s | 2,4 s | 11,6 s | 239 km/h | 25,7 m | 49,01 s | — |
-| Castellani Bastione | 3,6 s | 2,2 s | 11,1 s | 268 km/h | 24,4 m | 47,46 s | 71,53 s |
-| Castellani Rocca | 3,4 s | 2,1 s | 10,9 s | 287 km/h | 23,4 m | 45,74 s | 65,82 s |
-| Brava Jaguatirica | 4,9 s | 5,0 s | 13,8 s | 164 km/h | 25,6 m | 50,16 s | 56,99 s |
-| Brava Onça | 4,2 s | 3,4 s | 12,7 s | 213 km/h | 25,6 m | 49,17 s | 60,72 s |
-| Brava Maracajá | 6,8 s | 9,4 s | 15,6 s | 129 km/h | 33,1 m | 57,32 s | 46,19 s |
-| Bridger Mesa | 5,7 s | 7,2 s | 14,6 s | 143 km/h | 38,3 m | 59,57 s | 46,08 s |
-| Ricci Grillo | 18,5 s | — | 18,6 s | 104 km/h | 26,3 m | 58,05 s | 65,17 s |
-| Ashcombe Wren | 3,8 s | 3,4 s | 12,7 s | 170 km/h | 22,4 m | 47,24 s | 61,47 s |
-| Vernay Izoard | 4,6 s | 4,0 s | 13,2 s | 189 km/h | 24,9 m | 49,07 s | 64,27 s |
+| Vetra Sabiá | 7,1 s | 8,2 s | 15,4 s | 158 km/h | 25,5 m | 51,95 s | 58,77 s |
+| Vetra Carcará | 5,4 s | 5,4 s | 14,1 s | 178 km/h | 24,2 m | 49,56 s | 66,84 s |
+| Vetra Seriema | 7,9 s | 9,0 s | 16,1 s | 148 km/h | 34,6 m | 58,01 s | 48,01 s |
+| Montana Tropeiro | 5,2 s | 4,5 s | 13,8 s | 188 km/h | 27,8 m | 50,73 s | 60,56 s |
+| Montana Boiadeiro | 5,7 s | 5,4 s | 14,5 s | 164 km/h | 29,0 m | 52,26 s | 57,52 s |
+| Montana Capataz | 5,8 s | 5,7 s | 14,4 s | 173 km/h | 26,9 m | 51,43 s | 68,90 s |
+| Kaizen Hayate | 4,5 s | 3,9 s | 13,0 s | 198 km/h | 23,8 m | 47,64 s | 57,57 s |
+| Kaizen Arashi | 4,5 s | 4,0 s | 13,2 s | 189 km/h | 23,6 m | 47,96 s | 59,51 s |
+| Kaizen Kumo | 9,1 s | 14,3 s | 16,7 s | 129 km/h | 28,0 m | 55,42 s | 61,56 s |
+| Lucienne Brise | 8,1 s | 10,8 s | 16,1 s | 139 km/h | 23,9 m | 52,61 s | 56,77 s |
+| Lucienne Velours | 5,8 s | 5,7 s | 14,4 s | 182 km/h | 24,4 m | 49,72 s | 58,06 s |
+| Lucienne Escapade | 6,5 s | 6,7 s | 14,9 s | 172 km/h | 25,0 m | 51,22 s | 57,67 s |
+| Steiner Granit | 3,9 s | 3,1 s | 12,3 s | 223 km/h | 22,4 m | 45,96 s | 58,57 s |
+| Steiner Marmor | 4,4 s | 3,4 s | 12,8 s | 217 km/h | 24,5 m | 48,08 s | 61,48 s |
+| Steiner Basalt | 3,6 s | 3,8 s | 12,2 s | 229 km/h | 23,7 m | 47,23 s | 54,61 s |
+| Halvorsen Rattler | 4,5 s | 2,7 s | 12,3 s | 234 km/h | 29,2 m | 51,37 s | 67,62 s |
+| Halvorsen Kingsnake | 4,9 s | 3,3 s | 13,2 s | 199 km/h | 31,1 m | 52,64 s | 69,42 s |
+| Halvorsen Sidewinder | 4,3 s | 2,6 s | 12,1 s | 243 km/h | 27,8 m | 50,08 s | 65,75 s |
+| Castellani Torre | 4,0 s | 2,4 s | 11,9 s | 239 km/h | 25,7 m | 49,10 s | — |
+| Castellani Bastione | 3,8 s | 2,2 s | 11,3 s | 268 km/h | 24,4 m | 47,19 s | 71,61 s |
+| Castellani Rocca | 3,6 s | 2,1 s | 11,1 s | 287 km/h | 23,4 m | 46,32 s | 66,22 s |
+| Brava Jaguatirica | 5,2 s | 5,0 s | 14,0 s | 164 km/h | 25,6 m | 50,13 s | 57,07 s |
+| Brava Onça | 4,5 s | 3,5 s | 12,9 s | 213 km/h | 25,6 m | 49,17 s | 60,85 s |
+| Brava Maracajá | 7,1 s | 9,4 s | 15,9 s | 129 km/h | 33,1 m | 57,43 s | 46,33 s |
+| Bridger Mesa | 5,8 s | 7,2 s | 14,7 s | 143 km/h | 38,3 m | 59,63 s | 46,15 s |
+| Ricci Grillo | 18,6 s | — | 18,7 s | 104 km/h | 26,3 m | 58,02 s | 65,17 s |
+| Ashcombe Wren | 4,1 s | 3,4 s | 12,9 s | 170 km/h | 22,4 m | 47,27 s | 61,56 s |
+| Vernay Izoard | 4,8 s | 4,0 s | 13,4 s | 189 km/h | 24,9 m | 49,14 s | — |
 
 No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
 

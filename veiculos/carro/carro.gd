@@ -7,7 +7,10 @@ extends RigidBody3D
 ## segura o carro com potência a mais. Com nitro instalado, o comando nitro
 ## soma potência enquanto a garrafa tem carga e deixa o motor passar do corte;
 ## a garrafa enche na garagem (encher_nitro()) e um pouco dirigindo bem
-## (RecargaNitro).
+## (RecargaNitro). Na largada (saindo parado, até VELOCIDADE_FIM_LARGADA), a
+## roda motriz que recebe força demais patina e perde aderência; o controle de
+## largada segura a força no limite do pneu e, com o giro certo para o piso,
+## tira um pouco mais dele.
 ##
 ## Contrato:
 ##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
@@ -16,8 +19,9 @@ extends RigidBody3D
 ##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
 ##            fica em preparacao_final;
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, nitro_carga, nitro_ligado, nitro_bloqueado (quem
-##            organiza uma prova sem nitro liga), tem_nitro(), encher_nitro(),
+##            derrapando, largando, patinando, nitro_carga, nitro_ligado,
+##            nitro_bloqueado (quem organiza uma prova sem nitro liga),
+##            tem_nitro(), encher_nitro(),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
@@ -68,6 +72,13 @@ const FREIO_MOTOR := 0.08
 ## dela. De fábrica o ar segura o carro na velocidade máxima, antes do corte;
 ## com potência a mais, o corte segura.
 const FAIXA_CORTE := 0.04
+## A largada (saindo parado, acelerando) vai até esta velocidade, em km/h.
+const VELOCIDADE_FIM_LARGADA := 50.0
+## Na largada, a roda motriz patina quando o motor pede mais que esta fração
+## acima do que o pneu passa ao chão...
+const TOLERANCIA_PATINAR := 0.05
+## ...e, patinando, perde esta fração da aderência.
+const PERDA_PATINANDO := 0.12
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
 const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
@@ -109,6 +120,10 @@ var freando := false
 var distancia_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Ângulo de giro acumulado de cada roda, em radianos.
 var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Saindo parado, até VELOCIDADE_FIM_LARGADA ou soltar o acelerador.
+var largando := false
+## Alguma roda motriz patinou na largada neste quadro (sem controle de largada).
+var patinando := false
 ## Carga da garrafa de nitro, de 0 a 1 (começa cheia).
 var nitro_carga := 1.0
 ## O nitro está ligado neste quadro.
@@ -295,6 +310,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			em_re = true
 
+	# --- Largada: começa parado e vai até VELOCIDADE_FIM_LARGADA ---
+	if parado and not em_re:
+		largando = true
+	elif em_re or veloc > VELOCIDADE_FIM_LARGADA or not acel_apertado:
+		largando = false
+
 	# --- Nitro: liga acelerando para a frente, com carga na garrafa ---
 	nitro_ligado = comando.nitro and acel_apertado and not em_re and vel_kmh > -VELOCIDADE_PARADO \
 		and not nitro_bloqueado and nitro_carga > 0.0 and tem_nitro()
@@ -338,6 +359,7 @@ func _physics_process(delta: float) -> void:
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
+	patinando = false
 	# Autoblocante: o que a outra roda do mesmo eixo (0↔1, 2↔3) patinou no
 	# quadro anterior.
 	var excesso_anterior := _excesso_motor.duplicate()
@@ -400,6 +422,16 @@ func _physics_process(delta: float) -> void:
 		var f_long := 0.0
 		var parte_motor := p.tracao_dianteira if dianteira else (1.0 - p.tracao_dianteira)
 		var forca_motor_roda := forca_total * parte_motor * 0.5
+		if largando and forca_motor_roda > 0.0:
+			if p.controle_largada > 0.0:
+				# Controle de largada: mais aderência com o giro certo e a força
+				# segura no que o pneu passa ao chão.
+				limite *= 1.0 + p.ganho_largada(piso)
+				forca_motor_roda = minf(forca_motor_roda, sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)))
+			elif forca_motor_roda > sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)) * (1.0 + TOLERANCIA_PATINAR):
+				# Sem controle, a roda que recebe força demais patina.
+				limite *= 1.0 - PERDA_PATINANDO
+				patinando = true
 		f_long += forca_motor_roda
 		if p.travamento > 0.0:
 			# Autoblocante: o que a outra roda do eixo patinou vem para esta.

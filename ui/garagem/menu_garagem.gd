@@ -460,6 +460,9 @@ func _comparar(antes: Montagem, depois: Montagem) -> String:
 		itens.append(_item("Autoblocante", a["travamento"] * 100.0, d["travamento"] * 100.0, 0, "%"))
 	if absf(a["equilibrio"] - 1.0) > 0.001 or absf(d["equilibrio"] - 1.0) > 0.001:
 		itens.append(_item("Frente/trás", a["equilibrio"], d["equilibrio"], 2, ""))
+	if a["controle_largada"] > 0.0 or d["controle_largada"] > 0.0:
+		itens.append(_item("Largada (asfalto)", a["largada_asfalto"] * 100.0, d["largada_asfalto"] * 100.0, 1, "%"))
+		itens.append(_item("Largada (terra)", a["largada_terra"] * 100.0, d["largada_terra"] * 100.0, 1, "%"))
 	if a["nitro"] > 0.0 or d["nitro"] > 0.0:
 		itens.append(_item("Nitro", a["nitro"] * 100.0, d["nitro"] * 100.0, 0, "%"))
 		itens.append(_item("Garrafa", a["nitro_duracao"], d["nitro_duracao"], 1, " s"))

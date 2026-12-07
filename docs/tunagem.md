@@ -33,8 +33,9 @@ Como está no jogo (classe `Ajustes`, valores em `Montagem.ajustes`):
 | Travamento | Fraco ↔ Forte | autoblocante | quanto o autoblocante trava (só com ele instalado) |
 | Ângulo da asa | Baixo ↔ Alto | aerodinâmica | pressão atrás e arrasto (só com asa ou aba) |
 | Vazão do nitro | Fraca ↔ Forte | nitro | forte: até 40% mais força e 35% menos garrafa; fraca, o contrário (só com nitro) |
+| Giro de largada | Baixo ↔ Alto | controle de largada | ganho de aderência na largada: baixo para o asfalto, alto para a terra e a grama (só com o controle) |
 
-Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça. O de largada entra com a peça dele.
+Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça.
 
 ## Peças
 
@@ -165,7 +166,7 @@ Primeira leva concluída.
 
 Pendências da primeira leva: arrefecimento, instrumentos, ignição, mapa e corte de giro como ajustes, que esperam o dano; preço e loja, que esperam o dinheiro; a IA que não considera o pneu ao escolher a linha.
 
-Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada. Falta o controle de largada.
+Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada. Concluída.
 
 5. ✅ **Aerodinâmica** (7 de dezembro de 2026):
    - **Física:** `Preparacao` ganhou `pressao_dianteira` e `pressao_traseira` (N por (m/s)²) e `arrasto_extra` (fração do arrasto do carro). O `Carro` empurra cada eixo para baixo com o quadrado da velocidade; a mola carrega mais peso e o pneu agarra mais. O arrasto extra multiplica o do ar. Nos dados, a pressão é escrita em kg a 150 km/h.
@@ -200,6 +201,14 @@ Segunda leva (física nova, com tempos de referência medidos de novo a cada ent
    - **O que muda no jogo:** o carro de fábrica chega à velocidade da ficha (o Sabiá, a 158 km/h em 45 s). A Asa GT tira uns 3 km/h do Hayate. Com potência a mais (peças de motor, nitro), o carro passa da ficha até o corte; para ir além, limitador ou relação longa. De fábrica, relação longa e limitador não dão nada: o ar já segura o carro. Como o ar pesa mais em velocidade média, os tempos ficaram de 0,05 s a 0,4 s mais lentos.
    - **Save na versão 3:** marca a garagem com desempenho e estoque. Os saves da versão 2 carregam sem conversão (sem as chaves, os carros saem de fábrica).
    - **Medidas:** todas as referências medidas de novo (tabela em [carros.md](carros.md) e em `testes/rodar_todos.sh`). Sabiá de fábrica: 51,92 s na Estrada antiga e 58,72 s no Atalho de terra; Seriema, 57,97 s e 47,91 s; Dimas, 61,22 s. No Atalho de terra, que é sensível a uma roda na grama, o piloto automático deixou de terminar com o Castellani Torre, o Kaizen Arashi e o Vetra Carcará e passou a terminar com o Montana Tropeiro, o Steiner Basalt e o Ashcombe Wren.
+
+10. ✅ **Controle de largada** (7 de dezembro de 2026):
+    - **Física nova, a largada:** saindo parado, até 50 km/h ou até soltar o acelerador (`Carro.largando`), a roda motriz que recebe do motor mais de 5% acima do que o pneu passa ao chão patina e perde 12% da aderência (`Carro.patinando`; o HUD mostra "patinando"). Vale para todos os carros: acelerador no fundo sai pior do que dosado, e os potentes patinam mais. Fora da largada, nada muda (nas curvas a IA não perde nada).
+    - **Peça:** controle de largada, só de Competição (marcas Faísca, Dustbowl e Ohmberg), 1 ponto de potencial. Na largada, segura a força do motor no limite do pneu (não patina) e, com o giro certo para o piso, tira até 8% a mais dele (`Preparacao.controle_largada`, `ganho_largada()`).
+    - **Ajuste "Giro de largada":** o ganho é cheio com o giro ideal do piso (`Preparacao.GIRO_IDEAL`: baixo, -0,5, no asfalto; 0 no paralelepípedo; alto, 0,5, na terra e na grama) e cai até zero a uma unidade dele. A ficha da garagem mostra o ganho no asfalto e na terra.
+    - **Medidas:** em 2 s parado na reta da garagem, o Castellani Rocca chega a 58,6 km/h sem controle (patinando), 65,2 km/h com o controle no giro da terra e 68,7 km/h no giro do asfalto (`testes/largada.tscn`). No sprint, o cronômetro só começa ao sair da garagem, com o carro já andando, então a largada pesa pouco no tempo: de fábrica, de 0,1 a 0,3 s a mais no 0 a 100 km/h e, no sprint, de 0,3 s a menos a 0,6 s a mais (a linha muda um pouco depois da largada). Tudo medido de novo; tabela em [carros.md](carros.md). No Atalho de terra, o piloto automático encalha com o Castellani Torre (não termina) e com o Vernay Izoard (termina em 159 s, depois de encalhar); o Kaizen Arashi e o Vetra Carcará voltaram a terminar.
+
+Segunda leva concluída.
 
 Depois: turbo e redução de peso.
 
