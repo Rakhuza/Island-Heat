@@ -106,7 +106,8 @@ ALTURA_LIVRE_M = 7.0
 ACESSO_VIADUTO_M = 150.0
 ESPESSURA_TABULEIRO_M = 1.2
 SUBIDA_MAX_M = 14.0     # o quanto a rodovia pode subir em aterro para um viaduto
-DESCIDA_MAX_M = 4.0     # o quanto a via de baixo pode descer em trincheira
+DESCIDA_MAX_M = 25.0    # o quanto a via de baixo pode descer em trincheira
+FOLGA_PASSES = 24      # rodadas de ajuste da folga dos viadutos
 
 # Largura de cada tipo de via (em metros) e o piso dela no jogo. A rodovia é
 # desenhada com uma linha por sentido; a largura é a de uma pista.
@@ -307,7 +308,7 @@ def grafo_vias(malha_vias, fora=None, extra=None):
     """Eixo das vias (esqueleto) como grafo de pixels, com a rampa máxima de cada nó.
     Pixels marcados em `fora` ficam fora do grafo (a rodovia sobre os viadutos) e
     os de `extra` entram (a via de baixo, que no desenho some sob a rodovia)."""
-    eixo, _ = eixo_vias(malha_vias)
+    eixo, tipo = eixo_vias(malha_vias)
     if fora is not None:
         eixo = eixo & ~fora
     if extra is not None:
@@ -327,6 +328,15 @@ def grafo_vias(malha_vias, fora=None, extra=None):
         ok = (ny >= 0) & (ny < eixo.shape[0]) & (nx >= 0) & (nx < eixo.shape[1])
         j = np.full(len(ys), -1)
         j[ok] = indice[ny[ok], nx[ok]]
+        if extra is not None:
+            # A via de baixo não se liga à rodovia que passa por cima dela.
+            rodovia = (tipo == list(LARGURA_VIA).index("rodovia")) & ~extra
+            de_baixo = extra[ys, xs]
+            em_cima = rodovia[ys, xs]
+            ok_j = j >= 0
+            corta = np.zeros(len(ys), bool)
+            corta[ok_j] = (de_baixo[ok_j] & em_cima[j[ok_j]]) | (em_cima[ok_j] & de_baixo[j[ok_j]])
+            j[corta] = -1
         vizinhos.append((j, np.hypot(dy, dx)))
     return ys, xs, rampa, vizinhos
 
@@ -515,12 +525,39 @@ def marcar_baixo(grafo, decks, extra):
         d["baixo"], d["t"] = sel, t[sel]
 
 
+def trechos_de_baixo(grafo, decks, livre, mpp):
+    """Para cada tabuleiro, a via de baixo dos dois lados dele, até
+    ACESSO_VIADUTO_M de distância: é o trecho que desce em trincheira.
+    `livre` marca os nós por onde se pode andar (nem rodovia nem alça)."""
+    from collections import deque
+    ys, xs, _, vizinhos = grafo
+    for d in decks:
+        if len(d["baixo"]) == 0:
+            d["trecho"], d["peso_trecho"] = d["baixo"], np.ones(0)
+            continue
+        dist = {int(i): 0.0 for i in d["baixo"]}
+        fila = deque(dist)
+        while fila:
+            i = fila.popleft()
+            for j_arr, passo in vizinhos[:8]:
+                j = int(j_arr[i])
+                if j < 0 or not livre[j]:
+                    continue
+                nd = dist[i] + passo * mpp
+                if nd <= ACESSO_VIADUTO_M and nd < dist.get(j, np.inf):
+                    dist[j] = nd
+                    fila.append(j)
+        nos = np.array(list(dist), np.int64)
+        d["trecho"] = nos
+        d["peso_trecho"] = 1.0 - suave(np.array([dist[int(i)] for i in nos]) / ACESSO_VIADUTO_M)
+
+
 def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
     """Ajuste dos valores de partida do perfil para que cada tabuleiro passe
     ALTURA_LIVRE_M acima da via de baixo: a rodovia sobe em aterro (até
     SUBIDA_MAX_M) e a via de baixo desce um pouco (até DESCIDA_MAX_M)."""
     ajuste = np.zeros(len(grafo[0])) if ajuste is None else ajuste.copy()
-    for _ in range(6):
+    for _ in range(FOLGA_PASSES):
         perfil = perfil_vias(h, grafo, mpp, ajuste)
         pior = 0.0
         for d in decks:
@@ -529,7 +566,8 @@ def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
             falta = ALTURA_LIVRE_M - folga_deck(perfil, d).min()
             if falta > 0.2:
                 ajuste[d["acesso"]] = np.minimum(ajuste[d["acesso"]] + falta * 0.8 * d["peso"], SUBIDA_MAX_M)
-                ajuste[d["baixo"]] = np.maximum(ajuste[d["baixo"]] - falta * 0.4, -DESCIDA_MAX_M)
+                tr, pt = d["trecho"], d["peso_trecho"]
+                ajuste[tr] = np.maximum(ajuste[tr] - falta * 0.4 * pt, -DESCIDA_MAX_M)
                 pior = max(pior, falta)
         if pior <= 0.2:
             break
@@ -570,6 +608,11 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
         d["acesso"] = no_px[ys0[d["acesso"]], xs0[d["acesso"]]]
     grafo = ligar_tabuleiros(grafo2, decks)
     marcar_baixo(grafo, decks, extra)
+    _, tipo = eixo_vias(malha_vias)
+    nomes = list(LARGURA_VIA)
+    tipo_no = tipo[grafo[0], grafo[1]]
+    livre = (tipo_no != nomes.index("rodovia")) & (tipo_no != nomes.index("ligacao"))
+    trechos_de_baixo(grafo, decks, livre, mpp)
     ys, xs, rampa, vizinhos = grafo
     ajuste = folga_viadutos(h, grafo, mpp, decks)
     for raio in DEFORMACAO_RAIOS_M:
