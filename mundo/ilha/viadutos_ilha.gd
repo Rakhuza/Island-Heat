@@ -2,8 +2,10 @@ class_name ViadutosIlha
 extends Node3D
 ## Viadutos e pontes da rodovia na ilha (graybox): um tabuleiro reto, com
 ## mureta dos dois lados, para cada trecho de assets/terreno/viadutos.json
-## (gerado por ferramentas/mapa/gerar_relevo.py). No relevo, a rodovia some
-## nesses trechos e o terreno embaixo segue a via que passa por baixo.
+## (gerado por ferramentas/mapa/gerar_relevo.py). Um viaduto em curva é uma
+## sequência de trechos (o fim de um é o começo do outro), e a sobra de cada
+## ponta cobre a emenda. No relevo, a rodovia some nesses trechos e o
+## terreno embaixo segue a via que passa por baixo.
 ##
 ## Contrato: montar(terreno) cria os tabuleiros com as coordenadas do
 ## TerrenoIlha já carregado. Cada tabuleiro é um StaticBody3D com o

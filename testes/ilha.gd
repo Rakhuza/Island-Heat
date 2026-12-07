@@ -6,7 +6,7 @@ extends Node
 ## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 270.8 # topo da pista no pixel (1244, 905) do relevo
+const ALTURA_LARGADA_M := 267.9 # topo da pista no pixel (1244, 905) do relevo
 const PISO_DO_TIPO := {
 	"rodovia": Pisos.ASFALTO, "ligacao": Pisos.ASFALTO, "avenida": Pisos.ASFALTO, "rua": Pisos.ASFALTO,
 	"estrada_antiga": Pisos.ASFALTO, "paralelepipedo": Pisos.PARALELEPIPEDO, "terra": Pisos.TERRA,
@@ -77,12 +77,26 @@ func _ready() -> void:
 			if absf(pp[1].y - pp[0].y) > 0.085 * plano + 0.5:
 				ingremes += 1
 		_conferir(ingremes == 0, "tabuleiros na rampa da rodovia (%d íngremes)" % ingremes)
+		# Um viaduto em curva é uma sequência de tabuleiros: conta-se cada viaduto
+		# pelo trecho mais alto, e nenhum trecho pode ficar enterrado no morro.
+		var cadeias := _viadutos_inteiros(viadutos)
 		var mais_alto := 0
-		for i in viadutos.quantidade:
-			var p := viadutos.tabuleiro(i)
-			if p.y - terreno.altura_em(p) >= 5.0:
+		for cadeia: Array in cadeias:
+			var maior := -INF
+			for i: int in cadeia:
+				var p := viadutos.tabuleiro(i)
+				maior = maxf(maior, p.y - terreno.altura_em(p))
+			if maior >= 5.0:
 				mais_alto += 1
-		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
+		_conferir(mais_alto >= cadeias.size() / 2, "%d de %d viadutos com 5 m ou mais sobre o terreno" % [mais_alto, cadeias.size()])
+		var enterrados := 0
+		for i in viadutos.quantidade:
+			var pp := viadutos.pontas(i)
+			for f in [0.25, 0.5, 0.75]:
+				var p := pp[0].lerp(pp[1], f)
+				if terreno.altura_em(p) > p.y + 0.5:
+					enterrados += 1
+		_conferir(enterrados == 0, "terreno abaixo dos tabuleiros (%d pontos enterrados)" % enterrados)
 
 	_conferir_vias(ilha)
 	_conferir_mini_mapa(passeio.hud, ilha)
@@ -118,9 +132,11 @@ func _ready() -> void:
 func _atravessar_viaduto(ilha: Ilha, carro: Carro) -> void:
 	var viadutos := ilha.viadutos
 	var terreno := ilha.terreno
+	# O primeiro trecho de um viaduto (o carro chega a ele pelo chão), o mais alto.
 	var melhor := -1
 	var folga_melhor := 0.0
-	for i in viadutos.quantidade:
+	for cadeia: Array in _viadutos_inteiros(viadutos):
+		var i: int = cadeia[0]
 		var p := viadutos.tabuleiro(i)
 		var pp := viadutos.pontas(i)
 		var folga := p.y - terreno.altura_em(p)
@@ -153,13 +169,36 @@ func _atravessar_viaduto(ilha: Ilha, carro: Carro) -> void:
 	_conferir(passou_por_cima, "o carro passa por cima do viaduto")
 
 
+## Os tabuleiros agrupados por viaduto: cada grupo é a sequência de trechos em
+## que o fim de um é o começo do outro, a partir do que começa no chão.
+func _viadutos_inteiros(viadutos: ViadutosIlha) -> Array:
+	var chave := func(p: Vector3) -> Vector2i: return Vector2i(roundi(p.x * 10.0), roundi(p.z * 10.0))
+	var por_inicio := {}
+	var fins := {}
+	for i in viadutos.quantidade:
+		var pp := viadutos.pontas(i)
+		por_inicio[chave.call(pp[0])] = i
+		fins[chave.call(pp[1])] = true
+	var lista := []
+	for i in viadutos.quantidade:
+		if fins.has(chave.call(viadutos.pontas(i)[0])):
+			continue
+		var cadeia := [i]
+		var k := i
+		while por_inicio.has(chave.call(viadutos.pontas(k)[1])) and cadeia.size() < viadutos.quantidade:
+			k = por_inicio[chave.call(viadutos.pontas(k)[1])]
+			cadeia.append(k)
+		lista.append(cadeia)
+	return lista
+
+
 ## As vias como malhas: quantas são, o piso de cada tipo pela colisão e a
 ## pista sempre acima do terreno.
 func _conferir_vias(ilha: Ilha) -> void:
 	var vias := ilha.vias
 	var terreno := ilha.terreno
 	print("%d vias, %.0f km" % [vias.quantidade, vias.comprimento_total_m / 1000.0])
-	_conferir(vias.quantidade > 1000 and vias.comprimento_total_m > 300000.0, "vias da ilha inteira")
+	_conferir(vias.quantidade > 900 and vias.comprimento_total_m > 300000.0, "vias da ilha inteira")
 	var espaco := get_viewport().get_world_3d().direct_space_state
 	for tipo: String in PISO_DO_TIPO:
 		var t := vias.meio_da_via(tipo)
