@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/lucienne_brise.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 9
 deslocamento_aro = 0.08025
 descricao = "Compacto popular francês dos anos 70, de teto alto e faróis redondos. Leve, barato e muito estável em curva, mas frágil quando preparado demais."
 massa = 850.0
-preparacao_padrao = ExtResource("2")
 potencia = 55.0
 velocidade_maxima = 140.0
 tracao = 1
@@ -21,6 +20,8 @@ aderencia = 1.1
 aderencia_terra = 1.05
 agilidade = 1.05
 freios = 1.0
+potencial = 12
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.6
 cor = Color(0.56, 0.8, 0.68, 1)

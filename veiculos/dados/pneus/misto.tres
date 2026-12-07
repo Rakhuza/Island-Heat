@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CompostoPneu" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/composto_pneu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Misto"
+descricao = "Pneu de uso misto, de cravo baixo. Firme na terra e no paralelepípedo, perde um pouco no asfalto."
+aderencia = 1.25
+aderencia_por_piso = {
+"asfalto": 0.9,
+"grama": 0.6,
+"paralelepipedo": 0.8,
+"terra": 1.0
+}
+aderencia_freio_de_mao = 0.4

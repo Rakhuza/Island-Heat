@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Fratelli Rovere"
+origem = "Itália"
+perfil = "O melhor rendimento de cada nível, com manutenção cara e temperamento italiano."
+faixa = 3
+rendimento = 1.1
+preco = 1.7
+durabilidade = 0.9
+categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado", "cambio", "embreagem", "sobrealimentacao")

@@ -1,7 +1,7 @@
 class_name CameraPerseguicao
 extends Camera3D
 ## Câmera que segue um carro. Modo 0: atrás do carro, afastando e abrindo o
-## campo de visão com a velocidade. Modos seguintes: interna, frontal, capô e livre.
+## campo de visão com a velocidade (e mais um pouco com o nitro ligado). Modos seguintes: interna, frontal, capô e livre.
 ## Com vitrine ligada (menu da garagem), gira devagar em volta do carro parado.
 
 enum Modo { PERSEGUICAO, INTERNA, FRONTAL, CAPO, LIVRE }
@@ -19,6 +19,8 @@ const ALTURA_VITRINE := 1.7
 const GIRO_VITRINE := 0.3
 ## Quanto a mira se desloca para a direita na vitrine, em metros.
 const DESVIO_VITRINE := 2.2
+## Quanto o campo de visão abre com o nitro ligado, em graus.
+const ABERTURA_NITRO := 8.0
 
 var _angulo_vitrine := 0.6
 
@@ -84,7 +86,9 @@ func _process(delta: float) -> void:
 		var alvo_pos := alvo.global_position - frente * distancia + Vector3.UP * 2.4
 		olhar = alvo.global_position + frente * 4.0 + Vector3.UP * 0.8
 		global_position = global_position.lerp(alvo_pos, clampf(delta * 6.0, 0.0, 1.0))
-		fov = lerpf(fov, 70.0 + clampf(vel * 0.35, 0.0, 15.0), delta * 3.0)
+		# Com o nitro ligado, o campo de visão abre um pouco mais.
+		var extra_nitro := ABERTURA_NITRO if alvo.nitro_ligado else 0.0
+		fov = lerpf(fov, 70.0 + clampf(vel * 0.35, 0.0, 15.0) + extra_nitro, delta * 3.0)
 	elif modo == Modo.FRONTAL:
 		# Fica à frente do carro e olha para sua dianteira.
 		global_position = alvo.global_position + frente * 6.0 + Vector3.UP * 1.6

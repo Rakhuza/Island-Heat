@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Marcha Forte"
+origem = "Brasil"
+perfil = "Câmbio e diferencial baratos e duros. Engata com tranco, mas não quebra."
+faixa = 1
+rendimento = 0.86
+preco = 0.7
+durabilidade = 1.0
+categorias = PackedStringArray("cambio", "embreagem", "autoblocante")

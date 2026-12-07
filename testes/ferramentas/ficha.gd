@@ -2,8 +2,9 @@ extends Node
 ## Ferramenta: mede a ficha de todos os carros numa pista reta e plana.
 ## Todos aceleram lado a lado; depois freiam. Imprime 0–100 km/h, 60–120 km/h
 ## (retomada, onde a potência aparece), 400 m, a velocidade máxima alcançada e
-## a distância de frenagem de 100 a 0 km/h. -1 = não chegou.
-## Uso: godot --headless --path . --fixed-fps 120 res://testes/ferramentas/ficha.tscn -- prep=0 piso=asfalto
+## a distância de frenagem de 100 a 0 km/h. -1 = não chegou. Os carros estão
+## como saem de fábrica.
+## Uso: godot --headless --path . --fixed-fps 120 res://testes/ferramentas/ficha.tscn -- piso=asfalto
 
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
 const TEMPO_ACELERANDO := 45.0
@@ -31,14 +32,10 @@ var _freando := false
 
 
 func _ready() -> void:
-	var prep := 0
 	var piso := Pisos.ASFALTO
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("prep="):
-			prep = int(a.substr(5))
-		elif a.begins_with("piso="):
+		if a.begins_with("piso="):
 			piso = a.substr(5)
-	var preparacao: Preparacao = Preparacao.carregar_todas()[prep]
 
 	var chao := StaticBody3D.new()
 	chao.set_meta("piso", piso)
@@ -54,13 +51,12 @@ func _ready() -> void:
 	for i in modelos.size():
 		var c: Carro = CENA_CARRO.instantiate()
 		c.modelo = modelos[i]
-		c.aplicar_preparacao(preparacao)
 		add_child(c)
 		c.global_position = Vector3((i - modelos.size() / 2.0) * 12.0, 1.0, 0)
 		c.definir_controlador(Reto.new())
 		carros.append(c)
 		medidas.append({"t60": -1.0, "t120": -1.0, "t100": -1.0, "t400": -1.0, "vmax": 0.0, "freio_ini": Vector3.ZERO, "freio": -1.0})
-	print("Preparação: %s   piso: %s" % [preparacao.nome, piso])
+	print("De fábrica   piso: %s" % piso)
 
 
 func _physics_process(delta: float) -> void:

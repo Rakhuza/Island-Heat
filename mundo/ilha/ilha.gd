@@ -1,8 +1,8 @@
 class_name Ilha
 extends Node3D
 ## A ilha inteira (fase 4), em graybox: o TerrenoIlha (Terrain3D, com o relevo
-## e os pisos gerados a partir do mapa), os viadutos da rodovia, o mar, o céu
-## e o sol. Sem prédios nem sinalização ainda.
+## e os pisos gerados a partir do mapa), as vias como malhas (ViasIlha), os
+## viadutos da rodovia, o mar, o céu e o sol. Sem prédios nem sinalização ainda.
 ##
 ## Contrato, o mesmo do Trecho onde faz sentido: sol, ambiente e
 ## luzes_noturnas para o CicloDiaNoite, transform_largada() e marcador().
@@ -17,6 +17,7 @@ const NIVEL_MAR := 0.0
 const TAMANHO_MAR := 40000.0
 
 var terreno: TerrenoIlha
+var vias: ViasIlha
 var viadutos: ViadutosIlha
 var sol: DirectionalLight3D
 var ambiente: Environment
@@ -29,6 +30,10 @@ func _ready() -> void:
 	terreno = TerrenoIlha.new()
 	terreno.name = "Terreno"
 	add_child(terreno)
+	vias = ViasIlha.new()
+	vias.name = "Vias"
+	add_child(vias)
+	vias.montar(terreno)
 	viadutos = ViadutosIlha.new()
 	viadutos.name = "Viadutos"
 	add_child(viadutos)
@@ -53,8 +58,10 @@ func marcador(nome: String) -> Vector3:
 	return marcadores[nome]
 
 
+## O ponto na pista, se houver uma via ali, ou no terreno.
 func _no_chao(p: Vector3) -> Vector3:
-	return Vector3(p.x, terreno.altura_em(p), p.z)
+	var na_via := vias.altura_em(p)
+	return Vector3(p.x, terreno.altura_em(p) if is_nan(na_via) else na_via, p.z)
 
 
 func _mar() -> void:

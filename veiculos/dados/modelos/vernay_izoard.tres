@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/vernay_izoard.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 27
 deslocamento_aro = 0.085
 descricao = "Hot hatch francês de três portas e tração dianteira do meio dos anos 80, de linhas retas, filete vermelho e rodas de chapa furada. A porta de entrada da Vernay: barato e bom em tudo, de traseira solta quando se tira o pé na curva."
 massa = 880.0
-preparacao_padrao = ExtResource("2")
 potencia = 110.0
 velocidade_maxima = 190.0
 tracao = 1
@@ -21,6 +20,9 @@ aderencia = 1.05
 aderencia_terra = 1.0
 agilidade = 1.1
 freios = 1.0
+alimentacao = 1
+potencial = 20
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.57
 cor = Color(0.88, 0.88, 0.86, 1)

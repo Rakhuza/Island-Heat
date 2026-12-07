@@ -9,3 +9,4 @@ nome = "Luminoso de táxi"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("montana_capataz")
+arrasto = 0.02

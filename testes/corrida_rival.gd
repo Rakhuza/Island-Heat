@@ -1,14 +1,13 @@
 extends Node
 ## Teste da prova com rival: o piloto automático dirige o carro do jogador
-## (rota e preparação escolhidas) e o rival corre com a sua IA. Confere que
-## os dois chegam, que a colocação bate com os tempos e imprime o placar.
-## Uso: godot --headless --path . --fixed-fps 120 res://testes/corrida_rival.tscn -- rota=terra prep=1 ritmo=1.0 [ritmo_rival=0.8]
+## (pela rota escolhida) e o rival corre com a sua IA. Confere que os dois
+## chegam, que a colocação bate com os tempos e imprime o placar.
+## Uso: godot --headless --path . --fixed-fps 120 res://testes/corrida_rival.tscn -- rota=terra ritmo=1.0 [ritmo_rival=0.8]
 
 const LIMITE_S := 240.0
 
 var main: Node
 var rota := "terra"
-var prep := 1
 var ritmo := 1.0
 var ritmo_rival := -1.0 # -1 = o do piloto
 var t := 0.0
@@ -20,8 +19,6 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("rota="):
 			rota = a.substr(5)
-		elif a.begins_with("prep="):
-			prep = int(a.substr(5))
 		elif a.begins_with("ritmo="):
 			ritmo = float(a.substr(6))
 		elif a.begins_with("ritmo_rival="):
@@ -36,7 +33,6 @@ func _physics_process(delta: float) -> void:
 	var corrida: GerenciadorCorrida = main.corrida
 	if not _iniciado:
 		_iniciado = true
-		main.escolher_preparacao(prep)
 		var ia := ControladorIA.new()
 		ia.caminho = (main.trecho as Trecho).linha_de_corrida(rota)
 		ia.ritmo = ritmo

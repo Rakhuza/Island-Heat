@@ -9,3 +9,4 @@ nome = "Kit de entregas"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("kaizen_kumo")
+arrasto = 0.05

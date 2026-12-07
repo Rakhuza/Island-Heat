@@ -8,8 +8,8 @@ func _ready() -> void:
 	_acao("esquerda", [KEY_A, KEY_LEFT], [], [[JOY_AXIS_LEFT_X, -1.0]])
 	_acao("direita", [KEY_D, KEY_RIGHT], [], [[JOY_AXIS_LEFT_X, 1.0]])
 	_acao("freio_de_mao", [KEY_SPACE], [JOY_BUTTON_A], [])
+	_acao("nitro", [KEY_SHIFT], [JOY_BUTTON_X], [])
 	_acao("reposicionar", [KEY_R], [JOY_BUTTON_Y], [])
-	_acao("trocar_preparacao", [KEY_T], [JOY_BUTTON_X], [])
 	_acao("voltar_garagem", [KEY_G], [JOY_BUTTON_BACK], [])
 	# Comandos exclusivos da câmera livre; os eixos de direção movem a câmera.
 	_acao("camera_avancar", [KEY_W, KEY_UP], [], [[JOY_AXIS_LEFT_Y, -1.0]])

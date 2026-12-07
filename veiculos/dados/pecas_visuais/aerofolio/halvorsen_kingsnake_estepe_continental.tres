@@ -9,3 +9,4 @@ nome = "Estepe continental"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("halvorsen_kingsnake")
+arrasto = 0.01

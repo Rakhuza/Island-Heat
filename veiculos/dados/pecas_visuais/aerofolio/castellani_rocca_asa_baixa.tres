@@ -9,3 +9,5 @@ nome = "Asa baixa"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("castellani_rocca")
+pressao_traseira_kg = 65.0
+arrasto = 0.04

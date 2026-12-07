@@ -9,3 +9,4 @@ nome = "Chifres texanos"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("halvorsen_kingsnake")
+arrasto = 0.02

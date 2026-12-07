@@ -66,8 +66,9 @@ rodovia que cruza o norte da serra.
 
 **Baixada e litoral.** Todo o sudeste, com três núcleos: a cidade
 litorânea do sul, com o encontro da orla; o bairro portuário em volta do
-porto, onde ficam o pátio da polícia e os leilões; e a península do
-nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
+porto, onde ficam o pátio da polícia e os leilões e por onde os
+caminhões chegam ao cais por uma rua própria, saída da avenida do
+bairro; e a península do nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
 beira-mar, com retas longas, e também recebe a arrancada oficial.
 
 **Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
@@ -187,9 +188,12 @@ A proposta de abertura é começar com um carro usado. Prêmios de corrida
 financiam peças, e o jogador pode repetir um percurso conhecido para
 sentir o que mudou.
 
-**Desempenho.** Pneus, câmbio e motor são os primeiros itens propostos.
+**Desempenho.** Cada carro sai de fábrica com o seu acerto, e o jogador
+o adapta com peças e ajustes; não há preparação pronta para escolher.
 Uma relação de marchas curta pode melhorar a saída das curvas de bairro,
-mas fazer o carro atingir seu limite cedo na reta industrial.
+mas fazer o carro atingir seu limite cedo na reta industrial. As peças
+(motor, eletrônica, transmissão, chassi, pneus e freios, aerodinâmica e
+nitro), os níveis, as marcas e os ajustes estão em `docs/tunagem.md`.
 
 **Identidade visual.** Rodas, altura, pintura, adesivos e peças de
 carroceria permitem reconhecer os carros nos encontros. Uma equipe pode
@@ -586,6 +590,10 @@ jogador e outros, entre garagens, da concessionária e do leilão. O
 engate e a subida dos carros na cegonha podem ser realistas ou
 assistidos, à escolha do jogador.
 
+Os caminhões usam a mesma tunagem dos carros, com o que serve num
+diesel: no lugar da ignição e do módulo entra a bomba injetora, os
+turbos servem e o nitro não.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
@@ -666,9 +674,9 @@ controle, e a passagem por baixo da Rodovia da serra por uma trincheira.
 da serra, um rival e um sprint de 1 a 2 minutos por rota, da garagem até
 um mirante na Estrada antiga. Uma rota segue pelo asfalto sinuoso da
 Estrada antiga; a outra sai pela avenida até o Atalho de terra e sobe
-por uma ligação curta de terra até o mesmo mirante. As duas preparações
-são uma para asfalto, com suspensão baixa e pneu de rua, e outra para
-terra, com suspensão alta e pneu misto. Verificar se o jogador percebe a
+por uma ligação curta de terra até o mesmo mirante. Os carros de pneu de
+rua e suspensão baixa vencem no asfalto, e os de pneu misto e suspensão
+alta, como a picape Seriema, na terra. Verificar se o jogador percebe a
 mudança de aderência e quer experimentar a outra rota.
 
 **Equipe.** Adicionar um piloto recrutável e uma disputa em dupla para

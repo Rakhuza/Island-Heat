@@ -9,3 +9,4 @@ nome = "Guincho e quebra-mato"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("bridger_mesa")
+arrasto = 0.03

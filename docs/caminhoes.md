@@ -1,6 +1,6 @@
 # Island Heat — caminhões e carretas
 
-Plano fechado com Thomas em 7 de dezembro de 2026, desenvolvido na branch `fase2/caminhoes`.
+Plano fechado com Thomas em 7 de dezembro de 2026 e adequado à tunagem já pronta na `main` ([tunagem.md](tunagem.md)). Desenvolvido na branch `fase2/caminhoes`.
 
 ## Princípios
 
@@ -57,36 +57,81 @@ A primeira é a **cegonha**. Depois vêm o baú, o graneleiro e o tanque, junto 
 - **Realista ou assistido, à escolha do jogador** (opção nas configurações). No realista, o jogador dá ré e alinha na mão e sobe os carros na cegonha dirigindo. No assistido, basta parar perto: o jogo alinha o engate e põe o carro na vaga.
 - **Comportamento:** a carreta empurra o cavalo nas descidas da serra. Uma freada forte em curva pode fazer o "L" (efeito canivete). Dar ré com a carreta é difícil, como na vida real.
 
+## Tunagem dos caminhões
+
+Os caminhões usam o mesmo sistema de tunagem dos carros ([tunagem.md](tunagem.md)), sem nada à parte: saem de fábrica com desempenho próprio, a `Montagem` aplica peças e ajustes, a garagem guarda montagem e estoque, e o potencial limita o quanto aceitam. O que muda é o que serve num caminhão.
+
+**Diesel.** A `alimentacao` do `ModeloCarro` ganha o valor **diesel**, e os quatro caminhões são diesel. Ignição e módulo de injeção não servem nele. No lugar entra uma categoria nova, a **bomba injetora** (só diesel, Rua, Esportiva e Competição), que faz para o diesel o que a ignição e o módulo fazem para os outros: destrava o motor. Admissão, escape, cabeçote e turbo de nível Esportiva ou Competição acima do nível da bomba rendem 60% (`CATEGORIAS_ELETRONICA` passa a incluir a bomba).
+
+**O que serve num caminhão:**
+
+| Grupo | Em caminhão |
+|---|---|
+| Motor | admissão, escape, cabeçote, forjado e arrefecimento servem; da sobrealimentação, só os turbos (compressor não) |
+| Eletrônica | bomba injetora (nova), limitador (o governador do diesel) e instrumentos; ignição, módulo e controle de largada não servem |
+| Transmissão | câmbio, embreagem e autoblocante (o bloqueio do diferencial) servem |
+| Chassi | suspensão, barras, caixa de direção e redução de peso servem |
+| Rodas, pneus e freios | freios e rodas leves (de alumínio) servem; freio de mão hidráulico não (o freio de estacionamento é a ar); pneus: rua, misto e semi-slick (o do campeonato), drift não |
+| Aerodinâmica | as peças dos carros não servem; entram as de caminhão (defletor de teto e saias), que **tiram** arrasto em vez de dar pressão: estica a final e economiza motor na estrada |
+| Nitro | não serve: os caminhões são realistas |
+
+As peças de estilo dos caminhões seguem a regra da tunagem, a peça que se vê é a que funciona: o defletor de teto de estilo tira arrasto, e o kit do campeonato de caminhões dá pressão e arrasto como os kits dos carros.
+
+Para isso, a `PecaDesempenho` ganha um filtro de veículo ("carros e caminhões", "só carros", "só caminhões"), ao lado do filtro de alimentação que já existe, e a de aerodinâmica aceita `arrasto` negativo (o `Carro` já multiplica o ar por 1 + `arrasto_extra`, então funciona sem mudar a física).
+
+**Marcas das peças.** As que já existem cobrem quase tudo: Ferradura (robusta, média em tudo, a cara do caminhão), Dustbowl (força bruta, o diesel americano), Waldner (freios e suspensão), Ohmberg (bomba injetora premium), Fúria e Fratelli Rovere (motor), Caiçara, Asfaltec e Valcorsa (pneus). Entra uma marca nova, nacional e econômica, especialista em diesel: a **Sertão Diesel** (bombas, turbos e escapamentos baratos e fumacentos). Na bomba injetora: Sertão Diesel, Ferradura e Ohmberg.
+
+**Turbo de fábrica.** O Norrvik Älg já sai com turbo. Hoje o turbo só existe como peça (`ganho_turbo` 0 de fábrica), então o `ModeloCarro` ganha turbo de fábrica (ganho e atraso), que serve também para carros turbo, como o Morikawa Ookami e o Ashcombe Merlin. A peça de turbo substitui o de fábrica quando rende mais, sem somar os dois.
+
+**Potencial.** Diesel aguenta muito: a Imbuia Peroba, simples e robusta, fica perto do Vetra Sabiá; o Älg, que já sai turbinado, tem menos folga.
+
+| Caminhão | Potencial |
+|---|---|
+| Imbuia Peroba | 28 |
+| Harlan Coyote | 24 |
+| Norrvik Älg | 18 |
+| Tetsuyama Kame | 14 |
+
+**Ajustes.** Os que servem num caminhão funcionam igual: altura, firmeza, relação final (a "reduzida" do caminhão: curta para a carga e a serra, longa para a rodovia), balanço de freio e travamento. Asa, vazão do nitro e giro de largada não aparecem.
+
+**Carreta.** Na primeira entrega, a carreta não tem peças. Depois ganha uma montagem curta: pneus, freios, suspensão e saias (menos arrasto).
+
+**Ficha da garagem.** O caminhão mostra a ficha sozinho e, com carreta engatada, a massa total e a final com ela.
+
 ## O que muda na física e no código
 
-O `Carro` de hoje foi feito para carros de 540 a 1.820 kg:
+O que a tunagem já trouxe e serve aos caminhões sem mudança: mola e amortecedor por modelo (grupo "De fábrica"), redução de peso (`Preparacao.massa`), arrasto calibrado para a velocidade da ficha, largada com patinagem e potencial com instabilidade. Falta:
 
-- **Molas:** `rigidez_mola` e `amortecimento` vêm da preparação e não mudam com a massa. Um caminhão de 5 t afundaria até o batente. O `ModeloCarro` ganha um multiplicador de mola (1,0 nos carros, para os tempos não mudarem).
-- **Centro de massa:** fixo em (0; −0,4; 0,05) para todos. O `ModeloCarro` passa a definir o dele: o caminhão é mais alto, inclina mais e pode tombar numa curva rápida demais. O `Resgate` já põe de pé o veículo capotado.
-- **Perfil de condução** no `ModeloCarro`: arcade (os carros, como hoje) ou realista (os caminhões). No realista, a força máxima de freio vem da ficha e não cresce com a massa, então a carga alonga a frenagem; o freio motor é mais forte; há mais marchas.
-- **Roda reutilizável:** a suspensão, a aderência e o freio das 4 rodas saem do `Carro` para um componente de roda, que a carreta também usa (6 rodas, sem tração, com freio).
-- **Carreta:** cena e script novos (`veiculos/carreta/`), com rodas, pés de apoio, pino-rei, carga e massa; dados em `veiculos/dados/carretas/`.
+- **Centro de massa:** fixo em (0; −0,4; 0,05) para todos. O `ModeloCarro` passa a definir o dele (padrão o de hoje, para os tempos dos carros não mudarem): o caminhão é mais alto, inclina mais e pode tombar numa curva rápida demais. O `Resgate` já põe de pé o veículo capotado.
+- **Tipo de veículo** no `ModeloCarro` (carro ou caminhão): filtro das peças, câmera, número de marchas no HUD e o lugar na garagem.
+- **Freio motor por modelo:** hoje é uma constante (`FREIO_MOTOR`, 0,08 g). O caminhão tem freio motor mais forte, que segura a descida da serra.
+- **Faixas da ficha:** freios e agilidade vão até 0,5; o caminhão precisa de menos (freios uns 0,45).
+- **Freio da carreta:** a carreta freia com força fixa, da ficha dela, que não cresce com a carga. Carregada, o conjunto freia mais longe. É aqui que mora o realismo da frenagem: no cavalo, a massa não muda.
+- **Roda reutilizável:** a suspensão, a aderência e o freio das 4 rodas saem do `Carro` para um componente de roda, que a carreta também usa (6 rodas, sem tração, com freio). Desde a tunagem, a roda também cuida de autoblocante, balanço de freio, divisão dos integrais, equilíbrio das barras, patinagem na largada e pressão aerodinâmica, e tudo isso tem de continuar igual.
+- **Carreta:** cena e script novos (`veiculos/carreta/`), com rodas, pés de apoio, pino-rei, carga, massa e arrasto próprios; dados em `ModeloCarreta` (`veiculos/dados/carretas/`).
 - **Engate:** a articulação, a tecla e o aviso no HUD ("Engatar carreta").
 - **Câmera** mais afastada com carreta engatada.
-- **Save** (`VERSAO` + migração): posição, tipo e carga de cada carreta deixada no mundo e dos carros em cima da cegonha.
+- **Save:** os caminhões entram na garagem como os carros, com montagem e estoque (chaves que já existem, sem mudar a versão). As carretas e os carros em cima da cegonha são uma seção nova: a versão vai de 3 para 4, com migração.
+- **Recordes:** por rota + veículo, como hoje; com carreta, por rota + caminhão + carreta.
+- **IA:** além da aderência e da pressão aerodinâmica, a velocidade de curva passa a respeitar o tombamento (v² ≤ g · r · meia bitola ÷ altura do centro de massa).
 - **Frequência:** cada modelo (carro, caminhão, carreta) ganha um peso de aparição no mundo: comum, médio ou raro.
-- **Tunagem:** a `alimentacao` ganha o valor **diesel**, com bomba injetora no lugar de ignição e módulo. O turbo, que estava em "Depois" no plano de tunagem, ganha um motivo forte para entrar. Isso só entra depois que a tunagem chegar à `main`.
 
 ## Ordem de entrega
 
-1. **Física de caminhão:** multiplicador de mola, centro de massa e perfil de condução no `ModeloCarro`, com os tempos de referência dos carros iguais.
+1. **Física de caminhão:** centro de massa, tipo de veículo, freio motor, turbo de fábrica e faixas da ficha no `ModeloCarro`, com os tempos de referência dos carros iguais.
 2. **Roda reutilizável:** o código das rodas sai do `Carro`, com os tempos iguais.
-3. **Caminhões sem carreta,** um por vez: Peroba, Coyote, Kame e Älg. Cada um com tempos de referência próprios, medidos no piloto automático.
-4. **Carreta cegonha e engate,** com as duas opções (realista e assistido) e o save.
-5. **Carros na cegonha:** subir, travar, descer, e o save dos carros em cima.
-6. **No mundo, primeira parte:** carretas paradas (porto, distrito, postos) e caminhões sem carreta no tráfego, com a frequência de cada marca.
-7. **No mundo, segunda parte:** a IA aprende a puxar carreta (frear antes, abrir a curva, não fazer o "L") e os caminhões com carreta entram no tráfego.
+3. **Diesel na tunagem e o primeiro caminhão:** alimentação diesel, bomba injetora, filtro de veículo nas peças, aerodinâmica de caminhão, Sertão Diesel e a Imbuia Peroba, com tempos de referência de fábrica e com uma montagem de teste.
+4. **Os outros caminhões,** um por vez: Coyote, Kame e Älg (o primeiro com turbo de fábrica).
+5. **Carreta cegonha e engate,** com as duas opções (realista e assistido), o freio da carreta e o save na versão 4.
+6. **Carros na cegonha:** subir, travar, descer, e o save dos carros em cima.
+7. **No mundo, primeira parte:** carretas paradas (porto, distrito, postos) e caminhões sem carreta no tráfego, com a frequência de cada marca.
+8. **No mundo, segunda parte:** a IA aprende a puxar carreta (frear antes, abrir a curva, não tombar nem fazer o "L") e os caminhões com carreta entram no tráfego.
 
-Depois: as outras carretas e os fretes (com a economia), o guincho do Kame nas panes e no pátio, a arrancada de caminhão no distrito industrial e o campeonato de caminhões no autódromo da ponta.
+Depois: a montagem da carreta, as outras carretas e os fretes (com a economia), o guincho do Kame nas panes e no pátio, a arrancada de caminhão no distrito industrial e o campeonato de caminhões no autódromo da ponta.
 
 ## Como o trabalho é organizado
 
 - `fase2/caminhoes` é a branch de integração do plano, criada a partir da `main`. Ela só é mesclada na `main` quando o plano estiver completo.
 - Cada etapa é uma branch curta saída dela (`fase2/caminhoes-fisica`, `fase2/caminhoes-roda`…), com pull request para `fase2/caminhoes`.
-- `fase2/caminhoes` recebe a `main` de tempos em tempos. A física mexe no `Carro`, como a tunagem; quem chegar à `main` depois resolve o encontro das duas.
+- `fase2/caminhoes` recebe a `main` de tempos em tempos, para não se afastar dela.
 - Cada etapa mesclada deixa a branch jogável e com `testes/rodar_todos.sh` passando.
