@@ -232,7 +232,7 @@ fi
 
 saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/ilha.tscn 2>&1)
 if grep -q "ILHA OK" <<<"$saida"; then
-	echo "ok     ilha: relevo no Terrain3D, vias, construções, pisos e colisão"
+	echo "ok     ilha: relevo no Terrain3D, vias, construções, postes, pisos e colisão"
 else
 	echo "FALHA  ilha"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5

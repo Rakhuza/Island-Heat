@@ -1,7 +1,8 @@
 extends Node
 ## Teste da ilha (fase 4): o relevo entra no Terrain3D, os pisos batem com o
 ## mapa, as vias viram malhas com o piso certo e acima do terreno, as
-## construções de cada tipo entram com colisão, a colisão
+## construções de cada tipo entram com colisão, as calçadas ficam na altura
+## do meio-fio, os postes e as janelas acendem à noite, a colisão
 ## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
@@ -84,6 +85,7 @@ func _ready() -> void:
 		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
 
 	_conferir_vias(ilha)
+	_conferir_mini_mapa(passeio.hud, ilha)
 	_conferir_predios(ilha)
 
 	terreno.set_collision_target(carro)
@@ -105,6 +107,8 @@ func _ready() -> void:
 	_conferir(carro.piso_atual == Pisos.ASFALTO, "carro lê o piso da pista")
 	await _atravessar_viaduto(ilha, carro)
 	await _andar_na_terra(ilha, carro)
+	_conferir_calcada(ilha)
+	await _conferir_noite(ilha)
 
 	print("ILHA OK" if falhas == 0 else "ILHA FALHA (%d)" % falhas)
 	get_tree().quit(0 if falhas == 0 else 1)
@@ -209,6 +213,62 @@ func _conferir_predios(ilha: Ilha) -> void:
 		if base > ilha.terreno.altura_em(b.origin) + 0.1:
 			enterradas += 1
 	_conferir(enterradas == 0, "construções apoiadas no terreno (%d soltas)" % enterradas)
+
+
+## O mini mapa aparece, e o ponto do carro na largada cai numa via do mapa
+## (as vias são claras; a terra e as construções, escuras).
+func _conferir_mini_mapa(hud: Hud, ilha: Ilha) -> void:
+	var mapa := hud.mini_mapa
+	var gps := ilha.mapa_gps()
+	var imagem: Image = (gps["textura"] as Texture2D).get_image()
+	if imagem.is_compressed():
+		imagem.decompress()
+	var uv := mapa.uv_do_carro()
+	var px := Vector2i(uv * Vector2(imagem.get_size()))
+	var cor := imagem.get_pixelv(px.clamp(Vector2i.ZERO, imagem.get_size() - Vector2i.ONE))
+	print("mini mapa: carro em uv %s, cor %s" % [uv, cor])
+	_conferir(mapa.visible and cor.get_luminance() > 0.45, "mini mapa com o carro sobre uma via")
+	# Mapa grande: abre pausando o jogo, com os nomes e o carro na tela; fecha despausando.
+	var grande: MapaIlha = passeio.mapa
+	grande.abrir()
+	var na_tela := grande.ponto_na_tela(grande.uv_do_carro())
+	var dentro := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).has_point(na_tela)
+	print("mapa grande: %d nomes, carro na tela em %s" % [(gps["nomes"]["lugares"] as Array).size(), na_tela])
+	_conferir(grande.aberto and get_tree().paused and dentro and (gps["nomes"]["lugares"] as Array).size() >= 10,
+			"mapa grande abre com o carro e os nomes")
+	grande.fechar()
+	_conferir(not grande.aberto and not get_tree().paused, "mapa grande fecha e o jogo continua")
+
+## A calçada da rua mais longa: na altura do meio-fio, com colisão.
+func _conferir_calcada(ilha: Ilha) -> void:
+	var t := ilha.vias.meio_da_via("rua")
+	var meia := 4.5
+	for i in ilha.vias.quantidade:
+		var v := ilha.vias.via(i)
+		if v["tipo"] == "rua":
+			meia = float(v["largura"]) / 2.0
+			break
+	var p := t.origin + t.basis.x * (meia + ViasIlha.MEIO_FIO_LARGURA_M + 1.0)
+	var espaco := get_viewport().get_world_3d().direct_space_state
+	var hit := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0))
+	var ok: bool = not hit.is_empty() and absf(float(hit["position"].y) - (t.origin.y + ViasIlha.MEIO_FIO_ALTURA_M)) < 0.05
+	_conferir(ok, "calçada na altura do meio-fio")
+
+
+## Postes, luzes de verdade e janelas: acesos às 21h, apagados ao meio-dia.
+func _conferir_noite(ilha: Ilha) -> void:
+	var postes := ilha.postes
+	print("%d postes" % postes.quantidade)
+	_conferir(postes.quantidade > 5000, "postes nas ruas e avenidas")
+	Relogio.definir(21.0)
+	for i in 3:
+		await get_tree().process_frame
+	print("às 21h: %d luzes de verdade acesas, janelas %.0f" % [postes.luzes_reais_acesas(), ilha.predios.noite()])
+	_conferir(postes.acesas and postes.luzes_reais_acesas() > 0 and ilha.predios.noite() > 0.5, "luzes acesas à noite")
+	Relogio.definir(12.0)
+	for i in 3:
+		await get_tree().process_frame
+	_conferir(not postes.acesas and postes.luzes_reais_acesas() == 0 and ilha.predios.noite() < 0.5, "luzes apagadas de dia")
 
 
 ## Põe o carro no meio da estrada de terra mais longa e anda um pouco.

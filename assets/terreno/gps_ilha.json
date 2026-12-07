@@ -1,0 +1,147 @@
+{
+ "descricao": "Nomes do mapa grande (posição em UV de gps_ilha.png) e legenda das vias. Gerado por ferramentas/mapa/gerar_gps.py.",
+ "lugares": [
+  {
+   "nome": "Capital",
+   "tipo": "regiao",
+   "uv": [
+    0.2428,
+    0.4023
+   ]
+  },
+  {
+   "nome": "Distrito industrial",
+   "tipo": "regiao",
+   "uv": [
+    0.4997,
+    0.2168
+   ]
+  },
+  {
+   "nome": "Serra",
+   "tipo": "regiao",
+   "uv": [
+    0.6481,
+    0.3315
+   ]
+  },
+  {
+   "nome": "Zona rural",
+   "tipo": "regiao",
+   "uv": [
+    0.2337,
+    0.7568
+   ]
+  },
+  {
+   "nome": "Baixada",
+   "tipo": "regiao",
+   "uv": [
+    0.7308,
+    0.5352
+   ]
+  },
+  {
+   "nome": "Autódromo da capital",
+   "tipo": "lugar",
+   "uv": [
+    0.2689,
+    0.2666
+   ],
+   "lado": "esquerda"
+  },
+  {
+   "nome": "Aeroporto",
+   "tipo": "lugar",
+   "uv": [
+    0.4186,
+    0.2637
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Porto",
+   "tipo": "lugar",
+   "uv": [
+    0.7292,
+    0.6416
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Autódromo da ponta",
+   "tipo": "lugar",
+   "uv": [
+    0.9193,
+    0.1143
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Mirante",
+   "tipo": "lugar",
+   "uv": [
+    0.599,
+    0.5244
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Vila da serra",
+   "tipo": "lugar",
+   "uv": [
+    0.6771,
+    0.249
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Cidade litorânea",
+   "tipo": "lugar",
+   "uv": [
+    0.4753,
+    0.8301
+   ],
+   "lado": "direita"
+  },
+  {
+   "nome": "Península",
+   "tipo": "lugar",
+   "uv": [
+    0.8268,
+    0.293
+   ],
+   "lado": "direita"
+  }
+ ],
+ "legenda": [
+  {
+   "nome": "Rodovia",
+   "cor": "#f48030"
+  },
+  {
+   "nome": "Alça",
+   "cor": "#f09646"
+  },
+  {
+   "nome": "Avenida",
+   "cor": "#f0d060"
+  },
+  {
+   "nome": "Estrada antiga",
+   "cor": "#e2c482"
+  },
+  {
+   "nome": "Rua",
+   "cor": "#c4c6cc"
+  },
+  {
+   "nome": "Paralelepípedo",
+   "cor": "#968c8a"
+  },
+  {
+   "nome": "Terra",
+   "cor": "#8a704c"
+  }
+ ]
+}

@@ -53,11 +53,11 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 ### A ilha (prévia)
 
-A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, e as construções são caixas (prédios na capital, mais altos no centro e nas avenidas, galpões no distrito e no porto, casas na vila da serra e no litoral, sítios na zona rural). Servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, calçadas e postes nas ruas e avenidas (a luz acende à noite, com janelas acesas nos prédios), e as construções são caixas (prédios na capital, mais altos no centro e nas avenidas, galpões no distrito e no porto, casas na vila da serra e no litoral, sítios na zona rural). Servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
 
 Não há corrida nem encontros. R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
 
-Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele), e `python3 ferramentas/mapa/gerar_gps.py`, que desenha o mapa do mini mapa e do mapa grande (Tab) e grava os nomes dos lugares. O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
 
 ![Relevo da ilha](docs/imagens/relevo-ilha.png)
 
@@ -76,7 +76,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Acender / apagar faróis | L | Direcional para cima |
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
-| Engatar / desengatar a carreta (caminhão com quinta roda) | T | Direcional para baixo |
+| Engatar / desengatar a carreta (caminhão com quinta roda) | T | Analógico direito (apertar, R3) |
 | Rampas da carreta (parado perto dela) | K | Direcional para a direita |
 | Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
