@@ -118,7 +118,12 @@ O que a tunagem já trouxe e serve aos caminhões sem mudança: mola e amorteced
 
 ## Ordem de entrega
 
-1. **Física de caminhão:** centro de massa, tipo de veículo, freio motor, turbo de fábrica e faixas da ficha no `ModeloCarro`, com os tempos de referência dos carros iguais.
+1. ✅ **Física de caminhão:** centro de massa, tipo de veículo, freio motor, turbo de fábrica e faixas da ficha no `ModeloCarro`, com os tempos de referência dos carros iguais. Feito em 7 de dezembro de 2026:
+   - **`ModeloCarro`:** `tipo` (carro ou caminhão, `eh_caminhao()`); grupo "Física" com `centro_massa` e `freio_motor` (fração do peso que o motor segura solto); no grupo "De fábrica", `marchas` (número de marchas) e o turbo de série, `turbo` e `atraso_turbo`. Freios e agilidade descem até 0,3. Os padrões são os valores de sempre dos carros (`CENTRO_MASSA_PADRAO`, `FREIO_MOTOR_PADRAO`, 5 marchas, aspirado).
+   - **`Carro`:** usa o centro de massa e o freio motor do modelo (antes, fixos).
+   - **Marchas:** com outro número de marchas, `Preparacao.marchas_de_referencia(n)` segue a curva das de referência, (i/n)^0,85, até a velocidade da ficha. Com 5, são as de sempre. Só muda o número da marcha no HUD.
+   - **Turbo de série:** a potência da ficha é a com o turbo cheio; sem pressão, o motor rende potência ÷ (1 + turbo), e o arrasto continua calibrado pela ficha. Uma peça de turbo ou compressor substitui o de série quando rende mais (com o atraso dela); senão, fica o de série. Sem turbo de série, a peça entra como antes.
+   - **Teste novo** (`testes/caminhao.tscn`): os carros de hoje com os valores de sempre, as 10 marchas, o turbo de série nos dados e com peças, o centro de massa no `Carro`, o freio motor (solto 1 s a uns 90 km/h, o Sabiá perde 3,8 km/h; com o freio motor de caminhão, 0,3, perde 11,2) e o turbo de série enchendo aos poucos. Todos os tempos de referência ficaram iguais.
 2. **Roda reutilizável:** o código das rodas sai do `Carro`, com os tempos iguais.
 3. **Diesel na tunagem e o primeiro caminhão:** alimentação diesel, bomba injetora, filtro de veículo nas peças, aerodinâmica de caminhão, Sertão Diesel e a Imbuia Peroba, com tempos de referência de fábrica e com uma montagem de teste.
 4. **Os outros caminhões,** um por vez: Coyote, Kame e Älg (o primeiro com turbo de fábrica).
