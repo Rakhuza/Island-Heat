@@ -68,8 +68,7 @@ rodovia que cruza o norte da serra.
 litorânea do sul, com o encontro da orla; o bairro portuário em volta do
 porto, onde ficam o pátio da polícia e os leilões e por onde os
 caminhões chegam ao cais por uma rua própria, saída da avenida do
-bairro; e a península do
-nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
+bairro; e a península do nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
 beira-mar, com retas longas, e também recebe a arrancada oficial.
 
 **Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
