@@ -1,0 +1,68 @@
+extends Node
+## Tira fotos de alguns lugares da ilha (para conferir o visual das vias):
+## o meio da via mais longa de cada tipo, visto de trás do carro, e vistas
+## do alto. As fotos vão para user://foto_ilha_<nome>.png.
+## Uso: godot --path . res://testes/ferramentas/fotos_ilha.tscn [-- so=<trecho do nome>]
+## (com janela; sem placa de vídeo, xvfb-run com o renderizador de
+## compatibilidade serve).
+
+const ESPERA_QUADROS := 40
+
+var passeio: Node
+var camera: Camera3D
+var lugares := []
+
+
+func _ready() -> void:
+	Salvamento.modo_teste() # não mexe no save do jogador
+	Relogio.definir(15.0)
+	passeio = load("res://passeio_ilha.tscn").instantiate()
+	add_child(passeio)
+	await passeio.pronto
+	var ilha: Ilha = passeio.ilha
+	var vias := ilha.vias
+	camera = Camera3D.new()
+	camera.far = 9000.0
+	add_child(camera)
+	camera.current = true
+	for tipo: String in ViasIlha.ESTILOS:
+		var t := vias.meio_da_via(tipo)
+		if t.origin != Vector3.ZERO:
+			lugares.append([tipo, t, Vector3(0, 2.2, 7.5), Vector3(0, 1.0, -12)])
+	var largada := ilha.transform_largada()
+	lugares.append(["largada_alto", largada, Vector3(0, 60, 60), Vector3(0, 0, -40)])
+	lugares.append(["capital_alto", largada, Vector3(-150, 400, 300), Vector3(0, 0, -300)])
+	# Cruzamentos perto da largada, vistos do alto.
+	var achados := 0
+	for i in vias.quantidade:
+		var v := vias.via(i)
+		var p0: Vector3 = (v["pontos"] as PackedVector3Array)[0]
+		if v["tipo"] in ["avenida", "rua"] and p0.distance_to(largada.origin) < 900.0 and achados < 3:
+			var tc := Transform3D(Basis(), p0)
+			lugares.append(["cruzamento_%d" % achados, tc, Vector3(0, 35, 22), Vector3(0, 0, 0)])
+			achados += 1
+	if ilha.viadutos.quantidade > 10:
+		var pp := ilha.viadutos.pontas(10)
+		var rumo := Vector3(pp[1].x - pp[0].x, 0, pp[1].z - pp[0].z).normalized()
+		var tv := Transform3D(Basis.looking_at(rumo, Vector3.UP), pp[0] - rumo * 40.0)
+		lugares.append(["viaduto", tv, Vector3(20, 25, 50), Vector3(0, -10, -80)])
+	var filtro := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("so="):
+			filtro = arg.substr(3)
+	for l: Array in lugares:
+		if filtro != "" and not str(l[0]).contains(filtro):
+			continue
+		var t: Transform3D = l[1]
+		var chao := t.origin
+		passeio.carro.teleportar(Transform3D(t.basis, chao + Vector3.UP * 0.8))
+		passeio.camera.process_mode = Node.PROCESS_MODE_DISABLED
+		ilha.terreno.set_camera(camera)
+		camera.global_position = t * (l[2] as Vector3)
+		camera.look_at(t * (l[3] as Vector3), Vector3.UP)
+		for i in ESPERA_QUADROS:
+			await get_tree().process_frame
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("user://foto_ilha_%s.png" % l[0])
+		print("foto: %s" % l[0])
+	get_tree().quit()

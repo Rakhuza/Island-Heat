@@ -50,7 +50,7 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 ### A ilha (prévia)
 
-A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox: as vias estão pintadas no terreno, sem prédios nem sinalização, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas.
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem prédios nem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
 
 Não há corrida nem encontros. R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
 
@@ -117,7 +117,7 @@ passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
 testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
-assets/terreno/               relevo, pisos e cores da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
+assets/terreno/               relevo, pisos, cores, vias e viadutos da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
 docs/                         planejamento, desenvolvimento, carros, personalização, tunagem e imagens/
 ```
@@ -168,7 +168,7 @@ godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=t
 ### Próximos passos sugeridos
 
 - Testar com jogadores de fora: eles percebem a diferença entre os carros e querem experimentar a outra rota?
-- Seguir o plano de tunagem ([docs/tunagem.md](docs/tunagem.md)): peças de desempenho, garagem e ajustes.
-- Trocar os blocos do cenário por modelos; na ilha, trocar as vias pintadas por malhas com meio-fio e pontes.
+- Planejar o dano e o dinheiro, que destravam o que falta da tunagem ([docs/tunagem.md](docs/tunagem.md)).
+- Trocar os blocos do cenário por modelos; na ilha, trocar os tabuleiros retos dos viadutos por pontes de verdade e pôr calçadas na capital.
 - Experimentar os carros com jogadores e ajustar as fichas (`veiculos/dados/modelos/*.tres`) pelo que eles sentirem.
 - Tela de pausa com "Voltar ao menu".
