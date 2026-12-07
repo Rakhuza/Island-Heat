@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Velocímetro, piso, cronômetro, avisos e ajuda de controles.
+## Velocímetro, piso, nitro (só com nitro instalado), cronômetro, avisos e
+## ajuda de controles.
 ## Só lê o estado do carro e da corrida; avisos chegam por Eventos.aviso.
 
 const DURACAO_AVISO := 6.0
@@ -8,13 +9,16 @@ const DURACAO_AVISO := 6.0
 var carro: Carro
 var corrida: GerenciadorCorrida
 ## Ajuda de controles no canto da tela. Mude antes de pôr o HUD na árvore.
-var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nM: garagem (carro, pintura, peças)   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)\nControle: RT/LT, analógico, A, Start, LB, B, Y, Back, RB"
+var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nM: garagem (carro, pintura, peças)   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)\nControle: RT/LT, analógico, A, X, Start, LB, B, Y, Back, RB"
 
 var _vel: Label
 var _info: Label
 var _tempo: Label
 var _msg: Label
 var _hora: Label
+var _nitro: ProgressBar
+var _rotulo_nitro: Label
+var _cor_nitro := StyleBoxFlat.new()
 var _mensagem := ""
 var _mensagem_t := 0.0
 
@@ -27,6 +31,21 @@ func _ready() -> void:
 	_msg = _label(22, Vector2(30, 30))
 	_msg.custom_minimum_size = Vector2(1100, 0)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_rotulo_nitro = _label(18, Vector2(30, 652))
+	_rotulo_nitro.text = "NITRO"
+	_nitro = ProgressBar.new()
+	_nitro.position = Vector2(100, 656)
+	_nitro.size = Vector2(220, 18)
+	_nitro.max_value = 1.0
+	_nitro.step = 0.0
+	_nitro.show_percentage = false
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color(0, 0, 0, 0.5)
+	fundo.set_corner_radius_all(3)
+	_nitro.add_theme_stylebox_override("background", fundo)
+	_cor_nitro.set_corner_radius_all(3)
+	_nitro.add_theme_stylebox_override("fill", _cor_nitro)
+	add_child(_nitro)
 	var ajuda := _label(15, Vector2(820, 782))
 	ajuda.text = texto_ajuda
 	ajuda.modulate = Color(1, 1, 1, 0.75)
@@ -43,6 +62,7 @@ func _process(delta: float) -> void:
 		var marcha_txt := "R" if carro.marcha < 0 else "%dª" % carro.marcha
 		_vel.text = "%d km/h   %s" % [int(absf(carro.velocidade_kmh())), marcha_txt]
 		_info.text = "Piso: %s%s" % [Pisos.nome(carro.piso_atual), "   (derrapando)" if carro.derrapando else ""]
+		_atualizar_nitro()
 	if corrida != null:
 		if corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO:
 			_tempo.text = "Na garagem"
@@ -54,6 +74,22 @@ func _process(delta: float) -> void:
 		_msg.text = _mensagem
 	else:
 		_msg.text = ""
+
+
+## A barra só aparece com nitro instalado; fica cinza numa prova legal.
+func _atualizar_nitro() -> void:
+	var tem := carro.tem_nitro()
+	_nitro.visible = tem
+	_rotulo_nitro.visible = tem
+	if not tem:
+		return
+	_nitro.value = carro.nitro_carga
+	var cor := Color(0.25, 0.75, 1.0)
+	if carro.nitro_bloqueado:
+		cor = Color(0.5, 0.5, 0.5)
+	elif carro.nitro_ligado:
+		cor = Color(0.6, 0.95, 1.0)
+	_cor_nitro.bg_color = cor
 
 
 func _label(tamanho: int, pos: Vector2) -> Label:

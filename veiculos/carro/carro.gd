@@ -3,7 +3,10 @@ extends RigidBody3D
 ## Física do carro arcade: suspensão por raycast (uma por roda), pneus com
 ## aderência por piso e câmbio automático. O motor entrega potência (força =
 ## potência ÷ velocidade, limitada pelos pneus); o ar e o rolamento seguram o
-## carro na velocidade máxima da ficha.
+## carro na velocidade máxima da ficha. Com nitro instalado, o comando nitro
+## soma potência enquanto a garrafa tem carga e deixa o motor passar do corte;
+## a garrafa enche na garagem (encher_nitro()) e um pouco dirigindo bem
+## (RecargaNitro).
 ##
 ## Contrato:
 ##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
@@ -12,7 +15,9 @@ extends RigidBody3D
 ##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
 ##            fica em preparacao_final;
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, teleportar(), trocar_modelo(), montar(), personalizar(),
+##            derrapando, nitro_carga, nitro_ligado, nitro_bloqueado (quem
+##            organiza uma prova sem nitro liga), tem_nitro(), encher_nitro(),
+##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -101,6 +106,12 @@ var freando := false
 var distancia_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Ângulo de giro acumulado de cada roda, em radianos.
 var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Carga da garrafa de nitro, de 0 a 1 (começa cheia).
+var nitro_carga := 1.0
+## O nitro está ligado neste quadro.
+var nitro_ligado := false
+## Nitro proibido (prova legal): o comando não liga.
+var nitro_bloqueado := false
 
 var _no_chao := [false, false, false, false]
 ## Força do motor que cada roda não conseguiu passar ao chão no quadro anterior
@@ -111,6 +122,7 @@ var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 var _freio_desde_movimento := false # S está sendo segurado desde antes de parar
 var _espera_re := 0.0
+var _recarga_nitro := RecargaNitro.new()
 
 
 func _ready() -> void:
@@ -197,6 +209,16 @@ func definir_controlador(novo: ControladorPiloto) -> void:
 		add_child(novo)
 
 
+## O carro tem nitro instalado.
+func tem_nitro() -> bool:
+	return preparacao_final != null and preparacao_final.nitro_duracao > 0.0 and preparacao_final.nitro_potencia > 0.0
+
+
+## Enche a garrafa de nitro (na garagem).
+func encher_nitro() -> void:
+	nitro_carga = 1.0
+
+
 func velocidade_kmh() -> float:
 	return linear_velocity.dot(-global_transform.basis.z) * 3.6
 
@@ -270,14 +292,24 @@ func _physics_process(delta: float) -> void:
 		else:
 			em_re = true
 
+	# --- Nitro: liga acelerando para a frente, com carga na garrafa ---
+	nitro_ligado = comando.nitro and acel_apertado and not em_re and vel_kmh > -VELOCIDADE_PARADO \
+		and not nitro_bloqueado and nitro_carga > 0.0 and tem_nitro()
+	var potencia := p.potencia_rodas
+	var v_corte := p.velocidade_maxima
+	if nitro_ligado:
+		potencia *= 1.0 + p.nitro_potencia
+		v_corte *= p.fator_corte_nitro()
+		nitro_carga = maxf(nitro_carga - delta / p.nitro_duracao, 0.0)
+
 	# --- Força do motor: potência ÷ velocidade, até o limite dos pneus ---
 	var forca_total := 0.0
 	var dando_re := false
 	var intensidade_freio := 0.0
 	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
 		var v_ms := maxf(veloc / 3.6, VELOCIDADE_MIN_POTENCIA)
-		var corte := clampf((p.velocidade_maxima - veloc) / (p.velocidade_maxima * FAIXA_CORTE), 0.0, 1.0)
-		forca_total = p.potencia_rodas / v_ms * corte * acel * p.fator_aceleracao(_massa)
+		var corte := clampf((v_corte - veloc) / (v_corte * FAIXA_CORTE), 0.0, 1.0)
+		forca_total = potencia / v_ms * corte * acel * p.fator_aceleracao(_massa)
 	elif acel_apertado:
 		# W andando de ré: freia primeiro.
 		intensidade_freio = acel
@@ -425,6 +457,10 @@ func _physics_process(delta: float) -> void:
 		apply_torque(eixo * _massa * 6.0 - angular_velocity * _massa * 0.6)
 
 	freando = dando_re or aplicando_freio
+
+	# Nitro que volta dirigindo bem (drift, vácuo, quase-batida).
+	if not nitro_ligado and nitro_carga < 1.0 and tem_nitro():
+		nitro_carga = minf(nitro_carga + _recarga_nitro.atualizar(self, delta), 1.0)
 
 
 # ---------------------------------------------------------------- colisão

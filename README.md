@@ -65,6 +65,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Acelerar / frear e ré | W / S ou setas | RT / LT |
 | Direção | A / D ou setas | Analógico esquerdo |
 | Freio de mão | Espaço | A |
+| Nitro (com o kit instalado) | Shift | X |
 | Garagem: carro, pintura e peças (parado na garagem) | M | Start |
 | Reposicionar na estrada | R | Y |
 | Voltar à garagem | G | Back |
@@ -77,7 +78,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 **Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
 
-**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas e, em azul, as 15 categorias de peças de desempenho; a lista rola), e setas para os lados mudam o valor, com a câmera girando em volta do carro. Carro, pintura e peças de estilo mudam na hora. Nas peças de desempenho, as setas escolhem o nível (ou o composto, nos pneus) e a marca, o detalhe mostra a peça, o rendimento da marca, o preço e o potencial que ela consome (cada carro aguenta um tanto; acima disso fica instável e perde aderência), e Enter instala; a peça que sai vai para o estoque da garagem e pode voltar a qualquer carro em que sirva. No fim, em verde, os ajustes (altura, firmeza, equilíbrio das barras, relação final, balanço de freio, travamento do autoblocante, ângulo da asa e, nos integrais, tração): as setas mudam na hora, até onde a peça que os destrava deixa. O detalhe mostra a ficha do carro antes e depois de cada peça ou ajuste. Esc sai. Os 28 carros e todas as peças estão livres por enquanto (os preços aparecem, mas ninguém cobra). Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica), as suas peças de estilo e de desempenho, e o carro escolhido e o estoque ficam salvos.
+**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas e, em azul, as 21 categorias de peças de desempenho; a lista rola), e setas para os lados mudam o valor, com a câmera girando em volta do carro. Carro, pintura e peças de estilo mudam na hora. Nas peças de desempenho, as setas escolhem o nível (ou o composto, nos pneus) e a marca, o detalhe mostra a peça, o rendimento da marca, o preço e o potencial que ela consome (cada carro aguenta um tanto; acima disso fica instável e perde aderência), e Enter instala; a peça que sai vai para o estoque da garagem e pode voltar a qualquer carro em que sirva. No fim, em verde, os ajustes (altura, firmeza, equilíbrio das barras, relação final, balanço de freio, travamento do autoblocante, ângulo da asa, vazão do nitro e, nos integrais, tração): as setas mudam na hora, até onde a peça que os destrava deixa. O detalhe mostra a ficha do carro antes e depois de cada peça ou ajuste. Esc sai. Os 28 carros e todas as peças estão livres por enquanto (os preços aparecem, mas ninguém cobra). Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica), as suas peças de estilo e de desempenho, e o carro escolhido e o estoque ficam salvos.
 
 **Peças de estilo** (só aparência, menos a linha Aerofólio, em que asas e kits dão pressão aerodinâmica e o que fica para fora do carro dá arrasto, e os aros, que pesam mais ou menos que a roda de série): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
 
@@ -114,7 +115,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos e cores da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
@@ -144,7 +145,7 @@ Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, montagem (
 | Estrada antiga | **51,79 s** | 57,77 s |
 | Atalho de terra | 58,67 s | **47,49 s** |
 
-Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 46,94 s na Estrada antiga (47,51 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,43 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,04 s só com autoblocante e barras de competição, 47,73 s no Atalho de terra só com pneus mistos, 47,37 s na Estrada antiga com tudo de competição e 46,89 s com essas peças e ajustes (baixo, firme, freio para trás). O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,13 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
+Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 46,94 s na Estrada antiga (47,51 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,43 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,04 s só com autoblocante e barras de competição, 51,05 s só com o nitro esportivo, 47,73 s no Atalho de terra só com pneus mistos, 47,37 s na Estrada antiga com tudo de competição e 46,89 s com essas peças e ajustes (baixo, firme, freio para trás). O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,13 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
 Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 

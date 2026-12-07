@@ -460,6 +460,9 @@ func _comparar(antes: Montagem, depois: Montagem) -> String:
 		itens.append(_item("Autoblocante", a["travamento"] * 100.0, d["travamento"] * 100.0, 0, "%"))
 	if absf(a["equilibrio"] - 1.0) > 0.001 or absf(d["equilibrio"] - 1.0) > 0.001:
 		itens.append(_item("Frente/trás", a["equilibrio"], d["equilibrio"], 2, ""))
+	if a["nitro"] > 0.0 or d["nitro"] > 0.0:
+		itens.append(_item("Nitro", a["nitro"] * 100.0, d["nitro"] * 100.0, 0, "%"))
+		itens.append(_item("Garrafa", a["nitro_duracao"], d["nitro_duracao"], 1, " s"))
 	var girante_fabrica := Preparacao.MASSA_ROTATIVA_RODAS + Preparacao.MASSA_ROTATIVA_MOTOR
 	if absf(a["girante"] - girante_fabrica) > 0.5 or absf(d["girante"] - girante_fabrica) > 0.5:
 		itens.append(_item("Massa girante", a["girante"], d["girante"], 0, " kg"))

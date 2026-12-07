@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Nitro de competição"
+descricao = "Bico em cada cilindro e garrafa grande. Muda a corrida numa reta longa, e o motor sente."
+categoria = "nitro"
+nivel = 3
+preco_base = 22000
+potencial = 4
+alimentacao = 0
+efeitos = {}
+somas = {
+"nitro_duracao": 10.0,
+"nitro_potencia": 0.5
+}

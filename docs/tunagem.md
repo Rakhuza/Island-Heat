@@ -32,8 +32,9 @@ Como está no jogo (classe `Ajustes`, valores em `Montagem.ajustes`):
 | Equilíbrio das barras | Frente ↔ Trás | barras estabilizadoras | aderência de cada eixo (até 4% para um lado); mais atrás, o carro sai de traseira |
 | Travamento | Fraco ↔ Forte | autoblocante | quanto o autoblocante trava (só com ele instalado) |
 | Ângulo da asa | Baixo ↔ Alto | aerodinâmica | pressão atrás e arrasto (só com asa ou aba) |
+| Vazão do nitro | Fraca ↔ Forte | nitro | forte: até 40% mais força e 35% menos garrafa; fraca, o contrário (só com nitro) |
 
-Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça. Os de nitro e largada entram com as peças deles.
+Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça. O de largada entra com a peça dele.
 
 ## Peças
 
@@ -146,6 +147,7 @@ Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de pr
 - `Montagem.pecas` guarda `{categoria: {"peca": id, "marca": id}}`. Ordem: fábrica → pneus → as outras peças. Peça inexistente, marca que não fabrica a categoria ou peça que não serve no carro são ignoradas.
 - A eletrônica destrava o motor: admissão, escape e cabeçote de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
 - O limitador mexe no `corte_giro`: estica a velocidade em que o motor corta sem mudar a potência; o ar segura o carro uns 6% acima da velocidade máxima da ficha. O câmbio encurta as marchas: mais força, menos final.
+- `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro), escalado pelo rendimento da marca.
 - Marca ou peça nova é um arquivo novo, sem mexer em script.
 
 ## Ordem de entrega
@@ -163,7 +165,7 @@ Primeira leva concluída.
 
 Pendências da primeira leva: arrefecimento, instrumentos, ignição, mapa e corte de giro como ajustes, que esperam o dano; preço e loja, que esperam o dinheiro; a IA que não considera o pneu ao escolher a linha.
 
-Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada.
+Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada. Falta o controle de largada.
 
 5. ✅ **Aerodinâmica** (7 de dezembro de 2026):
    - **Física:** `Preparacao` ganhou `pressao_dianteira` e `pressao_traseira` (N por (m/s)²) e `arrasto_extra` (fração do arrasto do carro). O `Carro` empurra cada eixo para baixo com o quadrado da velocidade; a mola carrega mais peso e o pneu agarra mais. O arrasto extra multiplica o do ar. Nos dados, a pressão é escrita em kg a 150 km/h.
@@ -183,6 +185,15 @@ Segunda leva (física nova, com tempos de referência medidos de novo a cada ent
    - **Autoblocante (física nova):** `Preparacao.travamento` (0 = diferencial aberto, de fábrica). A força do motor que uma roda motriz não consegue passar ao chão (patina) passa, nessa fração, para a outra roda do eixo, no quadro seguinte. Peças de Rua, Esportiva e Competição (travamento 0,3, 0,5 e 0,7; marcas Marcha Forte, Dustbowl e Waldner). Destrava o ajuste de travamento e o de tração dos integrais.
    - **Barras estabilizadoras:** o modelo de pneu do jogo agarra em linha reta com a carga, então passar carga de uma roda para a outra (o que uma barra faz) não mudaria nada, e uma barra de verdade deixou o carro mais lento no teste. As barras entram pelo efeito: curva mais plana (mais aderência no asfalto, menos no piso irregular) e o equilíbrio entre os eixos, `Preparacao.aderencia_frente` e `aderencia_tras`, pelo ajuste "Equilíbrio das barras". Marcas Molabrás, Ferradura, Maison Arceau e Waldner.
    - **Medidas:** o autoblocante de competição tira 0,27 s do Sabiá e 0,20 s do Halvorsen Rattler na Estrada antiga. O Sabiá com autoblocante e barras de competição, equilíbrio meio para trás, faz 51,04 s (referência nova); com o equilíbrio meio para a frente, 51,86 s (sai de frente). De fábrica, nada muda.
+
+8. ✅ **Nitro** (7 de dezembro de 2026):
+   - **Física:** `Preparacao.nitro_potencia` (fração de potência a mais) e `nitro_duracao` (segundos de garrafa cheia); 0 de fábrica. Com o comando ligado, acelerando para a frente e com carga, o `Carro` multiplica a potência e deixa o motor passar do corte na raiz cúbica do ganho (o que a potência a mais daria de final contra o ar). A garrafa gasta 1 / duração por segundo.
+   - **Peças:** kit de rua (25% por 6 s), esportivo (35% por 8 s) e de competição (50% por 10 s), consumindo 2, 3 e 4 do potencial; marcas Foguete, Dustbowl e Relâmpago (e a Paralela). A marca escala potência e duração. Destrava o ajuste "Vazão do nitro".
+   - **Recarga mista:** a garrafa enche ao voltar à garagem (de graça por enquanto; a oficina paga entra com o dinheiro). Dirigindo bem, acima de 60 km/h, volta um pouco (`RecargaNitro`): 3% por segundo derrapando, 2% por segundo no vácuo de outro carro (até 18 m atrás) e 8% a cada quase-batida (outro carro passa a menos de 1,2 m, 30 km/h mais rápido ou mais lento, e sai sem encostar).
+   - **Comando e tela:** Shift no teclado, X no controle (`ComandoPiloto.nitro`). Barra no HUD (só com nitro), chama azul na traseira e campo de visão 8° mais aberto na câmera de perseguição. A ficha da garagem mostra a potência a mais e a garrafa.
+   - **Prova legal:** `EventoCorrida.proibe_nitro` lacra o nitro de todos da largada até a chegada do jogador (a barra fica cinza). A única prova de hoje é um racha, então ainda não há prova legal. O desgaste do motor espera o dano.
+   - **IA:** liga o nitro só nas retas de verdade (nenhuma curva no alcance da freada) e faltando 25 km/h ou mais para a velocidade-alvo. Ligando em qualquer trecho, ela chegava rápido demais à entrada do atalho de terra e saía da pista.
+   - **Medidas:** o Sabiá com o nitro esportivo da Dustbowl faz 51,05 s na Estrada antiga (referência nova; 51,79 s de fábrica) e 58,62 s no Atalho de terra (58,67 s), que quase não tem reta. Parado na largada, 2,5 s acelerando dão 63 km/h com nitro e 57 sem: na saída, quem limita é o pneu.
 
 Depois: turbo e redução de peso.
 

@@ -16,13 +16,13 @@ extends Resource
 ## menos pressão).
 
 ## Categorias de peça, na ordem do menu. Da segunda leva da tunagem, já entraram
-## aerodinâmica, rodas leves, embreagem, autoblocante e barras; nitro e
-## controle de largada entram depois.
+## aerodinâmica, rodas leves, embreagem, autoblocante, barras e nitro; o
+## controle de largada entra depois.
 const CATEGORIAS := [
 	"admissao", "escape", "cabecote", "forjado", "arrefecimento",
 	"ignicao", "modulo", "limitador", "instrumentos",
 	"cambio", "embreagem", "autoblocante", "suspensao", "barras", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
-	"aerodinamica",
+	"aerodinamica", "nitro",
 ]
 const NOMES_CATEGORIAS := {
 	"admissao": "Admissão",
@@ -45,6 +45,7 @@ const NOMES_CATEGORIAS := {
 	"freios": "Freios",
 	"freio_de_mao": "Freio de mão",
 	"aerodinamica": "Aerodinâmica",
+	"nitro": "Nitro",
 }
 const NOMES_NIVEL := {1: "Rua", 2: "Esportiva", 3: "Competição", 4: "Exclusiva"}
 ## Peças de motor que a eletrônica destrava: de nível Esportiva para cima,
@@ -67,7 +68,7 @@ const EFEITOS := [
 	"direcao_maxima", "direcao_em_alta", "freio",
 ]
 ## Campos da Preparacao que uma peça pode somar (somas).
-const SOMAS := ["travamento"]
+const SOMAS := ["travamento", "nitro_duracao", "nitro_potencia"]
 const PASTA := "res://veiculos/dados/pecas"
 
 static var _todas: Dictionary = {}
@@ -88,7 +89,7 @@ static var _todas: Dictionary = {}
 ## {campo da Preparacao (um de EFEITOS): multiplicador}.
 @export var efeitos: Dictionary = {}
 ## {campo da Preparacao (um de SOMAS): valor somado}, escalado pelo fator. Para
-## o que de fábrica é zero (o travamento do autoblocante).
+## o que de fábrica é zero (o travamento do autoblocante, o nitro).
 @export var somas: Dictionary = {}
 ## Só pneus: o composto que a peça monta no carro.
 @export var composto: CompostoPneu

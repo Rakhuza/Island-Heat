@@ -3,7 +3,8 @@ extends Node
 ## três faixas em cada categoria), e as regras da Montagem (rendimento da
 ## marca, eletrônica destravando o motor, pneus trocando o composto, peça que
 ## não serve sendo ignorada, potencial e preço) e os ajustes (faixa aberta
-## pela peça, efeito de cada um, tração só nos integrais, save).
+## pela peça, efeito de cada um, tração só nos integrais, save), nitro
+## (potência e garrafa pela marca e pela vazão, corte acima da ficha).
 ## Uso: godot --headless --path . res://testes/pecas.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_aerodinamica()
 	_massa_girante()
 	_chassi()
+	_nitro()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -38,7 +40,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 62, "62 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 65, "65 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -249,6 +251,24 @@ func _chassi() -> void:
 	_conferir(traseira_solta.aderencia_tras < 1.0 and traseira_solta.aderencia_frente > 1.0, "equilíbrio para trás: a traseira agarra menos")
 	var chassi: Montagem = load("res://testes/dados/sabia_chassi.tres")
 	_conferir(chassi.preparacao_para(SABIA).travamento > 0.0, "montagem de teste do chassi tem autoblocante")
+
+
+func _nitro() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA)
+	_conferir(is_zero_approx(fabrica.nitro_potencia) and is_zero_approx(fabrica.nitro_duracao), "de fábrica: sem nitro")
+	var rel := _montar(SABIA, {"nitro": ["nitro_competicao", "relampago"]})
+	var p := rel.preparacao_para(SABIA)
+	_conferir(is_equal_approx(p.nitro_potencia, 0.5 * 1.06) and is_equal_approx(p.nitro_duracao, 10.0 * 1.06), "Relâmpago: 53% por 10,6 s")
+	var fog := _montar(SABIA, {"nitro": ["nitro_competicao", "foguete"]}).preparacao_para(SABIA)
+	_conferir(fog.nitro_potencia < p.nitro_potencia and fog.nitro_duracao < p.nitro_duracao, "Foguete rende menos que a Relâmpago")
+	rel.ajustes = {"vazao": 1.0}
+	var forte := rel.preparacao_para(SABIA)
+	_conferir(forte.nitro_potencia > p.nitro_potencia and forte.nitro_duracao < p.nitro_duracao, "vazão forte: mais força, garrafa mais curta")
+	var sem_nitro := Montagem.new()
+	sem_nitro.ajustes = {"vazao": 0.25}
+	_conferir(is_zero_approx(sem_nitro.preparacao_para(SABIA).nitro_potencia), "vazão sem nitro não faz nada")
+	_conferir(p.fator_corte_nitro() > 1.0 and is_equal_approx(fabrica.fator_corte_nitro(), 1.0), "com nitro, o corte passa da ficha")
+	_conferir(rel.potencial_usado(SABIA) == 4, "nitro de competição consome 4 do potencial")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kit de nitro de rua"
+descricao = "Garrafa pequena e injeção seca no coletor. Um empurrão na reta, para sair na frente no semáforo."
+categoria = "nitro"
+nivel = 1
+preco_base = 3500
+potencial = 2
+alimentacao = 0
+efeitos = {}
+somas = {
+"nitro_duracao": 6.0,
+"nitro_potencia": 0.25
+}

@@ -12,7 +12,7 @@ extends RefCounted
 ## valor(). O plano está em docs/tunagem.md. Ignição, mapa do módulo e corte de
 ## giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça.
 
-const ORDEM := ["altura", "firmeza", "barras", "relacao", "balanco_freio", "travamento", "tracao", "asa"]
+const ORDEM := ["altura", "firmeza", "barras", "relacao", "balanco_freio", "travamento", "tracao", "asa", "vazao"]
 ## nome, peça (categoria de PecaDesempenho) que destrava, o que fica em cada
 ## ponta e a descrição.
 const DADOS := {
@@ -48,6 +48,10 @@ const DADOS := {
 	"asa": {
 		"nome": "Ângulo da asa", "peca": "aerodinamica", "menos": "Baixo", "mais": "Alto",
 		"descricao": "Mais ângulo, mais pressão atrás e mais arrasto: o carro fica plantado nas curvas rápidas e perde na reta. Só faz efeito com uma asa ou aba no carro.",
+	},
+	"vazao": {
+		"nome": "Vazão do nitro", "peca": "nitro", "menos": "Fraca", "mais": "Forte",
+		"descricao": "Forte, o nitro empurra mais e a garrafa acaba antes; fraca, empurra menos por mais tempo. Só faz efeito com nitro.",
 	},
 }
 ## Até onde o ajuste vai, pelo nível da peça que o destrava (0 = de fábrica).
@@ -121,6 +125,9 @@ static func aplicar(p: Preparacao, ajuste: String, v: float) -> void:
 		"asa":
 			p.pressao_traseira *= 1.0 + 0.5 * v
 			p.arrasto_extra *= 1.0 + 0.3 * v
+		"vazao":
+			p.nitro_potencia *= 1.0 + 0.4 * v
+			p.nitro_duracao *= 1.0 - 0.35 * v
 
 
 static func _multiplicar_pisos(p: Preparacao, pisos: Array, m: float) -> void:

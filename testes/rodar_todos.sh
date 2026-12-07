@@ -13,7 +13,8 @@
 # limitada pela faixa de fábrica e freio puxado para trás); e um Kaizen Hayate
 # com a asa GT e a aerodinâmica de competição; e o Sabiá só com rodas de
 # magnésio e embreagem de competição (massa girante), e só com autoblocante e
-# barras de competição, equilíbrio para trás (chassi). "-" = de fábrica.
+# barras de competição, equilíbrio para trás (chassi), e só com o nitro
+# esportivo da Dustbowl, que a IA liga nas retas. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -34,6 +35,7 @@ REFERENCIAS=(
 	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 46.94"
 	"asfalto vetra_sabia sabia_leve - 51.43"
 	"asfalto vetra_sabia sabia_chassi - 51.04"
+	"asfalto vetra_sabia sabia_nitro - 51.05"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.13
@@ -84,6 +86,15 @@ if grep -q "PECAS OK" <<<"$saida"; then
 	echo "ok     peças de desempenho: catálogo, marcas e regras da montagem"
 else
 	echo "FALHA  peças de desempenho"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/nitro.tscn 2>&1)
+if grep -q "NITRO OK" <<<"$saida"; then
+	echo "ok     nitro: aceleração, garrafa, chama, prova legal, garagem e recarga"
+else
+	echo "FALHA  nitro"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
