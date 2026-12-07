@@ -24,6 +24,7 @@ func _ready() -> void:
 	_ajustes()
 	_potencial_do_carro()
 	_aerodinamica()
+	_massa_girante()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -36,7 +37,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 50, "50 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 56, "56 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -208,6 +209,24 @@ func _aerodinamica() -> void:
 	var sem_asa := esticado.preparacao_para(hayate).ajustada_para(hayate)
 	var com_asa_final := esticado.preparacao_para(hayate, asa).ajustada_para(hayate)
 	_conferir(com_asa_final.velocidade_final() < sem_asa.velocidade_final(), "com o corte esticado, o arrasto da asa tira velocidade final")
+
+
+func _massa_girante() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA)
+	_conferir(is_equal_approx(fabrica.fator_aceleracao(SABIA.massa), 1.0) and is_equal_approx(fabrica.fator_frenagem(SABIA.massa), 1.0),
+		"de fábrica, a massa girante não muda nada")
+	var leve: Montagem = load("res://testes/dados/sabia_leve.tres")
+	var p := leve.preparacao_para(SABIA)
+	_conferir(p.fator_aceleracao(SABIA.massa) > 1.0 and p.fator_frenagem(SABIA.massa) > 1.0, "rodas leves: acelera e freia melhor")
+	var so_embreagem := _montar(SABIA, {"embreagem": ["embreagem_competicao", "rovere"]}).preparacao_para(SABIA)
+	_conferir(so_embreagem.fator_aceleracao(SABIA.massa) > 1.0 and is_equal_approx(so_embreagem.fator_frenagem(SABIA.massa), 1.0),
+		"embreagem e volante: só a aceleração")
+	var aco := Personalizacao.new()
+	aco.pecas["aros"] = "rali_branco"
+	_conferir(Montagem.new().preparacao_para(SABIA, aco).fator_aceleracao(SABIA.massa) < 1.0, "aro de aço pesa mais que o de série")
+	var liga := Personalizacao.new()
+	liga.pecas["aros"] = "colmeia_bronze"
+	_conferir(Montagem.new().preparacao_para(SABIA, liga).fator_aceleracao(SABIA.massa) > 1.0, "aro de liga pesa menos")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

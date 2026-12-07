@@ -170,6 +170,12 @@ Segunda leva (física nova, com tempos de referência medidos de novo a cada ent
    - **Arrasto e velocidade final:** o motor corta na velocidade da ficha, e o ar segura o carro uns 6% acima dela. Por isso, num carro de fábrica, o arrasto extra pesa na aceleração em alta e quase não muda a final; com limitador e relação longa o corte passa do limite do ar, e aí a asa custa velocidade final. A ficha da garagem mostra a final de verdade (`Preparacao.velocidade_final()`, a menor entre o corte e o limite do ar).
    - **IA:** calcula a velocidade de curva com a pressão aerodinâmica (v² = μgr / (1 − μkr/m)).
    - **Medidas:** o Kaizen Hayate faz 47,51 s na Estrada antiga de fábrica, 47,35 s com a Asa GT e 46,94 s com a asa e a aerodinâmica de competição (referência nova). O Lucienne Escapade com bicicletas no teto: 51,07 s contra 51,04 s. Nenhum carro sai de fábrica com pressão, então os outros tempos não mudaram.
+6. ✅ **Rodas leves e embreagem** (7 de dezembro de 2026):
+   - **Física:** a massa girante. `Preparacao` ganhou `massa_rotativa_rodas` e `massa_rotativa_motor`, em kg equivalentes, com a referência de fábrica de 120 kg nas rodas e 80 kg no motor. A força do motor é multiplicada por (massa + girante de fábrica) / (massa + girante do carro), e o freio, pela mesma conta só com as rodas. De fábrica o fator é exatamente 1.
+   - **Peças:** rodas leves (liga leve, forjadas, magnésio; marcas Raio de Ouro, Kumori e Corsini) e embreagem e volante (volante aliviado, embreagem e volante leves, multidisco de competição; Marcha Forte, Tengu e Fratelli Rovere).
+   - **A peça que se vê é a que funciona:** os aros de estilo têm peso (`PecaVisual.peso_roda`). O Rali Branco é de aço, 8% mais pesado que a roda de série; os de liga são de 4% a 6% mais leves.
+   - **Troca de marcha:** a física não tem troca de marcha (as marchas são só do HUD), então a embreagem não encurta trocas: ela tira massa girando do lado do motor. Se um dia a troca entrar, a embreagem passa a encurtá-la também.
+   - **Medidas:** o Sabiá com rodas de magnésio e embreagem de competição faz 51,43 s na Estrada antiga, contra 51,79 s de fábrica (referência nova). Com o aro de aço, 51,81 s; com um de liga, 51,76 s. O trecho é cheio de curvas e quem manda é o pneu, então o ganho é modesto, parecido com o de uma peça de motor barata.
 
 Depois: turbo e redução de peso.
 

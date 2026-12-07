@@ -2,7 +2,8 @@ class_name PecaVisual
 extends Resource
 ## Peça de estilo que se instala no carro: aerofólio, aros, faróis ou
 ## lanternas. Só muda a aparência, com uma exceção: a peça da linha Aerofólio
-## que se vê é a que funciona. Asas e kits dão pressão aerodinâmica; bagageiros,
+## que se vê é a que funciona, e os aros pesam (peso_roda). Asas e kits dão
+## pressão aerodinâmica; bagageiros,
 ## giroflex, caixas de teto e o que mais fica para fora do carro dão só arrasto;
 ## faixas e adesivos não mudam nada (ver docs/tunagem.md). Cada peça é um .tres em
 ## veiculos/dados/pecas_visuais/<categoria>/ apontando para o .glb em
@@ -33,6 +34,11 @@ static var _todas: Dictionary = {}
 @export var cena: PackedScene
 ## Carros em que a peça serve (ids de ModeloCarro). Vazio = todos.
 @export var carros: PackedStringArray = []
+
+@export_group("Rodas")
+## Só aros: peso da roda em relação à de fábrica (1,0 = igual; 0,95 = 5% mais
+## leve). Conta na massa girante.
+@export var peso_roda: float = 1.0
 
 @export_group("Aerodinâmica")
 ## Pressão em cada eixo a 150 km/h, em kg (só a linha Aerofólio).

@@ -1,10 +1,10 @@
 extends Node
 ## Teste automático: um ControladorIA dirige o carro pela rota escolhida e o
 ## tempo da corrida é registrado. É o teste de regressão da física.
-## Uso: godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=asfalto [modelo=kaizen_hayate] [montagem=res://testes/dados/sabia_terra.tres] [aerofolio=kaizen_hayate_asa_gt]
+## Uso: godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=asfalto [modelo=kaizen_hayate] [montagem=res://testes/dados/sabia_terra.tres] [aerofolio=kaizen_hayate_asa_gt] [aros=rali_branco]
 ## Sem modelo, usa o carro da garagem (o Vetra Sabiá, no save de teste). Sem
-## montagem, o carro corre como sai de fábrica. aerofolio põe uma peça da linha
-## Aerofólio (que conta na pressão e no arrasto).
+## montagem, o carro corre como sai de fábrica. aerofolio e aros põem peças de
+## estilo que contam na física (pressão e arrasto; peso das rodas).
 
 const LIMITE_S := 300.0
 
@@ -13,6 +13,7 @@ var rota := "asfalto"
 var modelo := ""
 var montagem := ""
 var aerofolio := ""
+var aros := ""
 var t := 0.0
 var _log_t := 0.0
 var _iniciado := false
@@ -29,6 +30,8 @@ func _ready() -> void:
 			montagem = a.substr(9)
 		elif a.begins_with("aerofolio="):
 			aerofolio = a.substr(10)
+		elif a.begins_with("aros="):
+			aros = a.substr(5)
 	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false # o teste mede só o carro do jogador
@@ -44,9 +47,12 @@ func _physics_process(delta: float) -> void:
 			carro.trocar_modelo(load("res://veiculos/dados/modelos/%s.tres" % modelo))
 		if montagem != "":
 			carro.montar(load(montagem))
-		if aerofolio != "":
+		if aerofolio != "" or aros != "":
 			var visual := Personalizacao.new()
-			visual.pecas["aerofolio"] = aerofolio
+			if aerofolio != "":
+				visual.pecas["aerofolio"] = aerofolio
+			if aros != "":
+				visual.pecas["aros"] = aros
 			carro.personalizar(visual)
 		var ia := ControladorIA.new()
 		ia.caminho = (main.trecho as Trecho).linha_de_corrida(rota)

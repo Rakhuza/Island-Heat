@@ -9,3 +9,4 @@ nome = "Colmeia Bronze"
 categoria = "aros"
 cena = ExtResource("2")
 carros = PackedStringArray()
+peso_roda = 0.94
