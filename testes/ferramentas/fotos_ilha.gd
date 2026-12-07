@@ -2,7 +2,8 @@ extends Node
 ## Tira fotos de alguns lugares da ilha (para conferir o visual das vias):
 ## o meio da via mais longa de cada tipo, visto de trás do carro, e vistas
 ## do alto. As fotos vão para user://foto_ilha_<nome>.png.
-## Uso: godot --path . res://testes/ferramentas/fotos_ilha.tscn [-- so=<trecho do nome>]
+## Uso: godot --path . res://testes/ferramentas/fotos_ilha.tscn [-- so=<nome>,<nome>…]
+## (so= tira só as fotos cujo nome contém um dos trechos dados)
 ## (com janela; sem placa de vídeo, xvfb-run com o renderizador de
 ## compatibilidade serve).
 
@@ -32,6 +33,10 @@ func _ready() -> void:
 	var largada := ilha.transform_largada()
 	lugares.append(["largada_alto", largada, Vector3(0, 60, 60), Vector3(0, 0, -40)])
 	lugares.append(["capital_alto", largada, Vector3(-150, 400, 300), Vector3(0, 0, -300)])
+	lugares.append(["capital_rua", largada, Vector3(0, 2.2, 7.5), Vector3(0, 3.0, -30)])
+	var distrito := ilha.terreno.pixel_para_mundo(Vector2(1480, 560))
+	distrito.y = ilha.terreno.altura_em(distrito)
+	lugares.append(["distrito_alto", Transform3D(Basis(), distrito), Vector3(-200, 250, 250), Vector3.ZERO])
 	# Cruzamentos perto da largada, vistos do alto.
 	var achados := 0
 	for i in vias.quantidade:
@@ -46,12 +51,12 @@ func _ready() -> void:
 		var rumo := Vector3(pp[1].x - pp[0].x, 0, pp[1].z - pp[0].z).normalized()
 		var tv := Transform3D(Basis.looking_at(rumo, Vector3.UP), pp[0] - rumo * 40.0)
 		lugares.append(["viaduto", tv, Vector3(20, 25, 50), Vector3(0, -10, -80)])
-	var filtro := ""
+	var filtros := PackedStringArray()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("so="):
-			filtro = arg.substr(3)
+			filtros = arg.substr(3).split(",", false)
 	for l: Array in lugares:
-		if filtro != "" and not str(l[0]).contains(filtro):
+		if not filtros.is_empty() and not Array(filtros).any(func(f: String) -> bool: return str(l[0]).contains(f)):
 			continue
 		var t: Transform3D = l[1]
 		var chao := t.origin
