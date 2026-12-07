@@ -55,7 +55,9 @@ res://
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
       composto_pneu.gd     Resource de composto de pneu
-      pneus/               rua.tres, misto.tres
+      pneus/               rua, esportivo, semi_slick, misto, drift
+      peca_desempenho.gd   Resource de peça de desempenho: categoria, nível, preço, potencial, efeitos
+      marca_peca.gd        Resource de marca de peças: faixa, rendimento, preço, categorias
       modelo_carro.gd      Resource de modelo: massa, ficha de desempenho, acerto de fábrica, colisão, cor, modelo 3D
       personalizacao.gd    Resource do que o jogador mudou no carro (pintura; depois rodas, vidros…)
       paleta_pintura.gd    Resource com as cores que se pode escolher
@@ -64,7 +66,7 @@ res://
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
       modelos/             um .tres por carro, 24 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
                            kaizen_hayate.tres, …; a lista está em docs/carros.md)
-      pecas/               peças de desempenho e marcas/ (tunagem, etapa 2)
+      pecas/               uma pasta por categoria (admissao/, escape/, …) e marcas/
 
   mundo/
     pisos.gd               lista única de pisos e nomes de exibição
@@ -245,7 +247,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
-- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapa 1 feita: acerto de fábrica por carro, `Montagem`, saíram as preparações Asfalto e Terra e a tecla T.
+- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapas 1 e 2 feitas: acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.
@@ -284,7 +286,7 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 
 # 8. Testes e verificação
 
-- **Regressão de física:** o piloto automático roda o Vetra Sabiá (pneu de rua) e a Vetra Seriema (pneu misto), de fábrica, nas duas rotas e compara com uma tabela de tempos de referência. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
+- **Regressão de física:** o piloto automático roda o Vetra Sabiá (pneu de rua) e a Vetra Seriema (pneu misto), de fábrica, nas duas rotas, e o Sabiá com duas montagens de teste (`testes/dados/`), e compara com uma tabela de tempos de referência. As regras das peças (catálogo, marcas, montagem) têm um teste sem física, `testes/pecas.tscn`. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
 - **Testes de regras:** economia, reputação, aposta e recompra são lógica pura, sem física, e ganham testes de unidade (GUT ou gdUnit4) a partir da fase 2.
 - **Ferramentas:** `fotos` e `teste_re` continuam como utilitários.
 - **Integração contínua (opcional):** uma Action do GitHub com a Godot em modo headless roda os testes a cada push.

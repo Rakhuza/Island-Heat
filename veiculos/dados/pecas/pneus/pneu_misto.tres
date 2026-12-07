@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/misto.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pneus mistos"
+descricao = "Jogo de pneus mistos, de cravo baixo. Firmes na terra e no paralelepípedo, perdem um pouco no asfalto."
+categoria = "pneus"
+nivel = 1
+preco_base = 500
+potencial = 0
+efeitos = {}
+composto = ExtResource("2")

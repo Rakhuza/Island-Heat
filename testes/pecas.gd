@@ -1,0 +1,143 @@
+extends Node
+## Teste das peças de desempenho, sem física: o catálogo (peças, marcas e as
+## três faixas em cada categoria), e as regras da Montagem (rendimento da
+## marca, eletrônica destravando o motor, pneus trocando o composto, peça que
+## não serve sendo ignorada, potencial e preço).
+## Uso: godot --headless --path . res://testes/pecas.tscn
+
+const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
+const HAYATE := preload("res://veiculos/dados/modelos/kaizen_hayate.tres") # injeção
+
+var _falhas: Array[String] = []
+
+
+func _ready() -> void:
+	_catalogo()
+	_montagem_vazia()
+	_rendimento_das_marcas()
+	_eletronica()
+	_pneus_e_suspensao()
+	_cambio_e_limitador()
+	_potencial_preco_e_invalidas()
+	if _falhas.is_empty():
+		print("PECAS OK")
+		get_tree().quit()
+	else:
+		for f in _falhas:
+			print("FALHA: ", f)
+		get_tree().quit(1)
+
+
+func _catalogo() -> void:
+	var pecas := PecaDesempenho.todas()
+	var marcas := MarcaPeca.todas()
+	_conferir(pecas.size() == 47, "47 peças no catálogo (%d)" % pecas.size())
+	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
+	for cat: String in PecaDesempenho.CATEGORIAS:
+		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
+		for faixa in [MarcaPeca.Faixa.ECONOMICA, MarcaPeca.Faixa.INTERMEDIARIA, MarcaPeca.Faixa.PREMIUM]:
+			var tem := false
+			for m: MarcaPeca in marcas.values():
+				if m.faixa == faixa and not m.categorias.is_empty() and m.fabrica(cat):
+					tem = true
+			_conferir(tem, "marca %s em %s" % [MarcaPeca.NOMES_FAIXA[faixa], cat])
+	for p: PecaDesempenho in pecas.values():
+		_conferir(p.categoria in PecaDesempenho.CATEGORIAS, "%s: categoria conhecida" % p.id())
+		_conferir(p.nome != "" and p.preco_base > 0, "%s: nome e preço" % p.id())
+		for campo: String in p.efeitos:
+			_conferir(campo in PecaDesempenho.EFEITOS, "%s: efeito %s conhecido" % [p.id(), campo])
+		_conferir((p.categoria == "pneus") == (p.composto != null), "%s: só pneu tem composto" % p.id())
+	for m: MarcaPeca in marcas.values():
+		for cat: String in m.categorias:
+			_conferir(cat in PecaDesempenho.CATEGORIAS or cat in ["controle_largada", "embreagem", "autoblocante", "barras", "rodas", "aerodinamica", "nitro"],
+				"%s: categoria %s conhecida" % [m.id(), cat])
+
+
+func _montagem_vazia() -> void:
+	var vazia := Montagem.new().preparacao_para(SABIA)
+	var fabrica := Preparacao.de_fabrica(SABIA)
+	_conferir(is_equal_approx(vazia.forca_motor, fabrica.forca_motor) and is_equal_approx(vazia.aderencia, fabrica.aderencia)
+		and is_equal_approx(vazia.curso_suspensao, fabrica.curso_suspensao), "montagem vazia = de fábrica")
+
+
+func _rendimento_das_marcas() -> void:
+	var anterior := 0.0
+	for id_marca: String in ["paralela", "furia", "dustbowl", "rovere"]:
+		var m := _montar(SABIA, {"escape": ["escape_rua", id_marca]})
+		var f := m.preparacao_para(SABIA).forca_motor
+		_conferir(f > anterior, "escape de rua: %s rende mais que a anterior" % id_marca)
+		anterior = f
+	var dustbowl := _montar(SABIA, {"escape": ["escape_rua", "dustbowl"]}).preparacao_para(SABIA).forca_motor
+	_conferir(is_equal_approx(dustbowl, Preparacao.FORCA_REFERENCIA * (1.0 + 0.02 * 0.98)), "ganho × rendimento (Dustbowl 0,98)")
+
+
+func _eletronica() -> void:
+	var ganho := 0.07 * 1.10 # admissão de competição, Rovere
+	var sem := _montar(SABIA, {"admissao": ["admissao_competicao", "rovere"]}).preparacao_para(SABIA).forca_motor
+	_conferir(is_equal_approx(sem, Preparacao.FORCA_REFERENCIA * (1.0 + ganho * PecaDesempenho.FRACAO_SEM_ELETRONICA)),
+		"admissão de competição sem ignição rende só parte")
+	var com := _montar(SABIA, {"admissao": ["admissao_competicao", "rovere"], "ignicao": ["ignicao_competicao", "faisca"]})
+	_conferir(com.nivel_eletronica(SABIA) == 3, "ignição de competição vale no Sabiá (carburador)")
+	var f_com := com.preparacao_para(SABIA).forca_motor
+	var esperado := Preparacao.FORCA_REFERENCIA * (1.0 + ganho) * (1.0 + 0.03 * 0.87)
+	_conferir(is_equal_approx(f_com, esperado), "com a ignição no nível, a admissão rende tudo")
+	var modulo := _montar(SABIA, {"modulo": ["modulo_competicao", "ohmberg"]})
+	_conferir(modulo.nivel_eletronica(SABIA) == 0, "módulo de injeção não vale no Sabiá (carburador)")
+	_conferir(modulo.nivel_eletronica(HAYATE) == 3, "módulo de injeção vale no Hayate")
+	var rua := _montar(SABIA, {"admissao": ["admissao_rua", "rovere"]}).preparacao_para(SABIA).forca_motor
+	_conferir(is_equal_approx(rua, Preparacao.FORCA_REFERENCIA * (1.0 + 0.02 * 1.10)), "peça de rua não depende da eletrônica")
+
+
+func _pneus_e_suspensao() -> void:
+	var misto := _montar(SABIA, {"pneus": ["pneu_misto", "caicara"]}).preparacao_para(SABIA)
+	_conferir(is_equal_approx(float(misto.aderencia_por_piso["terra"]), 1.0), "pneu misto: terra 1,0")
+	_conferir(is_equal_approx(misto.aderencia, 1.25 * (1.0 + (0.9 - 1.0) * PecaDesempenho.EFEITO_MARCA_NO_PNEU)),
+		"pneu: a marca mexe pouco na aderência")
+	# A suspensão multiplica a aderência do pneu novo, qualquer que seja a ordem no dicionário.
+	var ambos := _montar(SABIA, {"suspensao": ["suspensao_competicao", "arceau"], "pneus": ["pneu_semi_slick", "valcorsa"]}).preparacao_para(SABIA)
+	var semi := 1.68 * (1.0 + 0.06 * PecaDesempenho.EFEITO_MARCA_NO_PNEU)
+	_conferir(is_equal_approx(ambos.aderencia, semi * (1.0 + 0.03 * 1.08)), "suspensão aplicada depois do pneu")
+	_conferir(ambos.curso_suspensao < Preparacao.de_fabrica(SABIA).curso_suspensao, "suspensão baixa o carro")
+	_conferir(float(ambos.aderencia_por_piso["terra"]) < 0.3, "suspensão baixa perde na terra")
+
+
+func _cambio_e_limitador() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA).ajustada_para(SABIA)
+	var cambio := _montar(SABIA, {"cambio": ["cambio_competicao", "rovere"]}).preparacao_para(SABIA).ajustada_para(SABIA)
+	_conferir(cambio.velocidade_maxima < fabrica.velocidade_maxima and cambio.potencia_rodas > fabrica.potencia_rodas,
+		"câmbio curto: menos final, mais força")
+	var limitador := _montar(SABIA, {"limitador": ["limitador_competicao", "ohmberg"]}).preparacao_para(SABIA).ajustada_para(SABIA)
+	_conferir(limitador.velocidade_maxima > fabrica.velocidade_maxima, "limitador estica o corte")
+	_conferir(is_equal_approx(limitador.potencia_rodas, fabrica.potencia_rodas), "limitador não muda a potência")
+
+
+func _potencial_preco_e_invalidas() -> void:
+	var m := _montar(SABIA, {"forjado": ["forjado_competicao", "rovere"], "escape": ["escape_esportiva", "furia"],
+		"modulo": ["modulo_rua", "faisca"]})
+	_conferir(m.potencial_usado(SABIA) == 5 + 2, "potencial soma só as peças que servem (%d)" % m.potencial_usado(SABIA))
+	var escape: PecaDesempenho = PecaDesempenho.todas()["escape_esportiva"]
+	_conferir(escape.preco_com(MarcaPeca.todas()["rovere"]) == roundi(2000 * 1.7), "preço = base × marca")
+	var invalida := Montagem.new()
+	invalida.pecas = {"escape": {"peca": "nao_existe", "marca": "rovere"}, "freios": {"peca": "freios_rua", "marca": "caicara"},
+		"pneus": {"peca": "escape_rua", "marca": "paralela"}}
+	var p := invalida.preparacao_para(SABIA)
+	_conferir(is_equal_approx(p.forca_motor, Preparacao.FORCA_REFERENCIA) and is_equal_approx(p.freio, 1.0),
+		"peça inexistente, marca que não fabrica e categoria errada são ignoradas")
+	var trocada := _montar(SABIA, {"escape": ["escape_rua", "furia"]})
+	trocada.instalar(escape, MarcaPeca.todas()["dustbowl"])
+	_conferir(trocada.peca("escape") == escape and trocada.marca("escape").id() == "dustbowl", "instalar troca a peça da categoria")
+	trocada.remover("escape")
+	_conferir(trocada.esta_vazia(), "remover volta à de fábrica")
+
+
+## Montagem com {categoria: [id da peça, id da marca]}.
+func _montar(_modelo: ModeloCarro, itens: Dictionary) -> Montagem:
+	var m := Montagem.new()
+	for cat: String in itens:
+		m.pecas[cat] = {"peca": itens[cat][0], "marca": itens[cat][1]}
+	return m
+
+
+func _conferir(condicao: bool, descricao: String) -> void:
+	if not condicao:
+		_falhas.append(descricao)

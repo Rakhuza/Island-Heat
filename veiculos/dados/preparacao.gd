@@ -40,6 +40,10 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 @export var velocidade_maxima: float = VELOCIDADE_REFERENCIA
 ## Velocidade máxima de cada marcha, em km/h (o HUD mostra a marcha).
 @export var marchas: PackedFloat32Array = PackedFloat32Array(MARCHAS_REFERENCIA)
+## Corte do motor (limitador de giro): multiplica a velocidade em que o motor
+## corta sem mudar as marchas nem a potência. 1,0 = de fábrica. Passar de
+## FOLGA_ARRASTO não adianta: o ar segura o carro antes.
+@export var corte_giro: float = 1.0
 
 @export_group("Suspensão")
 ## Distância de repouso da suspensão, em metros (altura do carro).
@@ -93,7 +97,8 @@ func aderencia_no(piso: String) -> float:
 ## - Potência nas rodas = potência do modelo × WATTS_POR_CV, × forca_motor /
 ##   FORCA_REFERENCIA, × a raiz do encurtamento das marchas (um câmbio mais
 ##   curto acelera um pouco mais e chega menos longe).
-## - Velocidade máxima e marchas crescem com a do modelo.
+## - Velocidade máxima e marchas crescem com a do modelo e com o corte_giro
+##   (o limitador estica o corte sem mexer na potência).
 ## - Arrasto: calibrado para que a potência do modelo, com a preparação de
 ##   referência, equilibre o ar e o rolamento um pouco acima da velocidade
 ##   máxima. Assim a ficha diz a verdade: potência = aceleração, velocidade
@@ -103,10 +108,10 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	var p := duplicate() as Preparacao
 	var escala := m.velocidade_maxima / VELOCIDADE_REFERENCIA
 	p.forca_motor = forca_motor * m.potencia / POTENCIA_REFERENCIA
-	p.velocidade_maxima = velocidade_maxima * escala
+	p.velocidade_maxima = velocidade_maxima * escala * corte_giro
 	var novas := PackedFloat32Array()
 	for v in marchas:
-		novas.append(v * escala)
+		novas.append(v * escala * corte_giro)
 	p.marchas = novas
 	var encurtamento := VELOCIDADE_REFERENCIA / maxf(velocidade_maxima, 1.0)
 	var potencia_modelo := m.potencia * WATTS_POR_CV

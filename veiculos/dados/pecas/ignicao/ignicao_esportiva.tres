@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Ignição eletrônica"
+descricao = "Para carros de carburador. Destrava as peças de motor esportivas."
+categoria = "ignicao"
+nivel = 2
+preco_base = 1500
+potencial = 1
+alimentacao = 1
+efeitos = {
+"forca_motor": 1.02
+}

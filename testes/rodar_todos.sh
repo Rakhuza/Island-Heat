@@ -6,8 +6,10 @@
 # (no Windows, rode pelo Git Bash: GODOT="/c/Godot/Godot_v4.7.1-stable_win64_console.exe" testes/rodar_todos.sh)
 #
 # Tempos de referência do piloto automático (Jolt, Godot 4.7.1, 120 fps fixos),
-# com os carros como saem de fábrica: o Vetra Sabiá (pneu de rua) e a Vetra
-# Seriema (pneu misto, suspensão alta), cada um nas duas rotas.
+# com os carros como saem de fábrica (o Vetra Sabiá, de pneu de rua, e a Vetra
+# Seriema, de pneu misto e suspensão alta, cada um nas duas rotas) e com duas
+# montagens de teste do Sabiá (testes/dados/): pneu misto na terra e tudo de
+# competição no asfalto. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -17,10 +19,12 @@ TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
 REFERENCIAS=(
-	"asfalto vetra_sabia 51.79"
-	"terra vetra_sabia 58.67"
-	"asfalto vetra_seriema 57.77"
-	"terra vetra_seriema 47.49"
+	"asfalto vetra_sabia - 51.79"
+	"terra vetra_sabia - 58.67"
+	"asfalto vetra_seriema - 57.77"
+	"terra vetra_seriema - 47.49"
+	"terra vetra_sabia sabia_terra 47.73"
+	"asfalto vetra_sabia sabia_competicao 47.37"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.13
@@ -29,19 +33,25 @@ falhas=0
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
-	read -r rota modelo ref <<<"$linha"
-	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" modelo="$modelo" 2>&1)
+	read -r rota modelo montagem ref <<<"$linha"
+	args=(rota="$rota" modelo="$modelo")
+	nome="$modelo/$rota"
+	if [[ "$montagem" != "-" ]]; then
+		args+=(montagem="res://testes/dados/$montagem.tres")
+		nome="$modelo+$montagem/$rota"
+	fi
+	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- "${args[@]}" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
 	if [[ -z "$tempo" ]]; then
-		echo "FALHA  autopiloto $modelo/$rota: não terminou"
+		echo "FALHA  autopiloto $nome: não terminou"
 		grep -E "TIMEOUT|ERROR" <<<"$saida" | head -5
 		falhas=$((falhas + 1))
 		continue
 	fi
 	if awk -v t="$tempo" -v r="$ref" -v tol="$TOLERANCIA" 'BEGIN { d = t - r; if (d < 0) d = -d; exit !(d <= tol) }'; then
-		echo "ok     autopiloto $modelo/$rota: $tempo s (referência $ref s)"
+		echo "ok     autopiloto $nome: $tempo s (referência $ref s)"
 	else
-		echo "FALHA  autopiloto $modelo/$rota: $tempo s (referência $ref s, tolerância $TOLERANCIA s)"
+		echo "FALHA  autopiloto $nome: $tempo s (referência $ref s, tolerância $TOLERANCIA s)"
 		falhas=$((falhas + 1))
 	fi
 done
@@ -53,6 +63,15 @@ if grep -q "RIVAL OK" <<<"$saida" && awk -v t="$tempo_rival" -v r="$REFERENCIA_R
 else
 	echo "FALHA  corrida com rival"
 	grep -E "PLACAR|RIVAL|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . res://testes/pecas.tscn 2>&1)
+if grep -q "PECAS OK" <<<"$saida"; then
+	echo "ok     peças de desempenho: catálogo, marcas e regras da montagem"
+else
+	echo "FALHA  peças de desempenho"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
 
