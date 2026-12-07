@@ -19,6 +19,8 @@ extends Resource
 ## baixo, para subir ao andar de cima. BAIXO: rampa traseira no chão e o andar
 ## de cima no lugar, para entrar no andar de baixo.
 enum Rampas { RECOLHIDAS, CIMA, BAIXO }
+## Andares da carga.
+enum Andar { BAIXO, CIMA }
 
 const NOMES_RAMPAS := {
 	Rampas.RECOLHIDAS: "recolhidas",
@@ -67,6 +69,16 @@ const NOMES_RAMPAS := {
 @export var angulos_rampa_traseira: PackedFloat32Array = PackedFloat32Array([-90.0, 20.5, 20.5])
 @export var angulos_secao_superior: PackedFloat32Array = PackedFloat32Array([0.0, 18.1, 0.0])
 
+@export_group("Carga")
+## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
+## termina em Z). Os carros travados ficam um atrás do outro; quantos cabem
+## depende do comprimento deles.
+@export var andar_baixo: Vector3 = Vector3(-0.25, 1.4, 13.2)
+@export var andar_cima: Vector3 = Vector3(1.35, 0.5, 13.2)
+## Dobradiça da seção basculante do andar de cima, em Z: um carro travado
+## depois dela sobe e desce com a seção.
+@export var inicio_secao: float = 8.2
+
 @export_group("Aparência")
 @export var cena_modelo: PackedScene
 @export var cena_colisao: PackedScene
@@ -89,3 +101,7 @@ func posicoes_rodas() -> Array[Vector3]:
 
 func nome_rampas(estado: Rampas) -> String:
 	return NOMES_RAMPAS.get(estado, "")
+
+
+func piso_do_andar(andar: Andar) -> Vector3:
+	return andar_cima if andar == Andar.CIMA else andar_baixo

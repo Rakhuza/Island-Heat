@@ -74,6 +74,8 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# velocidade final também mudou (o ar segura o carro na velocidade da
 	# ficha), mas os recordes ficam: a diferença é de décimos de segundo.
 	# Versão 4: seções "carretas" (onde ficou cada carreta e as rampas) e
-	# "opcoes" (engate realista ou assistido). Os saves anteriores não têm
-	# essas seções e carregam com a cegonha no pátio e o engate realista.
+	# "opcoes" (engate realista ou assistido), e "frota" (os veículos do
+	# jogador estacionados no mundo e os carros travados na cegonha). Os saves
+	# anteriores não têm essas seções e carregam com a cegonha vazia no pátio,
+	# o engate realista e nenhum veículo fora da garagem.
 	return arquivo

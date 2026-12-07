@@ -162,6 +162,15 @@ else
 	falhas=$((falhas + 1))
 fi
 
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/carga.tscn 2>&1)
+if grep -q "CARGA OK" <<<"$saida"; then
+	echo "ok     carga na cegonha: travar, puxar, descer, assistido, save e garagem"
+else
+	echo "FALHA  carga na cegonha"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
 if timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/garagem.tscn 2>&1 | grep -q "GARAGEM OK"; then
 	echo "ok     garagem: trocar de carro e pintura"
 else

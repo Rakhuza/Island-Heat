@@ -12,3 +12,4 @@ func preencher(comando: ComandoPiloto, _carro: Carro, _delta: float) -> void:
 	comando.nitro = Input.is_action_pressed("nitro")
 	comando.engatar = Input.is_action_pressed("engatar")
 	comando.rampas = Input.is_action_pressed("rampas")
+	comando.trocar = Input.is_action_pressed("trocar_veiculo")
