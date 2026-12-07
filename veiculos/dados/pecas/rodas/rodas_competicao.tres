@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Rodas de magnésio"
+descricao = "O mínimo de peso girando: o carro acelera e freia como se fosse mais leve."
+categoria = "rodas"
+nivel = 3
+preco_base = 10000
+potencial = 1
+alimentacao = 0
+efeitos = {
+"massa_rotativa_rodas": 0.68
+}

@@ -15,13 +15,13 @@ extends Resource
 ## e arrasto, que não muda com a marca (a peça barata tem o mesmo arrasto e
 ## menos pressão).
 
-## Categorias de peça, na ordem do menu. Da segunda leva da tunagem, já entrou
-## a aerodinâmica; embreagem, autoblocante, barras, rodas leves, nitro e
+## Categorias de peça, na ordem do menu. Da segunda leva da tunagem, já entraram
+## aerodinâmica, rodas leves e embreagem; autoblocante, barras, nitro e
 ## controle de largada entram depois.
 const CATEGORIAS := [
 	"admissao", "escape", "cabecote", "forjado", "arrefecimento",
 	"ignicao", "modulo", "limitador", "instrumentos",
-	"cambio", "suspensao", "direcao", "pneus", "freios", "freio_de_mao",
+	"cambio", "embreagem", "suspensao", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
 	"aerodinamica",
 ]
 const NOMES_CATEGORIAS := {
@@ -35,6 +35,8 @@ const NOMES_CATEGORIAS := {
 	"limitador": "Limitador de giro",
 	"instrumentos": "Instrumentos",
 	"cambio": "Câmbio",
+	"embreagem": "Embreagem e volante",
+	"rodas": "Rodas leves",
 	"suspensao": "Suspensão",
 	"direcao": "Caixa de direção",
 	"pneus": "Pneus",
@@ -57,6 +59,7 @@ const EFEITO_MARCA_NO_PNEU := 0.25
 ## multiplica a aderência na terra e na grama.
 const EFEITOS := [
 	"forca_motor", "velocidade_maxima", "corte_giro",
+	"massa_rotativa_rodas", "massa_rotativa_motor",
 	"curso_suspensao", "rigidez_mola", "amortecimento",
 	"aderencia", "aderencia_fora_de_estrada", "aderencia_freio_de_mao",
 	"direcao_maxima", "direcao_em_alta", "freio",

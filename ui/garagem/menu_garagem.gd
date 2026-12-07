@@ -344,6 +344,13 @@ func _detalhe(linha: String) -> String:
 		_:
 			var n := garagem.pecas_compativeis(linha).size()
 			var texto := "%d opções para o %s, além da de fábrica." % [n, modelo.nome_completo()]
+			if linha == "aros":
+				var aro := PecaVisual.buscar(PecaVisual.todas(), "aros", garagem.personalizacao_atual().peca("aros"))
+				texto += " Os aros contam na massa girante: roda mais leve acelera e freia melhor."
+				if aro == null:
+					return texto + "\nDe fábrica: o peso de série."
+				var diferenca := roundi((aro.peso_roda - 1.0) * 100.0)
+				return texto + "\n%s: %s%d%% de peso em relação à roda de série." % [aro.nome, "+" if diferenca > 0 else "", diferenca]
 			if linha != "aerofolio":
 				return texto + " Só muda a aparência."
 			var peca := PecaVisual.buscar(PecaVisual.todas(), "aerofolio", garagem.personalizacao_atual().peca("aerofolio"))
@@ -449,6 +456,9 @@ func _comparar(antes: Montagem, depois: Montagem) -> String:
 	itens.append(_item("Freio", a["freio"], d["freio"], 2, ""))
 	if a["aero"] > 0.5 or d["aero"] > 0.5:
 		itens.append(_item("Pressão", a["aero"], d["aero"], 0, " kg"))
+	var girante_fabrica := Preparacao.MASSA_ROTATIVA_RODAS + Preparacao.MASSA_ROTATIVA_MOTOR
+	if absf(a["girante"] - girante_fabrica) > 0.5 or absf(d["girante"] - girante_fabrica) > 0.5:
+		itens.append(_item("Massa girante", a["girante"], d["girante"], 0, " kg"))
 	return " · ".join(itens)
 
 

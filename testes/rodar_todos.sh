@@ -11,7 +11,8 @@
 # montagens de teste do Sabiá (testes/dados/): pneu misto na terra, tudo de
 # competição no asfalto e o mesmo com ajustes (altura, firmeza, relação final
 # limitada pela faixa de fábrica e freio puxado para trás); e um Kaizen Hayate
-# com a asa GT e a aerodinâmica de competição. "-" = de fábrica.
+# com a asa GT e a aerodinâmica de competição; e o Sabiá só com rodas de
+# magnésio e embreagem de competição (massa girante). "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -30,6 +31,7 @@ REFERENCIAS=(
 	"asfalto vetra_sabia sabia_competicao - 47.37"
 	"asfalto vetra_sabia sabia_ajustada - 46.89"
 	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 46.94"
+	"asfalto vetra_sabia sabia_leve - 51.43"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.13

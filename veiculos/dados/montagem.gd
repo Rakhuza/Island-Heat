@@ -109,14 +109,18 @@ func potencial_usado(modelo: ModeloCarro) -> int:
 	return total
 
 
-## personalizacao: a aparência do carro, que conta pelo aerofólio (a peça da
-## linha Aerofólio que se vê é a que funciona). Pode ser null.
+## personalizacao: a aparência do carro, que conta pelo aerofólio (pressão e
+## arrasto) e pelos aros (peso): a peça que se vê é a que funciona. Pode ser null.
 func preparacao_para(modelo: ModeloCarro, personalizacao: Personalizacao = null) -> Preparacao:
 	var p := Preparacao.de_fabrica(modelo)
 	if personalizacao != null and personalizacao.peca("aerofolio") != "":
 		var asa := PecaVisual.buscar(PecaVisual.todas(), "aerofolio", personalizacao.peca("aerofolio"))
 		if asa != null and asa.serve_em(modelo):
 			asa.aplicar_aero(p)
+	if personalizacao != null and personalizacao.peca("aros") != "":
+		var aro := PecaVisual.buscar(PecaVisual.todas(), "aros", personalizacao.peca("aros"))
+		if aro != null and aro.serve_em(modelo):
+			p.massa_rotativa_rodas *= aro.peso_roda
 	if pecas.is_empty() and ajustes.is_empty():
 		return p
 	var eletronica := nivel_eletronica(modelo)

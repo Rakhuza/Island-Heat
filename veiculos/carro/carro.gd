@@ -274,7 +274,7 @@ func _physics_process(delta: float) -> void:
 	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
 		var v_ms := maxf(veloc / 3.6, VELOCIDADE_MIN_POTENCIA)
 		var corte := clampf((p.velocidade_maxima - veloc) / (p.velocidade_maxima * FAIXA_CORTE), 0.0, 1.0)
-		forca_total = p.potencia_rodas / v_ms * corte * acel
+		forca_total = p.potencia_rodas / v_ms * corte * acel * p.fator_aceleracao(_massa)
 	elif acel_apertado:
 		# W andando de ré: freia primeiro.
 		intensidade_freio = acel
@@ -289,7 +289,7 @@ func _physics_process(delta: float) -> void:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
 	# Força de freio por roda: o balanço divide a frenagem entre os eixos.
-	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio
+	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio * p.fator_frenagem(_massa)
 	var freio_roda_frente := forca_freio * p.balanco_freio * 0.5
 	var freio_roda_tras := forca_freio * (1.0 - p.balanco_freio) * 0.5
 

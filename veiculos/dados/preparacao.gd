@@ -28,6 +28,10 @@ const WATTS_POR_CV := 1000.0
 ## máxima; o corte do motor o segura nela.
 const FOLGA_ARRASTO := 1.06
 const ARRASTO_MINIMO := 0.15
+## Massa girante de referência (rodas e motor), em kg equivalentes: o carro de
+## fábrica. A física compara com ela (ver fator_aceleracao()).
+const MASSA_ROTATIVA_RODAS := 120.0
+const MASSA_ROTATIVA_MOTOR := 80.0
 ## Velocidade em que se mede a pressão aerodinâmica nos dados (150 km/h), em m/s.
 const VELOCIDADE_AERO := 150.0 / 3.6
 ## Pisos em que vale a aderencia_terra do modelo.
@@ -83,6 +87,14 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Ângulo de esterço que sobra em velocidade alta, em graus.
 @export var direcao_em_alta: float = 8.0
 
+@export_group("Massa girante")
+## Massa equivalente do que gira, em kg: rodas e pneus (giram ao acelerar e ao
+## frear) e motor, volante e embreagem (só ao acelerar). De fábrica, os valores
+## de referência, em que a ficha foi calibrada; menos que isso, o carro
+## acelera (e, nas rodas, freia) como se fosse mais leve.
+@export var massa_rotativa_rodas: float = MASSA_ROTATIVA_RODAS
+@export var massa_rotativa_motor: float = MASSA_ROTATIVA_MOTOR
+
 @export_group("Aerodinâmica")
 ## Pressão aerodinâmica em cada eixo, em N por (m/s)²: empurra o eixo para baixo
 ## com o quadrado da velocidade, e a mola passa a carregar mais peso (mais
@@ -106,6 +118,22 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 var potencia_rodas := 0.0
 ## coeficiente de arrasto do ar (força = arrasto × v², v em m/s).
 var arrasto := 0.42
+
+
+## Quanto a força do motor rende a mais por girar menos massa, num carro de
+## massa m: (m + girante de fábrica) / (m + girante desta preparação). 1 de fábrica.
+func fator_aceleracao(m: float) -> float:
+	return (m + (MASSA_ROTATIVA_RODAS + MASSA_ROTATIVA_MOTOR)) / (m + (massa_rotativa_rodas + massa_rotativa_motor))
+
+
+## O mesmo para o freio, em que só as rodas contam.
+func fator_frenagem(m: float) -> float:
+	return (m + MASSA_ROTATIVA_RODAS) / (m + massa_rotativa_rodas)
+
+
+## Massa girante total, em kg equivalentes.
+func massa_rotativa() -> float:
+	return massa_rotativa_rodas + massa_rotativa_motor
 
 
 ## Coeficiente de pressão (N por (m/s)²) que dá estes kg a 150 km/h.
@@ -151,6 +179,7 @@ func resumo() -> Dictionary:
 		"terra": aderencia_no("terra"),
 		"freio": freio,
 		"aero": pressao_kg(),
+		"girante": massa_rotativa(),
 	}
 
 
