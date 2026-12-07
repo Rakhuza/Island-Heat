@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Montagem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/montagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pecas = {
+"admissao": {
+"marca": "furia",
+"peca": "admissao_esportiva"
+},
+"aerodinamica": {
+"marca": "vento_sul",
+"peca": "aerodinamica_caminhao_esportiva"
+},
+"bomba_injetora": {
+"marca": "sertao_diesel",
+"peca": "bomba_injetora_esportiva"
+},
+"escape": {
+"marca": "furia",
+"peca": "escape_esportiva"
+},
+"freios": {
+"marca": "ferradura",
+"peca": "freios_esportiva"
+},
+"sobrealimentacao": {
+"marca": "sertao_diesel",
+"peca": "sobrealimentacao_esportiva"
+}
+}
+ajustes = {}

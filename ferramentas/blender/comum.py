@@ -488,7 +488,7 @@ def quatro_rodas(x, **kw):
 
 # ================================================================= execução
 
-def previa(nome_carro, comprimento=4.2):
+def previa(nome_carro, comprimento=4.2, alvo_z=0.6):
     pasta = os.path.join(PASTA_PREVIA, nome_carro)
     os.makedirs(pasta, exist_ok=True)
     cena = bpy.context.scene
@@ -524,7 +524,7 @@ def previa(nome_carro, comprimento=4.2):
     cena.collection.objects.link(o_cam)
     cena.camera = o_cam
     alvo = bpy.data.objects.new("alvo", None)
-    alvo.location = (0, 0, 0.6)
+    alvo.location = (0, 0, alvo_z)
     cena.collection.objects.link(alvo)
     c = o_cam.constraints.new("TRACK_TO")
     c.target = alvo
@@ -533,8 +533,8 @@ def previa(nome_carro, comprimento=4.2):
 
     k = comprimento / 4.0
     vistas = {
-        "1_frente_34": (5.2 * k, 6.2 * k, 1.9),
-        "2_traseira_34": (-5.0 * k, -6.4 * k, 2.1),
+        "1_frente_34": (5.2 * k, 6.2 * k, 1.9 + alvo_z - 0.6),
+        "2_traseira_34": (-5.0 * k, -6.4 * k, 2.1 + alvo_z - 0.6),
         "3_lateral": (9.5 * k, 0.0, 1.0),
         "4_frente": (0.0, 9.0 * k, 0.9),
         "5_traseira": (0.0, -9.0 * k, 1.0),
@@ -545,7 +545,7 @@ def previa(nome_carro, comprimento=4.2):
         bpy.ops.render.render(write_still=True)
 
 
-def executar(nome_carro, construir, comprimento=4.2):
+def executar(nome_carro, construir, comprimento=4.2, alvo_z=0.6):
     """Limpa a cena, constrói o carro, exporta o .glb e, com --previa, renderiza."""
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -562,4 +562,4 @@ def executar(nome_carro, construir, comprimento=4.2):
                               export_apply=True, export_image_format="AUTO")
     print("Exportado:", saida)
     if "--previa" in args:
-        previa(nome_carro, comprimento)
+        previa(nome_carro, comprimento, alvo_z)

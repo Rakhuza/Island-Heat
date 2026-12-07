@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/norrvik_alg.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Älg"
+marca = "Norrvik"
+tipo = 1
+frequencia = 1
+ano = 1981
+ordem = 102
+deslocamento_aro = 0.135
+descricao = "Cavalo mecânico sueco de cabine leito, V8 turbodiesel de 375 cv e dez marchas. A rainha da estrada: puxa as carretas e, sozinho, é o rei da arrancada de caminhão. Caro e pouco comum na ilha."
+massa = 7200.0
+potencia = 375.0
+velocidade_maxima = 120.0
+tracao = 0
+aderencia = 0.88
+aderencia_terra = 1.0
+agilidade = 0.85
+freios = 0.5
+potencial = 18
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 250000.0
+amortecimento = 20000.0
+marchas = 10
+turbo = 0.25
+atraso_turbo = 1.5
+centro_massa = Vector3(0, 0.34, -0.8)
+freio_motor = 0.3
+quinta_roda = Vector3(0, 0.47, 1.55)
+cena_modelo = ExtResource("3")
+altura_modelo = -0.81
+cor = Color(0.58, 0.09, 0.08, 1)
+eixo_dianteiro = 2.2
+eixo_traseiro = 1.7
+altura_forca_lateral = 0.25
+meia_bitola = 1.0
+raio_roda = 0.53
+tamanho_carroceria = Vector3(2.44, 1.27, 4.6)
+posicao_carroceria = Vector3(0, 0.38, -1.45)
+tamanho_cabine = Vector3(2.44, 2.05, 2.25)
+posicao_cabine = Vector3(0, 1.22, -0.28)

@@ -9,8 +9,26 @@ extends Resource
 ## Preparacao.ajustada_para() aplica a ficha.
 ## Cada modelo tem a sua geometria de rodas (grupo Rodas: eixos, bitola e raio);
 ## os valores padrão são os de Carro.POSICOES e Carro.RAIO_RODA.
+## O tipo (carro ou caminhão) e o grupo Física (centro de massa, freio motor)
+## separam os caminhões dos carros (docs/caminhoes.md); os valores padrão são os
+## de sempre dos carros.
 
 enum Tracao { TRASEIRA, DIANTEIRA, INTEGRAL }
+
+## Carro ou caminhão. Decide que peças servem, a câmera e o lugar na garagem.
+enum Tipo { CARRO, CAMINHAO }
+
+const NOMES_TIPO := {
+	Tipo.CARRO: "carro",
+	Tipo.CAMINHAO: "caminhão",
+}
+
+## Centro de massa dos carros, no corpo (frente = -Z): baixo e um pouco atrás.
+const CENTRO_MASSA_PADRAO := Vector3(0, -0.4, 0.05)
+## Freio motor dos carros: fração do peso que o motor segura sem acelerar.
+const FREIO_MOTOR_PADRAO := 0.08
+## Número de marchas de referência (as de Preparacao.MARCHAS_REFERENCIA).
+const MARCHAS_PADRAO := 5
 
 const NOMES_TRACAO := {
 	Tracao.TRASEIRA: "traseira",
@@ -19,16 +37,21 @@ const NOMES_TRACAO := {
 }
 
 ## Como o motor é alimentado. Decide que peças de eletrônica servem no carro
-## (ignição nos carburados, módulo de injeção nos injetados).
-enum Alimentacao { CARBURADOR, INJECAO }
+## (ignição nos carburados, módulo de injeção nos injetados, bomba injetora
+## nos diesel).
+enum Alimentacao { CARBURADOR, INJECAO, DIESEL }
 
 const NOMES_ALIMENTACAO := {
 	Alimentacao.CARBURADOR: "carburador",
 	Alimentacao.INJECAO: "injeção",
+	Alimentacao.DIESEL: "diesel",
 }
 
 @export var nome: String = ""
 @export var marca: String = ""
+@export var tipo: Tipo = Tipo.CARRO
+## Quanto aparece no mundo (tráfego, estacionado): Frequencia.Nivel.
+@export var frequencia: Frequencia.Nivel = Frequencia.Nivel.COMUM
 ## Ano do modelo (0 = sem ano).
 @export var ano: int = 0
 ## Posição na lista de carros da garagem (menor primeiro).
@@ -55,9 +78,9 @@ const NOMES_ALIMENTACAO := {
 ## Multiplicador extra da aderência na terra e na grama (vão livre, pneu, curso).
 @export_range(0.5, 1.5, 0.01) var aderencia_terra: float = 1.0
 ## Multiplicador do ângulo de esterço: mais = vira mais fechado.
-@export_range(0.5, 1.5, 0.01) var agilidade: float = 1.0
+@export_range(0.3, 1.5, 0.01) var agilidade: float = 1.0
 ## Multiplicador da força de freio.
-@export_range(0.5, 1.5, 0.01) var freios: float = 1.0
+@export_range(0.3, 1.5, 0.01) var freios: float = 1.0
 ## Potencial de preparação: quantos pontos de peças de desempenho o carro
 ## aguenta (PecaDesempenho.potencial). Acima disso ele fica instável: perde
 ## aderência (Montagem.PERDA_POR_PONTO por ponto a mais).
@@ -78,6 +101,27 @@ const NOMES_ALIMENTACAO := {
 ## Relação do câmbio de série: 1,0 = a de referência, em que vale a
 ## velocidade_maxima da ficha; menor = marchas mais curtas.
 @export_range(0.7, 1.2, 0.01) var relacao_cambio: float = 1.0
+## Número de marchas do câmbio de série (o caminhão tem muitas). Só muda o
+## número da marcha no HUD: a física não troca de marcha.
+@export_range(3, 16) var marchas: int = MARCHAS_PADRAO
+## Turbo de série: potência a mais com a pressão cheia (0 = aspirado). A
+## potência da ficha é a com o turbo cheio; sem pressão, o motor rende
+## potencia ÷ (1 + turbo). Uma peça de sobrealimentação substitui o de série
+## quando rende mais (PecaDesempenho.aplicar()).
+@export_range(0.0, 1.0, 0.01) var turbo: float = 0.0
+## Segundos para o turbo de série encher acelerando.
+@export_range(0.0, 5.0, 0.05) var atraso_turbo: float = 0.0
+
+@export_group("Física")
+## Centro de massa no corpo, em metros (frente = -Z). O caminhão tem o dele
+## mais alto: inclina mais nas curvas e pode tombar.
+@export var centro_massa: Vector3 = CENTRO_MASSA_PADRAO
+## Freio motor: fração do peso que o motor segura sem acelerar (o caminhão
+## segura bem mais, para descer a serra).
+@export_range(0.0, 0.5, 0.01) var freio_motor: float = FREIO_MOTOR_PADRAO
+## Centro da quinta roda no corpo, em metros (só cavalos mecânicos; zero = não
+## puxa carreta). É onde o pino-rei da carreta encaixa (Carreta.engatar()).
+@export var quinta_roda: Vector3 = Vector3.ZERO
 
 @export_group("Aparência")
 ## Cena do modelo 3D (.glb). Vazio = carro desenhado com caixas.
@@ -95,6 +139,10 @@ const NOMES_ALIMENTACAO := {
 @export var eixo_traseiro: float = 1.25
 ## Meia bitola: distância do centro da roda ao meio do carro, em metros.
 @export var meia_bitola: float = 0.82
+## Altura acima do chão (m) onde a força lateral dos pneus age. Quanto mais
+## baixa, mais o veículo inclina e mais cedo tomba numa curva: os carros usam
+## 0,4 (não capotam à toa); os caminhões, menos.
+@export var altura_forca_lateral: float = 0.4
 ## Raio da roda com o pneu, em metros.
 @export var raio_roda: float = 0.33
 
@@ -135,6 +183,18 @@ func posicoes_rodas() -> Array[Vector3]:
 ## Entre-eixos, em metros.
 func entre_eixos() -> float:
 	return eixo_dianteiro + eixo_traseiro
+
+
+func tem_quinta_roda() -> bool:
+	return quinta_roda != Vector3.ZERO
+
+
+func eh_caminhao() -> bool:
+	return tipo == Tipo.CAMINHAO
+
+
+func nome_tipo() -> String:
+	return NOMES_TIPO.get(tipo, "")
 
 
 func nome_tracao() -> String:

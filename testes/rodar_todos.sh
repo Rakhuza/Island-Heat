@@ -16,7 +16,11 @@
 # barras de competição, equilíbrio para trás (chassi), e só com o nitro
 # esportivo da Dustbowl, que a IA liga nas retas, só com o controle de
 # largada no giro do asfalto, só com o turbo esportivo (e a ignição que o
-# destrava) e só com o alívio de competição. "-" = de fábrica.
+# destrava) e só com o alívio de competição; e o primeiro caminhão, a Imbuia
+# Peroba, de fábrica nas duas rotas e preparado (bomba injetora e turbo
+# esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, carenagem
+# e freios); e os outros três caminhões (Harlan Coyote, Norrvik Älg, com turbo
+# de série, e Tetsuyama Kame), de fábrica nas duas rotas. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -25,7 +29,8 @@ GODOT="${GODOT:-godot}"
 TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
-# Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio) e tempo.
+# Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio), tempo e,
+# se houver, a carreta engatada e quantos carros ela leva (cegonha:4).
 REFERENCIAS=(
 	"asfalto vetra_sabia - - 51.95"
 	"terra vetra_sabia - - 58.77"
@@ -41,6 +46,17 @@ REFERENCIAS=(
 	"asfalto vetra_sabia sabia_largada - 51.91"
 	"asfalto vetra_sabia sabia_turbo - 50.86"
 	"asfalto vetra_sabia sabia_alivio - 51.34"
+	"asfalto imbuia_peroba - - 70.52"
+	"terra imbuia_peroba - - 74.59"
+	"asfalto imbuia_peroba peroba_preparada - 66.55"
+	"asfalto harlan_coyote - - 64.27"
+	"terra harlan_coyote - - 68.23"
+	"asfalto norrvik_alg - - 63.30"
+	"terra norrvik_alg - - 69.64"
+	"asfalto tetsuyama_kame - - 66.99"
+	"terra tetsuyama_kame - - 71.68"
+	"asfalto norrvik_alg - - 87.09 cegonha:0"
+	"asfalto norrvik_alg - - 91.02 cegonha:4"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -49,7 +65,7 @@ falhas=0
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
-	read -r rota modelo montagem aerofolio ref <<<"$linha"
+	read -r rota modelo montagem aerofolio ref carreta <<<"$linha"
 	args=(rota="$rota" modelo="$modelo")
 	nome="$modelo/$rota"
 	if [[ "$montagem" != "-" ]]; then
@@ -60,11 +76,15 @@ for linha in "${REFERENCIAS[@]}"; do
 		args+=(aerofolio="$aerofolio")
 		nome="$nome (com $aerofolio)"
 	fi
+	if [[ -n "$carreta" ]]; then
+		args+=(carreta="${carreta%%:*}" carga="${carreta##*:}")
+		nome="$nome com ${carreta%%:*} (${carreta##*:} carros)"
+	fi
 	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- "${args[@]}" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
 	if [[ -z "$tempo" ]]; then
 		echo "FALHA  autopiloto $nome: não terminou"
-		grep -E "TIMEOUT|ERROR" <<<"$saida" | head -5
+		grep -E "TIMEOUT|TOMBOU|ERROR" <<<"$saida" | head -5
 		falhas=$((falhas + 1))
 		continue
 	fi
@@ -118,6 +138,51 @@ if grep -q "TURBO OK" <<<"$saida"; then
 	echo "ok     turbo, compressor e redução de peso"
 else
 	echo "FALHA  turbo, compressor e redução de peso"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/caminhao.tscn 2>&1)
+if grep -q "CAMINHAO OK" <<<"$saida"; then
+	echo "ok     física de caminhão: tipo, centro de massa, freio motor, marchas e turbo de série"
+else
+	echo "FALHA  física de caminhão"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/roda.tscn 2>&1)
+if grep -q "RODA OK" <<<"$saida"; then
+	echo "ok     roda fora do carro: seis rodas sem motor, assentar, rolar e frear"
+else
+	echo "FALHA  roda fora do carro"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/carreta.tscn 2>&1)
+if grep -q "CARRETA OK" <<<"$saida"; then
+	echo "ok     cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares"
+else
+	echo "FALHA  cegonha e engate"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/carga.tscn 2>&1)
+if grep -q "CARGA OK" <<<"$saida"; then
+	echo "ok     carga na cegonha: travar, puxar, descer, assistido, save e garagem"
+else
+	echo "FALHA  carga na cegonha"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/trafego.tscn 2>&1)
+if grep -q "TRAFEGO OK" <<<"$saida"; then
+	echo "ok     veículos do mundo: frequência das marcas, parada de caminhões e tráfego na rodovia"
+else
+	echo "FALHA  veículos do mundo"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

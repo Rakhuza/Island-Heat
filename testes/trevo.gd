@@ -14,6 +14,7 @@ func _ready() -> void:
 	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false
+	main.com_veiculos_mundo = false
 	add_child(main)
 
 

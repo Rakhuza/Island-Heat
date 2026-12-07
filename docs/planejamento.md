@@ -568,6 +568,32 @@ vermelho nos para-choques, saias pretas e rodas de liga. A porta de
 entrada da Vernay, barato e bom em tudo, de traseira solta quando se tira
 o pé na curva. O teto solar e os adesivos de rali são peças de estilo.
 
+# Caminhões e carretas
+
+Todo veículo é jogável e pode aparecer no mundo, os caminhões também.
+Eles são realistas, e os carros continuam com pegada arcade: o caminhão
+acelera conforme o peso, freia mais longe carregado e pode tombar numa
+curva rápida demais. O plano completo está em [caminhoes.md](caminhoes.md).
+
+São quatro marcas fictícias, só de caminhões, uma de cada origem e com
+frequências diferentes na ilha: **Imbuia Diesel** (Brasil, estatal do
+Paraná, a mais comum), **Harlan** (EUA, montada no Brasil, comum),
+**Norrvik** (Suécia, pouco comum e cara) e **Tetsuyama** (Japão, rara,
+importada). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
+de carroceria de madeira; o **Harlan Coyote**, leve bicudo; o **Norrvik
+Älg**, cavalo mecânico V8; e o **Tetsuyama Kame**, leve cara-chata com
+plataforma de guincho.
+
+A carreta é um veículo próprio: o cavalo engata e desengata, e ela fica
+onde foi deixada. A primeira é a **cegonha**, que leva os carros do
+jogador e outros, entre garagens, da concessionária e do leilão. O
+engate e a subida dos carros na cegonha podem ser realistas ou
+assistidos, à escolha do jogador.
+
+Os caminhões usam a mesma tunagem dos carros, com o que serve num
+diesel: no lugar da ignição e do módulo entra a bomba injetora, os
+turbos servem e o nitro não.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em

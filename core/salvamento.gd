@@ -7,7 +7,7 @@ extends Node
 ## converta os dados antigos em _migrar(), em vez de descartá-los.
 
 const CAMINHO := "user://save.json"
-const VERSAO := 3
+const VERSAO := 4
 
 var _secoes: Dictionary = {}
 var _so_memoria := false
@@ -73,4 +73,9 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# com os carros de fábrica e o estoque vazio, sem conversão. A física da
 	# velocidade final também mudou (o ar segura o carro na velocidade da
 	# ficha), mas os recordes ficam: a diferença é de décimos de segundo.
+	# Versão 4: seções "carretas" (onde ficou cada carreta e as rampas) e
+	# "opcoes" (engate realista ou assistido), e "frota" (os veículos do
+	# jogador estacionados no mundo e os carros travados na cegonha). Os saves
+	# anteriores não têm essas seções e carregam com a cegonha vazia no pátio,
+	# o engate realista e nenhum veículo fora da garagem.
 	return arquivo

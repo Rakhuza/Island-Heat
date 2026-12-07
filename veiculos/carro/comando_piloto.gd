@@ -12,6 +12,14 @@ var direcao := 0.0
 var freio_de_mao := false
 ## Pede o nitro (só liga acelerando, com nitro instalado e carga na garrafa).
 var nitro := false
+## Engata ou desengata a carreta (o carro age quando o pedido começa).
+var engatar := false
+## Muda as rampas da carreta engatada ou parada perto (o carro age quando o
+## pedido começa).
+var rampas := false
+## Troca de veículo: entra no veículo seu mais perto e deixa este estacionado
+## (ou travado na cegonha, se estiver em cima dela).
+var trocar := false
 
 
 func zerar() -> void:
@@ -20,3 +28,6 @@ func zerar() -> void:
 	direcao = 0.0
 	freio_de_mao = false
 	nitro = false
+	engatar = false
+	rampas = false
+	trocar = false

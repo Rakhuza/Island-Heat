@@ -11,5 +11,6 @@ categoria = "pneus"
 nivel = 2
 preco_base = 1200
 potencial = 1
+veiculo = 1
 efeitos = {}
 composto = ExtResource("2")

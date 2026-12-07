@@ -402,6 +402,57 @@ def izoard_faixa(l):
     l.barra(.150,0,.040,.020,"cristal",.022)
 
 
+def peroba_redondas(l):
+    for x, cor in ((-.110,"freio"),(0,"ambar"),(.110,"cristal")):
+        l.disco(x,0,.052,"cromo",.018)
+        l.disco(x,0,.044,cor,.024)
+
+
+def peroba_tripla(l):
+    l.barra(-.060,0,.200,.110,"freio")
+    for z in (-.03,.03):
+        l.barra(-.060,z,.200,.008,"rubi",.026)
+    l.barra(.090,.026,.090,.050,"ambar")
+    l.barra(.090,-.030,.090,.040,"cristal")
+
+
+def coyote_redondas(l):
+    for x, cor in ((-.090,"freio"),(.090,"ambar")):
+        l.disco(x,0,.055,"cromo",.018)
+        l.disco(x,0,.047,cor,.024)
+
+
+def coyote_faixa(l):
+    l.barra(0,.022,.320,.060,"freio")
+    l.barra(-.080,-.040,.150,.040,"ambar")
+    l.barra(.080,-.040,.150,.040,"cristal")
+
+
+def kame_blocos(l):
+    for x, cor in ((-.110,"freio"),(-.020,"freio"),(.070,"ambar")):
+        l.barra(x,0,.080,.100,cor)
+    l.barra(.140,0,.040,.100,"cristal")
+
+
+def kame_redondas(l):
+    for x, cor in ((-.100,"freio"),(0,"ambar"),(.100,"cristal")):
+        l.disco(x,0,.048,"grafite",.018)
+        l.disco(x,0,.040,cor,.024)
+
+
+def alg_redondas(l):
+    for x, cor in ((-.125,"freio"),(-.040,"freio"),(.045,"ambar"),(.130,"cristal")):
+        l.disco(x,0,.040,"cromo",.018)
+        l.disco(x,0,.033,cor,.024)
+
+
+def alg_barra(l):
+    l.barra(-.050,.040,.270,.080,"freio")
+    l.barra(-.050,-.045,.270,.060,"rubi")
+    l.barra(.140,.040,.070,.080,"ambar")
+    l.barra(.140,-.045,.070,.060,"cristal")
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
@@ -459,3 +510,11 @@ for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
     gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
 for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
     gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
+for nome, desenho in (("redondas",peroba_redondas),("tripla",peroba_tripla)):
+    gerar("imbuia_peroba_"+nome, desenho, (.85,-4.078,.79),.346,.146)
+for nome, desenho in (("redondas",coyote_redondas),("faixa",coyote_faixa)):
+    gerar("harlan_coyote_"+nome, desenho, (.78,-3.128,.70),.336,.136)
+for nome, desenho in (("blocos",kame_blocos),("redondas",kame_redondas)):
+    gerar("tetsuyama_kame_"+nome, desenho, (.82,-3.726,.74),.336,.136)
+for nome, desenho in (("redondas",alg_redondas),("barra",alg_barra)):
+    gerar("norrvik_alg_"+nome, desenho, (.88,-2.806,.84),.376,.196)

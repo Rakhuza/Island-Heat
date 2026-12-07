@@ -25,6 +25,7 @@ func _ready() -> void:
 			ritmo_rival = float(a.substr(12))
 	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
+	main.com_veiculos_mundo = false
 	main.forcar_rivais = true # sem precisar falar com o Dimas no posto
 	add_child(main)
 

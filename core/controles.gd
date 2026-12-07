@@ -25,6 +25,10 @@ func _ready() -> void:
 	_acao("interagir", [KEY_E], [JOY_BUTTON_B], [])
 	_acao("esperar", [KEY_H], [JOY_BUTTON_LEFT_SHOULDER], [])
 	_acao("menu_garagem", [KEY_M], [JOY_BUTTON_START], [])
+	# R3: o direcional para baixo abre o mapa.
+	_acao("engatar", [KEY_T], [JOY_BUTTON_RIGHT_STICK], [])
+	_acao("rampas", [KEY_K], [JOY_BUTTON_DPAD_RIGHT], [])
+	_acao("trocar_veiculo", [KEY_F], [JOY_BUTTON_DPAD_LEFT], [])
 	_acao("mapa", [KEY_TAB], [JOY_BUTTON_DPAD_DOWN], [])
 	# Só com o mapa grande aberto (o jogo fica pausado).
 	_acao("mapa_aproximar", [KEY_E, KEY_EQUAL, KEY_KP_ADD], [JOY_BUTTON_RIGHT_SHOULDER], [])

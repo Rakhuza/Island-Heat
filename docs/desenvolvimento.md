@@ -43,14 +43,20 @@ res://
   veiculos/
     carro/
       carro.tscn
-      carro.gd             física: suspensão, pneus, câmbio
+      carro.gd             física: motor, freio, câmbio e as quatro rodas
       carro_visual.gd      graybox hoje, modelo amanhã
       comando_piloto.gd    acelerar, frear, direcao, freio_de_mao
       resgate.gd           reposiciona o carro capotado ou caído
+    roda/
+      roda_veiculo.gd      uma roda: suspensão por raycast e pneu (carro e carreta)
+    carreta/
+      carreta.gd           semirreboque: rodas sem tração, pés de apoio, engate na quinta roda, rampas
     controladores/
       controlador_piloto.gd  base de quem dirige
       controlador_jogador.gd
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
+      controlador_estacionado.gd  ninguém dirige: freio de mão puxado
+      controlador_trafego.gd segue uma faixa do tráfego, freando para quem está à frente
     dados/
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
@@ -72,6 +78,8 @@ res://
   mundo/
     pisos.gd               lista única de pisos e nomes de exibição
     ciclo_dia_noite.gd     céu, sol ou lua, luz ambiente e postes conforme a hora
+    veiculos_mundo.gd      veículos que não são do jogador: estacionados e carretas paradas (sorteados pela frequência)
+    trafego.gd             veículos andando nas faixas, que voltam ao começo no fim
     estrada.gd             estrada com piso, a partir de pontos — quando houver o 2º trecho
     trechos/
       sudeste_capital/
@@ -105,6 +113,7 @@ res://
     elenco/                dimas.tres …
   garagem/
     garagem_jogador.gd     carro em uso, personalização e montagem de cada carro e estoque de peças, no save ("garagem")
+    frota_jogador.gd       veículos do jogador deixados no mundo (estacionados ou na cegonha) e a troca de veículo, no save ("frota")
   carreira/                reputação, equipes, economia — fases 2 e 3
   policia/                 calor por região — fase 4
 
@@ -147,7 +156,10 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
-    menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
+    menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
+    carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
+    carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
+    trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta
@@ -260,6 +272,7 @@ Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
 - Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Primeira leva feita (etapas 1 a 4): acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`; peças de desempenho no menu da garagem, com estoque e montagem salvos por carro; ajustes destravados pelas peças, com a ficha antes e depois. Da segunda leva (física nova), já entraram a aerodinâmica (pressão por eixo, arrasto extra, as peças da linha Aerofólio contando na física, a categoria de peças de aerodinâmica e o ajuste do ângulo da asa), a massa girante (rodas leves, embreagem e volante, e o peso dos aros), o autoblocante, as barras estabilizadoras (com o equilíbrio entre os eixos) e o nitro (garrafa que enche na garagem e um pouco dirigindo bem, barra no HUD, chama, proibido em prova legal). Por último, a largada (a roda motriz patina saindo parado com força demais) e o controle de largada, com o giro de largada; a segunda leva está concluída. Depois dela, turbo ou compressor (pressão que enche com atraso) e redução de peso. O ar passou a segurar o carro de fábrica na velocidade da ficha (o arrasto extra tira final), e o save foi para a versão 3.
+- Caminhões e carretas: quatro marcas de caminhão (Imbuia, Harlan, Norrvik, Tetsuyama), física de caminhão realista, carreta que engata e desengata, cegonha que leva carros, e caminhões e carretas no mundo. Plano completo em [caminhoes.md](caminhoes.md), desenvolvido na branch `fase2/caminhoes`.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.

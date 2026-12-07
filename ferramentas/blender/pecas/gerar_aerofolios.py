@@ -1033,6 +1033,149 @@ def adesivos_rali_izoard():
     m.objeto()
 
 
+# --- Caminhões: peças que se repetem ----------------------------------------
+
+def _defletor_teto(cor, y_frente, y_tras, z_teto, meia, altura):
+    """Defletor de fibra sobre a cabine, na cor do caminhão."""
+    fibra = material("pintura", cor, 0.25, 0.40)
+    preto = material("suporte_defletor", (0.035, 0.037, 0.040), 0.35, 0.45)
+    topo = z_teto + altura
+
+    def afinar(co):
+        if co.z > z_teto + 0.1:
+            co.x *= 1.0 - 0.10 * (co.z - z_teto - 0.1) / max(altura - 0.1, 0.01)
+        return co
+
+    comprimento = y_frente - y_tras
+    solido_extrudado("defletor", [(y_frente, z_teto + 0.02), (y_frente - 0.12 * comprimento, z_teto + 0.12),
+                     (y_tras + 0.35 * comprimento, topo - 0.06), (y_tras + 0.04, topo),
+                     (y_tras, topo - 0.06), (y_tras, z_teto + 0.02)], -meia, meia, fibra, 0.03,
+                     segmentos=2, ajuste=afinar)
+    for x in (-meia * 0.7, meia * 0.7):
+        caixa("pe_defletor", (x - 0.04, y_tras + 0.05, z_teto - 0.02), (x + 0.04, y_frente - 0.15, z_teto + 0.03), preto, 0.006)
+
+
+def _toldo(cor_lona, y_frente, y_tras, z_base, z_topo, meia):
+    """Toldo de lona alto em arcos sobre a carroceria, com as cordas."""
+    lona = material("lona", cor_lona, 0.0, 0.85)
+    corda = material("corda", (0.75, 0.66, 0.42), 0.0, 0.9)
+
+    def abaular(co):
+        if co.z > z_topo - 0.05:
+            co.z += 0.12 * (1.0 - (co.x / meia) ** 2)
+        return co
+
+    solido_extrudado("toldo", [(y_tras - 0.02, z_base), (y_tras - 0.02, z_topo), (y_frente, z_topo), (y_frente, z_base)],
+                     -meia, meia, lona, 0.05, segmentos=2, ajuste=abaular)
+    passo = (y_frente - y_tras) / 5
+    for i in range(1, 5):
+        y = y_tras + i * passo
+        for lado in (-1, 1):
+            a, b = sorted((lado * meia, lado * (meia + 0.02)))
+            caixa("corda", (a, y - 0.012, z_base - 0.25), (b, y + 0.012, z_base + 0.20), corda, 0.0)
+
+
+# --- Harlan Coyote: caminhão leve ----------------------------------------------
+
+def defletor_coyote():
+    _defletor_teto((0.25, 0.42, 0.30), 0.80, -0.24, 2.05, 0.84, 0.48)
+
+
+def toldo_coyote():
+    _toldo((0.62, 0.55, 0.38), -0.47, -3.10, 1.48, 2.18, 1.10)
+
+
+# --- Tetsuyama Kame: guincho de plataforma -------------------------------------
+
+def giroflex_kame():
+    """Barra de giroflex âmbar sobre a cabine, de guincho."""
+    preto = material("barra_preta", (0.035, 0.037, 0.040), 0.35, 0.45)
+    ambar = material("lente_giroflex_ambar", (0.95, 0.50, 0.05), 0.1, 0.2, emissao=0.8)
+    cromo = material("giroflex_cromo", (0.80, 0.80, 0.82), 1.0, 0.15)
+    z = 2.30
+    for x in (-0.55, 0.55):
+        caixa("pe_giroflex", (x - 0.04, 2.00, z - 0.01), (x + 0.04, 2.10, z + 0.06), preto, 0.004)
+    caixa("barra", (-0.70, 1.98, z + 0.06), (0.70, 2.14, z + 0.12), preto, 0.01)
+    for x in (-0.48, -0.16, 0.16, 0.48):
+        cilindro("cupula", (x, 2.06, z + 0.19), 0.07, 0.14, "Z", ambar, 16)
+        cilindro("base_cupula", (x, 2.06, z + 0.13), 0.075, 0.02, "Z", cromo, 16)
+
+
+def defletor_kame():
+    _defletor_teto((0.90, 0.90, 0.88), 2.30, 1.08, 2.30, 0.92, 0.40)
+
+
+# --- Norrvik Älg: cavalo mecânico ----------------------------------------------
+
+def defletor_alg():
+    _defletor_teto((0.58, 0.09, 0.08), 1.18, -0.82, 3.05, 1.08, 0.62)
+
+
+def kit_campeonato_alg():
+    """Kit do campeonato de caminhões: lábio sob o para-choque, saias entre os
+    eixos, aba no teto e o número nas portas."""
+    from comum import Malha
+    preto = material("kit_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    branco = material("kit_branco", (0.92, 0.92, 0.90), 0.1, 0.4)
+    caixa("labio", (-1.20, 3.50, 0.38), (1.20, 3.90, 0.47), preto, 0.01)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.18, lado * 1.25))
+        caixa("saia", (a, -1.05, 0.38), (b, 1.55, 0.92), preto, 0.01)
+    caixa("aba_teto", (-1.10, -0.95, 3.18), (1.10, -0.55, 3.22), preto, 0.01)
+    for x in (-0.80, 0.80):
+        caixa("pe_aba", (x - 0.03, -0.80, 3.04), (x + 0.03, -0.70, 3.19), preto, 0.004)
+    # Números nas portas: um círculo branco com 7.
+    m = Malha("numeros")
+    for lado in (-1, 1):
+        x = lado * 1.226
+        pts = []
+        import math as _m
+        for i in range(16):
+            a = 2 * _m.pi * i / 16
+            pts.append((x, 0.80 + 0.26 * _m.cos(a), 1.48 + 0.26 * _m.sin(a)))
+        m.face(pts if lado > 0 else list(reversed(pts)), branco)
+        sete = [(x, 0.66, 1.62), (x, 0.94, 1.62), (x, 0.94, 1.56), (x, 0.78, 1.30), (x, 0.70, 1.30), (x, 0.86, 1.56), (x, 0.66, 1.56)]
+        sete = [(p[0] + lado * 0.003, p[1], p[2]) for p in sete]
+        m.face(sete if lado > 0 else list(reversed(sete)), preto)
+    m.objeto()
+
+
+# --- Imbuia Peroba: caminhão médio -------------------------------------------
+
+def defletor_peroba():
+    """Defletor de fibra sobre a cabine: o ar passa por cima da carroceria."""
+    fibra = material("pintura", (0.30, 0.50, 0.66), 0.25, 0.40)
+    preto = material("suporte_defletor", (0.035, 0.037, 0.040), 0.35, 0.45)
+
+    def afinar(co):
+        if co.z > 2.70:
+            co.x *= 1.0 - 0.10 * (co.z - 2.70) / 0.45
+        return co
+
+    solido_extrudado("defletor", [(1.48, 2.57), (1.30, 2.70), (0.55, 3.05), (0.08, 3.12),
+                     (0.02, 3.06), (0.02, 2.57)], -0.98, 0.98, fibra, 0.03, segmentos=2, ajuste=afinar)
+    for x in (-0.70, 0.70):
+        caixa("pe_defletor", (x - 0.04, 0.10, 2.53), (x + 0.04, 1.30, 2.58), preto, 0.006)
+
+
+def lona_peroba():
+    """Lona esticada sobre a carroceria, amarrada nos ganchos das guardas."""
+    lona = material("lona", (0.16, 0.30, 0.20), 0.0, 0.85)
+    corda = material("corda", (0.75, 0.66, 0.42), 0.0, 0.9)
+
+    def abaular(co):
+        co.z += 0.10 * (1.0 - (co.x / 1.25) ** 2)
+        return co
+
+    solido_extrudado("lona", [(-4.08, 1.70), (-4.08, 1.86), (-0.15, 1.86), (-0.15, 1.70)],
+                     -1.25, 1.25, lona, 0.04, segmentos=2, ajuste=abaular)
+    for y in (-3.70, -3.05, -2.40, -1.75, -1.10, -0.45):
+        for lado in (-1, 1):
+            a, b = sorted((lado * 1.25, lado * 1.27))
+            caixa("corda", (a, y - 0.012, 1.40), (b, y + 0.012, 1.88), corda, 0.0)
+        caixa("corda_topo", (-1.24, y - 0.012, 1.955), (1.24, y + 0.012, 1.975), corda, 0.0)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1089,7 +1232,15 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("ashcombe_wren_capota", capota_wren),
                         ("ashcombe_wren_kit_corrida", kit_corrida_wren),
                         ("vernay_izoard_teto_solar", teto_solar_izoard),
-                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard)):
+                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard),
+                        ("imbuia_peroba_defletor_teto", defletor_peroba),
+                        ("imbuia_peroba_lona", lona_peroba),
+                        ("harlan_coyote_defletor_teto", defletor_coyote),
+                        ("harlan_coyote_toldo", toldo_coyote),
+                        ("tetsuyama_kame_giroflex", giroflex_kame),
+                        ("tetsuyama_kame_defletor_teto", defletor_kame),
+                        ("norrvik_alg_defletor_teto", defletor_alg),
+                        ("norrvik_alg_kit_campeonato", kit_campeonato_alg)):
     if not pedida(nome):
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)

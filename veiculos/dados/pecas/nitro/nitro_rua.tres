@@ -11,6 +11,7 @@ nivel = 1
 preco_base = 3500
 potencial = 2
 alimentacao = 0
+veiculo = 1
 efeitos = {}
 somas = {
 "nitro_duracao": 6.0,

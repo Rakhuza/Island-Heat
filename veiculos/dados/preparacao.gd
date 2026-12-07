@@ -19,6 +19,9 @@ const POTENCIA_REFERENCIA := 80.0
 const VELOCIDADE_REFERENCIA := 195.0
 ## Velocidade máxima de cada marcha no câmbio de referência, em km/h.
 const MARCHAS_REFERENCIA: Array[float] = [50.0, 88.0, 125.0, 160.0, 195.0]
+## Curva das marchas de um câmbio com outro número de marchas (velocidade de
+## troca da marcha i de n ∝ (i/n)^CURVA_MARCHAS, como as de referência).
+const CURVA_MARCHAS := 0.85
 ## Força de motor de referência, em N. Uma preparação com forca_motor
 ## diferente muda a potência na mesma proporção.
 const FORCA_REFERENCIA := 9500.0
@@ -122,7 +125,8 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 @export var arrasto_extra: float = 0.0
 
 @export_group("Turbo ou compressor")
-## Potência a mais com a pressão cheia, em fração (0,25 = 25% a mais).
+## Potência a mais com a pressão cheia, em fração (0,25 = 25% a mais). De
+## fábrica, a do turbo de série do modelo (ModeloCarro.turbo; 0 = aspirado).
 @export var ganho_turbo: float = 0.0
 ## Segundos acelerando para a pressão encher (0 = compressor: na hora).
 @export var atraso_turbo: float = 0.0
@@ -290,6 +294,9 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	var encurtamento := VELOCIDADE_REFERENCIA / maxf(velocidade_maxima, 1.0)
 	var potencia_modelo := m.potencia * WATTS_POR_CV
 	p.potencia_rodas = potencia_modelo * forca_motor / FORCA_REFERENCIA * sqrt(encurtamento)
+	# A potência da ficha de um motor turbo de série é com o turbo cheio: sem
+	# pressão, ele rende menos (o arrasto continua calibrado pela ficha).
+	p.potencia_rodas /= 1.0 + m.turbo
 	var v_ar := m.velocidade_maxima * FOLGA_ARRASTO / 3.6
 	var rolamento := 4.0 * Carro.ROLAMENTO * v_ar * v_ar
 	p.arrasto = maxf((potencia_modelo - rolamento) / pow(v_ar, 3.0), ARRASTO_MINIMO)
@@ -317,6 +324,18 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	return p
 
 
+## Velocidades de troca do câmbio de referência com n marchas, em km/h. Com
+## MARCHAS_REFERENCIA.size() marchas, são as de referência; com outro número,
+## seguem a mesma curva (cada marcha um pouco mais longa que a anterior).
+static func marchas_de_referencia(n: int) -> PackedFloat32Array:
+	if n == MARCHAS_REFERENCIA.size():
+		return PackedFloat32Array(MARCHAS_REFERENCIA)
+	var lista := PackedFloat32Array()
+	for i in range(1, maxi(n, 1) + 1):
+		lista.append(VELOCIDADE_REFERENCIA * pow(float(i) / float(n), CURVA_MARCHAS))
+	return lista
+
+
 ## O acerto de série do modelo (grupo "De fábrica" do ModeloCarro): pneu,
 ## suspensão e relação do câmbio sobre os valores de referência. Sem modelo,
 ## devolve a preparação de referência.
@@ -326,9 +345,11 @@ static func de_fabrica(modelo: ModeloCarro) -> Preparacao:
 		return p
 	p.velocidade_maxima = VELOCIDADE_REFERENCIA * modelo.relacao_cambio
 	var marchas_fabrica := PackedFloat32Array()
-	for v in MARCHAS_REFERENCIA:
+	for v in marchas_de_referencia(modelo.marchas):
 		marchas_fabrica.append(v * modelo.relacao_cambio)
 	p.marchas = marchas_fabrica
+	p.ganho_turbo = modelo.turbo
+	p.atraso_turbo = modelo.atraso_turbo
 	p.curso_suspensao = modelo.altura_suspensao
 	p.rigidez_mola = modelo.rigidez_mola
 	p.amortecimento = modelo.amortecimento
