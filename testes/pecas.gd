@@ -25,6 +25,7 @@ func _ready() -> void:
 	_potencial_do_carro()
 	_aerodinamica()
 	_massa_girante()
+	_chassi()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -37,7 +38,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 56, "56 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 62, "62 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -227,6 +228,27 @@ func _massa_girante() -> void:
 	var liga := Personalizacao.new()
 	liga.pecas["aros"] = "colmeia_bronze"
 	_conferir(Montagem.new().preparacao_para(SABIA, liga).fator_aceleracao(SABIA.massa) > 1.0, "aro de liga pesa menos")
+
+
+func _chassi() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA)
+	_conferir(is_zero_approx(fabrica.travamento) and is_equal_approx(fabrica.aderencia_frente, 1.0) and is_equal_approx(fabrica.aderencia_tras, 1.0),
+		"de fábrica: diferencial aberto e equilíbrio neutro")
+	var alb := _montar(SABIA, {"autoblocante": ["autoblocante_competicao", "waldner"]})
+	_conferir(is_equal_approx(alb.preparacao_para(SABIA).travamento, 0.7 * 1.06), "autoblocante da Waldner trava 74%")
+	alb.ajustes = {"travamento": 1.0}
+	_conferir(is_equal_approx(alb.preparacao_para(SABIA).travamento, 1.0), "o ajuste de travamento não passa de travado")
+	var paralela := _montar(SABIA, {"autoblocante": ["autoblocante_rua", "paralela"]})
+	_conferir(is_equal_approx(paralela.preparacao_para(SABIA).travamento, 0.3 * 0.75), "autoblocante paralelo trava menos")
+	var barras := _montar(SABIA, {"barras": ["barras_competicao", "arceau"]})
+	var com_barras := barras.preparacao_para(SABIA)
+	_conferir(com_barras.aderencia > fabrica.aderencia and float(com_barras.aderencia_por_piso["terra"]) < float(fabrica.aderencia_por_piso["terra"]),
+		"barras: curva melhor no asfalto, sofre na terra")
+	barras.ajustes = {"barras": 1.0}
+	var traseira_solta := barras.preparacao_para(SABIA)
+	_conferir(traseira_solta.aderencia_tras < 1.0 and traseira_solta.aderencia_frente > 1.0, "equilíbrio para trás: a traseira agarra menos")
+	var chassi: Montagem = load("res://testes/dados/sabia_chassi.tres")
+	_conferir(chassi.preparacao_para(SABIA).travamento > 0.0, "montagem de teste do chassi tem autoblocante")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

@@ -12,7 +12,7 @@ extends RefCounted
 ## valor(). O plano está em docs/tunagem.md. Ignição, mapa do módulo e corte de
 ## giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça.
 
-const ORDEM := ["altura", "firmeza", "relacao", "balanco_freio", "tracao", "asa"]
+const ORDEM := ["altura", "firmeza", "barras", "relacao", "balanco_freio", "travamento", "tracao", "asa"]
 ## nome, peça (categoria de PecaDesempenho) que destrava, o que fica em cada
 ## ponta e a descrição.
 const DADOS := {
@@ -24,6 +24,10 @@ const DADOS := {
 		"nome": "Firmeza", "peca": "suspensao", "menos": "Macia", "mais": "Firme",
 		"descricao": "Firme agarra um pouco mais no asfalto liso; macia passa melhor no paralelepípedo e na terra.",
 	},
+	"barras": {
+		"nome": "Equilíbrio das barras", "peca": "barras", "menos": "Frente", "mais": "Trás",
+		"descricao": "Passa rigidez de uma barra para a outra. Mais na frente, o carro sai de frente e fica seguro; mais atrás, gira mais fácil e sai de traseira. Barras de competição deixam ir mais longe.",
+	},
 	"relacao": {
 		"nome": "Relação final", "peca": "cambio", "menos": "Curta", "mais": "Longa",
 		"descricao": "Curta acelera mais e chega menos longe; longa, o contrário.",
@@ -31,6 +35,10 @@ const DADOS := {
 	"balanco_freio": {
 		"nome": "Balanço de freio", "peca": "freios", "menos": "Traseira", "mais": "Dianteira",
 		"descricao": "Mais na frente, o carro freia reto e sai de frente; mais atrás, gira na freada.",
+	},
+	"travamento": {
+		"nome": "Travamento", "peca": "autoblocante", "menos": "Fraco", "mais": "Forte",
+		"descricao": "Forte, a roda que patina passa quase toda a força para a outra: sai melhor das curvas e o carro escorrega de traseira com mais facilidade. Só faz efeito com autoblocante.",
 	},
 	"tracao": {
 		"nome": "Tração", "peca": "autoblocante", "menos": "Traseira", "mais": "Dianteira",
@@ -103,6 +111,13 @@ static func aplicar(p: Preparacao, ajuste: String, v: float) -> void:
 			p.balanco_freio = 0.5 + 0.12 * v
 		"tracao":
 			p.divisao_integral = 0.5 + 0.2 * v
+		"barras":
+			# Barra mais dura num eixo tira aderência dele (o pneu carregado de
+			# um lado rende menos do que o outro perde).
+			p.aderencia_frente *= 1.0 + 0.04 * v
+			p.aderencia_tras *= 1.0 - 0.04 * v
+		"travamento":
+			p.travamento = clampf(p.travamento * (1.0 + 0.5 * v), 0.0, 1.0)
 		"asa":
 			p.pressao_traseira *= 1.0 + 0.5 * v
 			p.arrasto_extra *= 1.0 + 0.3 * v

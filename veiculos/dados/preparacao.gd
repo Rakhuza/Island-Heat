@@ -69,6 +69,11 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 	"paralelepipedo": 0.65,
 	"grama": 0.35,
 }
+## Equilíbrio entre os eixos: multiplica a aderência das rodas da frente e das
+## de trás (ajuste das barras estabilizadoras). Menos atrás, o carro sai de
+## traseira; menos na frente, sai de frente. 1 de fábrica.
+@export var aderencia_frente: float = 1.0
+@export var aderencia_tras: float = 1.0
 ## Quanto da aderência traseira sobra com o freio de mão puxado.
 @export var aderencia_freio_de_mao: float = 0.3
 ## Divisão da tração: 0 = só traseira, 1 = só dianteira, 0.5 = integral.
@@ -77,6 +82,9 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## o que ela manda para a frente vira aproximação da integral.
 @export_range(0.0, 1.0) var tracao_dianteira: float = 0.0
 
+## Autoblocante: quanto da força que uma roda motriz patina passa para a outra
+## roda do eixo (0 = diferencial aberto, de fábrica; 1 = travado).
+@export_range(0.0, 1.0) var travamento: float = 0.0
 ## Só nos carros de tração integral: a fração da força que vai para a frente
 ## (ajuste de tração). 0,5 = metade para cada eixo.
 @export_range(0.0, 1.0) var divisao_integral: float = 0.5
@@ -180,6 +188,8 @@ func resumo() -> Dictionary:
 		"freio": freio,
 		"aero": pressao_kg(),
 		"girante": massa_rotativa(),
+		"travamento": travamento,
+		"equilibrio": aderencia_frente / aderencia_tras,
 	}
 
 
