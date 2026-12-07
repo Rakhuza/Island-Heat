@@ -51,7 +51,7 @@ Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa
 
 ⚙ = precisa de física nova no `Carro`.
 
-**Eletrônica.** Destrava o motor: sem ignição ou módulo do mesmo nível, admissão, escape e cabeçote de nível Esportiva ou Competição rendem só parte do ganho. Mapa agressivo dá potência e desgasta mais (com nitro, mais risco de pane quando o dano entrar). Instrumentos não dão desempenho: mostram giro, temperatura e pressão no HUD.
+**Eletrônica.** Destrava o motor: sem ignição ou módulo do mesmo nível, admissão, escape, cabeçote e turbo ou compressor de nível Esportiva ou Competição rendem só parte do ganho. Mapa agressivo dá potência e desgasta mais (com nitro, mais risco de pane quando o dano entrar). Instrumentos não dão desempenho: mostram giro, temperatura e pressão no HUD.
 
 **Aerodinâmica.** A pressão para baixo cresce com a velocidade: mais aderência em alta, menos velocidade final. O equilíbrio entre frente e trás muda o comportamento em alta. A peça que se vê é a que funciona.
 
@@ -147,9 +147,9 @@ Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de pr
 - `PecaDesempenho` (`.tres` em `veiculos/dados/pecas/<categoria>/`, id `<categoria>_<nível>`, como `escape_esportiva`): categoria, nível, preço base, potencial, alimentação em que serve (ignição só em carburador, módulo só em injeção) e `efeitos`, multiplicadores sobre a `Preparacao` (`forca_motor`, `velocidade_maxima`, `corte_giro`, suspensão, aderência, aderência fora de estrada, freio de mão, direção, freio). Os pneus apontam para um `CompostoPneu` (`veiculos/dados/pneus/`: rua, esportivo, semi-slick, misto, drift).
 - A peça não tem marca: o que o jogador compra é a peça de uma marca. `MarcaPeca` (`.tres` em `veiculos/dados/pecas/marcas/`): faixa, rendimento, multiplicador de preço, durabilidade e categorias que fabrica. Preço = preço base × marca. O ganho de cada efeito é multiplicado pelo rendimento (um escape de 1,04 da Paralela, 0,75, dá 1,03). Nos pneus, a marca muda só um quarto disso: quem manda é o composto.
 - `Montagem.pecas` guarda `{categoria: {"peca": id, "marca": id}}`. Ordem: fábrica → pneus → as outras peças. Peça inexistente, marca que não fabrica a categoria ou peça que não serve no carro são ignoradas.
-- A eletrônica destrava o motor: admissão, escape e cabeçote de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
+- A eletrônica destrava o motor: admissão, escape, cabeçote e turbo ou compressor de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
 - O limitador mexe no `corte_giro`: estica a velocidade em que o motor corta sem mudar a potência; de fábrica o ar segura o carro na velocidade máxima da ficha, então o limitador só rende com potência a mais. O câmbio encurta as marchas: mais força, menos final.
-- `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro), escalado pelo rendimento da marca.
+- `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro, controle de largada, ganho do turbo), escalado pelo rendimento da marca.
 - Marca ou peça nova é um arquivo novo, sem mexer em script.
 
 ## Ordem de entrega
