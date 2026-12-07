@@ -84,6 +84,8 @@ func _montar() -> void:
 	hud.carro = carro
 	hud.texto_ajuda = AJUDA
 	add_child(hud)
+	var gps := ilha.mapa_gps()
+	hud.mostrar_mapa(gps[0], gps[1])
 	Eventos.aviso.emit("Passeio pela ilha (prévia em graybox). As vias seguem o mapa; fora delas é grama.")
 
 

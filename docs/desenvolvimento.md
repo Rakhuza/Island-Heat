@@ -109,7 +109,7 @@ res://
   camera/
     camera_perseguicao.gd  perseguição, interna, frontal, capô e livre
   ui/
-    hud/                   velocímetro, cronômetro, avisos
+    hud/                   velocímetro, cronômetro, avisos e mini mapa (mini_mapa.gd e .gdshader)
     resultado/             painel de chegada
     garagem/               menu da garagem: carro, pintura, peças de estilo e de desempenho
     menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
@@ -122,7 +122,8 @@ res://
                            que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
                            (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox),
                            viadutos.json (tabuleiros dos viadutos) e vias.json (eixo de cada via, com altura);
-                           predios.json (construções) sai de ferramentas/mapa/gerar_predios.py
+                           predios.json (construções) sai de ferramentas/mapa/gerar_predios.py e
+                           gps_ilha.png (mapa do mini mapa), de ferramentas/mapa/gerar_gps.py
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -131,7 +132,7 @@ res://
     carros/                gerar_<id>.py, um por carro
     pecas/                 gerar_aerofolios.py, gerar_aros.py, gerar_farois.py, gerar_lanternas.py
   ferramentas/mapa/        rotular_mapa.py (mapa com legenda), gerar_relevo.py (mapa de alturas e vias)
-                           e gerar_predios.py (construções; roda depois do gerar_relevo.py)
+                           e gerar_predios.py (construções) e gerar_gps.py (mapa do mini mapa), nessa ordem
   addons/terrain_3d/       plugin Terrain3D 1.1.0 (bibliotecas de Windows e Linux x86_64)
   main.tscn, main.gd       monta a sessão e liga os sistemas
   passeio_ilha.tscn, .gd   passeio livre pela ilha inteira (menu inicial → Ilha)
@@ -275,6 +276,8 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 
 **Construções** (7 de dezembro de 2026): 22 mil caixas geradas a partir do mapa pelo `gerar_predios.py` e montadas pelo `PrediosIlha`: prédios na capital (mais altos no centro e nas avenidas, até uns 80 m), galpões no distrito industrial e no bairro do porto, casas na vila da serra e nos núcleos do litoral, sítios espalhados na zona rural. Nada na serra fora da vila, e os lugares dos autódromos, do aeroporto, do porto e do mirante ficam livres. Prévia em `docs/imagens/predios-ilha.png`.
 
+**Mini mapa estilo GPS** (7 de dezembro de 2026): um círculo no canto do HUD com o mapa em volta do carro, girado para a frente do carro ficar para cima, a seta do carro no meio e o N na borda; o zoom abre com a velocidade (220 m de raio parado, 650 m a 160 km/h). O desenho é `assets/terreno/gps_ilha.png` (3 m por pixel, tema escuro: mar, terra, construções e as vias com a cor do seu tipo, mais largas que de verdade).
+
 - Pontes de verdade no lugar dos tabuleiros retos dos viadutos, e calçadas na capital.
 - Os lugares especiais: autódromos, aeroporto, porto, pátio e mirante (hoje só reservados, sem nada construído).
 - Modelos no lugar dos blocos e prédios na capital, no distrito e nas vilas.
@@ -313,6 +316,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Mini mapa a partir de uma imagem gerada** (7 de dezembro de 2026). Desenhar as vias em volta do carro a cada quadro (centenas de segmentos na capital) pesaria no FX-8300, então o `gerar_gps.py` desenha a ilha inteira uma vez numa imagem (4.599 × 3.066 px, 3 m por pixel, com as vias mais largas que de verdade para lerem bem com o zoom aberto), e o HUD só recorta e gira um círculo dela num shader. A imagem entra como textura comprimida na placa de vídeo (S3TC, com mipmaps), uns 14 MB em vez de 56. O mini mapa não sabe nada da ilha: recebe a textura e o retângulo do mundo que ela cobre (`Ilha.mapa_gps()`), então serve para outro mapa no futuro. O traçado das vias passou a descartar pedaços de eixo soltos com até 6 pixels (pixels perdidos do desenho, que viravam vias de poucos metros na praia e apareciam como pontos no mapa).
 - **Construções geradas a partir das vias** (7 de dezembro de 2026). Em vez de recortar quarteirões como polígonos, o `gerar_predios.py` caminha ao longo de cada via e tenta pôr uma construção de cada lado, de frente para ela, com o recuo, a frente, o fundo, a altura e o vão do tipo da região (constantes `ZONAS`); na capital entra uma segunda fileira atrás da primeira. Depois, uma grade preenche o miolo dos quarteirões da capital, do distrito e do litoral, alinhada à via da zona mais próxima. Cada tentativa é recusada se encostar numa pista (2,5 m da borda, 12 m da rodovia, das alças e dos viadutos), em outra construção, no mar, num desnível maior que o do tipo ou num lugar reservado. A zona sai da região do desenho e de alguns pontos marcados no código (vila da serra, bairro do porto, núcleos do litoral, centro da capital), porque o desenho não traz essa informação. A base de cada caixa desce até o ponto mais baixo do terreno sob ela. Na Godot, cada bloco de 512 m é um `MultiMeshInstance3D` (some a 4 km) e um `StaticBody3D` com as faces de todas as caixas. Gerar leva cerca de 1 min; montar, uns 0,2 s.
 - **Vias da ilha como malhas** (7 de dezembro de 2026). Pintadas no terreno, as vias tinham a resolução do relevo (4,5 m por pixel), sem faixas nem meio-fio. Agora o `gerar_relevo.py` percorre o eixo das vias (o esqueleto do desenho, já com o perfil que respeita as rampas), poda os galhos curtos, corta as cadeias nos cruzamentos e onde muda o tipo de via, alisa e simplifica cada uma (até 12 cm de desvio) e grava `vias.json`: os pontos de cada via com a altura da pista e o raio do cruzamento em cada ponta, onde faixas e meio-fio param. O `ViasIlha` (`mundo/ilha/`) monta tudo em blocos de 512 m: uma malha por bloco (cores por vértice, um material), que some a 3,5 km, e um `StaticBody3D` por piso com a colisão da pista. Num cruzamento, a via mais importante fica alguns centímetros acima da outra, para não piscar. O terreno sob as vias desce 40 cm e, antes, cada pixel desce até o menor vizinho: sob uma via, o relevo é uma escada (cada pixel copia a altura do eixo mais próximo, que muda até meio metro de um pixel para o outro numa rampa) e a pista suave passava entre os degraus. O mapa de cores deixou de pintar as vias e ganhou um acostamento de terra batida em volta delas; `pisos_ilha.png` continua marcando as vias. Montar as vias leva cerca de 1 s (uns 530 mil triângulos). O esqueleto da rodovia sai sem o fechamento morfológico que tapa as falhas do traço das outras vias: o desenho traz uma linha por sentido, separadas por um canteiro de um pixel, e o fechamento colava as duas pistas numa via só, que zigue-zagueava de uma para a outra e fazia laços (corrigido no mesmo dia). A via que passa sob um viaduto pega o tipo da via desenhada mais próxima que não seja rodovia nem alça.
 - **Viadutos da rodovia fora do relevo** (7 de dezembro de 2026). Num mapa de alturas não dá para uma via passar por cima de outra, então onde o desenho marca um viaduto ou ponte (traços pretos dos dois lados da rodovia) o `gerar_relevo.py` tira a rodovia do terreno, liga por baixo a via que a cruza e faz a rodovia subir em aterro até ficar pelo menos 7 m acima dela (até 14 m de aterro; a via de baixo desce em trincheira, num trecho de até 150 m de cada lado). Os trechos tirados viram tabuleiros retos em `assets/terreno/viadutos.json`, que `ViadutosIlha` (`mundo/ilha/`) monta como caixas com mureta e piso de asfalto. As duas pontas de cada tabuleiro ficam ligadas no grafo das vias pelo comprimento dele, para o perfil respeitar a rampa da rodovia também sobre o viaduto (sem isso, alguns tabuleiros saíam com dezenas de metros de desnível). Com o desenho de 7 de dezembro (trevo da serra redesenhado, com alças mais longas e o cruzamento mais para oeste, onde a rodovia está mais alta): 38 viadutos, 68 tabuleiros (um por pista), todos sobre outra via com a folga. Pontas de alça e de rodovia não contam como via de baixo: uma alça que termina encostada no viaduto era ligada à outra por baixo dele, com o "vão" negativo. O gerador lista os viadutos que ficam sem ela; a regra é a rodovia passar por cima, então, quando aparecer algum, o desenho é que muda. A largura da rodovia no relevo passou de 16 para 11 m, porque o desenho agora traz uma linha por sentido.

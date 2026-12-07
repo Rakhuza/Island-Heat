@@ -84,6 +84,7 @@ func _ready() -> void:
 		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
 
 	_conferir_vias(ilha)
+	_conferir_mini_mapa(passeio.hud, ilha)
 	_conferir_predios(ilha)
 
 	terreno.set_collision_target(carro)
@@ -209,6 +210,21 @@ func _conferir_predios(ilha: Ilha) -> void:
 		if base > ilha.terreno.altura_em(b.origin) + 0.1:
 			enterradas += 1
 	_conferir(enterradas == 0, "construções apoiadas no terreno (%d soltas)" % enterradas)
+
+
+## O mini mapa aparece, e o ponto do carro na largada cai numa via do mapa
+## (as vias são claras; a terra e as construções, escuras).
+func _conferir_mini_mapa(hud: Hud, ilha: Ilha) -> void:
+	var mapa := hud.mini_mapa
+	var gps := ilha.mapa_gps()
+	var imagem: Image = (gps[0] as Texture2D).get_image()
+	if imagem.is_compressed():
+		imagem.decompress()
+	var uv := mapa.uv_do_carro()
+	var px := Vector2i(uv * Vector2(imagem.get_size()))
+	var cor := imagem.get_pixelv(px.clamp(Vector2i.ZERO, imagem.get_size() - Vector2i.ONE))
+	print("mini mapa: carro em uv %s, cor %s" % [uv, cor])
+	_conferir(mapa.visible and cor.get_luminance() > 0.45, "mini mapa com o carro sobre uma via")
 
 
 ## Põe o carro no meio da estrada de terra mais longa e anda um pouco.
