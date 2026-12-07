@@ -9,6 +9,8 @@ enum Tipo { SPRINT, CIRCUITO }
 @export var id: String = ""
 @export var nome: String = ""
 @export var tipo := Tipo.SPRINT
+## Prova legal: o nitro não passa na vistoria e fica desligado durante a prova.
+@export var proibe_nitro := false
 
 @export_group("Largada")
 ## Marcador do trecho onde fica a área de largada.

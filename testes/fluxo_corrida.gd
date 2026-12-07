@@ -1,8 +1,8 @@
 extends Node
 ## Teste do fluxo da prova sem dirigir: teleporta o carro para fora da
 ## garagem (larga), para o meio da rota de terra (detecta a rota) e para o
-## mirante (chega). Depois confere o painel, a volta à garagem, a troca de
-## preparação, o horário do encontro no posto e o desafio do Dimas.
+## mirante (chega). Depois confere o painel, o recorde do carro, a volta à
+## garagem, o horário do encontro no posto e o desafio do Dimas.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/fluxo_corrida.tscn
 
 var main: Node
@@ -34,17 +34,11 @@ func _physics_process(_delta: float) -> void:
 		70:
 			_conferir(corrida.estado == GerenciadorCorrida.Estado.TERMINADA, "termina no mirante")
 			_conferir(main.painel.visible, "mostra o painel de resultado")
-			_conferir(main.recordes.melhor(corrida.evento.id, "terra", carro.preparacao.nome) > 0.0, "registra o tempo")
+			_conferir(main.recordes.melhor(corrida.evento.id, "terra", carro.modelo.id()) > 0.0, "registra o tempo do carro")
 			main.voltar_garagem()
 		90:
 			_conferir(corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO, "volta a aguardar na garagem")
 			_conferir(not main.painel.visible, "esconde o painel")
-			var antes: String = carro.preparacao.nome
-			var ev := InputEventAction.new()
-			ev.action = "trocar_preparacao"
-			ev.pressed = true
-			get_viewport().push_input(ev)
-			_conferir(carro.preparacao.nome != antes, "troca a preparação parado na garagem")
 			_conferir(main.rivais.is_empty(), "sem rival antes do desafio")
 			Relogio.definir(15.0)
 			carro.teleportar(Transform3D(Basis(), tr.marcador("posto_trevo") + Vector3(0, 1.2, 2)))

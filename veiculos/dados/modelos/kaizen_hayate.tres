@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/kaizen_hayate.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 2
 deslocamento_aro = 0.077875
 descricao = "Esportivo japonês dos anos 80, leve e de giro alto, feito para a serra. Faróis escamoteáveis que abrem à noite."
 massa = 1040.0
-preparacao_padrao = ExtResource("2")
 potencia = 130.0
 velocidade_maxima = 200.0
 tracao = 0
@@ -21,6 +20,9 @@ aderencia = 1.1
 aderencia_terra = 0.95
 agilidade = 1.15
 freios = 1.05
+alimentacao = 1
+potencial = 26
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.6
 cor = Color(0.92, 0.92, 0.88, 1)

@@ -9,3 +9,4 @@ func preencher(comando: ComandoPiloto, _carro: Carro, _delta: float) -> void:
 	comando.frear = Input.get_action_strength("frear")
 	comando.direcao = Input.get_action_strength("direita") - Input.get_action_strength("esquerda")
 	comando.freio_de_mao = Input.is_action_pressed("freio_de_mao")
+	comando.nitro = Input.is_action_pressed("nitro")

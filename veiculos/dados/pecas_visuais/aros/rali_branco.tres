@@ -9,3 +9,4 @@ nome = "Rali Branco"
 categoria = "aros"
 cena = ExtResource("2")
 carros = PackedStringArray()
+peso_roda = 1.08

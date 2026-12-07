@@ -9,3 +9,4 @@ nome = "Santantônio cromado"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("montana_boiadeiro")
+arrasto = 0.01

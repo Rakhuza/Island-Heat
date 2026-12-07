@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pistões leves"
+descricao = "Pistões mais leves: o motor sobe de giro mais solto."
+categoria = "forjado"
+nivel = 1
+preco_base = 800
+potencial = 2
+alimentacao = 0
+efeitos = {
+"forca_motor": 1.01
+}

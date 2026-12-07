@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/montana_tropeiro.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 1
 deslocamento_aro = 0.0945
 descricao = "Cupê sem coluna dos anos 70, de tração traseira e motor grande. Forte na arrancada, pesado nas curvas."
 massa = 1380.0
-preparacao_padrao = ExtResource("2")
 potencia = 150.0
 velocidade_maxima = 190.0
 tracao = 0
@@ -21,6 +20,8 @@ aderencia = 0.95
 aderencia_terra = 1.0
 agilidade = 0.9
 freios = 0.9
+potencial = 28
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.59
 cor = Color(0.12, 0.2, 0.45, 1)

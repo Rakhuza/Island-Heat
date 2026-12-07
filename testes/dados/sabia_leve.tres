@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Montagem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/montagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pecas = {
+"embreagem": {
+"marca": "rovere",
+"peca": "embreagem_competicao"
+},
+"rodas": {
+"marca": "corsini",
+"peca": "rodas_competicao"
+}
+}

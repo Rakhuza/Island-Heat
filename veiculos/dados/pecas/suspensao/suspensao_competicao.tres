@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Suspensão regulável"
+descricao = "Suspensão regulável de rosca (coilover). Na etapa dos ajustes, a altura e a firmeza passam a ser reguláveis."
+categoria = "suspensao"
+nivel = 3
+preco_base = 11000
+potencial = 3
+alimentacao = 0
+efeitos = {
+"curso_suspensao": 0.82,
+"rigidez_mola": 1.3,
+"amortecimento": 1.25,
+"aderencia": 1.03,
+"aderencia_fora_de_estrada": 0.9
+}

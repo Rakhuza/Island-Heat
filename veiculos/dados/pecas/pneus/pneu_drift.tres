@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/drift.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pneus de drift"
+descricao = "Jogo de pneus de drift, de composto duro. A traseira solta cedo e de um jeito previsível."
+categoria = "pneus"
+nivel = 2
+preco_base = 1000
+potencial = 1
+efeitos = {}
+composto = ExtResource("2")

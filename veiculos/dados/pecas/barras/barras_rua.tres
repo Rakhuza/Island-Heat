@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Barras de rua"
+descricao = "Barras um pouco mais grossas: o carro inclina menos e curva um pouco melhor no asfalto, mas sofre no piso irregular."
+categoria = "barras"
+nivel = 1
+preco_base = 600
+potencial = 1
+alimentacao = 0
+efeitos = {
+"aderencia": 1.01,
+"aderencia_fora_de_estrada": 0.98
+}

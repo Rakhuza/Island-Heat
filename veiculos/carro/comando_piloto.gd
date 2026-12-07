@@ -10,6 +10,8 @@ var frear := 0.0
 ## -1 (esquerda) a 1 (direita).
 var direcao := 0.0
 var freio_de_mao := false
+## Pede o nitro (só liga acelerando, com nitro instalado e carga na garrafa).
+var nitro := false
 
 
 func zerar() -> void:
@@ -17,3 +19,4 @@ func zerar() -> void:
 	frear = 0.0
 	direcao = 0.0
 	freio_de_mao = false
+	nitro = false

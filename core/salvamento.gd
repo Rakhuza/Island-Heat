@@ -7,7 +7,7 @@ extends Node
 ## converta os dados antigos em _migrar(), em vez de descartá-los.
 
 const CAMINHO := "user://save.json"
-const VERSAO := 1
+const VERSAO := 3
 
 var _secoes: Dictionary = {}
 var _so_memoria := false
@@ -60,8 +60,17 @@ func _escrever() -> void:
 
 ## Converte arquivos de versões anteriores para a atual.
 func _migrar(arquivo: Dictionary) -> Dictionary:
-	var _versao := int(arquivo.get("versao", 1))
-	# Exemplo para o futuro:
-	# if _versao < 2:
-	#     ...converter...
+	var versao := int(arquivo.get("versao", 1))
+	if versao < 2:
+		# Versão 2: os recordes passaram de "evento|rota|preparação" para
+		# "evento|rota|carro" (saíram as preparações Asfalto e Terra). Os antigos
+		# não dizem com que carro foram feitos, então não há como convertê-los.
+		var secoes: Variant = arquivo.get("secoes", {})
+		if secoes is Dictionary:
+			(secoes as Dictionary).erase("recordes")
+	# Versão 3: a garagem ganhou "desempenho" em cada carro (peças e ajustes) e
+	# o "estoque" de peças. Os saves anteriores não têm essas chaves e carregam
+	# com os carros de fábrica e o estoque vazio, sem conversão. A física da
+	# velocidade final também mudou (o ar segura o carro na velocidade da
+	# ficha), mas os recordes ficam: a diferença é de décimos de segundo.
 	return arquivo

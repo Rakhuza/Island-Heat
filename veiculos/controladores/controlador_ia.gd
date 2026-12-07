@@ -16,11 +16,16 @@ var uso_aderencia := 0.75
 ## valores menores deixam o rival mais lento e previsível.
 var ritmo := 1.0
 
+## Liga o nitro nas retas (só faz efeito se o carro tiver nitro).
+var usa_nitro := true
+
 ## Velocidade que a IA buscou no último quadro, em km/h (para testes e depuração).
 var velocidade_alvo := 0.0
 
 ## Fração da aderência que a IA conta usar para frear antes de uma curva.
 const FATOR_FRENAGEM := 0.5
+## A IA só liga o nitro faltando ao menos isto para a velocidade-alvo, em km/h.
+const FOLGA_NITRO := 25.0
 ## Distância para cada lado usada para medir o raio da linha num ponto, em m.
 const MEIA_BASE_RAIO := 12.0
 ## Numa lombada, a IA aceita ficar até este tanto mais leve (v² ≤ fator × g × raio).
@@ -84,12 +89,13 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var mu := _mu
 	var v_reta := (velocidade_reta if velocidade_reta > 0.0 else carro.preparacao_final.velocidade_maxima) * ritmo / 3.6
 	var desaceleracao := mu * GRAVIDADE * FATOR_FRENAGEM
+	var pressao := carro.preparacao_final.pressao_dianteira + carro.preparacao_final.pressao_traseira
 	var alcance := vel * vel / (2.0 * desaceleracao) + 20.0
 	var v_alvo := v_reta
 	var dist := 0.0
 	var j := melhor
 	while j < caminho.size() - 1 and dist <= alcance:
-		var v_ponto := minf(v_reta, ritmo * sqrt(uso_aderencia * mu * GRAVIDADE * _raios[j]))
+		var v_ponto := minf(v_reta, ritmo * _velocidade_de_curva(uso_aderencia * mu, _raios[j], pressao, carro.mass))
 		v_ponto = minf(v_ponto, ritmo * sqrt(FATOR_CRISTA * GRAVIDADE * _cristas[j]))
 		v_alvo = minf(v_alvo, sqrt(v_ponto * v_ponto + 2.0 * desaceleracao * dist))
 		dist += caminho[j].distance_to(caminho[j + 1])
@@ -101,8 +107,23 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	comando.direcao = dir
 	if kmh < v_alvo:
 		comando.acelerar = 1.0
+		# Nitro só nas retas de verdade (nenhuma curva no alcance da freada) e
+		# quando ainda falta bastante para a velocidade-alvo.
+		comando.nitro = usa_nitro and v_alvo >= v_reta * 3.6 * 0.98 and kmh < v_alvo - FOLGA_NITRO and absf(dir) < 0.2
 	elif kmh > v_alvo + 8:
 		comando.frear = clampf((kmh - v_alvo) / 30.0, 0.2, 1.0)
+
+
+## Velocidade máxima numa curva de raio r com o atrito mu. Com pressão
+## aerodinâmica, o apoio cresce com o quadrado da velocidade:
+## v² = mu·g·r / (1 − mu·k·r/m), onde k é a pressão total (N por (m/s)²).
+func _velocidade_de_curva(mu: float, r: float, k: float, massa: float) -> float:
+	if k <= 0.0:
+		return sqrt(mu * GRAVIDADE * r)
+	var folga := 1.0 - mu * k * r / maxf(massa, 1.0)
+	if folga <= 0.05:
+		return INF
+	return sqrt(mu * GRAVIDADE * r / folga)
 
 
 ## Mede, para cada ponto do caminho, o raio da curva (no plano) e o da crista

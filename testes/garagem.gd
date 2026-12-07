@@ -1,8 +1,11 @@
 extends Node
-## Teste da garagem: abre o menu, troca de carro, de pintura e de peças de
-## estilo pelas teclas do menu e confere que o carro do jogador muda de verdade
-## (massa, colisão, modelo 3D, cor, peças montadas no lugar certo), que a
-## escolha fica salva e que o carro assenta no chão.
+## Teste da garagem: abre o menu, troca de carro, de pintura, de peças de
+## estilo e de peças de desempenho pelas teclas do menu e confere que o carro do
+## jogador muda de verdade (massa, colisão, modelo 3D, cor, peças montadas no
+## lugar certo, potência), que a peça de desempenho só entra com Enter, que a
+## que sai vai para o estoque, que o ajuste de altura muda o carro dentro da
+## faixa de fábrica, que o menu rola, que tudo fica salvo e que o carro assenta
+## no chão.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/garagem.tscn
 
 var main: Node
@@ -83,6 +86,46 @@ func _rodar() -> void:
 	_conferir(carro.get_node("Visual").find_children("colmeia_bronze", "", true, false).is_empty(), "peças do Kaizen não vão para o Montana")
 	_conferir(_cor(carro).is_equal_approx(branco), "o Montana lembra a pintura")
 
+	# Peças de desempenho no Montana: a linha do escape.
+	var linha_escape := menu.linhas.find("escape")
+	for _i in linha_escape:
+		await _tecla("ui_down")
+	var potencia_antes := carro.preparacao_final.potencia_rodas
+	await _tecla("ui_right") # escolhe o abafador da Paralela, sem instalar
+	_conferir(is_equal_approx(carro.preparacao_final.potencia_rodas, potencia_antes), "a seta só escolhe a peça de desempenho")
+	await _tecla("ui_accept") # instala
+	_conferir(menu.visible, "Enter na peça de desempenho não fecha o menu")
+	_conferir(carro.montagem != null and carro.montagem.peca("escape") != null and carro.montagem.marca("escape").id() == "paralela", "escape da Paralela instalado")
+	_conferir(carro.preparacao_final.potencia_rodas > potencia_antes, "escape aumenta a potência")
+	await _tecla("ui_right") # o mesmo abafador, da Fúria
+	await _tecla("ui_accept")
+	var garagem: GaragemJogador = main.garagem
+	_conferir(carro.montagem.marca("escape").id() == "furia", "escape da Fúria no lugar")
+	_conferir(garagem.estoque.size() == 1 and garagem.no_estoque("escape_rua", "paralela"), "o escape que saiu foi para o estoque")
+	await _tecla("ui_left") # volta ao da Paralela, que está no estoque
+	await _tecla("ui_accept")
+	_conferir(carro.montagem.marca("escape").id() == "paralela", "instala do estoque")
+	_conferir(garagem.estoque.size() == 1 and garagem.no_estoque("escape_rua", "furia"), "o estoque troca uma peça pela outra")
+	var desempenho_salvo: Dictionary = (((Salvamento.ler("garagem").get("carros", {}) as Dictionary).get("montana_tropeiro", {})) as Dictionary).get("desempenho", {})
+	_conferir(((desempenho_salvo.get("pecas", {}) as Dictionary).get("escape", {}) as Dictionary).get("marca", "") == "paralela", "montagem salva")
+	_conferir((Salvamento.ler("garagem").get("estoque", []) as Array).size() == 1, "estoque salvo")
+	# Ajuste de altura: sem peça de suspensão, só a faixa de fábrica.
+	var linha_altura := menu.linhas.find("ajuste:altura")
+	for _i in linha_altura - linha_escape:
+		await _tecla("ui_down")
+	var curso_antes := carro.preparacao_final.curso_suspensao
+	await _tecla("ui_left")
+	await _tecla("ui_left") # já no limite: não passa da faixa de fábrica
+	_conferir(is_equal_approx(float(carro.montagem.ajustes.get("altura", 0.0)), -Ajustes.AMPLITUDES[0]), "altura limitada à faixa de fábrica")
+	_conferir(carro.preparacao_final.curso_suspensao < curso_antes, "ajuste de altura baixa o carro na hora")
+	var ajustes_salvos: Dictionary = (((((Salvamento.ler("garagem").get("carros", {}) as Dictionary).get("montana_tropeiro", {})) as Dictionary).get("desempenho", {})) as Dictionary).get("ajustes", {})
+	_conferir(ajustes_salvos.has("altura"), "ajuste salvo")
+	for _i in menu.linhas.size() - 1 - linha_altura:
+		await _tecla("ui_down") # até a última linha
+	_conferir(menu._primeira > 0 and menu._primeira + MenuGaragem.VISIVEIS == menu.linhas.size(), "o menu rola até a última linha")
+	await _tecla("ui_down") # volta ao topo (Carro)
+	_conferir(menu._linha == 0 and menu._primeira == 0, "da última linha volta à primeira")
+
 	await _tecla("ui_cancel")
 	_conferir(not menu.visible, "menu fecha")
 	_conferir(carro.controlador is ControladorJogador, "jogador volta a dirigir")
@@ -96,8 +139,12 @@ func _rodar() -> void:
 	outra.carregar()
 	_conferir(outra.modelo_atual().id() == "montana_tropeiro", "save carrega o carro")
 	_conferir(main.PALETA.indice_de(outra.personalizacao_atual().cor_pintura) == 0, "save carrega a pintura")
+	_conferir(outra.montagem_atual().peca("escape") != null and outra.montagem_atual().marca("escape").id() == "paralela", "save carrega a montagem")
+	_conferir(outra.estoque.size() == 1 and outra.no_estoque("escape_rua", "furia"), "save carrega o estoque")
+	_conferir(is_equal_approx(float(outra.montagem_atual().ajustes.get("altura", 0.0)), -Ajustes.AMPLITUDES[0]), "save carrega os ajustes")
 	outra.escolher(2)
 	_conferir(outra.personalizacao_atual().peca("aros") == "colmeia_bronze", "save carrega as peças")
+	_conferir(outra.montagem_atual().esta_vazia(), "cada carro tem a sua montagem")
 
 	if _falhas.is_empty():
 		print("GARAGEM OK")

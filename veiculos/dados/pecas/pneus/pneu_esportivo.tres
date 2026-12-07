@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/esportivo.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pneus esportivos"
+descricao = "Jogo de pneus esportivos de borracha macia. Mais aderência no asfalto, menos fora dele."
+categoria = "pneus"
+nivel = 2
+preco_base = 1200
+potencial = 1
+efeitos = {}
+composto = ExtResource("2")

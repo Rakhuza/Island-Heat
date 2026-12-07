@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Controle de largada"
+descricao = "Segura o giro e corta a ignição quando a roda patina. Largada limpa, e com o giro certo para o piso, mais rápida."
+categoria = "controle_largada"
+nivel = 3
+preco_base = 6000
+potencial = 1
+alimentacao = 0
+efeitos = {}
+somas = {
+"controle_largada": 1.0
+}

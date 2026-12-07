@@ -3,15 +3,28 @@ extends RigidBody3D
 ## Física do carro arcade: suspensão por raycast (uma por roda), pneus com
 ## aderência por piso e câmbio automático. O motor entrega potência (força =
 ## potência ÷ velocidade, limitada pelos pneus); o ar e o rolamento seguram o
-## carro na velocidade máxima da ficha.
+## carro na velocidade máxima da ficha, e o corte do motor, logo acima dela,
+## segura o carro com potência a mais. Com nitro instalado, o comando nitro
+## soma potência enquanto a garrafa tem carga e deixa o motor passar do corte;
+## a garrafa enche na garagem (encher_nitro()) e um pouco dirigindo bem
+## (RecargaNitro). Na largada (saindo parado, até VELOCIDADE_FIM_LARGADA), a
+## roda motriz que recebe força demais patina e perde aderência; o controle de
+## largada segura a força no limite do pneu e, com o giro certo para o piso,
+## tira um pouco mais dele. O turbo soma potência conforme a pressão, que
+## enche acelerando (atraso_turbo) e cai ao soltar; o compressor entrega na
+## hora. A redução de peso muda a massa (Preparacao.massa).
 ##
 ## Contrato:
-##   recebe   um ModeloCarro (massa, ficha de desempenho, colisão, aparência),
-##            uma Preparacao (o setup, ajustada à ficha do modelo em
-##            preparacao_final), uma Personalizacao (opcional) e um ControladorPiloto
-##            (quem dirige);
+##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
+##            colisão, aparência), uma Montagem (peças e ajustes; vazia = de
+##            fábrica), uma Personalizacao (opcional) e um ControladorPiloto
+##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
+##            fica em preparacao_final;
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, teleportar(), trocar_modelo(), personalizar(),
+##            derrapando, largando, patinando, pressao_turbo, nitro_carga,
+##            nitro_ligado, nitro_bloqueado (quem organiza uma prova sem nitro
+##            liga), tem_nitro(), encher_nitro(),
+##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -23,8 +36,9 @@ signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
 
-## A preparação escolhida (o que a garagem e o HUD mostram).
-@export var preparacao: Preparacao
+## Peças de desempenho e ajustes do dono. Vazio = como sai de fábrica.
+## Depois de pôr o carro na cena, use montar().
+@export var montagem: Montagem
 ## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
 @export var modelo: ModeloCarro:
 	set(valor):
@@ -56,8 +70,19 @@ const ALTURA_FORCA_LONGITUDINAL := 0.2
 const FREIO_MAXIMO := 1.5
 ## Freio motor ao soltar o acelerador, em fração do peso.
 const FREIO_MOTOR := 0.08
-## O corte do motor tira a força nos últimos tantos % da velocidade máxima.
+## O corte do motor tira a força entre a velocidade máxima e tantos % acima
+## dela. De fábrica o ar segura o carro na velocidade máxima, antes do corte;
+## com potência a mais, o corte segura.
 const FAIXA_CORTE := 0.04
+## A largada (saindo parado, acelerando) vai até esta velocidade, em km/h.
+const VELOCIDADE_FIM_LARGADA := 50.0
+## Na largada, a roda motriz patina quando o motor pede mais que esta fração
+## acima do que o pneu passa ao chão...
+const TOLERANCIA_PATINAR := 0.05
+## ...e, patinando, perde esta fração da aderência.
+const PERDA_PATINANDO := 0.12
+## Segundos para a pressão do turbo cair de cheia a zero ao soltar o acelerador.
+const QUEDA_TURBO := 0.4
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
 const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
@@ -72,7 +97,7 @@ const POSICOES := [
 	Vector3(0.82, -0.05, 1.25),   # traseira direita
 ]
 
-## A preparação ajustada à ficha do modelo: é o que a física usa.
+## O acerto da montagem ajustado à ficha do modelo: é o que a física usa.
 var preparacao_final: Preparacao
 ## Posições das rodas do modelo atual, na ordem de POSICOES (seguem o modelo
 ## desde que ele é definido, antes mesmo do _ready).
@@ -99,13 +124,29 @@ var freando := false
 var distancia_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Ângulo de giro acumulado de cada roda, em radianos.
 var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Saindo parado, até VELOCIDADE_FIM_LARGADA ou soltar o acelerador.
+var largando := false
+## Alguma roda motriz patinou na largada neste quadro (sem controle de largada).
+var patinando := false
+## Pressão do turbo, de 0 a 1 (com compressor, cheia sempre que acelera).
+var pressao_turbo := 0.0
+## Carga da garrafa de nitro, de 0 a 1 (começa cheia).
+var nitro_carga := 1.0
+## O nitro está ligado neste quadro.
+var nitro_ligado := false
+## Nitro proibido (prova legal): o comando não liga.
+var nitro_bloqueado := false
 
 var _no_chao := [false, false, false, false]
+## Força do motor que cada roda não conseguiu passar ao chão no quadro anterior
+## (patinou). O autoblocante passa uma parte dela para a outra roda do eixo.
+var _excesso_motor: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _massa := MASSA_PADRAO
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 var _freio_desde_movimento := false # S está sendo segurado desde antes de parar
 var _espera_re := 0.0
+var _recarga_nitro := RecargaNitro.new()
 
 
 func _ready() -> void:
@@ -129,7 +170,8 @@ func _ready() -> void:
 	_ajustar_preparacao()
 
 
-## Troca o carro por outro modelo, mantendo posição, preparação e controlador.
+## Troca o carro por outro modelo, mantendo posição, montagem e controlador
+## (o acerto é recalculado para o modelo novo).
 ## Use parado (na garagem): a massa e a colisão mudam na hora.
 func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null) -> void:
 	modelo = novo
@@ -154,8 +196,11 @@ func _aplicar_geometria() -> void:
 		raio_roda = RAIO_RODA
 
 
+## Troca a personalização. O aerofólio conta na física (pressão e arrasto),
+## então o acerto é recalculado.
 func personalizar(nova: Personalizacao) -> void:
 	personalizacao = nova
+	_ajustar_preparacao()
 	personalizacao_mudou.emit()
 
 
@@ -166,13 +211,18 @@ func cor_pintura() -> Color:
 	return modelo.cor if modelo != null else COR_PADRAO
 
 
-func aplicar_preparacao(p: Preparacao) -> void:
-	preparacao = p
+## Troca as peças e os ajustes. null = de fábrica.
+func montar(nova: Montagem) -> void:
+	montagem = nova
 	_ajustar_preparacao()
 
 
 func _ajustar_preparacao() -> void:
-	preparacao_final = preparacao.ajustada_para(modelo) if preparacao != null else null
+	var m := montagem if montagem != null else Montagem.new()
+	preparacao_final = m.preparacao_para(modelo, personalizacao).ajustada_para(modelo)
+	# A redução de peso muda a massa do carro.
+	_massa = preparacao_final.massa
+	mass = _massa
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -184,6 +234,16 @@ func definir_controlador(novo: ControladorPiloto) -> void:
 	controlador = novo
 	if novo != null and novo.get_parent() == null:
 		add_child(novo)
+
+
+## O carro tem nitro instalado.
+func tem_nitro() -> bool:
+	return preparacao_final != null and preparacao_final.nitro_duracao > 0.0 and preparacao_final.nitro_potencia > 0.0
+
+
+## Enche a garrafa de nitro (na garagem).
+func encher_nitro() -> void:
+	nitro_carga = 1.0
 
 
 func velocidade_kmh() -> float:
@@ -259,14 +319,39 @@ func _physics_process(delta: float) -> void:
 		else:
 			em_re = true
 
+	# --- Largada: começa parado e vai até VELOCIDADE_FIM_LARGADA ---
+	if parado and not em_re:
+		largando = true
+	elif em_re or veloc > VELOCIDADE_FIM_LARGADA or not acel_apertado:
+		largando = false
+
+	# --- Nitro: liga acelerando para a frente, com carga na garrafa ---
+	nitro_ligado = comando.nitro and acel_apertado and not em_re and vel_kmh > -VELOCIDADE_PARADO \
+		and not nitro_bloqueado and nitro_carga > 0.0 and tem_nitro()
+	var potencia := p.potencia_rodas
+	var v_corte := p.velocidade_maxima
+	# --- Turbo ou compressor: a pressão enche acelerando e cai ao soltar ---
+	if p.ganho_turbo > 0.0:
+		if acel_apertado and not em_re:
+			pressao_turbo = 1.0 if p.atraso_turbo <= 0.0 else minf(pressao_turbo + delta / p.atraso_turbo, 1.0)
+		else:
+			pressao_turbo = maxf(pressao_turbo - delta / QUEDA_TURBO, 0.0)
+		potencia *= 1.0 + p.ganho_turbo * pressao_turbo
+	else:
+		pressao_turbo = 0.0
+	if nitro_ligado:
+		potencia *= 1.0 + p.nitro_potencia
+		v_corte *= p.fator_corte_nitro()
+		nitro_carga = maxf(nitro_carga - delta / p.nitro_duracao, 0.0)
+
 	# --- Força do motor: potência ÷ velocidade, até o limite dos pneus ---
 	var forca_total := 0.0
 	var dando_re := false
 	var intensidade_freio := 0.0
 	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
 		var v_ms := maxf(veloc / 3.6, VELOCIDADE_MIN_POTENCIA)
-		var corte := clampf((p.velocidade_maxima - veloc) / (p.velocidade_maxima * FAIXA_CORTE), 0.0, 1.0)
-		forca_total = p.potencia_rodas / v_ms * corte * acel
+		var corte := clampf((v_corte * (1.0 + FAIXA_CORTE) - veloc) / (v_corte * FAIXA_CORTE), 0.0, 1.0)
+		forca_total = potencia / v_ms * corte * acel * p.fator_aceleracao(_massa)
 	elif acel_apertado:
 		# W andando de ré: freia primeiro.
 		intensidade_freio = acel
@@ -280,7 +365,10 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	var forca_freio_roda := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio / 4.0
+	# Força de freio por roda: o balanço divide a frenagem entre os eixos.
+	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio * p.fator_frenagem(_massa)
+	var freio_roda_frente := forca_freio * p.balanco_freio * 0.5
+	var freio_roda_tras := forca_freio * (1.0 - p.balanco_freio) * 0.5
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state
@@ -289,6 +377,10 @@ func _physics_process(delta: float) -> void:
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
+	patinando = false
+	# Autoblocante: o que a outra roda do mesmo eixo (0↔1, 2↔3) patinou no
+	# quadro anterior.
+	var excesso_anterior := _excesso_motor.duplicate()
 
 	for i in 4:
 		var local: Vector3 = posicoes[i]
@@ -299,6 +391,7 @@ func _physics_process(delta: float) -> void:
 		if hit.is_empty():
 			_no_chao[i] = false
 			distancia_rodas[i] = comprimento
+			_excesso_motor[i] = 0.0
 			continue
 		var ponto: Vector3 = hit["position"]
 		var dist := origem.distance_to(ponto)
@@ -335,7 +428,7 @@ func _physics_process(delta: float) -> void:
 		var v_long := vel_ponto.dot(frente_roda)
 
 		# Aderência disponível nesta roda
-		var mu := p.aderencia_no(piso)
+		var mu := p.aderencia_no(piso) * (p.aderencia_frente if dianteira else p.aderencia_tras)
 		if freio_mao and not dianteira:
 			mu *= p.aderencia_freio_de_mao
 		var limite := mu * f_mola
@@ -346,8 +439,25 @@ func _physics_process(delta: float) -> void:
 		# Força longitudinal: motor, freio, freio de mão e rolamento
 		var f_long := 0.0
 		var parte_motor := p.tracao_dianteira if dianteira else (1.0 - p.tracao_dianteira)
-		f_long += forca_total * parte_motor * 0.5
+		var forca_motor_roda := forca_total * parte_motor * 0.5
+		if largando and forca_motor_roda > 0.0:
+			if p.controle_largada > 0.0:
+				# Controle de largada: mais aderência com o giro certo e a força
+				# segura no que o pneu passa ao chão.
+				limite *= 1.0 + p.ganho_largada(piso)
+				forca_motor_roda = minf(forca_motor_roda, sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)))
+			elif forca_motor_roda > sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)) * (1.0 + TOLERANCIA_PATINAR):
+				# Sem controle, a roda que recebe força demais patina.
+				limite *= 1.0 - PERDA_PATINANDO
+				patinando = true
+		f_long += forca_motor_roda
+		if p.travamento > 0.0:
+			# Autoblocante: o que a outra roda do eixo patinou vem para esta.
+			f_long += float(excesso_anterior[i ^ 1]) * p.travamento
+			var folga := sqrt(maxf(limite * limite - f_lat * f_lat, 0.0))
+			_excesso_motor[i] = signf(forca_motor_roda) * maxf(absf(forca_motor_roda) - folga, 0.0)
 		if aplicando_freio:
+			var forca_freio_roda := freio_roda_frente if dianteira else freio_roda_tras
 			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)
 		if freio_mao and not dianteira:
 			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
@@ -383,7 +493,15 @@ func _physics_process(delta: float) -> void:
 
 	# Arrasto do ar e pressão aerodinâmica
 	var v := linear_velocity
-	apply_central_force(-v * v.length() * p.arrasto)
+	apply_central_force(-v * v.length() * p.arrasto * (1.0 + p.arrasto_extra))
+	# Pressão das asas e defletores: em cada eixo, com o quadrado da velocidade.
+	var v_frente := maxf(v.dot(frente), 0.0)
+	if p.pressao_dianteira > 0.0:
+		apply_force(-up * p.pressao_dianteira * v_frente * v_frente,
+			global_transform.basis * Vector3(0, posicoes[0].y, posicoes[0].z))
+	if p.pressao_traseira > 0.0:
+		apply_force(-up * p.pressao_traseira * v_frente * v_frente,
+			global_transform.basis * Vector3(0, posicoes[2].y, posicoes[2].z))
 	if rodas_no_chao > 0:
 		apply_central_force(-up * v.length() * 18.0)
 	else:
@@ -392,6 +510,10 @@ func _physics_process(delta: float) -> void:
 		apply_torque(eixo * _massa * 6.0 - angular_velocity * _massa * 0.6)
 
 	freando = dando_re or aplicando_freio
+
+	# Nitro que volta dirigindo bem (drift, vácuo, quase-batida).
+	if not nitro_ligado and nitro_carga < 1.0 and tem_nitro():
+		nitro_carga = minf(nitro_carga + _recarga_nitro.atualizar(self, delta), 1.0)
 
 
 # ---------------------------------------------------------------- colisão

@@ -7,7 +7,8 @@ extends Node3D
 ## Faróis escamoteáveis (nós escamoteavel_e e escamoteavel_d, com a origem na
 ## dobradiça) acompanham os faróis, automáticos pelo Relogio ou manuais.
 ## Peças de estilo da Personalizacao (aerofólio, aros, faróis, lanternas) são
-## montadas sobre o modelo, como descrito em PecaVisual.
+## montadas sobre o modelo, como descrito em PecaVisual. Com o nitro ligado,
+## sai uma chama azul da traseira.
 
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.posicoes.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
@@ -40,6 +41,8 @@ var _modelo_3d: Node3D
 var _pintura_caixas: StandardMaterial3D
 ## Peças montadas agora (categoria -> id), para saber se é preciso remontar.
 var _pecas_montadas: Dictionary = {}
+## Chama do nitro, atrás do carro (aparece com o nitro ligado).
+var _chama: Node3D
 
 
 func _ready() -> void:
@@ -65,6 +68,7 @@ func _remontar() -> void:
 	_modelo_3d = null
 	_pintura_caixas = null
 	_pecas_montadas = {}
+	_chama = null
 	_montar()
 
 
@@ -96,6 +100,9 @@ func _process(delta: float) -> void:
 		luz.visible = acesos
 	for lente in _lentes:
 		lente.emission_enabled = acesos
+	_chama.visible = _carro.nitro_ligado
+	if _chama.visible:
+		_chama.scale = Vector3(1.0, 1.0, randf_range(0.75, 1.25))
 	if not _escamoteaveis.is_empty():
 		var alvo := deg_to_rad(ANGULO_ESCAMOTEAVEL) if acesos else 0.0
 		for farol in _escamoteaveis:
@@ -148,6 +155,8 @@ func _montar() -> void:
 		add_child(luz)
 		_farois.append(luz)
 
+	_montar_chama(m if m != null else ModeloCarro.new())
+
 	for i in 4:
 		var pivo := Node3D.new()
 		pivo.position = _carro.posicoes[i]
@@ -168,6 +177,43 @@ func _montar() -> void:
 			roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
 		else:
 			_roda_caixas(giro)
+
+
+## A chama do nitro: um cone azul que sai da traseira, embaixo, do lado
+## esquerdo (onde costuma ficar o escape), e uma luz.
+func _montar_chama(m: ModeloCarro) -> void:
+	_chama = Node3D.new()
+	_chama.name = "ChamaNitro"
+	var traseira := m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5
+	_chama.position = Vector3(-m.tamanho_carroceria.x * 0.25,
+		m.posicao_carroceria.y - m.tamanho_carroceria.y * 0.3, traseira + 0.05)
+	_chama.visible = false
+	add_child(_chama)
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.01
+	cone.bottom_radius = 0.1
+	cone.height = 0.8
+	cone.radial_segments = 10
+	cone.rings = 1
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(0.45, 0.7, 1.0, 0.85)
+	cone.material = mat
+	var malha := MeshInstance3D.new()
+	malha.mesh = cone
+	malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# O cilindro fica em pé (eixo Y); deitado, a ponta fina aponta para trás.
+	malha.rotation_degrees = Vector3(90, 0, 0)
+	malha.position = Vector3(0, 0, cone.height * 0.5)
+	_chama.add_child(malha)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(0.5, 0.75, 1.0)
+	luz.light_energy = 2.0
+	luz.omni_range = 3.0
+	luz.position = Vector3(0, 0, 0.3)
+	_chama.add_child(luz)
 
 
 func _pecas_do_carro() -> Dictionary:

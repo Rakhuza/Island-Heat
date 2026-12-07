@@ -188,9 +188,12 @@ A proposta de abertura é começar com um carro usado. Prêmios de corrida
 financiam peças, e o jogador pode repetir um percurso conhecido para
 sentir o que mudou.
 
-**Desempenho.** Pneus, câmbio e motor são os primeiros itens propostos.
+**Desempenho.** Cada carro sai de fábrica com o seu acerto, e o jogador
+o adapta com peças e ajustes; não há preparação pronta para escolher.
 Uma relação de marchas curta pode melhorar a saída das curvas de bairro,
-mas fazer o carro atingir seu limite cedo na reta industrial.
+mas fazer o carro atingir seu limite cedo na reta industrial. As peças
+(motor, eletrônica, transmissão, chassi, pneus e freios, aerodinâmica e
+nitro), os níveis, as marcas e os ajustes estão em `docs/tunagem.md`.
 
 **Identidade visual.** Rodas, altura, pintura, adesivos e peças de
 carroceria permitem reconhecer os carros nos encontros. Uma equipe pode
@@ -645,9 +648,9 @@ controle, e a passagem por baixo da Rodovia da serra por uma trincheira.
 da serra, um rival e um sprint de 1 a 2 minutos por rota, da garagem até
 um mirante na Estrada antiga. Uma rota segue pelo asfalto sinuoso da
 Estrada antiga; a outra sai pela avenida até o Atalho de terra e sobe
-por uma ligação curta de terra até o mesmo mirante. As duas preparações
-são uma para asfalto, com suspensão baixa e pneu de rua, e outra para
-terra, com suspensão alta e pneu misto. Verificar se o jogador percebe a
+por uma ligação curta de terra até o mesmo mirante. Os carros de pneu de
+rua e suspensão baixa vencem no asfalto, e os de pneu misto e suspensão
+alta, como a picape Seriema, na terra. Verificar se o jogador percebe a
 mudança de aderência e quer experimentar a outra rota.
 
 **Equipe.** Adicionar um piloto recrutável e uma disputa em dupla para

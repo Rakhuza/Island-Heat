@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Fúria Preparações"
+origem = "Brasil"
+perfil = "Preparadora de bairro que virou marca. Muita potência por real, barulhenta, e o motor sente."
+faixa = 1
+rendimento = 0.88
+preco = 0.75
+durabilidade = 0.8
+categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado", "sobrealimentacao")

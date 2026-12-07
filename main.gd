@@ -2,8 +2,8 @@ extends Node3D
 ## Cena principal do protótipo. Monta a sessão (trecho, céu, carro, câmera,
 ## corrida, encontro, HUD) e liga os sistemas entre si. As regras ficam em
 ## cada sistema; aqui só ficam as ligações, o progresso da sessão e as ações
-## do jogador que atravessam sistemas (garagem, trocar preparação, voltar à
-## garagem, esperar, falar).
+## do jogador que atravessam sistemas (garagem, voltar à garagem, esperar,
+## falar).
 
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
@@ -19,11 +19,9 @@ const SECAO_PROGRESSO := "progresso"
 ## falar com eles antes.
 @export var forcar_rivais := false
 
-var preparacoes: Array[Preparacao] = []
-var indice_prep := 0
 var recordes := Recordes.new()
 var progresso: Dictionary = {}
-## Carros do jogador e a personalização de cada um.
+## Carros do jogador, a personalização e a montagem de cada um.
 var garagem := GaragemJogador.new()
 
 var trecho: Trecho
@@ -42,7 +40,6 @@ var menu: MenuGaragem
 
 
 func _ready() -> void:
-	preparacoes = Preparacao.carregar_todas()
 	recordes.carregar()
 	progresso = Salvamento.ler(SECAO_PROGRESSO)
 	garagem.carregar()
@@ -59,8 +56,8 @@ func _ready() -> void:
 	carro.name = "Carro"
 	carro.modelo = garagem.modelo_atual()
 	carro.personalizacao = garagem.personalizacao_atual()
+	carro.montagem = garagem.montagem_atual()
 	carro.nome_piloto = "Você"
-	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
@@ -105,25 +102,19 @@ func _ready() -> void:
 	menu.carro_escolhido.connect(_on_carro_escolhido)
 	menu.pintura_escolhida.connect(_on_pintura_escolhida)
 	menu.peca_escolhida.connect(_on_peca_escolhida)
-	menu.preparacao_escolhida.connect(escolher_preparacao)
+	menu.desempenho_escolhido.connect(_on_desempenho_escolhido)
+	menu.ajuste_escolhido.connect(_on_ajuste_escolhido)
 	menu.fechado.connect(_on_garagem_fechada)
 
 	if rivais.is_empty():
 		Eventos.aviso.emit("Saia da garagem: a corrida até o mirante começa ao sair. À noite, o pessoal se encontra no posto do trevo (avenida ao norte).")
 	else:
-		Eventos.aviso.emit("Escolha a preparação com T e saia da garagem. A corrida começa ao sair.")
+		Eventos.aviso.emit("O Dimas espera ao lado. Saia da garagem: a corrida começa ao sair.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu_garagem"):
 		abrir_garagem()
-	elif event.is_action_pressed("trocar_preparacao"):
-		if corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO and absf(carro.velocidade_kmh()) < 5.0:
-			escolher_preparacao((indice_prep + 1) % preparacoes.size())
-			var p := preparacoes[indice_prep]
-			Eventos.aviso.emit("Preparação: %s. %s" % [p.nome, p.descricao])
-		else:
-			Eventos.aviso.emit("Só dá para trocar a preparação parado na garagem (G para voltar).")
 	elif event.is_action_pressed("reposicionar"):
 		resgate.reposicionar()
 	elif event.is_action_pressed("voltar_garagem"):
@@ -149,21 +140,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		interagir()
 
 
-func escolher_preparacao(indice: int) -> void:
-	indice_prep = indice
-	carro.aplicar_preparacao(preparacoes[indice_prep])
-
-
 func voltar_garagem(avisar := true) -> void:
 	carro.teleportar(trecho.transform_largada())
+	# A garrafa de nitro enche na garagem (de graça por enquanto: a oficina
+	# paga entra com o dinheiro).
+	carro.encher_nitro()
 	resgate.definir_ponto_seguro(trecho.transform_largada())
 	corrida.reiniciar()
 	painel.esconder()
 	if avisar:
-		Eventos.aviso.emit("Na garagem. M abre a garagem (carro e pintura), T troca a preparação, H espera uma hora.")
+		Eventos.aviso.emit("Na garagem. M abre a garagem (carro, pintura e peças), H espera uma hora.")
 
 
-## Abre o menu da garagem (carro, pintura, peças e preparação), parado na largada.
+## Abre o menu da garagem (carro, pintura e peças), parado na largada.
 func abrir_garagem() -> void:
 	if corrida.estado != GerenciadorCorrida.Estado.AGUARDANDO or absf(carro.velocidade_kmh()) >= 5.0:
 		Eventos.aviso.emit("Só dá para mexer no carro parado na garagem (G para voltar).")
@@ -171,12 +160,13 @@ func abrir_garagem() -> void:
 	# Enquanto o menu está aberto, ninguém dirige: as setas mudam as opções.
 	carro.definir_controlador(ControladorPiloto.new())
 	camera.vitrine = true
-	menu.abrir(garagem, PALETA, preparacoes, indice_prep)
+	menu.abrir(garagem, PALETA)
 
 
 func _on_carro_escolhido(indice: int) -> void:
 	garagem.escolher(indice)
 	carro.trocar_modelo(garagem.modelo_atual(), garagem.personalizacao_atual())
+	carro.montar(garagem.montagem_atual())
 	# Outro carro, outra altura: recoloca na vaga para assentar a suspensão.
 	carro.teleportar(trecho.transform_largada())
 
@@ -189,6 +179,22 @@ func _on_pintura_escolhida(cor: Color) -> void:
 func _on_peca_escolhida(categoria: String, id_peca: String) -> void:
 	garagem.instalar(categoria, id_peca)
 	carro.personalizar(garagem.personalizacao_atual())
+
+
+func _on_desempenho_escolhido(categoria: String, id_peca: String, id_marca: String) -> void:
+	garagem.instalar_desempenho(categoria, id_peca, id_marca)
+	carro.montar(garagem.montagem_atual())
+	var nome_categoria: String = PecaDesempenho.NOMES_CATEGORIAS.get(categoria, categoria)
+	var montagem := garagem.montagem_atual()
+	if montagem.peca(categoria) == null:
+		Eventos.aviso.emit("%s: de volta à peça de fábrica." % nome_categoria)
+	else:
+		Eventos.aviso.emit("%s: agora com %s (%s)." % [nome_categoria, montagem.peca(categoria).nome, montagem.marca(categoria).nome])
+
+
+func _on_ajuste_escolhido(ajuste: String, valor: float) -> void:
+	garagem.ajustar(ajuste, valor)
+	carro.montar(garagem.montagem_atual())
 
 
 func _on_garagem_fechada() -> void:
@@ -253,7 +259,7 @@ func _criar_rival(piloto: Piloto, vaga: int) -> Carro:
 	c.name = "Rival_" + piloto.nome
 	c.modelo = piloto.modelo_efetivo()
 	c.nome_piloto = piloto.nome
-	c.aplicar_preparacao(piloto.preparacao_efetiva())
+	c.montagem = piloto.montagem
 	add_child(c)
 	c.global_transform = trecho.transform_largada(vaga)
 	var ia := ControladorIA.new()
@@ -266,4 +272,4 @@ func _criar_rival(piloto: Piloto, vaga: int) -> Carro:
 
 func _on_corrida_terminou(resultado: Dictionary) -> void:
 	var novo := recordes.registrar(resultado)
-	painel.mostrar(resultado, novo, EVENTO, preparacoes, recordes)
+	painel.mostrar(resultado, novo, EVENTO, recordes)

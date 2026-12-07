@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Motor forjado de competição"
+descricao = "Motor montado inteiro para competição. Consome muito do potencial do carro."
+categoria = "forjado"
+nivel = 3
+preco_base = 18000
+potencial = 5
+alimentacao = 0
+efeitos = {
+"forca_motor": 1.06
+}

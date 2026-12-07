@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pastilhas esportivas"
+descricao = "Pastilhas de composto esportivo. Freia um pouco mais forte."
+categoria = "freios"
+nivel = 1
+preco_base = 300
+potencial = 0
+alimentacao = 0
+efeitos = {
+"freio": 1.08
+}

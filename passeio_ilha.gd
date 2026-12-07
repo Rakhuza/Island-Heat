@@ -16,10 +16,8 @@ const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
-const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nT: preparação (parado)   H: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
+const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
-var preparacoes: Array[Preparacao] = []
-var indice_prep := 0
 var garagem := GaragemJogador.new()
 
 var ilha: Ilha
@@ -46,7 +44,6 @@ func _ready() -> void:
 
 
 func _montar() -> void:
-	preparacoes = Preparacao.carregar_todas()
 	garagem.carregar()
 
 	ilha = CENA_ILHA.instantiate()
@@ -61,8 +58,8 @@ func _montar() -> void:
 	carro.name = "Carro"
 	carro.modelo = garagem.modelo_atual()
 	carro.personalizacao = garagem.personalizacao_atual()
+	carro.montagem = garagem.montagem_atual()
 	carro.nome_piloto = "Você"
-	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
 	carro.global_transform = ilha.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
@@ -95,19 +92,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(CENA_MENU)
-	elif event.is_action_pressed("trocar_preparacao"):
-		if absf(carro.velocidade_kmh()) < 5.0:
-			indice_prep = (indice_prep + 1) % preparacoes.size()
-			carro.aplicar_preparacao(preparacoes[indice_prep])
-			var p := preparacoes[indice_prep]
-			Eventos.aviso.emit("Preparação: %s. %s" % [p.nome, p.descricao])
-		else:
-			Eventos.aviso.emit("Pare o carro para trocar a preparação.")
 	elif event.is_action_pressed("reposicionar"):
 		resgate.reposicionar()
 	elif event.is_action_pressed("voltar_garagem"):
 		carro.teleportar(ilha.transform_largada())
 		resgate.definir_ponto_seguro(ilha.transform_largada())
+		carro.encher_nitro()
 	elif event.is_action_pressed("farois"):
 		var visual := carro.get_node("Visual") as CarroVisual
 		Eventos.aviso.emit("Faróis acesos" if visual.alternar_farois() else "Faróis apagados")

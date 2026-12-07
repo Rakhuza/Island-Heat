@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Alavanca de freio de mão esportiva"
+descricao = "A traseira solta um pouco mais no freio de mão."
+categoria = "freio_de_mao"
+nivel = 1
+preco_base = 200
+potencial = 0
+alimentacao = 0
+efeitos = {
+"aderencia_freio_de_mao": 0.85
+}

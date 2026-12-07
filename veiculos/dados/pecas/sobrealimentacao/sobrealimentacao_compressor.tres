@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Compressor"
+descricao = "Tocado pela correia do motor: força a mais na hora, sem esperar a pressão. Rende menos que um turbo do mesmo nível."
+categoria = "sobrealimentacao"
+nivel = 2
+preco_base = 9000
+potencial = 3
+alimentacao = 0
+efeitos = {}
+somas = {
+"ganho_turbo": 0.18
+}

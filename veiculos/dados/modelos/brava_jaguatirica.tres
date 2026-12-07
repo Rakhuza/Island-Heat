@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/brava_jaguatirica.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 21
 deslocamento_aro = 0.08025
 descricao = "Fora-de-série brasileiro do começo dos anos 70: carroceria de fibra feita à mão sobre mecânica de carro popular, com o motor a ar atrás. Só o buggy da marca é mais leve, e quase ninguém tem um."
 massa = 780.0
-preparacao_padrao = ExtResource("2")
 potencia = 85.0
 velocidade_maxima = 165.0
 tracao = 0
@@ -21,6 +20,8 @@ aderencia = 1.0
 aderencia_terra = 1.05
 agilidade = 1.1
 freios = 0.95
+potencial = 20
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.6
 cor = Color(0.2, 0.45, 0.1, 1)

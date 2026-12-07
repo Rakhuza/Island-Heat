@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Turbo de rua"
+descricao = "Turbina pequena e pressão baixa. Enche rápido e dá um fôlego a mais no meio da reta."
+categoria = "sobrealimentacao"
+nivel = 1
+preco_base = 4000
+potencial = 2
+alimentacao = 0
+efeitos = {}
+somas = {
+"ganho_turbo": 0.12
+}
+atraso_turbo = 0.7

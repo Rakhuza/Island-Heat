@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Volante aliviado"
+descricao = "Volante do motor aliviado: o motor sobe de giro mais solto e o carro acelera um pouco melhor."
+categoria = "embreagem"
+nivel = 1
+preco_base = 500
+potencial = 0
+alimentacao = 0
+efeitos = {
+"massa_rotativa_motor": 0.85
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Maison Arceau"
+origem = "França"
+perfil = "Suspensão francesa: curva excelente, frágil no limite."
+faixa = 3
+rendimento = 1.08
+preco = 1.3
+durabilidade = 0.8
+categorias = PackedStringArray("suspensao", "barras", "direcao")
