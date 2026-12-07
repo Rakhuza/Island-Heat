@@ -14,7 +14,8 @@
 # com a asa GT e a aerodinâmica de competição; e o Sabiá só com rodas de
 # magnésio e embreagem de competição (massa girante), e só com autoblocante e
 # barras de competição, equilíbrio para trás (chassi), e só com o nitro
-# esportivo da Dustbowl, que a IA liga nas retas. "-" = de fábrica.
+# esportivo da Dustbowl, que a IA liga nas retas, e só com o controle de
+# largada no giro do asfalto. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -25,20 +26,21 @@ TOLERANCIA=1.0
 LIMITE=240
 # Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio) e tempo.
 REFERENCIAS=(
-	"asfalto vetra_sabia - - 51.92"
-	"terra vetra_sabia - - 58.72"
-	"asfalto vetra_seriema - - 57.97"
-	"terra vetra_seriema - - 47.91"
-	"terra vetra_sabia sabia_terra - 48.05"
-	"asfalto vetra_sabia sabia_competicao - 47.64"
-	"asfalto vetra_sabia sabia_ajustada - 47.27"
-	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 47.00"
-	"asfalto vetra_sabia sabia_leve - 51.52"
-	"asfalto vetra_sabia sabia_chassi - 51.19"
-	"asfalto vetra_sabia sabia_nitro - 51.22"
+	"asfalto vetra_sabia - - 51.95"
+	"terra vetra_sabia - - 58.77"
+	"asfalto vetra_seriema - - 58.01"
+	"terra vetra_seriema - - 48.01"
+	"terra vetra_sabia sabia_terra - 48.15"
+	"asfalto vetra_sabia sabia_competicao - 47.45"
+	"asfalto vetra_sabia sabia_ajustada - 47.17"
+	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 47.07"
+	"asfalto vetra_sabia sabia_leve - 51.57"
+	"asfalto vetra_sabia sabia_chassi - 51.10"
+	"asfalto vetra_sabia sabia_nitro - 51.27"
+	"asfalto vetra_sabia sabia_largada - 51.91"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
-REFERENCIA_RIVAL=61.22
+REFERENCIA_RIVAL=61.40
 falhas=0
 
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
@@ -95,6 +97,15 @@ if grep -q "NITRO OK" <<<"$saida"; then
 	echo "ok     nitro: aceleração, garrafa, chama, prova legal, garagem e recarga"
 else
 	echo "FALHA  nitro"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/largada.tscn 2>&1)
+if grep -q "LARGADA OK" <<<"$saida"; then
+	echo "ok     largada: patinar sem controle e o giro do controle de largada"
+else
+	echo "FALHA  largada"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

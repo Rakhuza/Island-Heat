@@ -36,6 +36,11 @@ const MASSA_ROTATIVA_RODAS := 120.0
 const MASSA_ROTATIVA_MOTOR := 80.0
 ## Velocidade em que se mede a pressão aerodinâmica nos dados (150 km/h), em m/s.
 const VELOCIDADE_AERO := 150.0 / 3.6
+## Giro de largada ideal em cada piso: no asfalto, giro baixo (o pneu agarra
+## melhor patinando pouco); na terra e na grama, alto (o pneu cava).
+const GIRO_IDEAL := {"asfalto": -0.5, "paralelepipedo": 0.0, "terra": 0.5, "grama": 0.5}
+## Aderência a mais que o controle de largada tira do pneu com o giro ideal.
+const GANHO_LARGADA := 0.08
 ## Pisos em que vale a aderencia_terra do modelo.
 const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 
@@ -122,6 +127,15 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Potência a mais com o nitro ligado, em fração (0,3 = 30% a mais).
 @export var nitro_potencia: float = 0.0
 
+@export_group("Largada")
+## Controle de largada: força do controle (0 = sem; 1 = o de referência,
+## escalado pela marca). Na largada, segura a força do motor no limite do pneu
+## (sem patinar) e, com o giro certo para o piso, tira um pouco mais dele.
+@export var controle_largada: float = 0.0
+## Giro de largada (ajuste), de -1 (baixo) a 1 (alto). O melhor depende do
+## piso: baixo no asfalto, alto na terra (ver GIRO_IDEAL).
+@export_range(-1.0, 1.0) var giro_largada: float = 0.0
+
 @export_group("Freios")
 ## Multiplicador da força de freio.
 @export var freio: float = 1.0
@@ -152,6 +166,16 @@ func fator_frenagem(m: float) -> float:
 ## porque o ar cresce com o cubo da velocidade).
 func fator_corte_nitro() -> float:
 	return pow(1.0 + nitro_potencia, 1.0 / 3.0)
+
+
+## Na largada, com controle de largada: quanto a aderência das rodas motrizes
+## cresce neste piso (0 sem controle; GANHO_LARGADA com o giro ideal e o
+## controle de referência).
+func ganho_largada(piso: String) -> float:
+	if controle_largada <= 0.0:
+		return 0.0
+	var acerto := maxf(0.0, 1.0 - absf(giro_largada - float(GIRO_IDEAL.get(piso, 0.0))))
+	return GANHO_LARGADA * controle_largada * acerto
 
 
 ## Massa girante total, em kg equivalentes.
@@ -198,8 +222,8 @@ func velocidade_final() -> float:
 ## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
 ## potência nas rodas (cv), velocidade final (km/h, velocidade_final()),
 ## aderência no asfalto e na terra, força de freio, pressão aerodinâmica,
-## massa girante, travamento, equilíbrio entre eixos e nitro (potência a mais e
-## duração da garrafa).
+## massa girante, travamento, equilíbrio entre eixos, nitro (potência a mais e
+## duração da garrafa) e controle de largada (ganho no asfalto e na terra).
 func resumo() -> Dictionary:
 	return {
 		"potencia": potencia_rodas / WATTS_POR_CV,
@@ -213,6 +237,9 @@ func resumo() -> Dictionary:
 		"equilibrio": aderencia_frente / aderencia_tras,
 		"nitro": nitro_potencia,
 		"nitro_duracao": nitro_duracao,
+		"largada_asfalto": ganho_largada("asfalto"),
+		"largada_terra": ganho_largada("terra"),
+		"controle_largada": controle_largada,
 	}
 
 
