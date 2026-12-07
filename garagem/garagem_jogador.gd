@@ -14,8 +14,8 @@ extends RefCounted
 ## modelo_atual(), personalizacao_atual(), montagem_atual(),
 ## pecas_compativeis(categoria), opcoes_desempenho(categoria), no_estoque(),
 ## escolher(indice), pintar(cor), instalar(categoria, id),
-## instalar_desempenho(categoria, id_peca, id_marca) e carregar(). Quem aplica no
-## carro é quem chama (main.gd). A peça de desempenho que sai do carro vai para
+## instalar_desempenho(categoria, id_peca, id_marca), ajustar(ajuste, valor) e
+## carregar(). Quem aplica no carro é quem chama (main.gd). A peça de desempenho que sai do carro vai para
 ## o estoque, e a que entra sai do estoque se estiver lá. Por enquanto todos os
 ## modelos e peças estão liberados; compra e desbloqueio entram com o dinheiro.
 
@@ -154,6 +154,20 @@ func instalar_desempenho(categoria: String, id_peca: String, id_marca: String) -
 		if i >= 0:
 			estoque.remove_at(i)
 		m.pecas[categoria] = {"peca": id_peca, "marca": id_marca}
+	_montagens[modelo_atual().id()] = m
+	_gravar()
+
+
+## Muda um ajuste do carro em uso (de -1 a 1; 0 = posição de fábrica). O
+## valor fica limitado pela peça que destrava o ajuste.
+func ajustar(ajuste: String, valor: float) -> void:
+	var m := montagem_atual().copia()
+	var a := Ajustes.amplitude(ajuste, m, modelo_atual())
+	var v := clampf(valor, -a, a)
+	if is_zero_approx(v):
+		m.ajustes.erase(ajuste)
+	else:
+		m.ajustes[ajuste] = v
 	_montagens[modelo_atual().id()] = m
 	_gravar()
 

@@ -66,9 +66,14 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Quanto da aderência traseira sobra com o freio de mão puxado.
 @export var aderencia_freio_de_mao: float = 0.3
 ## Divisão da tração: 0 = só traseira, 1 = só dianteira, 0.5 = integral.
+## (Nos carros de tração integral, quem decide a divisão é divisao_integral.)
 ## Numa preparação, vale para o carro de referência (traseira); em outro carro,
 ## o que ela manda para a frente vira aproximação da integral.
 @export_range(0.0, 1.0) var tracao_dianteira: float = 0.0
+
+## Só nos carros de tração integral: a fração da força que vai para a frente
+## (ajuste de tração). 0,5 = metade para cada eixo.
+@export_range(0.0, 1.0) var divisao_integral: float = 0.5
 
 @export_group("Direção")
 ## Ângulo máximo de esterço, em graus, parado.
@@ -79,6 +84,9 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 @export_group("Freios")
 ## Multiplicador da força de freio.
 @export var freio: float = 1.0
+## Fração da frenagem que vai para as rodas da frente (balanço de freio).
+## 0,5 = igual nos dois eixos.
+@export_range(0.2, 0.8) var balanco_freio: float = 0.5
 
 ## Calculados por ajustada_para() (não são editados no .tres):
 ## potência que chega às rodas, em W;
@@ -89,6 +97,19 @@ var arrasto := 0.42
 
 func aderencia_no(piso: String) -> float:
 	return aderencia * float(aderencia_por_piso.get(piso, 0.8))
+
+
+## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
+## potência nas rodas (cv), velocidade máxima (km/h), aderência no asfalto e
+## na terra e força de freio.
+func resumo() -> Dictionary:
+	return {
+		"potencia": potencia_rodas / WATTS_POR_CV,
+		"velocidade": velocidade_maxima,
+		"asfalto": aderencia_no("asfalto"),
+		"terra": aderencia_no("terra"),
+		"freio": freio,
+	}
 
 
 ## Esta preparação aplicada à ficha de um modelo. Devolve uma cópia. Sem
@@ -137,6 +158,8 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 		ModeloCarro.Tracao.INTEGRAL:
 			base = 0.5
 	p.tracao_dianteira = lerpf(base, 0.5, clampf(tracao_dianteira / 0.5, 0.0, 1.0))
+	if m.tracao == ModeloCarro.Tracao.INTEGRAL:
+		p.tracao_dianteira = divisao_integral
 	return p
 
 

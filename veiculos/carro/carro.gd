@@ -285,7 +285,10 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	var forca_freio_roda := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio / 4.0
+	# Força de freio por roda: o balanço divide a frenagem entre os eixos.
+	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio
+	var freio_roda_frente := forca_freio * p.balanco_freio * 0.5
+	var freio_roda_tras := forca_freio * (1.0 - p.balanco_freio) * 0.5
 
 	# --- Rodas ---
 	var space := get_world_3d().direct_space_state
@@ -353,6 +356,7 @@ func _physics_process(delta: float) -> void:
 		var parte_motor := p.tracao_dianteira if dianteira else (1.0 - p.tracao_dianteira)
 		f_long += forca_total * parte_motor * 0.5
 		if aplicando_freio:
+			var forca_freio_roda := freio_roda_frente if dianteira else freio_roda_tras
 			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)
 		if freio_mao and not dianteira:
 			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)

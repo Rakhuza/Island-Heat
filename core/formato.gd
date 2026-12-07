@@ -18,3 +18,8 @@ static func dinheiro(reais: int) -> String:
 		digitos = digitos.substr(0, digitos.length() - 3)
 	partes.push_front(digitos)
 	return ("-R$ %s" if reais < 0 else "R$ %s") % ".".join(partes)
+
+
+## 1.456 -> "1,46" (vírgula decimal).
+static func decimal(valor: float, casas := 2) -> String:
+	return (("%." + str(casas) + "f") % valor).replace(".", ",")

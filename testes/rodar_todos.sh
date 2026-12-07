@@ -8,8 +8,9 @@
 # Tempos de referência do piloto automático (Jolt, Godot 4.7.1, 120 fps fixos),
 # com os carros como saem de fábrica (o Vetra Sabiá, de pneu de rua, e a Vetra
 # Seriema, de pneu misto e suspensão alta, cada um nas duas rotas) e com duas
-# montagens de teste do Sabiá (testes/dados/): pneu misto na terra e tudo de
-# competição no asfalto. "-" = de fábrica.
+# montagens de teste do Sabiá (testes/dados/): pneu misto na terra, tudo de
+# competição no asfalto e o mesmo com ajustes (altura, firmeza, relação final
+# limitada pela faixa de fábrica e freio puxado para trás). "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -25,6 +26,7 @@ REFERENCIAS=(
 	"terra vetra_seriema - 47.49"
 	"terra vetra_sabia sabia_terra 47.73"
 	"asfalto vetra_sabia sabia_competicao 47.37"
+	"asfalto vetra_sabia sabia_ajustada 46.89"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.13

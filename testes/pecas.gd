@@ -2,11 +2,13 @@ extends Node
 ## Teste das peças de desempenho, sem física: o catálogo (peças, marcas e as
 ## três faixas em cada categoria), e as regras da Montagem (rendimento da
 ## marca, eletrônica destravando o motor, pneus trocando o composto, peça que
-## não serve sendo ignorada, potencial e preço).
+## não serve sendo ignorada, potencial e preço) e os ajustes (faixa aberta
+## pela peça, efeito de cada um, tração só nos integrais, save).
 ## Uso: godot --headless --path . res://testes/pecas.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
 const HAYATE := preload("res://veiculos/dados/modelos/kaizen_hayate.tres") # injeção
+const MESA := preload("res://veiculos/dados/modelos/bridger_mesa.tres") # integral
 
 var _falhas: Array[String] = []
 
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_pneus_e_suspensao()
 	_cambio_e_limitador()
 	_potencial_preco_e_invalidas()
+	_ajustes()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -128,6 +131,34 @@ func _potencial_preco_e_invalidas() -> void:
 	_conferir(trocada.peca("escape") == escape and trocada.marca("escape").id() == "dustbowl", "instalar troca a peça da categoria")
 	trocada.remover("escape")
 	_conferir(trocada.esta_vazia(), "remover volta à de fábrica")
+
+
+func _ajustes() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA)
+	var m := Montagem.new()
+	m.ajustes = {"altura": -1.0, "relacao": 1.0}
+	_conferir(is_equal_approx(Ajustes.valor("altura", m, SABIA), -Ajustes.AMPLITUDES[0]), "de fábrica, o ajuste vai só até a faixa estreita")
+	var baixo := m.preparacao_para(SABIA)
+	_conferir(baixo.curso_suspensao < fabrica.curso_suspensao and baixo.aderencia > fabrica.aderencia, "mais baixo: agarra mais no asfalto")
+	_conferir(float(baixo.aderencia_por_piso["terra"]) < float(fabrica.aderencia_por_piso["terra"]), "mais baixo: perde na terra")
+	_conferir(baixo.velocidade_maxima > fabrica.velocidade_maxima, "relação longa: chega mais longe")
+	m.instalar(PecaDesempenho.todas()["suspensao_competicao"], MarcaPeca.todas()["arceau"])
+	_conferir(is_equal_approx(Ajustes.amplitude("altura", m, SABIA), 1.0), "suspensão de competição abre a faixa toda")
+	_conferir(is_equal_approx(Ajustes.valor("altura", m, SABIA), -1.0), "com a peça, o ajuste guardado vale inteiro")
+	m.remover("suspensao")
+	_conferir(is_equal_approx(Ajustes.valor("altura", m, SABIA), -Ajustes.AMPLITUDES[0]), "sem a peça, o mesmo ajuste volta a ser limitado")
+	var freio := Montagem.new()
+	freio.ajustes = {"balanco_freio": 0.25}
+	_conferir(is_equal_approx(freio.preparacao_para(SABIA).balanco_freio, 0.5 + 0.12 * 0.25), "balanço de freio para a frente")
+	_conferir(is_equal_approx(Montagem.new().preparacao_para(SABIA).balanco_freio, 0.5), "de fábrica, freio igual nos dois eixos")
+	var tracao := Montagem.new()
+	tracao.ajustes = {"tracao": -0.25}
+	_conferir(not Ajustes.disponivel("tracao", SABIA), "tração não é ajustável num carro de tração traseira")
+	_conferir(is_equal_approx(tracao.preparacao_para(SABIA).ajustada_para(SABIA).tracao_dianteira, 0.0), "Sabiá continua só traseira")
+	_conferir(is_equal_approx(tracao.preparacao_para(MESA).ajustada_para(MESA).tracao_dianteira, 0.5 - 0.2 * 0.25), "Mesa manda mais para trás")
+	_conferir(is_equal_approx(Montagem.new().preparacao_para(MESA).ajustada_para(MESA).tracao_dianteira, 0.5), "integral de fábrica: metade para cada eixo")
+	var volta := Montagem.de_dicionario(m.para_dicionario())
+	_conferir(is_equal_approx(float(volta.ajustes.get("altura", 0.0)), -1.0) and is_equal_approx(float(volta.ajustes.get("relacao", 0.0)), 1.0), "ajustes vão e voltam do save")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.
