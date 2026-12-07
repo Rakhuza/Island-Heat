@@ -8,7 +8,8 @@ Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano 
 - Dependências: `veiculos/` e `mundo/` nunca usam `corridas/`, `ui/`, `camera/` nem `carreira/`. Todos podem usar `core/`.
 - O carro não lê `Input`. Quem dirige é um `ControladorPiloto` (jogador, IA, teste); o carro chama `controlador.preencher(comando, carro, delta)` no início de cada quadro de física. Só `ControladorJogador` lê o `Input`.
 - Sistemas conversam por sinais. Sinais globais só no autoload `Eventos` e só para o que atravessa o jogo (aviso, corrida_iniciada, corrida_terminada, hora_mudou…). A hora do jogo fica no autoload `Relogio`.
-- Dados em `Resource` (`.tres`): modelos de carro em `veiculos/dados/modelos/`, paletas de pintura em `veiculos/dados/paletas/`, peças de estilo em `veiculos/dados/pecas_visuais/<categoria>/`, preparações em `veiculos/dados/preparacoes/`, rivais em `pilotos/elenco/`, eventos em `corridas/eventos/`, encontros em `encontros/dados/`. Adicionar conteúdo deve ser criar um arquivo, não editar um script.
+- Dados em `Resource` (`.tres`): modelos de carro em `veiculos/dados/modelos/`, paletas de pintura em `veiculos/dados/paletas/`, peças de estilo em `veiculos/dados/pecas_visuais/<categoria>/`, compostos de pneu em `veiculos/dados/pneus/`, rivais em `pilotos/elenco/`, eventos em `corridas/eventos/`, encontros em `encontros/dados/`. Adicionar conteúdo deve ser criar um arquivo, não editar um script.
+- Desempenho: não há preparação para escolher. O `ModeloCarro` tem a ficha e o acerto de fábrica (grupo De fábrica); a `Montagem` (peças e ajustes; vazia = de fábrica) dá o acerto (`Montagem.preparacao_para()`, que parte de `Preparacao.de_fabrica()`) e `Preparacao.ajustada_para()` aplica a ficha. Troque a montagem com `Carro.montar()`. O plano está em `docs/tunagem.md`.
 - O carro do jogador não é recriado para trocar de modelo: use `Carro.trocar_modelo()` e `Carro.personalizar()`; o `CarroVisual` se remonta ou repinta pelos sinais. Itens novos de personalização entram em `Personalizacao` (com a conversão para o save); peças novas de uma categoria existente são só um `PecaVisual` (`.tres`), e uma categoria nova precisa da regra de montagem em `CarroVisual._instalar_pecas()`.
 - Salvamento: `Salvamento.ler(secao)` / `Salvamento.gravar(secao, dados)`. Ao mudar o formato, aumente `VERSAO` e migre em `_migrar()`.
 
@@ -22,7 +23,7 @@ Jogo de corrida de rua na Godot 4.7 (GDScript, Forward+, física Jolt). O plano 
 
 ## Verificação
 
-Rode `GODOT=<executável> testes/rodar_todos.sh` antes de cada commit. Os tempos de referência do piloto automático e do rival estão no script (tolerância ±1 s). O teste do piloto automático roda sem o rival (`main.com_rival = false`). Todo teste chama `Salvamento.modo_teste()` antes de instanciar `main.tscn`, para não tocar no save do jogador; testes que precisam do rival usam `main.forcar_rivais = true`. Se uma mudança que não era de física alterou um tempo, algo quebrou. Se era de física, meça de novo e atualize a tabela no script e no README.
+Rode `GODOT=<executável> testes/rodar_todos.sh` antes de cada commit. Os tempos de referência do piloto automático (Vetra Sabiá e Vetra Seriema, de fábrica, nas duas rotas) e do rival estão no script (tolerância ±1 s). O teste do piloto automático roda sem o rival (`main.com_rival = false`). Todo teste chama `Salvamento.modo_teste()` antes de instanciar `main.tscn`, para não tocar no save do jogador; testes que precisam do rival usam `main.forcar_rivais = true`. Se uma mudança que não era de física alterou um tempo, algo quebrou. Se era de física, meça de novo e atualize a tabela no script e no README.
 
 ## Git
 

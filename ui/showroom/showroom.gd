@@ -2,7 +2,7 @@ class_name Showroom
 extends Node
 ## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco, com
 ## marca, ano, ficha (potência, massa, velocidade máxima, tração), barras que
-## comparam o carro com os outros, preparação e descrição.
+## comparam o carro com os outros, alimentação, pneu de fábrica e descrição.
 ##
 ## Controles: ←→ troca de carro, ↑↓ pula de marca, N alterna dia e noite (abre
 ## os faróis escamoteáveis), arrastar com o mouse gira a câmera, a roda
@@ -102,9 +102,9 @@ func mostrar(novo_indice: int) -> void:
 	_marca.text = m.marca.to_upper() if m.ano <= 0 else "%s · %d" % [m.marca.to_upper(), m.ano]
 	_nome.text = m.nome
 	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
-	var prep := m.preparacao_padrao.nome if m.preparacao_padrao != null else "—"
-	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s\nPreparação de fábrica: %s\nCor de fábrica:" % [
-		roundi(m.potencia), roundi(m.massa), roundi(m.velocidade_maxima), m.nome_tracao(), prep]
+	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s     Alimentação: %s\nPneu de fábrica: %s\nCor de fábrica:" % [
+		roundi(m.potencia), roundi(m.massa), roundi(m.velocidade_maxima), m.nome_tracao(),
+		m.nome_alimentacao(), m.nome_pneu()]
 	var notas := m.notas()
 	for i in BARRAS.size():
 		var chave: String = BARRAS[i][0]

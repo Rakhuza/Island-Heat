@@ -74,14 +74,12 @@ func mostrar(modelo: ModeloCarro, personalizacao: Personalizacao = null) -> void
 		carro.modelo = modelo
 		carro.personalizacao = personalizacao
 		carro.nome_piloto = "Vitrine"
-		carro.aplicar_preparacao(_preparacao(modelo))
 		add_child(carro)
 		carro.global_transform = entrada
 		# Ninguém dirige: o controlador base só zera o comando.
 		carro.definir_controlador(ControladorPiloto.new())
 	else:
 		carro.trocar_modelo(modelo, personalizacao)
-		carro.aplicar_preparacao(_preparacao(modelo))
 		carro.teleportar(entrada)
 
 
@@ -123,12 +121,6 @@ func _posicionar_camera() -> void:
 	camera.global_position = pos
 	var direita := (centro - pos).cross(Vector3.UP).normalized()
 	camera.look_at(centro + direita * desvio_mira, Vector3.UP)
-
-
-func _preparacao(modelo: ModeloCarro) -> Preparacao:
-	if modelo != null and modelo.preparacao_padrao != null:
-		return modelo.preparacao_padrao
-	return Preparacao.carregar_todas()[0]
 
 
 func _montar_ambiente() -> void:

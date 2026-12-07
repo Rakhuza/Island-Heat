@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/castellani_bastione.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 19
 deslocamento_aro = 0.0945
 descricao = "Supercarro italiano dos anos 70 em forma de cunha, com V12 central e faróis escamoteáveis. Baixíssimo, largo e barulhento; o carro de pôster da Castellani, caro de comprar e mais caro de manter."
 massa = 1290.0
-preparacao_padrao = ExtResource("2")
 potencia = 330.0
 velocidade_maxima = 270.0
 tracao = 0
@@ -21,6 +20,7 @@ aderencia = 1.05
 aderencia_terra = 0.8
 agilidade = 1.0
 freios = 1.1
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.6
 cor = Color(0.86, 0.62, 0.04, 1)

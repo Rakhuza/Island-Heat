@@ -1,14 +1,14 @@
 class_name MenuGaragem
 extends Control
-## Menu da garagem: escolher o carro, a pintura, as peças de estilo
-## (aerofólio, aros, faróis, lanternas) e a preparação. Cada mudança vale na
-## hora (o carro na frente da câmera já aparece trocado).
+## Menu da garagem: escolher o carro, a pintura e as peças de estilo
+## (aerofólio, aros, faróis, lanternas). Cada mudança vale na hora (o carro na
+## frente da câmera já aparece trocado). As peças de desempenho e os ajustes
+## entram aqui nas próximas etapas da tunagem (docs/tunagem.md).
 ##
 ## Contrato:
-##   recebe   abrir(garagem, paleta, preparacoes, indice_prep);
+##   recebe   abrir(garagem, paleta);
 ##   oferece  os sinais carro_escolhido(indice), pintura_escolhida(cor),
-##            peca_escolhida(categoria, id), preparacao_escolhida(indice) e
-##            fechado.
+##            peca_escolhida(categoria, id) e fechado.
 ## Não mexe no carro nem na garagem: quem escuta os sinais (main.gd) aplica, e
 ## o menu só lê a GaragemJogador para mostrar o estado.
 ## Cor transparente em pintura_escolhida = cor de fábrica; id vazio em
@@ -17,15 +17,13 @@ extends Control
 signal carro_escolhido(indice: int)
 signal pintura_escolhida(cor: Color)
 signal peca_escolhida(categoria: String, id_peca: String)
-signal preparacao_escolhida(indice: int)
 signal fechado
 
 ## Linhas do menu, de cima para baixo. As do meio são as categorias de PecaVisual.
-const LINHAS := ["carro", "pintura", "aerofolio", "aros", "farois", "lanternas", "preparacao"]
+const LINHAS := ["carro", "pintura", "aerofolio", "aros", "farois", "lanternas"]
 const NOMES_LINHAS := {
 	"carro": "Carro",
 	"pintura": "Pintura",
-	"preparacao": "Preparação",
 }
 const ALTURA_LINHA := 46.0
 const TOPO_LINHAS := 74.0
@@ -35,10 +33,8 @@ const COR_APAGADA := Color(0.5, 0.5, 0.5)
 
 var garagem: GaragemJogador
 var paleta: PaletaPintura
-var preparacoes: Array[Preparacao] = []
 
 var _linha := 0
-var _indice_prep := 0
 ## -1 = cor de fábrica; 0.. = índice na paleta.
 var _indice_cor := -1
 var _valores: Array[Label] = []
@@ -78,11 +74,9 @@ func _ready() -> void:
 	ajuda.custom_minimum_size = Vector2(452, 0)
 
 
-func abrir(nova_garagem: GaragemJogador, nova_paleta: PaletaPintura, lista_prep: Array[Preparacao], indice_prep: int) -> void:
+func abrir(nova_garagem: GaragemJogador, nova_paleta: PaletaPintura) -> void:
 	garagem = nova_garagem
 	paleta = nova_paleta
-	preparacoes = lista_prep
-	_indice_prep = indice_prep
 	_linha = 0
 	_sincronizar_cor()
 	visible = true
@@ -133,9 +127,6 @@ func _mudar(passo: int) -> void:
 			# -1 (fábrica), 0, 1, ... tamanho-1, e volta.
 			_indice_cor = posmod(_indice_cor + 1 + passo, paleta.tamanho() + 1) - 1
 			pintura_escolhida.emit(_cor_escolhida())
-		"preparacao":
-			_indice_prep = posmod(_indice_prep + passo, preparacoes.size())
-			preparacao_escolhida.emit(_indice_prep)
 		_:
 			var opcoes := garagem.pecas_compativeis(linha)
 			if opcoes.is_empty():
@@ -171,8 +162,6 @@ func _valor(linha: String) -> String:
 			return garagem.modelo_atual().nome_com_ano()
 		"pintura":
 			return "De fábrica" if _indice_cor < 0 else paleta.nomes[_indice_cor]
-		"preparacao":
-			return preparacoes[_indice_prep].nome
 		_:
 			var opcoes := garagem.pecas_compativeis(linha)
 			if opcoes.is_empty():
@@ -186,7 +175,7 @@ func _atualizar() -> void:
 	for i in LINHAS.size():
 		var linha: String = LINHAS[i]
 		var sel := i == _linha
-		var vazia := not linha in ["carro", "pintura", "preparacao"] \
+		var vazia := not linha in ["carro", "pintura"] \
 			and garagem.pecas_compativeis(linha).is_empty()
 		_valores[i].text = ("◀  %s  ▶" if sel and not vazia else "%s") % _valor(linha)
 		var cor := COR_SELECIONADA if sel else (COR_APAGADA if vazia else COR_NORMAL)
@@ -197,10 +186,9 @@ func _atualizar() -> void:
 	var detalhe := ""
 	match linha_atual:
 		"carro", "pintura":
-			detalhe = "%s\n%d cv · %d kg · %d km/h · tração %s" % [modelo.descricao, roundi(modelo.potencia),
-				roundi(modelo.massa), roundi(modelo.velocidade_maxima), modelo.nome_tracao()]
-		"preparacao":
-			detalhe = preparacoes[_indice_prep].descricao
+			detalhe = "%s\n%d cv · %d kg · %d km/h · tração %s · %s · pneu %s" % [modelo.descricao,
+				roundi(modelo.potencia), roundi(modelo.massa), roundi(modelo.velocidade_maxima),
+				modelo.nome_tracao(), modelo.nome_alimentacao(), modelo.nome_pneu().to_lower()]
 		_:
 			var n := garagem.pecas_compativeis(linha_atual).size()
 			detalhe = "%d opções para o %s, além da de fábrica. Só muda a aparência." % [n, modelo.nome_completo()]

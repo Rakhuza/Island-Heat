@@ -5,7 +5,9 @@
 # Uso: GODOT=/caminho/para/godot testes/rodar_todos.sh
 # (no Windows, rode pelo Git Bash: GODOT="/c/Godot/Godot_v4.7.1-stable_win64_console.exe" testes/rodar_todos.sh)
 #
-# Tempos de referência do piloto automático (Jolt, Godot 4.7.1, 120 fps fixos).
+# Tempos de referência do piloto automático (Jolt, Godot 4.7.1, 120 fps fixos),
+# com os carros como saem de fábrica: o Vetra Sabiá (pneu de rua) e a Vetra
+# Seriema (pneu misto, suspensão alta), cada um nas duas rotas.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -15,36 +17,36 @@ TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
 REFERENCIAS=(
-	"asfalto 0 51.79"
-	"asfalto 1 56.67"
-	"terra 0 58.67"
-	"terra 1 47.44"
+	"asfalto vetra_sabia 51.79"
+	"terra vetra_sabia 58.67"
+	"asfalto vetra_seriema 57.77"
+	"terra vetra_seriema 47.49"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
-REFERENCIA_RIVAL=61.14
+REFERENCIA_RIVAL=61.13
 falhas=0
 
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
-	read -r rota prep ref <<<"$linha"
-	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" prep="$prep" 2>&1)
+	read -r rota modelo ref <<<"$linha"
+	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota="$rota" modelo="$modelo" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
 	if [[ -z "$tempo" ]]; then
-		echo "FALHA  autopiloto $rota/prep $prep: não terminou"
+		echo "FALHA  autopiloto $modelo/$rota: não terminou"
 		grep -E "TIMEOUT|ERROR" <<<"$saida" | head -5
 		falhas=$((falhas + 1))
 		continue
 	fi
 	if awk -v t="$tempo" -v r="$ref" -v tol="$TOLERANCIA" 'BEGIN { d = t - r; if (d < 0) d = -d; exit !(d <= tol) }'; then
-		echo "ok     autopiloto $rota/prep $prep: $tempo s (referência $ref s)"
+		echo "ok     autopiloto $modelo/$rota: $tempo s (referência $ref s)"
 	else
-		echo "FALHA  autopiloto $rota/prep $prep: $tempo s (referência $ref s, tolerância $TOLERANCIA s)"
+		echo "FALHA  autopiloto $modelo/$rota: $tempo s (referência $ref s, tolerância $TOLERANCIA s)"
 		falhas=$((falhas + 1))
 	fi
 done
 
-saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/corrida_rival.tscn -- rota=terra prep=1 2>&1)
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/corrida_rival.tscn -- rota=terra 2>&1)
 tempo_rival=$(grep -o "PLACAR [0-9]º Dimas [0-9.]*" <<<"$saida" | awk '{print $4}')
 if grep -q "RIVAL OK" <<<"$saida" && awk -v t="$tempo_rival" -v r="$REFERENCIA_RIVAL" -v tol="$TOLERANCIA" 'BEGIN { d = t - r; if (d < 0) d = -d; exit !(d <= tol) }'; then
 	echo "ok     corrida com rival: Dimas em $tempo_rival s (referência $REFERENCIA_RIVAL s)"

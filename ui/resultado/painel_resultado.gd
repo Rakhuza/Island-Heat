@@ -1,6 +1,6 @@
 class_name PainelResultado
 extends PanelContainer
-## Painel de chegada: tempo da prova e tabela de melhores tempos por rota e preparação.
+## Painel de chegada: tempo da prova e melhores tempos do carro em cada rota.
 
 var _texto: Label
 
@@ -24,10 +24,10 @@ func _ready() -> void:
 	visible = false
 
 
-func mostrar(resultado: Dictionary, novo_recorde: bool, evento: EventoCorrida, preparacoes: Array[Preparacao], recordes: Recordes) -> void:
+func mostrar(resultado: Dictionary, novo_recorde: bool, evento: EventoCorrida, recordes: Recordes) -> void:
 	var texto := "%s\n\n" % evento.titulo_chegada
-	texto += "Rota: %s\nPreparação: %s\nTempo: %s%s\n\n" % [
-		evento.nome_da_rota(resultado["rota"]), resultado["preparacao"],
+	texto += "Rota: %s\nCarro: %s\nTempo: %s%s\n\n" % [
+		evento.nome_da_rota(resultado["rota"]), resultado["nome_carro"],
 		Formato.tempo(resultado["tempo"]), "  (recorde!)" if novo_recorde else ""]
 	var participantes := int(resultado.get("participantes", 1))
 	if participantes > 1:
@@ -38,13 +38,12 @@ func mostrar(resultado: Dictionary, novo_recorde: bool, evento: EventoCorrida, p
 			var quando := Formato.tempo(t) if t >= 0.0 else "ainda correndo"
 			texto += "  %dº  %-12s %s\n" % [i + 1, c["nome"], quando]
 		texto += "\n"
-	texto += "Melhores tempos\n"
+	texto += "Melhores tempos com o %s\n" % resultado["nome_carro"]
 	for r in evento.rotas:
-		for p in preparacoes:
-			var melhor := recordes.melhor(evento.id, r.id, p.nome)
-			var t := Formato.tempo(melhor) if melhor >= 0.0 else "—"
-			texto += "  %-26s %-8s %s\n" % [r.nome, p.nome, t]
-	texto += "\nG: voltar à garagem e tentar outra combinação"
+		var melhor := recordes.melhor(evento.id, r.id, resultado["carro"])
+		var t := Formato.tempo(melhor) if melhor >= 0.0 else "—"
+		texto += "  %-26s %s\n" % [r.nome, t]
+	texto += "\nG: voltar à garagem e tentar outra rota ou outro carro"
 	_texto.text = texto
 	visible = true
 	reset_size()

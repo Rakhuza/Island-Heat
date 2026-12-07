@@ -52,8 +52,11 @@ res://
       controlador_jogador.gd
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
     dados/
-      preparacao.gd        Resource de preparação (setup)
-      modelo_carro.gd      Resource de modelo: massa, ficha de desempenho, colisão, cor, modelo 3D
+      preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
+      montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
+      composto_pneu.gd     Resource de composto de pneu
+      pneus/               rua.tres, misto.tres
+      modelo_carro.gd      Resource de modelo: massa, ficha de desempenho, acerto de fábrica, colisão, cor, modelo 3D
       personalizacao.gd    Resource do que o jogador mudou no carro (pintura; depois rodas, vidros…)
       paleta_pintura.gd    Resource com as cores que se pode escolher
       paletas/             pintura.tres
@@ -61,9 +64,7 @@ res://
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
       modelos/             um .tres por carro, 24 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
                            kaizen_hayate.tres, …; a lista está em docs/carros.md)
-      preparacoes/         asfalto.tres, terra.tres
-      pecas/               fase 2
-      marcas/              fase 2
+      pecas/               peças de desempenho e marcas/ (tunagem, etapa 2)
 
   mundo/
     pisos.gd               lista única de pisos e nomes de exibição
@@ -92,7 +93,7 @@ res://
     dados/                 posto_do_trevo.tres …
 
   pilotos/
-    piloto.gd              Resource Piloto: carro, preparação, cor, rota preferida, ritmo
+    piloto.gd              Resource Piloto: carro, montagem, cor, rota preferida, ritmo
     elenco/                dimas.tres …
   garagem/
     garagem_jogador.gd     carro em uso e personalização de cada carro, no save ("garagem")
@@ -104,7 +105,7 @@ res://
   ui/
     hud/                   velocímetro, cronômetro, avisos
     resultado/             painel de chegada
-    garagem/               menu da garagem: carro, pintura, preparação
+    garagem/               menu da garagem: carro, pintura, peças de estilo
     menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
     showroom/              os carros de fábrica, um de cada vez, com a ficha
     vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
@@ -149,7 +150,7 @@ O que cada sistema oferece e do que depende. Mudar o interior de um sistema é l
 
 | Sistema | Recebe | Oferece |
 |---|---|---|
-| Carro | um `ModeloCarro` (com a ficha de desempenho), uma `Preparacao` (ajustada à ficha), um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
+| Carro | um `ModeloCarro` (com a ficha de desempenho e o acerto de fábrica), uma `Montagem` (peças e ajustes; vazia = de fábrica), um `ControladorPiloto` | velocidade, marcha, piso atual, rodas no chão, `teleportar()`; sinais `piso_mudou`, `bateu` (fase 2) |
 | Controladores | estado do carro, linha de corrida (IA) | `preencher(comando)`, chamado pelo carro no início de cada quadro de física |
 | Mundo / trecho | — | estradas com piso, `transform_largada(vaga)`, `marcador(nome)`, `linha_de_corrida(rota, vaga)` para a IA, sol, ambiente e luzes noturnas |
 | Relógio | — | `hora`, `texto()`, `esta_entre()`, `adiantar()`; sinal global `hora_mudou` |
@@ -211,7 +212,7 @@ Falta:
 
 - Teste com jogadores de fora (o critério de pronto abaixo).
 
-**Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual preparação prefere em cada uma.
+**Pronto quando:** um jogador de fora completa as duas rotas contra o rival e consegue dizer qual carro prefere em cada uma.
 
 ## Fase 2: garagem, peças e dano
 
@@ -244,7 +245,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
-- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes; saem as preparações Asfalto e Terra. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`.
+- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapa 1 feita: acerto de fábrica por carro, `Montagem`, saíram as preparações Asfalto e Terra e a tecla T.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.
@@ -283,7 +284,7 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 
 # 8. Testes e verificação
 
-- **Regressão de física:** o piloto automático roda as quatro combinações de rota e preparação e compara com uma tabela de tempos de referência. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
+- **Regressão de física:** o piloto automático roda o Vetra Sabiá (pneu de rua) e a Vetra Seriema (pneu misto), de fábrica, nas duas rotas e compara com uma tabela de tempos de referência. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
 - **Testes de regras:** economia, reputação, aposta e recompra são lógica pura, sem física, e ganham testes de unidade (GUT ou gdUnit4) a partir da fase 2.
 - **Ferramentas:** `fotos` e `teste_re` continuam como utilitários.
 - **Integração contínua (opcional):** uma Action do GitHub com a Godot em modo headless roda os testes a cada push.
