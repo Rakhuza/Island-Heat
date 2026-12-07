@@ -12,7 +12,7 @@ extends RefCounted
 ## valor(). O plano está em docs/tunagem.md. Ignição, mapa do módulo e corte de
 ## giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça.
 
-const ORDEM := ["altura", "firmeza", "relacao", "balanco_freio", "tracao"]
+const ORDEM := ["altura", "firmeza", "relacao", "balanco_freio", "tracao", "asa"]
 ## nome, peça (categoria de PecaDesempenho) que destrava, o que fica em cada
 ## ponta e a descrição.
 const DADOS := {
@@ -36,6 +36,10 @@ const DADOS := {
 		"nome": "Tração", "peca": "autoblocante", "menos": "Traseira", "mais": "Dianteira",
 		"descricao": "Só nos carros de tração integral: quanto da força vai para cada eixo. Mais atrás, o carro sai de traseira; mais na frente, sai de frente.",
 		"so_integral": true,
+	},
+	"asa": {
+		"nome": "Ângulo da asa", "peca": "aerodinamica", "menos": "Baixo", "mais": "Alto",
+		"descricao": "Mais ângulo, mais pressão atrás e mais arrasto: o carro fica plantado nas curvas rápidas e perde na reta. Só faz efeito com uma asa ou aba no carro.",
 	},
 }
 ## Até onde o ajuste vai, pelo nível da peça que o destrava (0 = de fábrica).
@@ -99,6 +103,9 @@ static func aplicar(p: Preparacao, ajuste: String, v: float) -> void:
 			p.balanco_freio = 0.5 + 0.12 * v
 		"tracao":
 			p.divisao_integral = 0.5 + 0.2 * v
+		"asa":
+			p.pressao_traseira *= 1.0 + 0.5 * v
+			p.arrasto_extra *= 1.0 + 0.3 * v
 
 
 static func _multiplicar_pisos(p: Preparacao, pisos: Array, m: float) -> void:

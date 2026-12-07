@@ -9,3 +9,4 @@ nome = "Bicicletas no teto"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("lucienne_escapade")
+arrasto = 0.06

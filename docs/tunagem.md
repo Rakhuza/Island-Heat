@@ -162,6 +162,15 @@ Pendências da primeira leva: arrefecimento, instrumentos, ignição, mapa e cor
 
 Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada.
 
+5. ✅ **Aerodinâmica** (7 de dezembro de 2026):
+   - **Física:** `Preparacao` ganhou `pressao_dianteira` e `pressao_traseira` (N por (m/s)²) e `arrasto_extra` (fração do arrasto do carro). O `Carro` empurra cada eixo para baixo com o quadrado da velocidade; a mola carrega mais peso e o pneu agarra mais. O arrasto extra multiplica o do ar. Nos dados, a pressão é escrita em kg a 150 km/h.
+   - **A peça que se vê é a que funciona:** as 56 peças da linha Aerofólio ganharam pressão e arrasto (`PecaVisual`). Asas dão pressão atrás (Asa GT do Hayate: 60 kg e 5% de arrasto; Asa em V do Bastione: 80 kg); abas e spoilers, um pouco; kits, na frente e atrás; o que fica para fora do carro sem ser asa (bagageiros, giroflex, caixa de teto, bicicletas, guincho) dá só arrasto; faixas, adesivos, tetos e capotas não mudam nada. A `Montagem` recebe a `Personalizacao` para contar o aerofólio.
+   - **Peças de aerodinâmica** (categoria nova, marcas Vento Sul, Kazeyama e Corsini): defletor dianteiro, defletor e saias, e splitter com saias e assoalho, que somam pressão sobretudo na frente, para equilibrar a asa.
+   - **Ajuste "Ângulo da asa"**, destravado pela peça de aerodinâmica: mais ângulo, mais pressão atrás e mais arrasto.
+   - **Arrasto e velocidade final:** o motor corta na velocidade da ficha, e o ar segura o carro uns 6% acima dela. Por isso, num carro de fábrica, o arrasto extra pesa na aceleração em alta e quase não muda a final; com limitador e relação longa o corte passa do limite do ar, e aí a asa custa velocidade final. A ficha da garagem mostra a final de verdade (`Preparacao.velocidade_final()`, a menor entre o corte e o limite do ar).
+   - **IA:** calcula a velocidade de curva com a pressão aerodinâmica (v² = μgr / (1 − μkr/m)).
+   - **Medidas:** o Kaizen Hayate faz 47,51 s na Estrada antiga de fábrica, 47,35 s com a Asa GT e 46,94 s com a asa e a aerodinâmica de competição (referência nova). O Lucienne Escapade com bicicletas no teto: 51,07 s contra 51,04 s. Nenhum carro sai de fábrica com pressão, então os outros tempos não mudaram.
+
 Depois: turbo e redução de peso.
 
 ## Como o trabalho é organizado

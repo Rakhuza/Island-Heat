@@ -23,6 +23,7 @@ func _ready() -> void:
 	_potencial_preco_e_invalidas()
 	_ajustes()
 	_potencial_do_carro()
+	_aerodinamica()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -35,7 +36,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 47, "47 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 50, "50 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -178,6 +179,35 @@ func _potencial_do_carro() -> void:
 	tudo.instalar(PecaDesempenho.todas()["cambio_competicao"], MarcaPeca.todas()["rovere"])
 	_conferir(is_equal_approx(tudo.perda_por_instabilidade(load("res://veiculos/dados/modelos/ricci_grillo.tres")), Montagem.PERDA_MAXIMA),
 		"a perda tem teto")
+
+
+func _aerodinamica() -> void:
+	var hayate := HAYATE
+	_conferir(is_zero_approx(Montagem.new().preparacao_para(hayate).pressao_kg()), "de fábrica, sem pressão aerodinâmica")
+	var asa := Personalizacao.new()
+	asa.pecas["aerofolio"] = "kaizen_hayate_asa_gt"
+	var com_asa := Montagem.new().preparacao_para(hayate, asa)
+	_conferir(is_equal_approx(com_asa.pressao_kg(), 60.0) and is_equal_approx(com_asa.arrasto_extra, 0.05), "a asa GT dá 60 kg atrás e 5% de arrasto")
+	_conferir(is_zero_approx(com_asa.pressao_dianteira), "a asa só empurra a traseira")
+	var bagageiro := Personalizacao.new()
+	bagageiro.pecas["aerofolio"] = "lucienne_escapade_bicicletas"
+	var escapade: ModeloCarro = load("res://veiculos/dados/modelos/lucienne_escapade.tres")
+	var bicicletas := Montagem.new().preparacao_para(escapade, bagageiro)
+	_conferir(is_zero_approx(bicicletas.pressao_kg()) and bicicletas.arrasto_extra > 0.0, "bicicletas no teto: só arrasto")
+	_conferir(is_zero_approx(Montagem.new().preparacao_para(SABIA, asa).pressao_kg()), "a asa de outro carro não conta")
+	var kit := _montar(hayate, {"aerodinamica": ["aerodinamica_competicao", "vento_sul"]})
+	var com_kit := kit.preparacao_para(hayate, asa)
+	_conferir(is_equal_approx(com_kit.pressao_kg(), 60.0 + (50.0 + 25.0) * 0.86), "defletor da Vento Sul rende 86%")
+	kit.ajustes = {"asa": 1.0}
+	var asa_alta := kit.preparacao_para(hayate, asa)
+	_conferir(asa_alta.pressao_traseira > com_kit.pressao_traseira and asa_alta.arrasto_extra > com_kit.arrasto_extra, "mais ângulo na asa: mais pressão e mais arrasto")
+	var fabrica_final := Montagem.new().preparacao_para(hayate).ajustada_para(hayate)
+	_conferir(is_equal_approx(fabrica_final.velocidade_final(), fabrica_final.velocidade_maxima), "de fábrica, o corte do motor manda na final")
+	var esticado := _montar(hayate, {"limitador": ["limitador_competicao", "ohmberg"]})
+	esticado.ajustes = {"relacao": 0.25}
+	var sem_asa := esticado.preparacao_para(hayate).ajustada_para(hayate)
+	var com_asa_final := esticado.preparacao_para(hayate, asa).ajustada_para(hayate)
+	_conferir(com_asa_final.velocidade_final() < sem_asa.velocidade_final(), "com o corte esticado, o arrasto da asa tira velocidade final")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

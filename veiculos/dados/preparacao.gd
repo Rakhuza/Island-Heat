@@ -28,6 +28,8 @@ const WATTS_POR_CV := 1000.0
 ## máxima; o corte do motor o segura nela.
 const FOLGA_ARRASTO := 1.06
 const ARRASTO_MINIMO := 0.15
+## Velocidade em que se mede a pressão aerodinâmica nos dados (150 km/h), em m/s.
+const VELOCIDADE_AERO := 150.0 / 3.6
 ## Pisos em que vale a aderencia_terra do modelo.
 const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 
@@ -81,6 +83,17 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Ângulo de esterço que sobra em velocidade alta, em graus.
 @export var direcao_em_alta: float = 8.0
 
+@export_group("Aerodinâmica")
+## Pressão aerodinâmica em cada eixo, em N por (m/s)²: empurra o eixo para baixo
+## com o quadrado da velocidade, e a mola passa a carregar mais peso (mais
+## aderência). Use pressao_de_kg() para converter de kg a 150 km/h.
+@export var pressao_dianteira: float = 0.0
+@export var pressao_traseira: float = 0.0
+## Arrasto a mais das peças de fora do carro, em fração do arrasto do modelo
+## (0,05 = 5% a mais): pesa na aceleração em alta e, quando o corte do motor
+## passa do limite do ar, tira velocidade final (ver velocidade_final()).
+@export var arrasto_extra: float = 0.0
+
 @export_group("Freios")
 ## Multiplicador da força de freio.
 @export var freio: float = 1.0
@@ -95,20 +108,49 @@ var potencia_rodas := 0.0
 var arrasto := 0.42
 
 
+## Coeficiente de pressão (N por (m/s)²) que dá estes kg a 150 km/h.
+static func pressao_de_kg(kg: float) -> float:
+	return kg * 9.8 / (VELOCIDADE_AERO * VELOCIDADE_AERO)
+
+
+## Pressão aerodinâmica total a 150 km/h, em kg.
+func pressao_kg() -> float:
+	return (pressao_dianteira + pressao_traseira) * VELOCIDADE_AERO * VELOCIDADE_AERO / 9.8
+
+
 func aderencia_no(piso: String) -> float:
 	return aderencia * float(aderencia_por_piso.get(piso, 0.8))
 
 
+## Velocidade final de verdade, em km/h, numa preparação já ajustada ao
+## modelo: a menor entre o corte do motor (velocidade_maxima) e a velocidade
+## em que a potência empata com o ar (com o arrasto extra) e o rolamento. De
+## fábrica, o ar segura uns 6% acima do corte; com arrasto extra, limitador ou
+## relação longa, quem manda pode passar a ser o ar.
+func velocidade_final() -> float:
+	var k := arrasto * (1.0 + arrasto_extra)
+	var r := 4.0 * Carro.ROLAMENTO
+	var v := velocidade_maxima * 1.2 / 3.6
+	for _i in 30:
+		var f := k * v * v * v + r * v * v - potencia_rodas
+		var d := 3.0 * k * v * v + 2.0 * r * v
+		if d <= 0.0:
+			break
+		v = maxf(v - f / d, 1.0)
+	return minf(velocidade_maxima, v * 3.6)
+
+
 ## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
-## potência nas rodas (cv), velocidade máxima (km/h), aderência no asfalto e
-## na terra e força de freio.
+## potência nas rodas (cv), velocidade final (km/h, velocidade_final()),
+## aderência no asfalto e na terra, força de freio e pressão aerodinâmica.
 func resumo() -> Dictionary:
 	return {
 		"potencia": potencia_rodas / WATTS_POR_CV,
-		"velocidade": velocidade_maxima,
+		"velocidade": velocidade_final(),
 		"asfalto": aderencia_no("asfalto"),
 		"terra": aderencia_no("terra"),
 		"freio": freio,
+		"aero": pressao_kg(),
 	}
 
 

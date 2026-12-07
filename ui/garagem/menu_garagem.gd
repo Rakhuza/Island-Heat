@@ -343,7 +343,15 @@ func _detalhe(linha: String) -> String:
 				_potencial(garagem.montagem_atual(), garagem.montagem_atual())]
 		_:
 			var n := garagem.pecas_compativeis(linha).size()
-			return "%d opções para o %s, além da de fábrica. Só muda a aparência." % [n, modelo.nome_completo()]
+			var texto := "%d opções para o %s, além da de fábrica." % [n, modelo.nome_completo()]
+			if linha != "aerofolio":
+				return texto + " Só muda a aparência."
+			var peca := PecaVisual.buscar(PecaVisual.todas(), "aerofolio", garagem.personalizacao_atual().peca("aerofolio"))
+			texto += " A peça da linha Aerofólio conta na física: asas e kits dão pressão, o que fica para fora do carro dá arrasto."
+			if peca == null or not peca.tem_aero():
+				return texto + "\nA de agora não muda nada na física."
+			return texto + "\n%s: pressão a 150 km/h de %d kg na frente e %d kg atrás · arrasto +%d%%." % [
+				peca.nome, roundi(peca.pressao_dianteira_kg), roundi(peca.pressao_traseira_kg), roundi(peca.arrasto * 100.0)]
 
 
 func _detalhe_desempenho(categoria: String) -> String:
@@ -430,14 +438,17 @@ func _potencial(antes: Montagem, depois: Montagem) -> String:
 ## A ficha do carro com uma montagem e com a outra: o que muda aparece com →.
 func _comparar(antes: Montagem, depois: Montagem) -> String:
 	var modelo := garagem.modelo_atual()
-	var a := antes.preparacao_para(modelo).ajustada_para(modelo).resumo()
-	var d := depois.preparacao_para(modelo).ajustada_para(modelo).resumo()
+	var visual := garagem.personalizacao_atual()
+	var a := antes.preparacao_para(modelo, visual).ajustada_para(modelo).resumo()
+	var d := depois.preparacao_para(modelo, visual).ajustada_para(modelo).resumo()
 	var itens: Array[String] = []
 	itens.append(_item("Potência", a["potencia"], d["potencia"], 0, " cv"))
 	itens.append(_item("Final", a["velocidade"], d["velocidade"], 0, " km/h"))
 	itens.append(_item("Asfalto", a["asfalto"], d["asfalto"], 2, ""))
 	itens.append(_item("Terra", a["terra"], d["terra"], 2, ""))
 	itens.append(_item("Freio", a["freio"], d["freio"], 2, ""))
+	if a["aero"] > 0.5 or d["aero"] > 0.5:
+		itens.append(_item("Pressão", a["aero"], d["aero"], 0, " kg"))
 	return " · ".join(itens)
 
 

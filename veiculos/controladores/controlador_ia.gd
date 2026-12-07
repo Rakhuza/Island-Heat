@@ -84,12 +84,13 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var mu := _mu
 	var v_reta := (velocidade_reta if velocidade_reta > 0.0 else carro.preparacao_final.velocidade_maxima) * ritmo / 3.6
 	var desaceleracao := mu * GRAVIDADE * FATOR_FRENAGEM
+	var pressao := carro.preparacao_final.pressao_dianteira + carro.preparacao_final.pressao_traseira
 	var alcance := vel * vel / (2.0 * desaceleracao) + 20.0
 	var v_alvo := v_reta
 	var dist := 0.0
 	var j := melhor
 	while j < caminho.size() - 1 and dist <= alcance:
-		var v_ponto := minf(v_reta, ritmo * sqrt(uso_aderencia * mu * GRAVIDADE * _raios[j]))
+		var v_ponto := minf(v_reta, ritmo * _velocidade_de_curva(uso_aderencia * mu, _raios[j], pressao, carro.mass))
 		v_ponto = minf(v_ponto, ritmo * sqrt(FATOR_CRISTA * GRAVIDADE * _cristas[j]))
 		v_alvo = minf(v_alvo, sqrt(v_ponto * v_ponto + 2.0 * desaceleracao * dist))
 		dist += caminho[j].distance_to(caminho[j + 1])
@@ -103,6 +104,18 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 		comando.acelerar = 1.0
 	elif kmh > v_alvo + 8:
 		comando.frear = clampf((kmh - v_alvo) / 30.0, 0.2, 1.0)
+
+
+## Velocidade máxima numa curva de raio r com o atrito mu. Com pressão
+## aerodinâmica, o apoio cresce com o quadrado da velocidade:
+## v² = mu·g·r / (1 − mu·k·r/m), onde k é a pressão total (N por (m/s)²).
+func _velocidade_de_curva(mu: float, r: float, k: float, massa: float) -> float:
+	if k <= 0.0:
+		return sqrt(mu * GRAVIDADE * r)
+	var folga := 1.0 - mu * k * r / maxf(massa, 1.0)
+	if folga <= 0.05:
+		return INF
+	return sqrt(mu * GRAVIDADE * r / folga)
 
 
 ## Mede, para cada ponto do caminho, o raio da curva (no plano) e o da crista

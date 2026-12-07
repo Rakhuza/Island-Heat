@@ -10,7 +10,8 @@
 # Seriema, de pneu misto e suspensão alta, cada um nas duas rotas) e com duas
 # montagens de teste do Sabiá (testes/dados/): pneu misto na terra, tudo de
 # competição no asfalto e o mesmo com ajustes (altura, firmeza, relação final
-# limitada pela faixa de fábrica e freio puxado para trás). "-" = de fábrica.
+# limitada pela faixa de fábrica e freio puxado para trás); e um Kaizen Hayate
+# com a asa GT e a aerodinâmica de competição. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -19,14 +20,16 @@ GODOT="${GODOT:-godot}"
 TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
+# Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio) e tempo.
 REFERENCIAS=(
-	"asfalto vetra_sabia - 51.79"
-	"terra vetra_sabia - 58.67"
-	"asfalto vetra_seriema - 57.77"
-	"terra vetra_seriema - 47.49"
-	"terra vetra_sabia sabia_terra 47.73"
-	"asfalto vetra_sabia sabia_competicao 47.37"
-	"asfalto vetra_sabia sabia_ajustada 46.89"
+	"asfalto vetra_sabia - - 51.79"
+	"terra vetra_sabia - - 58.67"
+	"asfalto vetra_seriema - - 57.77"
+	"terra vetra_seriema - - 47.49"
+	"terra vetra_sabia sabia_terra - 47.73"
+	"asfalto vetra_sabia sabia_competicao - 47.37"
+	"asfalto vetra_sabia sabia_ajustada - 46.89"
+	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 46.94"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.13
@@ -35,12 +38,16 @@ falhas=0
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
-	read -r rota modelo montagem ref <<<"$linha"
+	read -r rota modelo montagem aerofolio ref <<<"$linha"
 	args=(rota="$rota" modelo="$modelo")
 	nome="$modelo/$rota"
 	if [[ "$montagem" != "-" ]]; then
 		args+=(montagem="res://testes/dados/$montagem.tres")
 		nome="$modelo+$montagem/$rota"
+	fi
+	if [[ "$aerofolio" != "-" ]]; then
+		args+=(aerofolio="$aerofolio")
+		nome="$nome (com $aerofolio)"
 	fi
 	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- "${args[@]}" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)

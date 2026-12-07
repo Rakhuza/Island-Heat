@@ -11,14 +11,18 @@ extends Resource
 ## acompanha o motor). efeitos é {campo: multiplicador} sobre a Preparacao;
 ## o ganho de cada multiplicador é escalado pelo fator (1,04 com fator 0,75 →
 ## 1,03). Os pneus trocam o composto inteiro e a marca mexe pouco na aderência.
+## As peças de aerodinâmica somam pressão (kg a 150 km/h), escalada pelo fator,
+## e arrasto, que não muda com a marca (a peça barata tem o mesmo arrasto e
+## menos pressão).
 
-## Categorias da primeira leva da tunagem, na ordem do menu. As peças de física
-## nova (embreagem, autoblocante, barras, rodas leves, aerodinâmica, nitro,
-## controle de largada) entram na segunda leva.
+## Categorias de peça, na ordem do menu. Da segunda leva da tunagem, já entrou
+## a aerodinâmica; embreagem, autoblocante, barras, rodas leves, nitro e
+## controle de largada entram depois.
 const CATEGORIAS := [
 	"admissao", "escape", "cabecote", "forjado", "arrefecimento",
 	"ignicao", "modulo", "limitador", "instrumentos",
 	"cambio", "suspensao", "direcao", "pneus", "freios", "freio_de_mao",
+	"aerodinamica",
 ]
 const NOMES_CATEGORIAS := {
 	"admissao": "Admissão",
@@ -36,6 +40,7 @@ const NOMES_CATEGORIAS := {
 	"pneus": "Pneus",
 	"freios": "Freios",
 	"freio_de_mao": "Freio de mão",
+	"aerodinamica": "Aerodinâmica",
 }
 const NOMES_NIVEL := {1: "Rua", 2: "Esportiva", 3: "Competição", 4: "Exclusiva"}
 ## Peças de motor que a eletrônica destrava: de nível Esportiva para cima,
@@ -78,6 +83,13 @@ static var _todas: Dictionary = {}
 ## Só pneus: o composto que a peça monta no carro.
 @export var composto: CompostoPneu
 
+@export_group("Aerodinâmica")
+## Pressão que a peça soma em cada eixo a 150 km/h, em kg.
+@export var pressao_dianteira_kg: float = 0.0
+@export var pressao_traseira_kg: float = 0.0
+## Arrasto que a peça soma, em fração do arrasto do carro.
+@export var arrasto: float = 0.0
+
 
 ## Identificador estável (o nome do arquivo .tres), usado no save.
 func id() -> String:
@@ -107,6 +119,9 @@ func aplicar(p: Preparacao, fator: float) -> void:
 		p.aderencia = composto.aderencia * (1.0 + (fator - 1.0) * EFEITO_MARCA_NO_PNEU)
 		p.aderencia_por_piso = composto.aderencia_por_piso.duplicate()
 		p.aderencia_freio_de_mao = composto.aderencia_freio_de_mao
+	p.pressao_dianteira += Preparacao.pressao_de_kg(pressao_dianteira_kg) * fator
+	p.pressao_traseira += Preparacao.pressao_de_kg(pressao_traseira_kg) * fator
+	p.arrasto_extra += arrasto
 	for campo: String in efeitos:
 		var m := 1.0 + (float(efeitos[campo]) - 1.0) * fator
 		match campo:
