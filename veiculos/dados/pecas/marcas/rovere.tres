@@ -11,4 +11,4 @@ faixa = 3
 rendimento = 1.1
 preco = 1.7
 durabilidade = 0.9
-categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado", "cambio", "embreagem")
+categorias = PackedStringArray("admissao", "escape", "cabecote", "forjado", "cambio", "embreagem", "sobrealimentacao")

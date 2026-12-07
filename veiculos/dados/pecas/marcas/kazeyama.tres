@@ -6,9 +6,9 @@
 script = ExtResource("1")
 nome = "Kazeyama"
 origem = "Japão"
-perfil = "Aerodinâmica japonesa, testada em túnel de vento."
+perfil = "Aerodinâmica e peças de fibra japonesas, testadas em túnel de vento."
 faixa = 2
 rendimento = 0.98
 preco = 1.05
 durabilidade = 1.0
-categorias = PackedStringArray("aerodinamica")
+categorias = PackedStringArray("aerodinamica", "alivio")

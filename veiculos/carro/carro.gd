@@ -10,7 +10,9 @@ extends RigidBody3D
 ## (RecargaNitro). Na largada (saindo parado, até VELOCIDADE_FIM_LARGADA), a
 ## roda motriz que recebe força demais patina e perde aderência; o controle de
 ## largada segura a força no limite do pneu e, com o giro certo para o piso,
-## tira um pouco mais dele.
+## tira um pouco mais dele. O turbo soma potência conforme a pressão, que
+## enche acelerando (atraso_turbo) e cai ao soltar; o compressor entrega na
+## hora. A redução de peso muda a massa (Preparacao.massa).
 ##
 ## Contrato:
 ##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
@@ -19,9 +21,9 @@ extends RigidBody3D
 ##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
 ##            fica em preparacao_final;
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, largando, patinando, nitro_carga, nitro_ligado,
-##            nitro_bloqueado (quem organiza uma prova sem nitro liga),
-##            tem_nitro(), encher_nitro(),
+##            derrapando, largando, patinando, pressao_turbo, nitro_carga,
+##            nitro_ligado, nitro_bloqueado (quem organiza uma prova sem nitro
+##            liga), tem_nitro(), encher_nitro(),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
@@ -79,6 +81,8 @@ const VELOCIDADE_FIM_LARGADA := 50.0
 const TOLERANCIA_PATINAR := 0.05
 ## ...e, patinando, perde esta fração da aderência.
 const PERDA_PATINANDO := 0.12
+## Segundos para a pressão do turbo cair de cheia a zero ao soltar o acelerador.
+const QUEDA_TURBO := 0.4
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
 const VELOCIDADE_PARADO := 1.5
 ## Tempo segurando S já parado até engatar a ré, quando a frenagem veio do movimento.
@@ -124,6 +128,8 @@ var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var largando := false
 ## Alguma roda motriz patinou na largada neste quadro (sem controle de largada).
 var patinando := false
+## Pressão do turbo, de 0 a 1 (com compressor, cheia sempre que acelera).
+var pressao_turbo := 0.0
 ## Carga da garrafa de nitro, de 0 a 1 (começa cheia).
 var nitro_carga := 1.0
 ## O nitro está ligado neste quadro.
@@ -214,6 +220,9 @@ func montar(nova: Montagem) -> void:
 func _ajustar_preparacao() -> void:
 	var m := montagem if montagem != null else Montagem.new()
 	preparacao_final = m.preparacao_para(modelo, personalizacao).ajustada_para(modelo)
+	# A redução de peso muda a massa do carro.
+	_massa = preparacao_final.massa
+	mass = _massa
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -321,6 +330,15 @@ func _physics_process(delta: float) -> void:
 		and not nitro_bloqueado and nitro_carga > 0.0 and tem_nitro()
 	var potencia := p.potencia_rodas
 	var v_corte := p.velocidade_maxima
+	# --- Turbo ou compressor: a pressão enche acelerando e cai ao soltar ---
+	if p.ganho_turbo > 0.0:
+		if acel_apertado and not em_re:
+			pressao_turbo = 1.0 if p.atraso_turbo <= 0.0 else minf(pressao_turbo + delta / p.atraso_turbo, 1.0)
+		else:
+			pressao_turbo = maxf(pressao_turbo - delta / QUEDA_TURBO, 0.0)
+		potencia *= 1.0 + p.ganho_turbo * pressao_turbo
+	else:
+		pressao_turbo = 0.0
 	if nitro_ligado:
 		potencia *= 1.0 + p.nitro_potencia
 		v_corte *= p.fator_corte_nitro()

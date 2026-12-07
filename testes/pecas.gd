@@ -5,7 +5,8 @@ extends Node
 ## não serve sendo ignorada, potencial e preço) e os ajustes (faixa aberta
 ## pela peça, efeito de cada um, tração só nos integrais, save), nitro
 ## (potência e garrafa pela marca e pela vazão, corte acima da ficha) e
-## controle de largada (ganho pelo giro e pelo piso).
+## controle de largada (ganho pelo giro e pelo piso), turbo ou compressor
+## (ganho, atraso, eletrônica) e redução de peso.
 ## Uso: godot --headless --path . res://testes/pecas.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_chassi()
 	_nitro()
 	_largada()
+	_turbo_e_peso()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -42,7 +44,7 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 66, "66 peças no catálogo (%d)" % pecas.size())
+	_conferir(pecas.size() == 73, "73 peças no catálogo (%d)" % pecas.size())
 	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
@@ -287,6 +289,24 @@ func _largada() -> void:
 	var alto := ctrl.preparacao_para(SABIA)
 	_conferir(alto.ganho_largada("terra") > alto.ganho_largada("asfalto"), "giro alto: melhor na terra")
 	_conferir(Ajustes.amplitude("giro_largada", ctrl, SABIA) == 1.0, "o controle de largada abre o giro todo")
+
+
+func _turbo_e_peso() -> void:
+	var fabrica := Montagem.new().preparacao_para(SABIA).ajustada_para(SABIA)
+	_conferir(is_zero_approx(fabrica.ganho_turbo) and is_equal_approx(fabrica.massa, SABIA.massa), "de fábrica: sem turbo e com a massa do modelo")
+	var turbo := _montar(SABIA, {"sobrealimentacao": ["sobrealimentacao_competicao", "rovere"], "ignicao": ["ignicao_competicao", "ohmberg"]})
+	var t := turbo.preparacao_para(SABIA).ajustada_para(SABIA)
+	_conferir(is_equal_approx(t.ganho_turbo, 0.4 * 1.1) and is_equal_approx(t.atraso_turbo, 2.0 / 1.1), "turbo da Rovere: 44%, enche em 1,8 s")
+	_conferir(t.velocidade_final() > fabrica.velocidade_final() + 1.0, "turbo cheio passa da velocidade da ficha, até o corte")
+	turbo.instalar(PecaDesempenho.todas()["limitador_competicao"], MarcaPeca.todas()["ohmberg"])
+	_conferir(turbo.preparacao_para(SABIA).ajustada_para(SABIA).velocidade_final() > t.velocidade_final() + 3.0, "com limitador, o turbo vai mais longe")
+	var sem_eletronica := _montar(SABIA, {"sobrealimentacao": ["sobrealimentacao_competicao", "rovere"]}).preparacao_para(SABIA)
+	_conferir(is_equal_approx(sem_eletronica.ganho_turbo, 0.4 * 1.1 * PecaDesempenho.FRACAO_SEM_ELETRONICA) and sem_eletronica.atraso_turbo > t.atraso_turbo,
+		"sem eletrônica, o turbo rende menos e demora mais")
+	var compressor := _montar(SABIA, {"sobrealimentacao": ["sobrealimentacao_compressor", "dustbowl"], "ignicao": ["ignicao_esportiva", "tengu"]}).preparacao_para(SABIA)
+	_conferir(compressor.ganho_turbo > 0.0 and is_zero_approx(compressor.atraso_turbo), "compressor: força na hora")
+	var leve := _montar(SABIA, {"alivio": ["alivio_competicao", "corsini"]}).preparacao_para(SABIA).ajustada_para(SABIA)
+	_conferir(is_equal_approx(leve.massa, SABIA.massa * (1.0 - 0.12 * 1.06)), "alívio de competição da Corsini: 12,7% mais leve")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.

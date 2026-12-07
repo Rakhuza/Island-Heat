@@ -41,18 +41,17 @@ Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa
 
 | Grupo | Peças |
 |---|---|
-| Motor | admissão, escape, cabeçote e comando, forjado, arrefecimento |
+| Motor | admissão, escape, cabeçote e comando, forjado, turbo ou compressor ⚙, arrefecimento |
 | Eletrônica | ignição (carburados), módulo de injeção ou chip (injetados), limitador de giro, controle de largada ⚙ (nível Competição), instrumentos |
 | Transmissão | câmbio, embreagem e volante leve ⚙, autoblocante ⚙ |
-| Chassi | molas e amortecedores, barras estabilizadoras ⚙, caixa de direção |
+| Chassi | molas e amortecedores, barras estabilizadoras ⚙, caixa de direção, redução de peso ⚙ |
 | Rodas, pneus e freios | pneus por composto (rua, esportivo, semi-slick, misto, drift), freios, freio de mão hidráulico, rodas leves ⚙ (os aros ganham peso) |
 | Aerodinâmica ⚙ | aerofólio (as peças visuais ganham valores de pressão), para-choque com defletor, saias e assoalho |
 | Nitro ⚙ | kit e garrafa; ajuste de vazão |
-| Depois | turbo ou compressor, redução de peso |
 
 ⚙ = precisa de física nova no `Carro`.
 
-**Eletrônica.** Destrava o motor: sem ignição ou módulo do mesmo nível, admissão, escape e cabeçote de nível Esportiva ou Competição rendem só parte do ganho. Mapa agressivo dá potência e desgasta mais (com nitro, mais risco de pane quando o dano entrar). Instrumentos não dão desempenho: mostram giro, temperatura e pressão no HUD.
+**Eletrônica.** Destrava o motor: sem ignição ou módulo do mesmo nível, admissão, escape, cabeçote e turbo ou compressor de nível Esportiva ou Competição rendem só parte do ganho. Mapa agressivo dá potência e desgasta mais (com nitro, mais risco de pane quando o dano entrar). Instrumentos não dão desempenho: mostram giro, temperatura e pressão no HUD.
 
 **Aerodinâmica.** A pressão para baixo cresce com a velocidade: mais aderência em alta, menos velocidade final. O equilíbrio entre frente e trás muda o comportamento em alta. A peça que se vê é a que funciona.
 
@@ -106,6 +105,8 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Rodas leves | Raio de Ouro | Kumori | Corsini |
 | Aerodinâmica | Vento Sul | Kazeyama | Corsini |
 | Nitro | Foguete | Dustbowl | Relâmpago |
+| Turbo ou compressor | Fúria | Dustbowl, Tengu Racing | Fratelli Rovere |
+| Redução de peso | Vento Sul | Kazeyama | Corsini |
 
 ### Elenco de marcas
 
@@ -146,9 +147,9 @@ Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de pr
 - `PecaDesempenho` (`.tres` em `veiculos/dados/pecas/<categoria>/`, id `<categoria>_<nível>`, como `escape_esportiva`): categoria, nível, preço base, potencial, alimentação em que serve (ignição só em carburador, módulo só em injeção) e `efeitos`, multiplicadores sobre a `Preparacao` (`forca_motor`, `velocidade_maxima`, `corte_giro`, suspensão, aderência, aderência fora de estrada, freio de mão, direção, freio). Os pneus apontam para um `CompostoPneu` (`veiculos/dados/pneus/`: rua, esportivo, semi-slick, misto, drift).
 - A peça não tem marca: o que o jogador compra é a peça de uma marca. `MarcaPeca` (`.tres` em `veiculos/dados/pecas/marcas/`): faixa, rendimento, multiplicador de preço, durabilidade e categorias que fabrica. Preço = preço base × marca. O ganho de cada efeito é multiplicado pelo rendimento (um escape de 1,04 da Paralela, 0,75, dá 1,03). Nos pneus, a marca muda só um quarto disso: quem manda é o composto.
 - `Montagem.pecas` guarda `{categoria: {"peca": id, "marca": id}}`. Ordem: fábrica → pneus → as outras peças. Peça inexistente, marca que não fabrica a categoria ou peça que não serve no carro são ignoradas.
-- A eletrônica destrava o motor: admissão, escape e cabeçote de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
+- A eletrônica destrava o motor: admissão, escape, cabeçote e turbo ou compressor de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
 - O limitador mexe no `corte_giro`: estica a velocidade em que o motor corta sem mudar a potência; de fábrica o ar segura o carro na velocidade máxima da ficha, então o limitador só rende com potência a mais. O câmbio encurta as marchas: mais força, menos final.
-- `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro), escalado pelo rendimento da marca.
+- `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro, controle de largada, ganho do turbo), escalado pelo rendimento da marca.
 - Marca ou peça nova é um arquivo novo, sem mexer em script.
 
 ## Ordem de entrega
@@ -210,7 +211,13 @@ Segunda leva (física nova, com tempos de referência medidos de novo a cada ent
 
 Segunda leva concluída.
 
-Depois: turbo e redução de peso.
+11. ✅ **Turbo, compressor e redução de peso** (7 de dezembro de 2026):
+    - **Turbo ou compressor (física nova):** `Preparacao.ganho_turbo` (potência a mais com a pressão cheia) e `atraso_turbo` (segundos para encher). No `Carro`, a pressão (`pressao_turbo`) enche acelerando no tempo do atraso e cai em 0,4 s ao soltar; o compressor (atraso 0) entrega na hora. Peças: turbo de rua (12%, enche em 0,7 s), compressor (18%, na hora) e turbo esportivo (25%, 1,2 s), os dois de nível Esportiva, e turbo de competição (40%, 2 s); consomem 2, 3, 3 e 5 do potencial. A marca escala o ganho e encurta o atraso (atraso ÷ rendimento). A eletrônica destrava a sobrealimentação como destrava admissão, escape e cabeçote: sem ignição ou módulo do nível, rende 60% e demora mais a encher. Marcas: Fúria, Dustbowl e Tengu, Fratelli Rovere.
+    - **Velocidade final:** com o turbo cheio, o carro passa da velocidade da ficha até o corte do motor, 4% acima dela; para ir além, limitador ou relação longa. A ficha mostra a potência com o turbo cheio, o ganho e o tempo para encher.
+    - **Redução de peso (física nova):** `Preparacao.fator_massa` multiplica a massa do modelo (`Preparacao.massa`); o `Carro` usa essa massa. Alívio de rua (−3%), esportivo (−7%) e de competição (−12%), 1, 2 e 3 do potencial; marcas Vento Sul, Kazeyama e Corsini. Mais leve, o carro acelera mais; freio e curva ficam iguais (o pneu agarra com o peso). A ficha mostra a massa.
+    - **Medidas:** o Sabiá com o turbo esportivo e a ignição esportiva da Tengu faz 50,86 s na Estrada antiga (51,95 s de fábrica); com o alívio de competição da Corsini, 51,34 s. De fábrica, nada muda.
+
+Depois: o que espera o dano (arrefecimento, instrumentos, ignição, mapa e corte como ajustes, o desgaste do nitro e do turbo) e o dinheiro (preços e loja).
 
 ## Como o trabalho é organizado
 

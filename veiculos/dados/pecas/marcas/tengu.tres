@@ -11,4 +11,4 @@ faixa = 2
 rendimento = 1.0
 preco = 1.1
 durabilidade = 1.0
-categorias = PackedStringArray("cabecote", "ignicao", "modulo", "instrumentos", "cambio", "embreagem")
+categorias = PackedStringArray("cabecote", "ignicao", "modulo", "instrumentos", "cambio", "embreagem", "sobrealimentacao")

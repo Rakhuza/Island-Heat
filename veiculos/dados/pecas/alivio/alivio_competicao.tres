@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Alívio de competição"
+descricao = "Painéis de fibra, vidros de acrílico e só o painel que importa. Leve como carro de prova."
+categoria = "alivio"
+nivel = 3
+preco_base = 15000
+potencial = 3
+alimentacao = 0
+efeitos = {
+"fator_massa": 0.88
+}
+somas = {}
