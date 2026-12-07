@@ -3,7 +3,7 @@ extends Node
 ## mapa, a colisão segura o carro e ele anda pela rua da largada.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 266.5 # pixel (1244, 905) do relevo_ilha.r16
+const ALTURA_LARGADA_M := 271.6 # pixel (1244, 905) do relevo_ilha.r16
 const TEMPO_DIRIGINDO_S := 6.0
 
 
@@ -52,6 +52,24 @@ func _ready() -> void:
 		_conferir(absf(float(hit["position"].y) - terreno.altura_em(pos_terra)) < 1.0, "colisão na altura do relevo")
 		_conferir(str(hit["collider"].call("piso_em", hit["position"])) == Pisos.TERRA, "piso de terra pela colisão")
 
+	# Viadutos: o tabuleiro fica acima do terreno e tem colisão própria, com piso de asfalto.
+	var viadutos: ViadutosIlha = ilha.viadutos
+	_conferir(viadutos.quantidade > 0, "%d viadutos" % viadutos.quantidade)
+	if viadutos.quantidade > 0:
+		var topo := viadutos.tabuleiro(0)
+		var qv := PhysicsRayQueryParameters3D.create(topo + Vector3.UP * 5.0, topo + Vector3.DOWN * 5.0)
+		var hv := get_viewport().get_world_3d().direct_space_state.intersect_ray(qv)
+		_conferir(not hv.is_empty() and hv["collider"] is StaticBody3D and hv["collider"].get_meta("piso", "") == Pisos.ASFALTO,
+				"colisão do viaduto, com piso de asfalto")
+		if not hv.is_empty():
+			_conferir(absf(float(hv["position"].y) - topo.y) < 0.2, "tabuleiro na altura do perfil")
+		var mais_alto := 0
+		for i in viadutos.quantidade:
+			var p := viadutos.tabuleiro(i)
+			if p.y - terreno.altura_em(p) >= 5.0:
+				mais_alto += 1
+		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
+
 	terreno.set_collision_target(carro)
 	alvo.queue_free()
 	for i in 3:
@@ -69,9 +87,49 @@ func _ready() -> void:
 	_conferir(carro.rodas_no_chao >= 3, "rodas no chão")
 	_conferir(absf(fim.y - terreno.altura_em(fim)) < 3.0, "carro sobre o relevo")
 	_conferir(carro.piso_atual == Pisos.ASFALTO, "carro lê o piso do terreno")
+	await _atravessar_viaduto(ilha, carro)
 
 	print("ILHA OK" if falhas == 0 else "ILHA FALHA (%d)" % falhas)
 	get_tree().quit(0 if falhas == 0 else 1)
+
+
+## Põe o carro na rodovia, um pouco antes do viaduto mais alto, e passa por cima dele.
+func _atravessar_viaduto(ilha: Ilha, carro: Carro) -> void:
+	var viadutos := ilha.viadutos
+	var terreno := ilha.terreno
+	var melhor := -1
+	var folga_melhor := 0.0
+	for i in viadutos.quantidade:
+		var p := viadutos.tabuleiro(i)
+		var pp := viadutos.pontas(i)
+		var folga := p.y - terreno.altura_em(p)
+		if folga > folga_melhor and pp[0].distance_to(pp[1]) > 40.0:
+			melhor = i
+			folga_melhor = folga
+	if melhor < 0:
+		_conferir(false, "um viaduto para atravessar")
+		return
+	var de := viadutos.pontas(melhor)[0]
+	var ate := viadutos.pontas(melhor)[1]
+	var rumo := Vector3(ate.x - de.x, 0.0, ate.z - de.z).normalized()
+	var inicio := de - rumo * 25.0
+	inicio.y = terreno.altura_em(inicio)
+	carro.teleportar(Transform3D(Basis.looking_at(rumo, Vector3.UP), inicio + Vector3.UP * 1.2))
+	for i in 3:
+		await get_tree().physics_frame
+	var meio := viadutos.tabuleiro(melhor)
+	var passou_por_cima := false
+	var t := 0.0
+	while t < 15.0 and not passou_por_cima:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var c := carro.global_position
+		if Vector2(c.x - meio.x, c.z - meio.z).length() < 6.0:
+			passou_por_cima = absf(c.y - meio.y) < 2.5
+			if not passou_por_cima:
+				break
+	print("viaduto %d: %.1f m sobre o terreno; carro a %.1f m do topo no meio" % [melhor, folga_melhor, carro.global_position.y - meio.y])
+	_conferir(passou_por_cima, "o carro passa por cima do viaduto")
 
 
 func _primeiro_pixel(terreno: TerrenoIlha, indice: int) -> Vector2i:

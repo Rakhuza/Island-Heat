@@ -9,6 +9,7 @@ Lê docs/imagens/mapa-ilha-desenho.png (regiões por cor e vias) e produz:
                                     3 paralelepípedo), com a largura de cada via
   assets/terreno/cores_ilha.png     cores do graybox (mapa de cores do Terrain3D):
                                     vegetação, praia, rocha e vias
+  assets/terreno/viadutos.json      tabuleiros dos viadutos e pontes da rodovia
   docs/imagens/relevo-ilha.png      prévia colorida, com sombreado, curvas e vias
 
 Escala: 40 km de rodovia no desenho (ver docs/desenvolvimento.md), cerca de
@@ -24,6 +25,10 @@ Ideia do relevo, ajustável nas constantes abaixo:
     nenhuma via passe da rampa máxima do seu tipo (RAMPA_MAX). Onde o
     terreno é mais íngreme que isso, a via ganha corte ou aterro, com
     taludes que voltam ao terreno natural.
+  - Viadutos: onde o desenho marca um viaduto ou ponte (traços pretos dos
+    dois lados da rodovia), a rodovia sai do terreno e vira um tabuleiro
+    (viadutos.json). O terreno embaixo segue a via de baixo, e a rodovia
+    sobe em aterro para passar com ALTURA_LIVRE_M de folga.
 
 Uso, na raiz do repositório:
     python3 ferramentas/mapa/gerar_relevo.py
@@ -95,9 +100,18 @@ DEFORMACAO_RAIOS_M = (600.0, 300.0, 150.0)  # passes de deformação da paisagem
 MEIA_PISTA_M = 8.0      # faixa plana de cada lado do eixo da via
 TALUDE = 0.5            # inclinação dos taludes de corte e aterro (1:2)
 
-# Largura de cada tipo de via (em metros) e o piso dela no jogo.
+# Viadutos e pontes: folga mínima entre o tabuleiro e a via de baixo, até
+# onde o aterro de acesso sobe junto com o tabuleiro e a espessura do tabuleiro.
+ALTURA_LIVRE_M = 7.0
+ACESSO_VIADUTO_M = 150.0
+ESPESSURA_TABULEIRO_M = 1.2
+SUBIDA_MAX_M = 14.0     # o quanto a rodovia pode subir em aterro para um viaduto
+DESCIDA_MAX_M = 4.0     # o quanto a via de baixo pode descer em trincheira
+
+# Largura de cada tipo de via (em metros) e o piso dela no jogo. A rodovia é
+# desenhada com uma linha por sentido; a largura é a de uma pista.
 LARGURA_VIA = {
-    "rodovia": 16.0, "ligacao": 10.0, "avenida": 14.0, "rua": 9.0,
+    "rodovia": 11.0, "ligacao": 10.0, "avenida": 14.0, "rua": 9.0,
     "estrada_antiga": 8.0, "paralelepipedo": 7.0, "terra": 7.0,
 }
 # Índices gravados em pisos_ilha.png (iguais aos de mundo/ilha/terreno_ilha.gd).
@@ -177,6 +191,36 @@ def regioes(img: np.ndarray):
     return terra, {n: ids == i for i, n in enumerate(nomes)}
 
 
+def zonas_viaduto(forma) -> np.ndarray:
+    """Áreas dos viadutos e pontes, na resolução da saída.
+
+    No desenho, um viaduto são traços pretos curtos encostados na rodovia (as
+    muretas). Ficam de fora o contorno da ilha e as divisas das regiões, que
+    são linhas pretas compridas."""
+    img = np.array(Image.open(DESENHO).convert("RGB")).astype(int)
+    preto = img.sum(axis=2) < 120
+    rodovia = mascara_cor(img, CORES_VIA["rodovia"], 20)
+    rot, qtd = ndimage.label(preto, structure=np.ones((3, 3)))
+    ids = np.arange(1, qtd + 1)
+    tam = ndimage.sum(preto, rot, ids)
+    linhas = ndimage.binary_dilation(np.isin(rot, ids[tam >= 150]), iterations=4)
+    muretas = []
+    for fatia, i in zip(ndimage.find_objects(rot), ids):
+        if tam[i - 1] >= 150:
+            continue
+        f = (slice(max(fatia[0].start - 3, 0), fatia[0].stop + 3), slice(max(fatia[1].start - 3, 0), fatia[1].stop + 3))
+        traco = rot[f] == i
+        if (linhas[f] & traco).any():
+            continue
+        volta = ndimage.binary_dilation(traco, iterations=2) & ~traco
+        if (rodovia[f] & volta).sum() >= 0.25 * volta.sum():
+            muretas.append(i)
+    zonas = ndimage.binary_dilation(np.isin(rot, muretas), iterations=6)
+    if FATOR != 1:
+        zonas = np.kron(zonas, np.ones((FATOR, FATOR), bool))
+    return zonas[: forma[0], : forma[1]]
+
+
 def vias(img: np.ndarray, terra: np.ndarray):
     return {n: mascara_cor(img, c, 20) & terra for n, c in CORES_VIA.items()}
 
@@ -244,12 +288,30 @@ def alisar_vias(h, malha_vias, mpp):
     return h
 
 
-def grafo_vias(malha_vias):
-    """Eixo das vias (esqueleto) como grafo de pixels, com a rampa máxima de cada nó."""
+def eixo_vias(malha_vias):
+    """Esqueleto de todas as vias e o tipo (índice em LARGURA_VIA) de cada pixel dele."""
     todas = np.zeros_like(next(iter(malha_vias.values())))
     for m in malha_vias.values():
         todas |= m
     eixo = skeletonize(ndimage.binary_closing(todas, iterations=2))
+    nomes = list(LARGURA_VIA)
+    tipo_px = -np.ones(eixo.shape, np.int8)
+    for i, n in enumerate(nomes):
+        tipo_px[malha_vias[n]] = i
+    _, (iy, ix) = ndimage.distance_transform_edt(tipo_px < 0, return_indices=True)
+    tipo = np.where(eixo, tipo_px[iy, ix], -1).astype(np.int8)
+    return eixo, tipo
+
+
+def grafo_vias(malha_vias, fora=None, extra=None):
+    """Eixo das vias (esqueleto) como grafo de pixels, com a rampa máxima de cada nó.
+    Pixels marcados em `fora` ficam fora do grafo (a rodovia sobre os viadutos) e
+    os de `extra` entram (a via de baixo, que no desenho some sob a rodovia)."""
+    eixo, _ = eixo_vias(malha_vias)
+    if fora is not None:
+        eixo = eixo & ~fora
+    if extra is not None:
+        eixo = eixo | extra
     ys, xs = np.nonzero(eixo)
     indice = -np.ones(eixo.shape, dtype=np.int64)
     indice[ys, xs] = np.arange(len(ys))
@@ -293,25 +355,200 @@ def envelope(valores, rampa, vizinhos, mpp):
     return melhor
 
 
-def perfil_vias(h, grafo, mpp):
+def perfil_vias(h, grafo, mpp, ajuste=None):
     ys, xs, rampa, vizinhos = grafo
-    natural = h[ys, xs]
+    natural = h[ys, xs] + (0.0 if ajuste is None else ajuste)
     baixo = envelope(natural, rampa, vizinhos, mpp)
     alto = -envelope(-natural, rampa, vizinhos, mpp)
     return (baixo + alto) / 2.0
 
 
-def ajustar_vias(h, malha_vias, mpp, terra):
+def preparar_viadutos(malha_vias, zonas, mpp):
+    """Tira do grafo a rodovia sobre os viadutos e monta os tabuleiros.
+
+    Em cada viaduto, as pontas da rodovia que chegam a ele são ligadas duas a
+    duas pela direção em que cada pista entra; cada par é um tabuleiro reto.
+    Para cada tabuleiro ficam guardados os nós das pontas, os da rodovia que
+    chega a elas (o aterro de acesso) e os da via que passa por baixo."""
+    eixo, tipo = eixo_vias(malha_vias)
+    i_rod = list(LARGURA_VIA).index("rodovia")
+    rodovia_eixo = eixo & (tipo == i_rod)
+    fora = rodovia_eixo & zonas
+    grafo = grafo_vias(malha_vias, fora)
+    ys, xs, _, _ = grafo
+    no_px = -np.ones(fora.shape, np.int64)
+    no_px[ys, xs] = np.arange(len(ys))
+    eh_rodovia = rodovia_eixo[ys, xs]
+    pos = np.stack([xs, ys], axis=1).astype(float)
+    perto_fora = ndimage.binary_dilation(fora, structure=np.ones((3, 3)))
+    rot_z, _ = ndimage.label(ndimage.binary_dilation(fora, iterations=12))
+    alcance = ACESSO_VIADUTO_M / mpp
+    decks = []
+    for k, fatia in enumerate(ndimage.find_objects(rot_z), start=1):
+        f = (slice(max(fatia[0].start - 12, 0), fatia[0].stop + 12), slice(max(fatia[1].start - 12, 0), fatia[1].stop + 12))
+        zona = rot_z[f] == k
+        borda = perto_fora[f] & zona & (no_px[f] >= 0) & ~fora[f] & rodovia_eixo[f]
+        rot_p, qtd_p = ndimage.label(borda, structure=np.ones((3, 3)))
+        pontas = []
+        for r in range(1, qtd_p + 1):
+            py, px = np.nonzero(rot_p == r)
+            nos = no_px[f][py, px]
+            c = np.array([px.mean() + f[1].start, py.mean() + f[0].start])
+            # Direção da pista: dos nós da rodovia logo antes da ponta até a ponta.
+            j0, j1 = max(int(c[1]) - 10, 0), int(c[1]) + 11
+            i0, i1 = max(int(c[0]) - 10, 0), int(c[0]) + 11
+            vy, vx = np.nonzero(rodovia_eixo[j0:j1, i0:i1] & (no_px[j0:j1, i0:i1] >= 0) & ~perto_fora[j0:j1, i0:i1])
+            if len(vy) < 3:
+                continue
+            rumo = c - np.array([vx.mean() + i0, vy.mean() + j0])
+            n = np.hypot(*rumo)
+            if n < 1e-6:
+                continue
+            pontas.append((c, nos, rumo / n))
+        candidatos = []
+        for i in range(len(pontas)):
+            for j in range(i + 1, len(pontas)):
+                d = pontas[j][0] - pontas[i][0]
+                dist = np.hypot(*d)
+                if dist < 2 or dist * mpp > 250:
+                    continue
+                u = d / dist
+                alinhado = min(float(pontas[i][2] @ u), float(pontas[j][2] @ -u))
+                if alinhado > 0.6:
+                    candidatos.append((dist * (2.0 - alinhado), i, j))
+        usadas = set()
+        for _, i, j in sorted(candidatos):
+            if i in usadas or j in usadas:
+                continue
+            usadas.update((i, j))
+            ca, na, ra = pontas[i]
+            cb, nb, rb = pontas[j]
+            seg = cb - ca
+            comp = np.hypot(*seg)
+            u = seg / comp
+            baixo = np.zeros(0, np.int64)
+            acesso, peso = [], []
+            for c, rumo in ((ca, ra), (cb, rb)):
+                rc = pos - c
+                dist_c = np.hypot(rc[:, 0], rc[:, 1])
+                sel = np.nonzero(eh_rodovia & (dist_c < alcance) & ((rc @ rumo) <= 0))[0]
+                acesso.append(sel)
+                peso.append(1.0 - suave(dist_c[sel] / alcance))
+            decks.append({"a": na, "b": nb, "ca": ca, "cb": cb, "baixo": baixo, "t": np.zeros(0),
+                          "acesso": np.concatenate(acesso), "peso": np.concatenate(peso)})
+    return grafo, fora, decks
+
+
+def vias_de_baixo(grafo, decks, mpp, forma):
+    """Liga, por baixo de cada tabuleiro, as duas pontas da via que o cruza
+    (no desenho, o traço dela some sob a rodovia). Devolve os pixels novos."""
+    ys, xs, _, vizinhos = grafo
+    grau = sum((j >= 0).astype(int) for j, _ in vizinhos)
+    pos = np.stack([xs, ys], axis=1).astype(float)
+    extra = np.zeros(forma, bool)
+    for d in decks:
+        ca, cb = d["ca"], d["cb"]
+        seg = cb - ca
+        comp = np.hypot(*seg)
+        u = seg / comp
+        rel = pos - ca
+        t = (rel @ u) / comp
+        lado = rel[:, 0] * u[1] - rel[:, 1] * u[0]
+        perto = (t > 0.05) & (t < 0.95) & (np.abs(lado) * mpp < 80.0) & (grau <= 1)
+        rodovia = np.zeros(len(ys), bool)
+        rodovia[d["acesso"]] = True
+        pontas = np.nonzero(perto & ~rodovia)[0]
+        de_um, do_outro = pontas[lado[pontas] > 0], pontas[lado[pontas] < 0]
+        usados = set()
+        pares = sorted((np.hypot(*(pos[i] - pos[j])), i, j) for i in de_um for j in do_outro)
+        for dist, i, j in pares:
+            if i in usados or j in usados or dist * mpp > 160.0:
+                continue
+            usados.update((i, j))
+            n = int(np.ceil(dist)) + 1
+            lx = np.round(np.linspace(xs[i], xs[j], n)).astype(int)
+            ly = np.round(np.linspace(ys[i], ys[j], n)).astype(int)
+            extra[ly, lx] = True
+    return extra
+
+
+def marcar_baixo(grafo, decks, extra):
+    """Guarda em cada tabuleiro os nós da via de baixo (os pixels ligados por
+    vias_de_baixo) e a posição de cada um ao longo do tabuleiro."""
+    ys, xs, _, _ = grafo
+    no_extra = extra[ys, xs]
+    pos = np.stack([xs, ys], axis=1).astype(float)
+    for d in decks:
+        ca, cb = d["ca"], d["cb"]
+        seg = cb - ca
+        comp = np.hypot(*seg)
+        u = seg / comp
+        rel = pos - ca
+        t = (rel @ u) / comp
+        lado = np.abs(rel[:, 0] * u[1] - rel[:, 1] * u[0])
+        sel = np.nonzero(no_extra & (t > 0.0) & (t < 1.0) & (lado < 3.0))[0]
+        d["baixo"], d["t"] = sel, t[sel]
+
+
+def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
+    """Ajuste dos valores de partida do perfil para que cada tabuleiro passe
+    ALTURA_LIVRE_M acima da via de baixo: a rodovia sobe em aterro (até
+    SUBIDA_MAX_M) e a via de baixo desce um pouco (até DESCIDA_MAX_M)."""
+    ajuste = np.zeros(len(grafo[0])) if ajuste is None else ajuste.copy()
+    for _ in range(6):
+        perfil = perfil_vias(h, grafo, mpp, ajuste)
+        pior = 0.0
+        for d in decks:
+            if len(d["baixo"]) == 0:
+                continue
+            falta = ALTURA_LIVRE_M - folga_deck(perfil, d).min()
+            if falta > 0.2:
+                ajuste[d["acesso"]] = np.minimum(ajuste[d["acesso"]] + falta * 0.8 * d["peso"], SUBIDA_MAX_M)
+                ajuste[d["baixo"]] = np.maximum(ajuste[d["baixo"]] - falta * 0.4, -DESCIDA_MAX_M)
+                pior = max(pior, falta)
+        if pior <= 0.2:
+            break
+    return ajuste
+
+
+def folga_deck(perfil, d):
+    ha, hb = perfil[d["a"]].mean(), perfil[d["b"]].mean()
+    return ha + (hb - ha) * d["t"] - perfil[d["baixo"]]
+
+
+def tabuleiros(perfil, decks):
+    lista = []
+    for d in decks:
+        ha, hb = float(perfil[d["a"]].mean()), float(perfil[d["b"]].mean())
+        lista.append({"de": [round(float(d["ca"][0]), 2), round(float(d["ca"][1]), 2), round(ha, 2)],
+                      "ate": [round(float(d["cb"][0]), 2), round(float(d["cb"][1]), 2), round(hb, 2)]})
+    return lista
+
+
+def ajustar_vias(h, malha_vias, mpp, terra, zonas):
     """Ajusta o perfil das vias à rampa máxima e assenta o terreno sobre elas.
 
     Primeiro a paisagem inteira é deformada aos poucos na direção do perfil das
     vias (morros descem, vales sobem), para que o corte e o aterro que sobram
-    sejam pequenos. Depois o terreno é assentado sobre o perfil final."""
-    grafo = grafo_vias(malha_vias)
+    sejam pequenos. Depois o terreno é assentado sobre o perfil final. Nos
+    viadutos, a rodovia fica fora do terreno e ganha folga sobre a via de baixo."""
+    grafo, fora, decks = preparar_viadutos(malha_vias, zonas, mpp)
+    extra = vias_de_baixo(grafo, decks, mpp, h.shape)
+    grafo2 = grafo_vias(malha_vias, fora, extra)
+    # Os nós do primeiro grafo continuam nos mesmos pixels; renumera para o novo.
+    ys0, xs0 = grafo[0], grafo[1]
+    no_px = -np.ones(h.shape, np.int64)
+    no_px[grafo2[0], grafo2[1]] = np.arange(len(grafo2[0]))
+    for d in decks:
+        d["a"] = no_px[ys0[d["a"]], xs0[d["a"]]]
+        d["b"] = no_px[ys0[d["b"]], xs0[d["b"]]]
+        d["acesso"] = no_px[ys0[d["acesso"]], xs0[d["acesso"]]]
+    grafo = grafo2
+    marcar_baixo(grafo, decks, extra)
     ys, xs, rampa, vizinhos = grafo
-    natural = h[ys, xs].copy()
+    ajuste = folga_viadutos(h, grafo, mpp, decks)
     for raio in DEFORMACAO_RAIOS_M:
-        perfil = perfil_vias(h, grafo, mpp)
+        perfil = perfil_vias(h, grafo, mpp, ajuste)
         dif = np.zeros(h.shape)
         peso = np.zeros(h.shape)
         dif[ys, xs] = perfil - h[ys, xs]
@@ -320,8 +557,11 @@ def ajustar_vias(h, malha_vias, mpp, terra):
         campo = ndimage.gaussian_filter(dif, sigma) / (ndimage.gaussian_filter(peso, sigma) + 1e-4)
         alcance = suave(ndimage.gaussian_filter(peso, sigma) / (ndimage.gaussian_filter(peso, sigma).max() * 0.02))
         h = np.where(terra, h + campo * alcance, h)
-    perfil = perfil_vias(h, grafo, mpp)
     natural = h[ys, xs].copy()
+    ajuste = folga_viadutos(h, grafo, mpp, decks, ajuste)
+    perfil = perfil_vias(h, grafo, mpp, ajuste)
+    lista_tabuleiros = tabuleiros(perfil, decks)
+    folgas = [folga_deck(perfil, d).min() for d in decks if len(d["baixo"])]
 
     eixo = np.zeros(h.shape, bool)
     eixo[ys, xs] = True
@@ -335,7 +575,7 @@ def ajustar_vias(h, malha_vias, mpp, terra):
     peso = 1 - suave((dist - MEIA_PISTA_M) / (largura - MEIA_PISTA_M + 1e-6))
     h = h + diferenca * peso
     corte_aterro = perfil - natural
-    return h, grafo, corte_aterro
+    return h, grafo, corte_aterro, lista_tabuleiros, folgas
 
 
 def rampas_finais(h, grafo, mpp):
@@ -473,7 +713,8 @@ def main() -> None:
     malha_vias = vias(img, terra)
     h = calcular_alturas(img, terra, reg, mpp, rng)
     h = alisar_vias(h, malha_vias, mpp)
-    h, grafo, corte_aterro = ajustar_vias(h, malha_vias, mpp, terra)
+    zonas = zonas_viaduto(h.shape)
+    h, grafo, corte_aterro, lista_tabuleiros, folgas = ajustar_vias(h, malha_vias, mpp, terra, zonas)
     h = relevo_longe_das_vias(h, reg, malha_vias, terra, mpp, rng)
 
     SAIDA_DADOS.mkdir(parents=True, exist_ok=True)
@@ -494,10 +735,22 @@ def main() -> None:
     info["pisos"] = "pisos_ilha.png: 0 grama, 1 asfalto, 2 terra, 3 paralelepipedo"
     info["cores"] = "cores_ilha.png: RGBA, alfa 128 (rugosidade sem mudança no Terrain3D)"
     (SAIDA_DADOS / "relevo_ilha.json").write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n")
+    viadutos_info = {
+        "descricao": "Tabuleiros dos viadutos e pontes da rodovia. de/ate: [coluna, linha, altura_m] "
+                     "do topo do tabuleiro, em pixels das imagens do relevo.",
+        "largura_m": LARGURA_VIA["rodovia"], "espessura_m": ESPESSURA_TABULEIRO_M,
+        "tabuleiros": lista_tabuleiros,
+    }
+    (SAIDA_DADOS / "viadutos.json").write_text(json.dumps(viadutos_info, indent=1, ensure_ascii=False) + "\n")
     previa(h, malha_vias, terra, mpp, SAIDA_PREVIA)
 
     # Conferência: altura por região, rampa ao longo das vias e corte ou aterro.
     print(f"{h.shape[1]}×{h.shape[0]} px, {mpp:.2f} m/px, altura {h_min:.0f} a {h_max:.0f} m")
+    _, qtd_z = ndimage.label(zonas)
+    folgas = np.array(folgas)
+    print(f"  {qtd_z} viadutos, {len(lista_tabuleiros)} tabuleiros, {len(folgas)} sobre outra via; "
+          f"folga: mín {folgas.min():.1f} m, mediana {np.median(folgas):.1f} m, "
+          f"{(folgas >= ALTURA_LIVRE_M - 0.5).sum()} com {ALTURA_LIVRE_M:.0f} m ou mais")
     for n, m in reg.items():
         print(f"  {n:10s} altura média {h[m].mean():5.0f} m  (p5 {np.percentile(h[m], 5):4.0f}, p95 {np.percentile(h[m], 95):4.0f})")
     ys, xs, rampa, _ = grafo
