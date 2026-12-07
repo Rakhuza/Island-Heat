@@ -39,6 +39,10 @@ func _ready() -> void:
 	lugares.append(["largada_alto", largada, Vector3(0, 60, 60), Vector3(0, 0, -40)])
 	lugares.append(["capital_alto", largada, Vector3(-150, 400, 300), Vector3(0, 0, -300)])
 	lugares.append(["capital_rua", largada, Vector3(0, 2.2, 7.5), Vector3(0, 3.0, -30)])
+	# O cruzamento em T logo à frente da largada, visto de cima.
+	var esquina := ilha.terreno.pixel_para_mundo(Vector2(1244, 893))
+	esquina.y = ilha.vias.altura_em(esquina)
+	lugares.append(["largada_esquina", Transform3D(Basis(), esquina), Vector3(0, 70, 0.5), Vector3.ZERO])
 	var distrito := ilha.terreno.pixel_para_mundo(Vector2(1480, 560))
 	distrito.y = ilha.terreno.altura_em(distrito)
 	lugares.append(["distrito_alto", Transform3D(Basis(), distrito), Vector3(-200, 250, 250), Vector3.ZERO])
