@@ -28,8 +28,10 @@ const ROLAMENTO := 1.5
 ## tração traseira perde força; mais baixo (no chão, como num carro de
 ## verdade), os carros potentes ficam instáveis nas freadas e saídas de curva.
 const ALTURA_FORCA_LONGITUDINAL := 0.2
-## Altura acima do chão da força lateral: um pouco acima da longitudinal, para
-## o veículo não capotar à toa nas curvas.
+## Altura acima do chão da força lateral, padrão: um pouco acima da
+## longitudinal, para o veículo não capotar à toa nas curvas. Cada modelo
+## diz a sua (ModeloCarro/ModeloCarreta.altura_forca_lateral, no Quadro): os
+## caminhões, mais baixa, inclinam mais e tombam numa curva rápida demais.
 const ALTURA_FORCA_LATERAL := 0.4
 ## Na largada, a roda motriz patina quando o motor pede mais que esta fração
 ## acima do que o pneu passa ao chão...
@@ -69,6 +71,8 @@ class Quadro:
 	## Força máxima do freio motor em cada roda (0 = acelerando, dando ré ou
 	## sem motor).
 	var freio_motor := 0.0
+	## Altura acima do chão onde a força lateral dos pneus é aplicada.
+	var altura_forca_lateral := ALTURA_FORCA_LATERAL
 
 
 var posicao := Vector3.ZERO
@@ -203,7 +207,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	# A força longitudinal vai na altura do centro de massa (ver
 	# ALTURA_FORCA_LONGITUDINAL); a lateral, um pouco acima.
 	corpo.apply_force(frente_roda * f.x, ponto + up * ALTURA_FORCA_LONGITUDINAL - corpo.global_position)
-	corpo.apply_force(lado * f.y, ponto + up * ALTURA_FORCA_LATERAL - corpo.global_position)
+	corpo.apply_force(lado * f.y, ponto + up * q.altura_forca_lateral - corpo.global_position)
 	if corpo_chao != null:
 		corpo_chao.apply_force(-(frente_roda * f.x + lado * f.y), ponto - corpo_chao.global_position)
 

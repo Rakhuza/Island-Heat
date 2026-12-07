@@ -29,7 +29,8 @@ GODOT="${GODOT:-godot}"
 TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
-# Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio) e tempo.
+# Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio), tempo e,
+# se houver, a carreta engatada e quantos carros ela leva (cegonha:4).
 REFERENCIAS=(
 	"asfalto vetra_sabia - - 51.95"
 	"terra vetra_sabia - - 58.77"
@@ -45,15 +46,17 @@ REFERENCIAS=(
 	"asfalto vetra_sabia sabia_largada - 51.91"
 	"asfalto vetra_sabia sabia_turbo - 50.86"
 	"asfalto vetra_sabia sabia_alivio - 51.34"
-	"asfalto imbuia_peroba - - 68.80"
-	"terra imbuia_peroba - - 74.38"
-	"asfalto imbuia_peroba peroba_preparada - 65.03"
-	"asfalto harlan_coyote - - 63.02"
-	"terra harlan_coyote - - 67.97"
-	"asfalto norrvik_alg - - 60.80"
-	"terra norrvik_alg - - 69.24"
-	"asfalto tetsuyama_kame - - 65.73"
-	"terra tetsuyama_kame - - 71.43"
+	"asfalto imbuia_peroba - - 70.52"
+	"terra imbuia_peroba - - 74.59"
+	"asfalto imbuia_peroba peroba_preparada - 66.55"
+	"asfalto harlan_coyote - - 64.27"
+	"terra harlan_coyote - - 68.23"
+	"asfalto norrvik_alg - - 63.30"
+	"terra norrvik_alg - - 69.64"
+	"asfalto tetsuyama_kame - - 66.99"
+	"terra tetsuyama_kame - - 71.68"
+	"asfalto norrvik_alg - - 87.09 cegonha:0"
+	"asfalto norrvik_alg - - 91.02 cegonha:4"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -62,7 +65,7 @@ falhas=0
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1
 
 for linha in "${REFERENCIAS[@]}"; do
-	read -r rota modelo montagem aerofolio ref <<<"$linha"
+	read -r rota modelo montagem aerofolio ref carreta <<<"$linha"
 	args=(rota="$rota" modelo="$modelo")
 	nome="$modelo/$rota"
 	if [[ "$montagem" != "-" ]]; then
@@ -73,11 +76,15 @@ for linha in "${REFERENCIAS[@]}"; do
 		args+=(aerofolio="$aerofolio")
 		nome="$nome (com $aerofolio)"
 	fi
+	if [[ -n "$carreta" ]]; then
+		args+=(carreta="${carreta%%:*}" carga="${carreta##*:}")
+		nome="$nome com ${carreta%%:*} (${carreta##*:} carros)"
+	fi
 	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- "${args[@]}" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
 	if [[ -z "$tempo" ]]; then
 		echo "FALHA  autopiloto $nome: não terminou"
-		grep -E "TIMEOUT|ERROR" <<<"$saida" | head -5
+		grep -E "TIMEOUT|TOMBOU|ERROR" <<<"$saida" | head -5
 		falhas=$((falhas + 1))
 		continue
 	fi

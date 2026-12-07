@@ -29,11 +29,20 @@ func _init() -> void:
 	rng.randomize()
 
 
-## Sorteia um modelo do catálogo: "carro", "caminhao" ou "" (qualquer um).
+## Sorteia um modelo do catálogo: "carro", "caminhao", "cavalo" (caminhão
+## com quinta roda) ou "" (qualquer um).
 func sortear(filtro := "") -> ModeloCarro:
 	var lista: Array[ModeloCarro] = []
 	for m in modelos:
-		if filtro == "" or (filtro == "caminhao") == m.eh_caminhao():
+		var serve := true
+		match filtro:
+			"carro":
+				serve = not m.eh_caminhao()
+			"caminhao":
+				serve = m.eh_caminhao()
+			"cavalo":
+				serve = m.tem_quinta_roda()
+		if serve:
 			lista.append(m)
 	return Frequencia.sortear(lista, rng) as ModeloCarro
 

@@ -129,7 +129,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
@@ -161,11 +161,13 @@ Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, montagem (
 
 Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 47,07 s na Estrada antiga (47,64 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,57 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,10 s só com autoblocante e barras de competição, 51,27 s só com o nitro esportivo, 51,91 s só com o controle de largada, 50,86 s só com o turbo esportivo (e a ignição que o destrava), 51,34 s só com o alívio de competição, 48,15 s no Atalho de terra só com pneus mistos, 47,45 s na Estrada antiga com tudo de competição e 47,17 s com essas peças e ajustes (baixo, firme, freio para trás). Os caminhões, de fábrica, fazem na Estrada antiga e no Atalho de terra: Imbuia Peroba, 68,80 s e 74,38 s (65,03 s preparada na Estrada antiga); Harlan Coyote, 63,02 s e 67,97 s; Norrvik Älg, 60,80 s e 69,24 s; Tetsuyama Kame, 65,73 s e 71,43 s. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,40 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
+Os caminhões (tabela em [docs/carros.md](docs/carros.md#caminhões)) vão de 63,30 s (Norrvik Älg) a 70,52 s (Imbuia Peroba) na Estrada antiga; o Älg puxando a cegonha faz 87,09 s vazia e 91,02 s com quatro carros, sem tombar nem dobrar em L.
+
 Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
 ### Testes
 
-Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

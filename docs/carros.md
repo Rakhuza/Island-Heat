@@ -257,14 +257,16 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 
 | Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|
-| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 68,80 s | 74,38 s |
-| Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 63,02 s | 67,97 s |
-| Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 60,80 s | 69,24 s |
-| Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 65,73 s | 71,43 s |
+| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 70,52 s | 74,59 s |
+| Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
+| Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
+| Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
+
+Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 91,02 s com quatro carros.
 
 O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
-Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 65,03 s na Estrada antiga.
+Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 66,55 s na Estrada antiga.
 
 ## Imbuia Diesel (Brasil)
 

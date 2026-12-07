@@ -1,10 +1,14 @@
 extends Node
 ## Teste automático: um ControladorIA dirige o carro pela rota escolhida e o
 ## tempo da corrida é registrado. É o teste de regressão da física.
-## Uso: godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=asfalto [modelo=kaizen_hayate] [montagem=res://testes/dados/sabia_terra.tres] [aerofolio=kaizen_hayate_asa_gt] [aros=rali_branco]
+## Uso: godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=asfalto [modelo=kaizen_hayate] [montagem=res://testes/dados/sabia_terra.tres] [aerofolio=kaizen_hayate_asa_gt] [aros=rali_branco] [carreta=cegonha [carga=4]]
 ## Sem modelo, usa o carro da garagem (o Vetra Sabiá, no save de teste). Sem
 ## montagem, o carro corre como sai de fábrica. aerofolio e aros põem peças de
 ## estilo que contam na física (pressão e arrasto; peso das rodas).
+## carreta engata a carreta no caminhão (que larga 9 m à frente da vaga, para
+## ela caber fora da garagem), com `carga` carros sorteados (semente fixa)
+## travados nela; o teste falha se a carreta tombar, fizer o L (mais de 100°)
+## ou se soltar.
 
 const LIMITE_S := 300.0
 
@@ -18,6 +22,11 @@ var t := 0.0
 var _log_t := 0.0
 var _iniciado := false
 var _max_lat := 0.0
+var carreta_id := ""
+var carga := 0
+var _carreta: Carreta
+var _espera := 0
+var _max_articulacao := 0.0
 
 
 func _ready() -> void:
@@ -32,6 +41,10 @@ func _ready() -> void:
 			aerofolio = a.substr(10)
 		elif a.begins_with("aros="):
 			aros = a.substr(5)
+		elif a.begins_with("carreta="):
+			carreta_id = a.substr(8)
+		elif a.begins_with("carga="):
+			carga = int(a.substr(6))
 	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false
@@ -55,10 +68,52 @@ func _physics_process(delta: float) -> void:
 			if aros != "":
 				visual.pecas["aros"] = aros
 			carro.personalizar(visual)
-		var ia := ControladorIA.new()
-		ia.caminho = (main.trecho as Trecho).linha_de_corrida(rota)
-		carro.definir_controlador(ia)
+		if carreta_id != "":
+			_montar_carreta(carro)
+			return
+		_largar(carro)
 		return
+	if _espera > 0:
+		_espera -= 1
+		if _espera == 0:
+			_carreta.engatar(carro, true)
+			_largar(carro)
+		return
+	if _carreta != null:
+		_max_articulacao = maxf(_max_articulacao, _carreta.angulo_articulacao())
+		if OS.has_environment("DEPURAR") and Engine.get_physics_frames() % 15 == 0:
+			var ia := carro.controlador as ControladorIA
+			print("  %5.1f (%6.1f,%6.1f) %5.1f km/h alvo %5.1f art %4.0f° acel %.2f freio %.2f dir %.2f estab %.2f/%.2f rodas %d/%d" % [t, carro.global_position.x, carro.global_position.z, carro.velocidade_kmh(), ia.velocidade_alvo, _carreta.angulo_articulacao(), carro.comando.acelerar, carro.comando.frear, carro.comando.direcao, carro.estabilidade(), _carreta.estabilidade(), carro.rodas_no_chao, _carreta.rodas_no_chao])
+		if _carreta.global_basis.y.dot(Vector3.UP) < 0.7 or _max_articulacao > 100.0 or not _carreta.engatada():
+			print("TOMBOU carreta: articulação %.0f°, de pé %.2f, engatada %s, em %s" % [_max_articulacao, _carreta.global_basis.y.dot(Vector3.UP), _carreta.engatada(), _carreta.global_position])
+			get_tree().quit(1)
+			return
+	_passo(carro, corrida, delta)
+
+
+## O caminhão 9 m à frente da vaga e a carreta atrás dele, sobre os pés,
+## com a carga; engata depois que a carga assenta e trava.
+func _montar_carreta(carro: Carro) -> void:
+	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), Vector3(9.0, 1.2, 0.0))
+	carro.global_transform = t
+	carro.teleportar(t)
+	var mundo := VeiculosMundo.new()
+	mundo.modelos = ModeloCarro.carregar_todos()
+	mundo.rng.seed = 11
+	main.add_child(mundo)
+	var pino := t * carro.modelo.quinta_roda
+	pino.y = 1.32
+	_carreta = mundo.estacionar_carreta(load("res://veiculos/dados/carretas/%s.tres" % carreta_id), Transform3D(t.basis, pino), carga)
+	_espera = 240
+
+
+func _largar(carro: Carro) -> void:
+	var ia := ControladorIA.new()
+	ia.caminho = (main.trecho as Trecho).linha_de_corrida(rota)
+	carro.definir_controlador(ia)
+
+
+func _passo(carro: Carro, corrida: GerenciadorCorrida, delta: float) -> void:
 	t += delta
 	var pos := carro.global_position
 	var lat := absf(carro.linear_velocity.dot(carro.global_transform.basis.x))
@@ -68,7 +123,8 @@ func _physics_process(delta: float) -> void:
 		_log_t = 0.0
 		print("t=%5.1f pos=(%6.1f,%5.1f,%6.1f) %5.1f km/h alvo=%5.1f marcha=%d piso=%s rodas=%d estado=%d" % [t, pos.x, pos.y, pos.z, carro.velocidade_kmh(), (carro.controlador as ControladorIA).velocidade_alvo, carro.marcha, carro.piso_atual, carro.rodas_no_chao, corrida.estado])
 	if corrida.estado == GerenciadorCorrida.Estado.TERMINADA:
-		print("RESULTADO carro=%s montagem=%s aerofolio=%s rota=%s tempo=%.2f rota_detectada=%s max_lat=%.1f" % [carro.modelo.id(), montagem.get_file().get_basename() if montagem != "" else "fabrica", aerofolio if aerofolio != "" else "-", rota, corrida.tempo, corrida.rota, _max_lat])
+		print("RESULTADO carro=%s montagem=%s aerofolio=%s rota=%s tempo=%.2f rota_detectada=%s max_lat=%.1f%s" % [carro.modelo.id(), montagem.get_file().get_basename() if montagem != "" else "fabrica", aerofolio if aerofolio != "" else "-", rota, corrida.tempo, corrida.rota, _max_lat,
+			" carreta=%s carga=%d articulacao_max=%.0f" % [carreta_id, _carreta.carga.size(), _max_articulacao] if _carreta != null else ""])
 		get_tree().quit()
 	if t > LIMITE_S:
 		print("TIMEOUT pos=", pos)

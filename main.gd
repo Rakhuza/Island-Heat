@@ -280,6 +280,7 @@ func _montar_mundo() -> void:
 	trafego.name = "Trafego"
 	trafego.mundo = mundo
 	trafego.faixas = trecho.faixas_rodovia()
+	trafego.carretas = [CARRETA_INICIAL]
 	add_child(trafego)
 	trafego.iniciar()
 
