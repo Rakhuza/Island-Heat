@@ -25,20 +25,20 @@ TOLERANCIA=1.0
 LIMITE=240
 # Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio) e tempo.
 REFERENCIAS=(
-	"asfalto vetra_sabia - - 51.79"
-	"terra vetra_sabia - - 58.67"
-	"asfalto vetra_seriema - - 57.77"
-	"terra vetra_seriema - - 47.49"
-	"terra vetra_sabia sabia_terra - 47.73"
-	"asfalto vetra_sabia sabia_competicao - 47.37"
-	"asfalto vetra_sabia sabia_ajustada - 46.89"
-	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 46.94"
-	"asfalto vetra_sabia sabia_leve - 51.43"
-	"asfalto vetra_sabia sabia_chassi - 51.04"
-	"asfalto vetra_sabia sabia_nitro - 51.05"
+	"asfalto vetra_sabia - - 51.92"
+	"terra vetra_sabia - - 58.72"
+	"asfalto vetra_seriema - - 57.97"
+	"terra vetra_seriema - - 47.91"
+	"terra vetra_sabia sabia_terra - 48.05"
+	"asfalto vetra_sabia sabia_competicao - 47.64"
+	"asfalto vetra_sabia sabia_ajustada - 47.27"
+	"asfalto kaizen_hayate so_aero kaizen_hayate_asa_gt 47.00"
+	"asfalto vetra_sabia sabia_leve - 51.52"
+	"asfalto vetra_sabia sabia_chassi - 51.19"
+	"asfalto vetra_sabia sabia_nitro - 51.22"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
-REFERENCIA_RIVAL=61.13
+REFERENCIA_RIVAL=61.22
 falhas=0
 
 timeout "$LIMITE" "$GODOT" --headless --path . --import >/dev/null 2>&1

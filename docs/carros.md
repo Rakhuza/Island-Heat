@@ -49,40 +49,40 @@ Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do p
 
 | Carro | 0–100 km/h | 60–120 km/h | 400 m | Vel. alcançada | 100–0 km/h | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|---|
-| Vetra Sabiá | 6,9 s | 7,8 s | 15,2 s | 155 km/h | 25,7 m | 51,79 s | 58,67 s |
-| Vetra Carcará | 5,2 s | 5,2 s | 13,8 s | 174 km/h | 24,4 m | 49,40 s | 58,65 s |
-| Vetra Seriema | 7,5 s | 8,4 s | 15,7 s | 145 km/h | 34,9 m | 57,77 s | 47,49 s |
-| Montana Tropeiro | 4,9 s | 4,4 s | 13,5 s | 184 km/h | 27,9 m | 50,83 s | — |
-| Montana Boiadeiro | 5,4 s | 5,2 s | 14,1 s | 160 km/h | 29,2 m | 52,07 s | 57,22 s |
-| Montana Capataz | 5,5 s | 5,5 s | 14,1 s | 169 km/h | 27,1 m | 51,35 s | 60,15 s |
-| Kaizen Hayate | 4,2 s | 3,8 s | 12,7 s | 194 km/h | 23,8 m | 47,51 s | 65,02 s |
-| Kaizen Arashi | 4,3 s | 3,9 s | 12,9 s | 184 km/h | 23,7 m | 47,72 s | 59,44 s |
-| Kaizen Kumo | 8,6 s | 11,9 s | 16,3 s | 126 km/h | 28,1 m | 55,16 s | 61,07 s |
-| Lucienne Brise | 7,7 s | 9,7 s | 15,8 s | 136 km/h | 24,1 m | 52,27 s | 56,40 s |
-| Lucienne Velours | 5,5 s | 5,6 s | 14,1 s | 179 km/h | 24,5 m | 49,57 s | 57,90 s |
-| Lucienne Escapade | 6,2 s | 6,5 s | 14,7 s | 169 km/h | 25,1 m | 51,04 s | 57,59 s |
-| Steiner Granit | 3,7 s | 3,0 s | 12,0 s | 218 km/h | 22,5 m | 45,88 s | 58,62 s |
-| Steiner Marmor | 4,1 s | 3,4 s | 12,5 s | 213 km/h | 24,5 m | 48,51 s | 61,64 s |
-| Steiner Basalt | 3,5 s | 3,7 s | 12,0 s | 228 km/h | 23,7 m | 47,16 s | — |
-| Halvorsen Rattler | 4,2 s | 2,6 s | 11,9 s | 228 km/h | 29,5 m | 51,47 s | 67,78 s |
-| Halvorsen Kingsnake | 4,6 s | 3,2 s | 12,9 s | 194 km/h | 31,2 m | 52,52 s | 69,43 s |
-| Halvorsen Sidewinder | 4,0 s | 2,5 s | 11,8 s | 237 km/h | 27,8 m | 50,11 s | 66,72 s |
-| Castellani Torre | 3,7 s | 2,4 s | 11,6 s | 232 km/h | 25,6 m | 48,71 s | — |
-| Castellani Bastione | 3,6 s | 2,2 s | 11,0 s | 262 km/h | 24,6 m | 47,53 s | 72,53 s |
-| Castellani Rocca | 3,4 s | 2,1 s | 10,8 s | 281 km/h | 23,5 m | 46,35 s | 67,57 s |
-| Brava Jaguatirica | 4,9 s | 4,8 s | 13,6 s | 160 km/h | 25,7 m | 49,97 s | 63,53 s |
-| Brava Onça | 4,2 s | 3,4 s | 12,6 s | 208 km/h | 25,6 m | 49,10 s | 60,95 s |
-| Brava Maracajá | 6,5 s | 7,8 s | 15,4 s | 126 km/h | 33,5 m | 57,05 s | 45,43 s |
-| Bridger Mesa | 5,5 s | 6,6 s | 14,4 s | 140 km/h | 38,5 m | 59,38 s | 45,52 s |
-| Ricci Grillo | 14,8 s | — | 18,3 s | 102 km/h | 26,5 m | 57,56 s | 64,15 s |
-| Ashcombe Wren | 3,8 s | 3,2 s | 12,5 s | 165 km/h | 22,5 m | 47,00 s | — |
-| Vernay Izoard | 4,5 s | 3,9 s | 13,1 s | 184 km/h | 25,0 m | 49,00 s | 59,62 s |
+| Vetra Sabiá | 7,0 s | 8,2 s | 15,3 s | 158 km/h | 25,5 m | 51,92 s | 58,72 s |
+| Vetra Carcará | 5,2 s | 5,4 s | 13,9 s | 178 km/h | 24,2 m | 49,52 s | — |
+| Vetra Seriema | 7,7 s | 9,0 s | 15,9 s | 148 km/h | 34,6 m | 57,97 s | 47,91 s |
+| Montana Tropeiro | 4,9 s | 4,5 s | 13,6 s | 188 km/h | 27,8 m | 50,67 s | 60,50 s |
+| Montana Boiadeiro | 5,5 s | 5,4 s | 14,2 s | 164 km/h | 29,0 m | 52,18 s | 57,41 s |
+| Montana Capataz | 5,6 s | 5,7 s | 14,2 s | 173 km/h | 26,9 m | 51,47 s | 67,96 s |
+| Kaizen Hayate | 4,2 s | 3,9 s | 12,8 s | 198 km/h | 23,8 m | 47,61 s | 57,46 s |
+| Kaizen Arashi | 4,3 s | 4,0 s | 13,0 s | 189 km/h | 23,6 m | 47,89 s | — |
+| Kaizen Kumo | 9,0 s | 14,3 s | 16,6 s | 129 km/h | 28,0 m | 55,37 s | 61,51 s |
+| Lucienne Brise | 8,0 s | 10,8 s | 16,0 s | 139 km/h | 23,9 m | 52,62 s | 56,75 s |
+| Lucienne Velours | 5,6 s | 5,7 s | 14,2 s | 182 km/h | 24,4 m | 49,68 s | 58,00 s |
+| Lucienne Escapade | 6,3 s | 6,7 s | 14,8 s | 172 km/h | 25,0 m | 51,17 s | 57,62 s |
+| Steiner Granit | 3,7 s | 3,1 s | 12,1 s | 223 km/h | 22,4 m | 45,87 s | 58,41 s |
+| Steiner Marmor | 4,1 s | 3,4 s | 12,6 s | 217 km/h | 24,5 m | 48,10 s | 61,52 s |
+| Steiner Basalt | 3,6 s | 3,8 s | 12,1 s | 229 km/h | 23,7 m | 47,17 s | 54,61 s |
+| Halvorsen Rattler | 4,2 s | 2,6 s | 12,0 s | 234 km/h | 29,2 m | 51,20 s | 67,40 s |
+| Halvorsen Kingsnake | 4,6 s | 3,3 s | 13,0 s | 199 km/h | 30,9 m | 52,54 s | 69,27 s |
+| Halvorsen Sidewinder | 4,0 s | 2,5 s | 11,8 s | 243 km/h | 27,8 m | 50,15 s | 65,51 s |
+| Castellani Torre | 3,8 s | 2,4 s | 11,6 s | 239 km/h | 25,7 m | 49,01 s | — |
+| Castellani Bastione | 3,6 s | 2,2 s | 11,1 s | 268 km/h | 24,4 m | 47,46 s | 71,53 s |
+| Castellani Rocca | 3,4 s | 2,1 s | 10,9 s | 287 km/h | 23,4 m | 45,74 s | 65,82 s |
+| Brava Jaguatirica | 4,9 s | 5,0 s | 13,8 s | 164 km/h | 25,6 m | 50,16 s | 56,99 s |
+| Brava Onça | 4,2 s | 3,4 s | 12,7 s | 213 km/h | 25,6 m | 49,17 s | 60,72 s |
+| Brava Maracajá | 6,8 s | 9,4 s | 15,6 s | 129 km/h | 33,1 m | 57,32 s | 46,19 s |
+| Bridger Mesa | 5,7 s | 7,2 s | 14,6 s | 143 km/h | 38,3 m | 59,57 s | 46,08 s |
+| Ricci Grillo | 18,5 s | — | 18,6 s | 104 km/h | 26,3 m | 58,05 s | 65,17 s |
+| Ashcombe Wren | 3,8 s | 3,4 s | 12,7 s | 170 km/h | 22,4 m | 47,24 s | 61,47 s |
+| Vernay Izoard | 4,6 s | 4,0 s | 13,2 s | 189 km/h | 24,9 m | 49,07 s | 64,27 s |
 
 No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
 
 O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Halvorsen Kingsnake (1820 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
 
-No Atalho de terra, de fábrica, mandam os carros de pneu misto (Maracajá, Mesa e Seriema, na casa dos 45 a 47 s), seguidos pelos Lucienne, de tração dianteira, e pelo Montana Boiadeiro (56 a 58 s). Os esportivos de pneu de rua perdem muito, e alguns nem terminam com o piloto automático. É a diferença que os pneus de loja vão desfazer.
+No Atalho de terra, de fábrica, mandam os carros de pneu misto (Maracajá, Mesa e Seriema, na casa dos 46 a 48 s); entre os de pneu de rua, os que andam melhor ficam na casa dos 55 a 58 s (Steiner Basalt, os Lucienne, de tração dianteira, o Brava Jaguatirica e o Montana Boiadeiro). Uma roda na grama muda o tempo em vários segundos, então nesse trecho os tempos variam mais de um carro para outro. Os esportivos de pneu de rua perdem muito, e alguns nem terminam com o piloto automático. É a diferença que os pneus de loja vão desfazer.
 
 ## Vetra (Brasil)
 

@@ -3,7 +3,8 @@ extends RigidBody3D
 ## Física do carro arcade: suspensão por raycast (uma por roda), pneus com
 ## aderência por piso e câmbio automático. O motor entrega potência (força =
 ## potência ÷ velocidade, limitada pelos pneus); o ar e o rolamento seguram o
-## carro na velocidade máxima da ficha. Com nitro instalado, o comando nitro
+## carro na velocidade máxima da ficha, e o corte do motor, logo acima dela,
+## segura o carro com potência a mais. Com nitro instalado, o comando nitro
 ## soma potência enquanto a garrafa tem carga e deixa o motor passar do corte;
 ## a garrafa enche na garagem (encher_nitro()) e um pouco dirigindo bem
 ## (RecargaNitro).
@@ -63,7 +64,9 @@ const ALTURA_FORCA_LONGITUDINAL := 0.2
 const FREIO_MAXIMO := 1.5
 ## Freio motor ao soltar o acelerador, em fração do peso.
 const FREIO_MOTOR := 0.08
-## O corte do motor tira a força nos últimos tantos % da velocidade máxima.
+## O corte do motor tira a força entre a velocidade máxima e tantos % acima
+## dela. De fábrica o ar segura o carro na velocidade máxima, antes do corte;
+## com potência a mais, o corte segura.
 const FAIXA_CORTE := 0.04
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
 const VELOCIDADE_PARADO := 1.5
@@ -308,7 +311,7 @@ func _physics_process(delta: float) -> void:
 	var intensidade_freio := 0.0
 	if acel_apertado and vel_kmh > -VELOCIDADE_PARADO:
 		var v_ms := maxf(veloc / 3.6, VELOCIDADE_MIN_POTENCIA)
-		var corte := clampf((v_corte - veloc) / (v_corte * FAIXA_CORTE), 0.0, 1.0)
+		var corte := clampf((v_corte * (1.0 + FAIXA_CORTE) - veloc) / (v_corte * FAIXA_CORTE), 0.0, 1.0)
 		forca_total = potencia / v_ms * corte * acel * p.fator_aceleracao(_massa)
 	elif acel_apertado:
 		# W andando de ré: freia primeiro.

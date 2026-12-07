@@ -206,7 +206,9 @@ func _aerodinamica() -> void:
 	var asa_alta := kit.preparacao_para(hayate, asa)
 	_conferir(asa_alta.pressao_traseira > com_kit.pressao_traseira and asa_alta.arrasto_extra > com_kit.arrasto_extra, "mais ângulo na asa: mais pressão e mais arrasto")
 	var fabrica_final := Montagem.new().preparacao_para(hayate).ajustada_para(hayate)
-	_conferir(is_equal_approx(fabrica_final.velocidade_final(), fabrica_final.velocidade_maxima), "de fábrica, o corte do motor manda na final")
+	_conferir(absf(fabrica_final.velocidade_final() - fabrica_final.velocidade_maxima) < 0.5, "de fábrica, o ar segura o carro na velocidade da ficha")
+	var so_asa := Montagem.new().preparacao_para(hayate, asa).ajustada_para(hayate)
+	_conferir(so_asa.velocidade_final() < fabrica_final.velocidade_final() - 1.0, "a asa tira velocidade final (%.1f km/h)" % (fabrica_final.velocidade_final() - so_asa.velocidade_final()))
 	var esticado := _montar(hayate, {"limitador": ["limitador_competicao", "ohmberg"]})
 	esticado.ajustes = {"relacao": 0.25}
 	var sem_asa := esticado.preparacao_para(hayate).ajustada_para(hayate)
