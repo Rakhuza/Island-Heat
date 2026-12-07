@@ -12,37 +12,38 @@ Como cada número age na pilotagem:
 - **Velocidade máxima:** é a que o carro alcança numa reta longa com o câmbio de referência, relação 1,0 (em 45 s, chega a uns 97% dela). O arrasto do ar de cada carro é calculado para isso: com pouca potência e velocidade alta, o carro é aerodinâmico; com muita potência e velocidade baixa (o Kingsnake), é um tijolo. Um câmbio mais curto acelera um pouco mais e chega menos longe.
 - **Tração:** traseira, dianteira ou integral. A integral usa as quatro rodas e sai melhor de todas na arrancada. Acelerar e frear não passam peso de um eixo para o outro (a força dos pneus é aplicada na altura do centro de massa): no chão, como num carro de verdade, os carros potentes ficavam instáveis.
 - **Aderência, terra, agilidade e freios** multiplicam os números do acerto (o do pneu, o da direção e o do freio).
+- **Potencial:** quantos pontos de peças de desempenho o carro aguenta ([tunagem.md](tunagem.md)). Acima dele, o carro fica instável e perde 2% de aderência por ponto a mais (até 30%). A Vetra e a Montana aceitam muito; a Lucienne, o Ricci e os Castellani, que já saem fortes de fábrica, pouco.
 
-| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Vetra | Sabiá | 1986 | 1150 kg | 80 cv | 160 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 |
-| Vetra | Carcará | 1991 | 1110 kg | 105 cv | 180 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 |
-| Vetra | Seriema | 1988 | 1080 kg | 75 cv | 150 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 |
-| Montana | Tropeiro | 1972 | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 |
-| Montana | Boiadeiro | 1979 | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 |
-| Montana | Capataz | 1984 | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 |
-| Kaizen | Hayate | 1985 | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 |
-| Kaizen | Arashi | 1990 | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 |
-| Kaizen | Kumo | 1993 | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 |
-| Lucienne | Brise | 1974 | 850 kg | 55 cv | 140 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 |
-| Lucienne | Velours | 1994 | 1250 kg | 110 cv | 185 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 |
-| Lucienne | Escapade | 1983 | 1220 kg | 95 cv | 175 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 |
-| Steiner | Granit | 1988 | 1300 kg | 195 cv | 225 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 |
-| Steiner | Marmor | 1978 | 1480 kg | 200 cv | 220 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 |
-| Steiner | Basalt | 1992 | 1560 kg | 190 cv | 235 km/h | integral | 1,10 | 1,00 | 0,95 | 1,10 |
-| Halvorsen | Rattler | 1969 | 1520 kg | 320 cv | 235 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 |
-| Halvorsen | Kingsnake | 1975 | 1820 kg | 280 cv | 200 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 |
-| Halvorsen | Sidewinder | 1987 | 1440 kg | 290 cv | 245 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 |
-| Castellani | Torre | 1962 | 1150 kg | 240 cv | 240 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 |
-| Castellani | Bastione | 1975 | 1290 kg | 330 cv | 270 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 |
-| Castellani | Rocca | 1988 | 1420 kg | 360 cv | 290 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 |
-| Brava | Jaguatirica | 1971 | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
-| Brava | Onça | 1985 | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
-| Brava | Maracajá | 1978 | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
-| Bridger | Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 |
-| Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 |
-| Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 |
-| Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 |
+| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vetra | Sabiá | 1986 | 1150 kg | 80 cv | 160 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 | 30 |
+| Vetra | Carcará | 1991 | 1110 kg | 105 cv | 180 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 | 26 |
+| Vetra | Seriema | 1988 | 1080 kg | 75 cv | 150 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 | 28 |
+| Montana | Tropeiro | 1972 | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 | 28 |
+| Montana | Boiadeiro | 1979 | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 | 28 |
+| Montana | Capataz | 1984 | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 | 26 |
+| Kaizen | Hayate | 1985 | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 | 26 |
+| Kaizen | Arashi | 1990 | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 | 24 |
+| Kaizen | Kumo | 1993 | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 | 18 |
+| Lucienne | Brise | 1974 | 850 kg | 55 cv | 140 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 | 12 |
+| Lucienne | Velours | 1994 | 1250 kg | 110 cv | 185 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 | 10 |
+| Lucienne | Escapade | 1983 | 1220 kg | 95 cv | 175 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 | 14 |
+| Steiner | Granit | 1988 | 1300 kg | 195 cv | 225 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 | 20 |
+| Steiner | Marmor | 1978 | 1480 kg | 200 cv | 220 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 | 22 |
+| Steiner | Basalt | 1992 | 1560 kg | 190 cv | 235 km/h | integral | 1,10 | 1,00 | 0,95 | 1,10 | 20 |
+| Halvorsen | Rattler | 1969 | 1520 kg | 320 cv | 235 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 | 24 |
+| Halvorsen | Kingsnake | 1975 | 1820 kg | 280 cv | 200 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 | 20 |
+| Halvorsen | Sidewinder | 1987 | 1440 kg | 290 cv | 245 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 | 22 |
+| Castellani | Torre | 1962 | 1150 kg | 240 cv | 240 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 | 16 |
+| Castellani | Bastione | 1975 | 1290 kg | 330 cv | 270 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 | 14 |
+| Castellani | Rocca | 1988 | 1420 kg | 360 cv | 290 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 | 12 |
+| Brava | Jaguatirica | 1971 | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 | 20 |
+| Brava | Onça | 1985 | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 | 18 |
+| Brava | Maracajá | 1978 | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 | 20 |
+| Bridger | Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 | 22 |
+| Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 | 8 |
+| Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 | 14 |
+| Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 | 20 |
 
 Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do piloto automático no sprint do trecho, pela Estrada antiga e pelo Atalho de terra (`testes/autopiloto.tscn -- rota=<rota> modelo=<id>`), sempre com o carro como sai de fábrica. O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde. "—" = o piloto automático não termina: com pneu de rua, ele sai da pista na grama do atalho e encalha; um jogador cuidadoso passa, mas devagar.
 

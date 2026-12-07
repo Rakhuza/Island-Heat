@@ -337,9 +337,10 @@ func _detalhe(linha: String) -> String:
 		return _detalhe_desempenho(linha)
 	match linha:
 		"carro", "pintura":
-			return "%s\n%d cv · %d kg · %d km/h · tração %s · %s · pneu %s" % [modelo.descricao,
+			return "%s\n%d cv · %d kg · %d km/h · tração %s · %s · pneu %s\n%s" % [modelo.descricao,
 				roundi(modelo.potencia), roundi(modelo.massa), roundi(modelo.velocidade_maxima),
-				modelo.nome_tracao(), modelo.nome_alimentacao(), modelo.nome_pneu().to_lower()]
+				modelo.nome_tracao(), modelo.nome_alimentacao(), modelo.nome_pneu().to_lower(),
+				_potencial(garagem.montagem_atual(), garagem.montagem_atual())]
 		_:
 			var n := garagem.pecas_compativeis(linha).size()
 			return "%d opções para o %s, além da de fábrica. Só muda a aparência." % [n, modelo.nome_completo()]
@@ -351,7 +352,6 @@ func _detalhe_desempenho(categoria: String) -> String:
 		return "Nenhuma peça desta categoria serve no %s." % garagem.modelo_atual().nome_completo()
 	var i := _candidato(categoria)
 	var instalada := i == _indice_instalado(categoria)
-	var montada := garagem.montagem_atual().potencial_usado(garagem.modelo_atual())
 	# A ficha com a opção escolhida, contra a montagem de agora.
 	var depois := garagem.montagem_atual().copia()
 	if i < 0:
@@ -359,9 +359,10 @@ func _detalhe_desempenho(categoria: String) -> String:
 	else:
 		depois.instalar(opcoes[i]["peca"], opcoes[i]["marca"])
 	var ficha := _comparar(garagem.montagem_atual(), depois)
+	var potencial := _potencial(garagem.montagem_atual(), depois)
 	if i < 0:
 		var acao := "Instalada." if instalada else "Enter: voltar à de fábrica (a que sai vai para o estoque)."
-		return "Peça de fábrica. %s\n%s\nPotencial usado no carro: %d." % [acao, ficha, montada]
+		return "Peça de fábrica. %s\n%s\n%s" % [acao, ficha, potencial]
 	var opcao: Dictionary = opcoes[i]
 	var p: PecaDesempenho = opcao["peca"]
 	var m: MarcaPeca = opcao["marca"]
@@ -375,9 +376,9 @@ func _detalhe_desempenho(categoria: String) -> String:
 		situacao += "Instalada."
 	else:
 		situacao += "No estoque. Enter instala." if garagem.no_estoque(p.id(), m.id()) else "Enter instala."
-	return "%s (%s). %s\n%s, %s: rende %d%% · %s · consome %d de potencial (%d no carro)\n%s\n%s" % [
+	return "%s (%s). %s\n%s, %s: rende %d%% · %s · consome %d de potencial\n%s\n%s · %s" % [
 		p.nome, p.nome_nivel(), p.descricao, m.nome, m.nome_faixa().to_lower(), roundi(m.rendimento * 100.0),
-		Formato.dinheiro(p.preco_com(m)), p.potencial, montada, ficha, situacao]
+		Formato.dinheiro(p.preco_com(m)), p.potencial, ficha, potencial, situacao]
 
 
 func _detalhe_ajuste(ajuste: String) -> String:
@@ -411,6 +412,19 @@ func _barra(ajuste: String) -> String:
 		marcas += "●" if is_equal_approx(posicao, v) else "·"
 		posicao += Ajustes.PASSO
 	return "%s %s %s" % [Ajustes.DADOS[ajuste]["menos"], marcas, Ajustes.DADOS[ajuste]["mais"]]
+
+
+## Potencial usado de quanto o carro aguenta, antes e depois; avisa se passa.
+func _potencial(antes: Montagem, depois: Montagem) -> String:
+	var modelo := garagem.modelo_atual()
+	var usado_antes := antes.potencial_usado(modelo)
+	var usado_depois := depois.potencial_usado(modelo)
+	var texto := "Potencial %d de %d" % [usado_depois, modelo.potencial]
+	if usado_antes != usado_depois:
+		texto = "Potencial %d → %d de %d" % [usado_antes, usado_depois, modelo.potencial]
+	if depois.excesso_de_potencial(modelo) > 0:
+		texto += " (acima: instável, %d%% menos aderência)" % roundi(depois.perda_por_instabilidade(modelo) * 100.0)
+	return texto
 
 
 ## A ficha do carro com uma montagem e com a outra: o que muda aparece com →.

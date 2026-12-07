@@ -20,6 +20,7 @@ aderencia = 0.95
 aderencia_terra = 1.1
 agilidade = 0.95
 freios = 0.95
+potencial = 28
 pneu = ExtResource("2")
 altura_suspensao = 0.45
 rigidez_mola = 30000.0

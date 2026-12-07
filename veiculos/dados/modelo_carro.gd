@@ -58,6 +58,10 @@ const NOMES_ALIMENTACAO := {
 @export_range(0.5, 1.5, 0.01) var agilidade: float = 1.0
 ## Multiplicador da força de freio.
 @export_range(0.5, 1.5, 0.01) var freios: float = 1.0
+## Potencial de preparação: quantos pontos de peças de desempenho o carro
+## aguenta (PecaDesempenho.potencial). Acima disso ele fica instável: perde
+## aderência (Montagem.PERDA_POR_PONTO por ponto a mais).
+@export_range(0, 60) var potencial: int = 20
 
 @export_group("De fábrica")
 ## Alimentação do motor (carburador ou injeção).

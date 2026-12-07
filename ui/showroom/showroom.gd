@@ -102,9 +102,9 @@ func mostrar(novo_indice: int) -> void:
 	_marca.text = m.marca.to_upper() if m.ano <= 0 else "%s · %d" % [m.marca.to_upper(), m.ano]
 	_nome.text = m.nome
 	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
-	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s     Alimentação: %s\nPneu de fábrica: %s\nCor de fábrica:" % [
+	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s     Alimentação: %s\nPneu de fábrica: %s     Potencial: %d\nCor de fábrica:" % [
 		roundi(m.potencia), roundi(m.massa), roundi(m.velocidade_maxima), m.nome_tracao(),
-		m.nome_alimentacao(), m.nome_pneu()]
+		m.nome_alimentacao(), m.nome_pneu(), m.potencial]
 	var notas := m.notas()
 	for i in BARRAS.size():
 		var chave: String = BARRAS[i][0]

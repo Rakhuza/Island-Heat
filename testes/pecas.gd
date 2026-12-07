@@ -22,6 +22,7 @@ func _ready() -> void:
 	_cambio_e_limitador()
 	_potencial_preco_e_invalidas()
 	_ajustes()
+	_potencial_do_carro()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -159,6 +160,24 @@ func _ajustes() -> void:
 	_conferir(is_equal_approx(Montagem.new().preparacao_para(MESA).ajustada_para(MESA).tracao_dianteira, 0.5), "integral de fábrica: metade para cada eixo")
 	var volta := Montagem.de_dicionario(m.para_dicionario())
 	_conferir(is_equal_approx(float(volta.ajustes.get("altura", 0.0)), -1.0) and is_equal_approx(float(volta.ajustes.get("relacao", 0.0)), 1.0), "ajustes vão e voltam do save")
+
+
+func _potencial_do_carro() -> void:
+	var competicao: Montagem = load("res://testes/dados/sabia_competicao.tres")
+	_conferir(competicao.potencial_usado(SABIA) <= SABIA.potencial, "o Sabiá aguenta a montagem de competição de teste")
+	_conferir(is_zero_approx(competicao.perda_por_instabilidade(SABIA)), "dentro do potencial, nada muda")
+	var brise: ModeloCarro = load("res://veiculos/dados/modelos/lucienne_brise.tres")
+	var excesso := competicao.potencial_usado(brise) - brise.potencial
+	_conferir(excesso > 0, "a mesma montagem passa do potencial do Lucienne Brise")
+	var sem_perda := competicao.copia()
+	var brise_folgado := brise.duplicate() as ModeloCarro
+	brise_folgado.potencial = 60
+	var esperado := sem_perda.preparacao_para(brise_folgado).aderencia * (1.0 - minf(excesso * Montagem.PERDA_POR_PONTO, Montagem.PERDA_MAXIMA))
+	_conferir(is_equal_approx(competicao.preparacao_para(brise).aderencia, esperado), "acima do potencial, perde aderência por ponto")
+	var tudo := competicao.copia()
+	tudo.instalar(PecaDesempenho.todas()["cambio_competicao"], MarcaPeca.todas()["rovere"])
+	_conferir(is_equal_approx(tudo.perda_por_instabilidade(load("res://veiculos/dados/modelos/ricci_grillo.tres")), Montagem.PERDA_MAXIMA),
+		"a perda tem teto")
 
 
 ## Montagem com {categoria: [id da peça, id da marca]}.
