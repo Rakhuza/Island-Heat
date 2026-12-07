@@ -175,8 +175,9 @@ def construir():
             co.x *= 1.0 - 0.035 * (co.z - 0.62) / 0.31
         return co
 
-    partes.append(solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                   chanfro=0.035, segmentos=2, ajuste=ajuste_inferior))
+    inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
+                                chanfro=0.035, segmentos=2, ajuste=ajuste_inferior)
+    partes.append(inferior)
 
     # ---------------------------------------------- cabine
     cab = Cabine(0.915, 1.37, 0.80, 0.68)
@@ -235,8 +236,8 @@ def construir():
 
     # ---------------------------------------------- laterais
     partes += caixa_lados("friso_lat", W - 0.01, W + 0.018, -0.84, 0.89, 0.47, 0.535, M["borracha"], 0.008)
-    for y in (0.86, -0.32):
-        partes += caixa_lados("vinco", W - 0.03, W + 0.006, y - 0.006, y + 0.006, 0.30, 0.90, M["chassi"], 0.0)
+    for y in (0.86, -0.32):                   # vãos da porta, colados na lataria
+        vinco_na_lataria(det, inferior, y, 0.27, 0.92, M["chassi"])
     partes += caixa_lados("macaneta", W - 0.02, W + 0.018, -0.26, -0.12, 0.80, 0.83, M["plastico"], 0.006)
     partes += caixa_lados("retrovisor", 0.78, 0.97, 0.56, 0.68, 0.96, 1.06, M["plastico"], 0.015)
     for yc in (EIXO_DIANT, EIXO_TRAS):

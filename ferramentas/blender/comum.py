@@ -331,6 +331,34 @@ def caixa_lados(nome, x_dentro, x_fora, y0, y1, z0, z1, m, chanfro=0.01):
     return pecas
 
 
+def vinco_na_lataria(malha, corpo, y, z0, z1, m, largura=0.012, desloc=0.004, passos=24):
+    """Vão de porta: faixa vertical em y, de z0 a z1, dos dois lados, colada no
+    sólido `corpo`. Cada ponto é projetado na lataria (raio de fora para dentro),
+    então a faixa acompanha a inclinação do flanco e os chanfros em vez de sair
+    da carroceria como uma caixa reta. Pontos onde o raio não acerta o corpo
+    (caixa de roda) ficam de fora."""
+    from mathutils.bvhtree import BVHTree
+    me = corpo.data
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices],
+                               [tuple(p.vertices) for p in me.polygons])
+    for lado in (1, -1):
+        linhas = []
+        for i in range(passos + 1):
+            z = z0 + (z1 - z0) * i / passos
+            par = []
+            for yy in (y - largura / 2, y + largura / 2):
+                loc, normal, _, _ = bvh.ray_cast(Vector((lado * 2.0, yy, z)), Vector((-lado, 0, 0)))
+                if loc is None:
+                    break
+                par.append(loc + normal.normalized() * desloc)
+            linhas.append(par if len(par) == 2 else None)
+        for a, b in zip(linhas, linhas[1:]):
+            if a is None or b is None:
+                continue
+            pts = [a[0], a[1], b[1], b[0]]
+            malha.face(pts if lado == 1 else list(reversed(pts)), m)
+
+
 def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=raio,
