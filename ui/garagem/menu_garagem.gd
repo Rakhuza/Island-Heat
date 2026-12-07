@@ -1,54 +1,82 @@
 class_name MenuGaragem
 extends Control
-## Menu da garagem: escolher o carro, a pintura e as peças de estilo
-## (aerofólio, aros, faróis, lanternas). Cada mudança vale na hora (o carro na
-## frente da câmera já aparece trocado). As peças de desempenho e os ajustes
-## entram aqui nas próximas etapas da tunagem (docs/tunagem.md).
+## Menu da garagem: escolher o carro, a pintura, as peças de estilo
+## (aerofólio, aros, faróis, lanternas) e as peças de desempenho (uma linha por
+## categoria de PecaDesempenho). As linhas rolam: só VISIVEIS aparecem de cada vez.
+##
+## Carro, pintura e peças de estilo mudam na hora, a cada seta. Nas peças de
+## desempenho, as setas só escolhem a opção (peça e marca) e Enter instala:
+## assim, quando as peças custarem dinheiro, ninguém compra o que só passou
+## olhando. A peça que sai vai para o estoque da garagem.
 ##
 ## Contrato:
 ##   recebe   abrir(garagem, paleta);
 ##   oferece  os sinais carro_escolhido(indice), pintura_escolhida(cor),
-##            peca_escolhida(categoria, id) e fechado.
+##            peca_escolhida(categoria, id),
+##            desempenho_escolhido(categoria, id_peca, id_marca) e fechado.
 ## Não mexe no carro nem na garagem: quem escuta os sinais (main.gd) aplica, e
 ## o menu só lê a GaragemJogador para mostrar o estado.
 ## Cor transparente em pintura_escolhida = cor de fábrica; id vazio em
-## peca_escolhida = peça de fábrica.
+## peca_escolhida ou desempenho_escolhido = peça de fábrica.
 
 signal carro_escolhido(indice: int)
 signal pintura_escolhida(cor: Color)
 signal peca_escolhida(categoria: String, id_peca: String)
+signal desempenho_escolhido(categoria: String, id_peca: String, id_marca: String)
 signal fechado
 
-## Linhas do menu, de cima para baixo. As do meio são as categorias de PecaVisual.
-const LINHAS := ["carro", "pintura", "aerofolio", "aros", "farois", "lanternas"]
+## Linhas de cima: carro, pintura e as categorias de PecaVisual. Depois delas
+## vêm as categorias de PecaDesempenho.
+const LINHAS_ESTILO := ["carro", "pintura", "aerofolio", "aros", "farois", "lanternas"]
 const NOMES_LINHAS := {
 	"carro": "Carro",
 	"pintura": "Pintura",
 }
-const ALTURA_LINHA := 46.0
+## Quantas linhas cabem na tela de uma vez.
+const VISIVEIS := 8
+const LARGURA := 640.0
+const COLUNA_VALOR := 236.0
+const ALTURA_LINHA := 40.0
 const TOPO_LINHAS := 74.0
 const COR_SELECIONADA := Color(1.0, 0.85, 0.35)
 const COR_NORMAL := Color(0.85, 0.85, 0.85)
 const COR_APAGADA := Color(0.5, 0.5, 0.5)
+const COR_DESEMPENHO := Color(0.6, 0.85, 1.0)
 
 var garagem: GaragemJogador
 var paleta: PaletaPintura
+## Todas as linhas, de cima para baixo.
+var linhas: Array[String] = []
 
 var _linha := 0
+## Primeira linha que aparece na tela.
+var _primeira := 0
 ## -1 = cor de fábrica; 0.. = índice na paleta.
 var _indice_cor := -1
+## Opção escolhida (ainda não instalada) em cada categoria de desempenho:
+## categoria -> índice em GaragemJogador.opcoes_desempenho() (-1 = de fábrica).
+var _candidatos: Dictionary = {}
 var _valores: Array[Label] = []
 var _titulos: Array[Label] = []
 var _amostra: ColorRect
 var _descricao: Label
+var _seta_cima: Label
+var _seta_baixo: Label
+
+
+func _init() -> void:
+	linhas.assign(LINHAS_ESTILO)
+	for cat: String in PecaDesempenho.CATEGORIAS:
+		linhas.append(cat)
 
 
 func _ready() -> void:
 	visible = false
-	position = Vector2(1080, 120)
-	var altura_painel := TOPO_LINHAS + LINHAS.size() * ALTURA_LINHA + 210.0
+	# Abaixo do relógio do HUD e acima da ajuda de controles.
+	position = Vector2(1600.0 - LARGURA - 30.0, 130)
+	var altura_painel := TOPO_LINHAS + VISIVEIS * ALTURA_LINHA + 230.0
 	var fundo := Panel.new()
-	fundo.size = Vector2(500, altura_painel)
+	fundo.size = Vector2(LARGURA, altura_painel)
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0.05, 0.05, 0.07, 0.82)
 	estilo.border_color = Color(1.0, 0.85, 0.35, 0.6)
@@ -57,27 +85,34 @@ func _ready() -> void:
 	fundo.add_theme_stylebox_override("panel", estilo)
 	add_child(fundo)
 	_texto("GARAGEM", 28, Vector2(24, 14), COR_SELECIONADA)
-	for i in LINHAS.size():
+	_seta_cima = _texto("▲", 16, Vector2(LARGURA - 40, TOPO_LINHAS - 22), COR_NORMAL)
+	_seta_baixo = _texto("▼", 16, Vector2(LARGURA - 40, TOPO_LINHAS + VISIVEIS * ALTURA_LINHA - 6), COR_NORMAL)
+	for i in VISIVEIS:
 		var y := TOPO_LINHAS + i * ALTURA_LINHA
-		_titulos.append(_texto(_nome_linha(LINHAS[i]), 21, Vector2(24, y), COR_NORMAL))
-		_valores.append(_texto("", 21, Vector2(170, y), COR_NORMAL))
+		_titulos.append(_texto("", 18, Vector2(24, y), COR_NORMAL))
+		var valor := _texto("", 18, Vector2(COLUNA_VALOR, y), COR_NORMAL)
+		# Texto longo é cortado na borda do painel, em vez de vazar.
+		valor.clip_text = true
+		valor.size = Vector2(LARGURA - COLUNA_VALOR - 16.0, ALTURA_LINHA)
+		_valores.append(valor)
 	_amostra = ColorRect.new()
 	_amostra.size = Vector2(24, 24)
-	_amostra.position = Vector2(448, TOPO_LINHAS + LINHAS.find("pintura") * ALTURA_LINHA + 3)
 	add_child(_amostra)
-	var y_desc := TOPO_LINHAS + LINHAS.size() * ALTURA_LINHA + 10.0
-	_descricao = _texto("", 17, Vector2(24, y_desc), Color(0.8, 0.8, 0.8))
-	_descricao.custom_minimum_size = Vector2(452, 0)
+	var y_desc := TOPO_LINHAS + VISIVEIS * ALTURA_LINHA + 14.0
+	_descricao = _texto("", 16, Vector2(24, y_desc), Color(0.8, 0.8, 0.8))
+	_descricao.custom_minimum_size = Vector2(LARGURA - 48.0, 0)
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD
-	var ajuda := _texto("↑↓ escolher   ←→ mudar   Enter ou Esc: sair\nControle: direcional, A ou B para sair", 15,
+	var ajuda := _texto("↑↓ escolher   ←→ mudar   Enter: instalar peça de desempenho   Esc: sair\nControle: direcional, A instala, B sai   • = escolhida, ainda não instalada", 15,
 		Vector2(24, altura_painel - 56), Color(0.7, 0.7, 0.7))
-	ajuda.custom_minimum_size = Vector2(452, 0)
+	ajuda.custom_minimum_size = Vector2(LARGURA - 48.0, 0)
 
 
 func abrir(nova_garagem: GaragemJogador, nova_paleta: PaletaPintura) -> void:
 	garagem = nova_garagem
 	paleta = nova_paleta
 	_linha = 0
+	_primeira = 0
+	_candidatos.clear()
 	_sincronizar_cor()
 	visible = true
 	_atualizar()
@@ -94,13 +129,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_up"):
-		_linha = posmod(_linha - 1, LINHAS.size())
+		_linha = posmod(_linha - 1, linhas.size())
 	elif event.is_action_pressed("ui_down"):
-		_linha = posmod(_linha + 1, LINHAS.size())
+		_linha = posmod(_linha + 1, linhas.size())
 	elif event.is_action_pressed("ui_left"):
 		_mudar(-1)
 	elif event.is_action_pressed("ui_right"):
 		_mudar(1)
+	elif event.is_action_pressed("ui_accept") and _e_desempenho(linhas[_linha]):
+		_instalar_candidato(linhas[_linha])
 	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") \
 			or event.is_action_pressed("menu_garagem"):
 		get_viewport().set_input_as_handled()
@@ -117,12 +154,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Muda o valor da linha selecionada (-1 = anterior, 1 = próximo).
 func _mudar(passo: int) -> void:
-	var linha: String = LINHAS[_linha]
+	var linha: String = linhas[_linha]
+	if _e_desempenho(linha):
+		var n := garagem.opcoes_desempenho(linha).size()
+		if n > 0:
+			# -1 (fábrica), 0, 1, ... e volta. Só escolhe: Enter instala.
+			_candidatos[linha] = posmod(_candidato(linha) + 1 + passo, n + 1) - 1
+		return
 	match linha:
 		"carro":
 			# Quem escuta escolhe o carro na garagem; depois o menu lê de volta.
 			carro_escolhido.emit(posmod(garagem.indice + passo, garagem.modelos.size()))
 			_sincronizar_cor()
+			_candidatos.clear()
 		"pintura":
 			# -1 (fábrica), 0, 1, ... tamanho-1, e volta.
 			_indice_cor = posmod(_indice_cor + 1 + passo, paleta.tamanho() + 1) - 1
@@ -137,6 +181,39 @@ func _mudar(passo: int) -> void:
 			peca_escolhida.emit(linha, "" if novo < 0 else opcoes[novo].id())
 
 
+func _instalar_candidato(categoria: String) -> void:
+	var i := _candidato(categoria)
+	if i == _indice_instalado(categoria):
+		return
+	if i < 0:
+		desempenho_escolhido.emit(categoria, "", "")
+	else:
+		var opcao: Dictionary = garagem.opcoes_desempenho(categoria)[i]
+		desempenho_escolhido.emit(categoria, (opcao["peca"] as PecaDesempenho).id(), (opcao["marca"] as MarcaPeca).id())
+
+
+func _e_desempenho(linha: String) -> bool:
+	return linha in PecaDesempenho.CATEGORIAS
+
+
+## Opção escolhida na categoria; sem escolha, a instalada.
+func _candidato(categoria: String) -> int:
+	return int(_candidatos.get(categoria, _indice_instalado(categoria)))
+
+
+## Posição da peça instalada entre as opções (-1 = de fábrica).
+func _indice_instalado(categoria: String) -> int:
+	var item: Variant = garagem.montagem_atual().pecas.get(categoria, {})
+	if not item is Dictionary:
+		return -1
+	var opcoes := garagem.opcoes_desempenho(categoria)
+	for i in opcoes.size():
+		if (opcoes[i]["peca"] as PecaDesempenho).id() == str(item.get("peca", "")) \
+				and (opcoes[i]["marca"] as MarcaPeca).id() == str(item.get("marca", "")):
+			return i
+	return -1
+
+
 func _cor_escolhida() -> Color:
 	return Color(0, 0, 0, 0) if _indice_cor < 0 else paleta.cores[_indice_cor]
 
@@ -147,7 +224,7 @@ func _sincronizar_cor() -> void:
 	_indice_cor = paleta.indice_de(p.cor_pintura) if p.tem_pintura() else -1
 
 
-## Posição da peça instalada entre as opções (-1 = de fábrica).
+## Posição da peça de estilo instalada entre as opções (-1 = de fábrica).
 func _indice_peca(categoria: String, opcoes: Array[PecaVisual]) -> int:
 	var id_peca := garagem.personalizacao_atual().peca(categoria)
 	for i in opcoes.size():
@@ -157,6 +234,15 @@ func _indice_peca(categoria: String, opcoes: Array[PecaVisual]) -> int:
 
 
 func _valor(linha: String) -> String:
+	if _e_desempenho(linha):
+		var i := _candidato(linha)
+		if i < 0:
+			return "De fábrica"
+		# Nível (ou composto, nos pneus) e marca; o nome da peça fica no detalhe.
+		var opcao: Dictionary = garagem.opcoes_desempenho(linha)[i]
+		var p: PecaDesempenho = opcao["peca"]
+		var tipo := p.composto.nome if p.composto != null else p.nome_nivel()
+		return "%s · %s" % [tipo, (opcao["marca"] as MarcaPeca).nome]
 	match linha:
 		"carro":
 			return garagem.modelo_atual().nome_com_ano()
@@ -170,33 +256,90 @@ func _valor(linha: String) -> String:
 			return "De fábrica" if i < 0 else opcoes[i].nome
 
 
+func _vazia(linha: String) -> bool:
+	if linha in ["carro", "pintura"]:
+		return false
+	if _e_desempenho(linha):
+		return garagem.opcoes_desempenho(linha).is_empty()
+	return garagem.pecas_compativeis(linha).is_empty()
+
+
 func _atualizar() -> void:
+	# Rola para a linha selecionada ficar à vista.
+	_primeira = clampi(_primeira, _linha - VISIVEIS + 1, _linha)
+	_primeira = clampi(_primeira, 0, maxi(linhas.size() - VISIVEIS, 0))
+	_seta_cima.visible = _primeira > 0
+	_seta_baixo.visible = _primeira + VISIVEIS < linhas.size()
 	var modelo := garagem.modelo_atual()
-	for i in LINHAS.size():
-		var linha: String = LINHAS[i]
+	_amostra.visible = false
+	for slot in VISIVEIS:
+		var i := _primeira + slot
+		if i >= linhas.size():
+			_titulos[slot].text = ""
+			_valores[slot].text = ""
+			continue
+		var linha: String = linhas[i]
 		var sel := i == _linha
-		var vazia := not linha in ["carro", "pintura"] \
-			and garagem.pecas_compativeis(linha).is_empty()
-		_valores[i].text = ("◀  %s  ▶" if sel and not vazia else "%s") % _valor(linha)
-		var cor := COR_SELECIONADA if sel else (COR_APAGADA if vazia else COR_NORMAL)
-		_valores[i].modulate = cor
-		_titulos[i].modulate = cor
+		var vazia := _vazia(linha)
+		var texto := _valor(linha)
+		if _e_desempenho(linha) and _candidato(linha) != _indice_instalado(linha):
+			texto += "  •"
+		_titulos[slot].text = _nome_linha(linha)
+		_valores[slot].text = ("◀  %s  ▶" if sel and not vazia else "%s") % texto
+		var base := COR_DESEMPENHO if _e_desempenho(linha) else COR_NORMAL
+		var cor := COR_SELECIONADA if sel else (COR_APAGADA if vazia else base)
+		_valores[slot].modulate = cor
+		_titulos[slot].modulate = cor
+		if linha == "pintura":
+			_amostra.visible = true
+			_amostra.position = Vector2(LARGURA - 52.0, TOPO_LINHAS + slot * ALTURA_LINHA + 3)
 	_amostra.color = modelo.cor if _indice_cor < 0 else paleta.cores[_indice_cor]
-	var linha_atual: String = LINHAS[_linha]
-	var detalhe := ""
-	match linha_atual:
+	_descricao.text = _detalhe(linhas[_linha])
+
+
+func _detalhe(linha: String) -> String:
+	var modelo := garagem.modelo_atual()
+	if _e_desempenho(linha):
+		return _detalhe_desempenho(linha)
+	match linha:
 		"carro", "pintura":
-			detalhe = "%s\n%d cv · %d kg · %d km/h · tração %s · %s · pneu %s" % [modelo.descricao,
+			return "%s\n%d cv · %d kg · %d km/h · tração %s · %s · pneu %s" % [modelo.descricao,
 				roundi(modelo.potencia), roundi(modelo.massa), roundi(modelo.velocidade_maxima),
 				modelo.nome_tracao(), modelo.nome_alimentacao(), modelo.nome_pneu().to_lower()]
 		_:
-			var n := garagem.pecas_compativeis(linha_atual).size()
-			detalhe = "%d opções para o %s, além da de fábrica. Só muda a aparência." % [n, modelo.nome_completo()]
-	_descricao.text = detalhe
+			var n := garagem.pecas_compativeis(linha).size()
+			return "%d opções para o %s, além da de fábrica. Só muda a aparência." % [n, modelo.nome_completo()]
+
+
+func _detalhe_desempenho(categoria: String) -> String:
+	var opcoes := garagem.opcoes_desempenho(categoria)
+	if opcoes.is_empty():
+		return "Nenhuma peça desta categoria serve no %s." % garagem.modelo_atual().nome_completo()
+	var i := _candidato(categoria)
+	var instalada := i == _indice_instalado(categoria)
+	var montada := garagem.montagem_atual().potencial_usado(garagem.modelo_atual())
+	var rodape := "Potencial usado pelas peças do carro: %d." % montada
+	if i < 0:
+		var acao := "Instalada." if instalada else "Enter: voltar à peça de fábrica (a que sai vai para o estoque)."
+		return "Peça de fábrica.\n%s\n%s" % [acao, rodape]
+	var opcao: Dictionary = opcoes[i]
+	var p: PecaDesempenho = opcao["peca"]
+	var m: MarcaPeca = opcao["marca"]
+	var situacao := "Instalada."
+	if not instalada:
+		if garagem.no_estoque(p.id(), m.id()):
+			situacao = "No estoque. Enter: instalar (a que sai vai para o estoque)."
+		else:
+			situacao = "Enter: instalar (a que sai vai para o estoque)."
+	return "%s (%s). %s\n%s, %s: rende %d%% · %s · consome %d de potencial\n%s\n%s" % [
+		p.nome, p.nome_nivel(), p.descricao, m.nome, m.nome_faixa().to_lower(), roundi(m.rendimento * 100.0),
+		Formato.dinheiro(p.preco_com(m)), p.potencial, situacao, rodape]
 
 
 func _nome_linha(linha: String) -> String:
-	return NOMES_LINHAS.get(linha, PecaVisual.NOMES_CATEGORIAS.get(linha, linha))
+	if NOMES_LINHAS.has(linha):
+		return NOMES_LINHAS[linha]
+	return PecaVisual.NOMES_CATEGORIAS.get(linha, PecaDesempenho.NOMES_CATEGORIAS.get(linha, linha))
 
 
 func _texto(texto: String, tamanho: int, pos: Vector2, cor: Color) -> Label:

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Cabeçote de competição"
-descricao = "Cabeçote de competição. O maior ganho de potência do motor."
+descricao = "Dutos e válvulas de competição. O maior ganho de potência do motor."
 categoria = "cabecote"
 nivel = 3
 preco_base = 12000

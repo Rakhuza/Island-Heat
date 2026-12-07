@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Câmbio de competição"
-descricao = "Câmbio de competição, bem curto. Na etapa dos ajustes, a relação final passa a ser regulável."
+descricao = "Bem curto, de engates secos. Na etapa dos ajustes, a relação final passa a ser regulável."
 categoria = "cambio"
 nivel = 3
 preco_base = 15000

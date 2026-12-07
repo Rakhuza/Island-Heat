@@ -23,6 +23,39 @@ func esta_vazia() -> bool:
 	return pecas.is_empty() and ajustes.is_empty()
 
 
+## Cópia independente (os dicionários também são copiados).
+func copia() -> Montagem:
+	var m := Montagem.new()
+	m.pecas = pecas.duplicate(true)
+	m.ajustes = ajustes.duplicate(true)
+	return m
+
+
+## Para o save: {"pecas": {...}, "ajustes": {...}} (sem as chaves vazias).
+func para_dicionario() -> Dictionary:
+	var d := {}
+	if not pecas.is_empty():
+		d["pecas"] = pecas.duplicate(true)
+	if not ajustes.is_empty():
+		d["ajustes"] = ajustes.duplicate(true)
+	return d
+
+
+## Do save. Itens malformados são descartados.
+static func de_dicionario(d: Dictionary) -> Montagem:
+	var m := Montagem.new()
+	var salvas: Variant = d.get("pecas", {})
+	if salvas is Dictionary:
+		for cat: Variant in salvas:
+			var item: Variant = salvas[cat]
+			if item is Dictionary and str(item.get("peca", "")) != "" and str(item.get("marca", "")) != "":
+				m.pecas[str(cat)] = {"peca": str(item["peca"]), "marca": str(item["marca"])}
+	var ajustes_salvos: Variant = d.get("ajustes", {})
+	if ajustes_salvos is Dictionary:
+		m.ajustes = (ajustes_salvos as Dictionary).duplicate(true)
+	return m
+
+
 ## Instala a peça da marca na categoria dela (troca a que estava).
 func instalar(peca: PecaDesempenho, marca: MarcaPeca) -> void:
 	pecas[peca.categoria] = {"peca": peca.id(), "marca": marca.id()}
