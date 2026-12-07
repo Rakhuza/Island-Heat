@@ -2,7 +2,8 @@ class_name Ilha
 extends Node3D
 ## A ilha inteira (fase 4), em graybox: o TerrenoIlha (Terrain3D, com o relevo
 ## e os pisos gerados a partir do mapa), as vias como malhas (ViasIlha), os
-## viadutos da rodovia, as construções (PrediosIlha), o mar, o céu e o sol.
+## viadutos da rodovia, as construções (PrediosIlha), os postes (PostesIlha),
+## o mar, o céu e o sol.
 ## Sem sinalização ainda.
 ##
 ## Contrato, o mesmo do Trecho onde faz sentido: sol, ambiente e
@@ -23,6 +24,7 @@ var terreno: TerrenoIlha
 var vias: ViasIlha
 var viadutos: ViadutosIlha
 var predios: PrediosIlha
+var postes: PostesIlha
 var sol: DirectionalLight3D
 var ambiente: Environment
 var luzes_noturnas: Array[Light3D] = []
@@ -46,6 +48,10 @@ func _ready() -> void:
 	predios.name = "Predios"
 	add_child(predios)
 	predios.montar(terreno)
+	postes = PostesIlha.new()
+	postes.name = "Postes"
+	add_child(postes)
+	postes.montar(vias)
 	_mar()
 	marcadores["largada"] = _no_chao(terreno.pixel_para_mundo(LARGADA_PX))
 

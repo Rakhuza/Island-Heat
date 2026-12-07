@@ -3,7 +3,8 @@ extends Node
 ## o meio da via mais longa de cada tipo, visto de trás do carro, vistas
 ## do alto e o mapa grande aberto (mapa_inteiro e mapa_carro). As fotos vão para user://foto_ilha_<nome>.png.
 ## Uso: godot --path . res://testes/ferramentas/fotos_ilha.tscn [-- so=<nome>,<nome>…]
-## (so= tira só as fotos cujo nome contém um dos trechos dados)
+## [hora=<0 a 24>] (so= tira só as fotos cujo nome contém um dos trechos
+## dados; hora= muda a hora do relógio, 15 por padrão, e entra no nome)
 ## (com janela; sem placa de vídeo, xvfb-run com o renderizador de
 ## compatibilidade serve).
 
@@ -16,7 +17,11 @@ var lugares := []
 
 func _ready() -> void:
 	Salvamento.modo_teste() # não mexe no save do jogador
-	Relogio.definir(15.0)
+	var hora := 15.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("hora="):
+			hora = float(arg.substr(5))
+	Relogio.definir(hora)
 	passeio = load("res://passeio_ilha.tscn").instantiate()
 	add_child(passeio)
 	await passeio.pronto
@@ -68,7 +73,8 @@ func _ready() -> void:
 		for i in ESPERA_QUADROS:
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()
-		img.save_png("user://foto_ilha_%s.png" % l[0])
+		var sufixo := "" if is_equal_approx(hora, 15.0) else "_%02dh" % int(hora)
+		img.save_png("user://foto_ilha_%s%s.png" % [l[0], sufixo])
 		print("foto: %s" % l[0])
 	# O mapa grande, com a ilha inteira e aproximado no carro (Espaço).
 	if filtros.is_empty() or Array(filtros).any(func(f: String) -> bool: return "mapa".contains(f)):
