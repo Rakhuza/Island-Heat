@@ -1,7 +1,7 @@
 class_name ViasIlha
 extends Node3D
 ## As vias da ilha como malhas (graybox): pista com a largura do seu tipo,
-## faixas pintadas, meio-fio nas ruas e avenidas e uma saia que desce até o
+## faixas pintadas, meio-fio e calçada nas ruas e avenidas e uma saia que desce até o
 ## terreno nas outras. Montadas a partir de assets/terreno/vias.json, gerado
 ## por ferramentas/mapa/gerar_relevo.py (o eixo de cada via, de cruzamento a
 ## cruzamento, com a altura da pista). O terreno fica um pouco abaixo da
@@ -27,6 +27,8 @@ const SAIA_QUEDA_M := 1.0
 const MEIO_FIO_ALTURA_M := 0.15
 const MEIO_FIO_LARGURA_M := 0.3
 const MEIO_FIO_QUEDA_M := 0.6
+## A calçada fica atrás do meio-fio, na altura dele, com a largura do estilo da via.
+const CALCADA_QUEDA_M := 0.6
 const FAIXA_LARGURA_M := 0.15
 const FAIXA_ACIMA_M := 0.02
 ## Placa dos cruzamentos: lados do polígono e quanto fica abaixo da pista.
@@ -41,6 +43,7 @@ const COR_TERRA := Color(0.5, 0.37, 0.24)
 const COR_PARALELEPIPEDO := Color(0.42, 0.38, 0.35)
 const COR_SAIA := Color(0.45, 0.4, 0.31)
 const COR_MEIO_FIO := Color(0.62, 0.62, 0.6)
+const COR_CALCADA := Color(0.55, 0.54, 0.51)
 const COR_BRANCA := Color(0.86, 0.86, 0.83)
 const COR_AMARELA := Color(0.86, 0.66, 0.16)
 
@@ -52,12 +55,12 @@ const ESTILOS := {
 		[-3.6, COR_BRANCA, 0.0, 0.0], [3.6, COR_BRANCA, 0.0, 0.0], [0.0, COR_BRANCA, 4.0, 8.0]]},
 	"ligacao": {"cor": COR_RODOVIA, "acima": 0.05, "meio_fio": false, "faixas": [
 		[-3.3, COR_BRANCA, 0.0, 0.0], [3.3, COR_BRANCA, 0.0, 0.0]]},
-	"avenida": {"cor": COR_ASFALTO, "acima": 0.04, "meio_fio": true, "faixas": [
+	"avenida": {"cor": COR_ASFALTO, "acima": 0.04, "meio_fio": true, "calcada": 3.0, "faixas": [
 		[-0.15, COR_AMARELA, 0.0, 0.0], [0.15, COR_AMARELA, 0.0, 0.0],
 		[-3.5, COR_BRANCA, 3.0, 6.0], [3.5, COR_BRANCA, 3.0, 6.0]]},
 	"estrada_antiga": {"cor": COR_ASFALTO, "acima": 0.03, "meio_fio": false, "faixas": [
 		[0.0, COR_AMARELA, 3.0, 6.0], [-3.7, COR_BRANCA, 0.0, 0.0], [3.7, COR_BRANCA, 0.0, 0.0]]},
-	"rua": {"cor": COR_ASFALTO, "acima": 0.02, "meio_fio": true, "faixas": []},
+	"rua": {"cor": COR_ASFALTO, "acima": 0.02, "meio_fio": true, "calcada": 2.5, "faixas": []},
 	"paralelepipedo": {"cor": COR_PARALELEPIPEDO, "acima": 0.01, "meio_fio": false, "faixas": []},
 	"terra": {"cor": COR_TERRA, "acima": 0.0, "meio_fio": false, "faixas": []},
 }
@@ -75,7 +78,9 @@ class Faces:
 
 var comprimento_total_m := 0.0
 ## Cada via: {"tipo", "largura", "piso", "pontos" (PackedVector3Array, topo da
-## pista no eixo), "distancias" (PackedFloat32Array, acumuladas), "comprimento"}.
+## pista no eixo), "distancias" (PackedFloat32Array, acumuladas), "comprimento",
+## "laterais" (para a direita, esticados nas quinas), "cruzamento" ([raio no
+## início, raio no fim])}.
 var _vias: Array[Dictionary] = []
 ## Vector2i -> Bloco.
 var _blocos := {}
@@ -100,6 +105,7 @@ func montar(terreno: TerrenoIlha) -> void:
 		var via := _ler_via(terreno, v, tipo, tipos[tipo])
 		if via.is_empty():
 			continue
+		via["cruzamento"] = [float(v["cruzamento"][0]), float(v["cruzamento"][1])]
 		_vias.append(via)
 		comprimento_total_m += float(via["comprimento"])
 		_construir(via, v["cruzamento"])
@@ -219,12 +225,17 @@ func _construir(via: Dictionary, cruzamento: Array) -> void:
 		if lado < 0.0:
 			saia.reverse()
 		if estilo["meio_fio"] and tem_meio:
+			var borda := meia + MEIO_FIO_LARGURA_M
 			var meio_fio := [Vector2(lado * meia, 0.0), Vector2(lado * meia, MEIO_FIO_ALTURA_M),
-					Vector2(lado * (meia + MEIO_FIO_LARGURA_M), MEIO_FIO_ALTURA_M),
-					Vector2(lado * (meia + MEIO_FIO_LARGURA_M), -MEIO_FIO_QUEDA_M)]
+					Vector2(lado * borda, MEIO_FIO_ALTURA_M)]
+			var fim := borda + float(estilo.get("calcada", 0.0))
+			var calcada := [Vector2(lado * borda, MEIO_FIO_ALTURA_M), Vector2(lado * fim, MEIO_FIO_ALTURA_M),
+					Vector2(lado * (fim + MEIO_FIO_LARGURA_M), -CALCADA_QUEDA_M)]
 			if lado < 0.0:
 				meio_fio.reverse()
+				calcada.reverse()
 			_tira(via, a, b, meio_fio, [COR_MEIO_FIO], piso)
+			_tira(via, a, b, calcada, [COR_CALCADA], piso)
 			_tira(via, 0.0, a, saia, [saia_cor], piso)
 			_tira(via, b, comp, saia, [saia_cor], piso)
 		else:
@@ -312,6 +323,16 @@ func _placa(centro: Vector3, r: float, cor: Color, piso: String) -> void:
 			bloco.normais.append(Vector3.UP)
 			bloco.cores.append(cor)
 		faces.lista.append_array(tri)
+
+
+## Ponto no eixo da via a s metros do início (topo da pista).
+func ponto_em(via_: Dictionary, s: float) -> Vector3:
+	return _amostra(via_, s)
+
+
+## Vetor para a direita da via a s metros do início (horizontal).
+func direita_em(via_: Dictionary, s: float) -> Vector3:
+	return _lateral(via_, s).normalized()
 
 
 func _amostra(via: Dictionary, s: float) -> Vector3:

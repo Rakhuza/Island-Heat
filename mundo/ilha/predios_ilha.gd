@@ -9,6 +9,8 @@ extends Node3D
 ## A ilha é dividida em blocos de TAMANHO_BLOCO_M: cada bloco tem um
 ## MultiMeshInstance3D (uma caixa com a cor de cada construção), que some a
 ## ALCANCE_M, e um StaticBody3D com a colisão de todas as caixas dele.
+## O shader (predios_ilha.gdshader) desenha janelas nos prédios e nas casas,
+## e parte delas acende à noite (nas horas do CicloDiaNoite).
 ##
 ## Contrato: montar(terreno) cria tudo com as coordenadas do TerrenoIlha já
 ## carregado. quantidade, quantidade_do_tipo(tipo) e caixa(i) para os testes.
@@ -17,6 +19,7 @@ const ARQUIVO := "res://assets/terreno/predios.json"
 const TAMANHO_BLOCO_M := 512.0
 const ALCANCE_M := 4000.0
 const SEMENTE := 23
+const SHADER := preload("res://mundo/ilha/predios_ilha.gdshader")
 
 ## Tipos gravados no JSON (iguais aos do gerar_predios.py).
 enum Tipo { PREDIO, GALPAO, CASA, SITIO }
@@ -39,6 +42,10 @@ var _tipos := PackedByteArray()
 class Bloco:
 	var transformacoes: Array[Transform3D] = []
 	var cores := PackedColorArray()
+	var dados := PackedColorArray() ## r: tipo / 3; g: semente das janelas
+
+
+var _material: ShaderMaterial
 
 
 var quantidade: int:
@@ -68,7 +75,22 @@ func montar(terreno: TerrenoIlha) -> void:
 		var paleta: Array = CORES.get(tipo, CORES[Tipo.PREDIO])
 		var cor: Color = paleta[sorteio.randi() % paleta.size()]
 		bloco.cores.append(cor.darkened(sorteio.randf_range(0.0, 0.15)))
+		bloco.dados.append(Color(tipo / 3.0, sorteio.randf(), 0.0, 0.0))
 	_criar_blocos(blocos)
+	if not Eventos.hora_mudou.is_connected(_aplicar_hora):
+		Eventos.hora_mudou.connect(_aplicar_hora)
+	_aplicar_hora(Relogio.hora)
+
+
+## Quanto das janelas está aceso (0 de dia, 1 à noite).
+func noite() -> float:
+	return float(_material.get_shader_parameter("noite")) if _material != null else 0.0
+
+
+func _aplicar_hora(hora: float) -> void:
+	if _material != null:
+		var acesas := hora >= CicloDiaNoite.ACENDER or hora < CicloDiaNoite.APAGAR
+		_material.set_shader_parameter("noite", 1.0 if acesas else 0.0)
 
 
 func quantidade_do_tipo(tipo: Tipo) -> int:
@@ -93,10 +115,9 @@ func _transformacao(terreno: TerrenoIlha, p: Array) -> Transform3D:
 
 func _criar_blocos(blocos: Dictionary) -> void:
 	var caixa_1m := BoxMesh.new()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 0.85
-	caixa_1m.material = material
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	caixa_1m.material = _material
 	# Faces de uma caixa de 1 m, para a colisão.
 	var faces_1m := caixa_1m.get_faces()
 	for chave: Vector2i in blocos:
@@ -105,6 +126,7 @@ func _criar_blocos(blocos: Dictionary) -> void:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.use_colors = true
+		multi.use_custom_data = true
 		multi.mesh = caixa_1m
 		multi.instance_count = bloco.transformacoes.size()
 		var faces := PackedVector3Array()
@@ -114,6 +136,7 @@ func _criar_blocos(blocos: Dictionary) -> void:
 			var t := bloco.transformacoes[i]
 			multi.set_instance_transform(i, Transform3D(t.basis, t.origin - centro))
 			multi.set_instance_color(i, bloco.cores[i])
+			multi.set_instance_custom_data(i, bloco.dados[i])
 			for v in faces_1m:
 				faces[k] = t * v
 				k += 1
