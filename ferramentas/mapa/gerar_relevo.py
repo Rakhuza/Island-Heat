@@ -10,6 +10,8 @@ Lê docs/imagens/mapa-ilha-desenho.png (regiões por cor e vias) e produz:
   assets/terreno/cores_ilha.png     cores do graybox (mapa de cores do Terrain3D):
                                     vegetação, praia, rocha e vias
   assets/terreno/viadutos.json      tabuleiros dos viadutos e pontes da rodovia
+  assets/terreno/vias.json          eixo de cada via (polilinha com altura), que a
+                                    Godot monta como malhas com faixas e meio-fio
   docs/imagens/relevo-ilha.png      prévia colorida, com sombreado, curvas e vias
 
 Escala: 40 km de rodovia no desenho (ver docs/desenvolvimento.md), cerca de
@@ -25,6 +27,8 @@ Ideia do relevo, ajustável nas constantes abaixo:
     nenhuma via passe da rampa máxima do seu tipo (RAMPA_MAX). Onde o
     terreno é mais íngreme que isso, a via ganha corte ou aterro, com
     taludes que voltam ao terreno natural.
+  - Malhas: o eixo das vias vai para vias.json e o terreno fica um pouco
+    abaixo dele, para a pista (uma malha na Godot) não ser furada.
   - Viadutos: onde o desenho marca um viaduto ou ponte (traços pretos dos
     dois lados da rodovia), a rodovia sai do terreno e vira um tabuleiro
     (viadutos.json). O terreno embaixo segue a via de baixo, e a rodovia
@@ -121,11 +125,20 @@ PISO_VIA = {
     "rodovia": PISO_ASFALTO, "ligacao": PISO_ASFALTO, "avenida": PISO_ASFALTO, "rua": PISO_ASFALTO,
     "estrada_antiga": PISO_ASFALTO, "paralelepipedo": PISO_PARALELEPIPEDO, "terra": PISO_TERRA,
 }
-# Cores do graybox (multiplicam a textura clara do terreno).
-COR_PISO = {
-    PISO_ASFALTO: (62, 62, 66), PISO_TERRA: (150, 110, 70), PISO_PARALELEPIPEDO: (112, 102, 96),
-}
-COR_RODOVIA = (50, 50, 54)
+# Cor do acostamento em volta das vias no mapa de cores do graybox (multiplica
+# a textura clara do terreno) e até onde ele vai além da borda da pista.
+COR_ACOSTAMENTO = (128, 112, 84)
+ACOSTAMENTO_M = 4.0
+
+# Traçado das vias (vias.json), que a Godot monta como malhas.
+GALHO_MAX_PX = 6             # galhos do esqueleto mais curtos que isso são podados
+TROCA_TIPO_MIN_PX = 7        # trecho mínimo de um tipo de via dentro de uma cadeia
+ALISAR_TRACADO_PX = {"rodovia": 4.0, "ligacao": 3.0, "avenida": 2.5, "estrada_antiga": 2.0}  # padrão 2
+ALISAR_ALTURA_PX = 2.0
+TOL_TRACADO_M = 0.12         # quanto a polilinha simplificada pode se afastar da alisada
+SOBRA_CRUZAMENTO_M = 1.5     # além da meia largura da via mais larga do cruzamento
+ABAIXO_DAS_VIAS_M = 0.4      # o terreno fica esse tanto abaixo da pista
+ABAIXO_DAS_VIAS_TRANSICAO_M = 5.0  # e volta ao normal nessa distância além da borda
 
 # Quanto alisar o terreno sob cada tipo de via (raio do alisamento, em metros).
 ALISAR_VIA = {
@@ -679,24 +692,16 @@ def relevo_longe_das_vias(h, reg, malha_vias, terra, mpp, rng):
     return np.where(terra, np.maximum(h, 1.0), h)
 
 
-def superficies(h, malha_vias, grafo, terra, mpp):
+def superficies(h, faixa, terra, mpp):
     """Piso e cor de cada pixel. As vias saem do eixo (esqueleto) com a largura
-    do seu tipo, para não herdarem a grossura do traço do desenho."""
-    ys, xs, _, _ = grafo
+    do seu tipo, para não herdarem a grossura do traço do desenho.
+
+    As vias em si são malhas (vias.json); no mapa de cores fica só um
+    acostamento de terra batida em volta delas, que a pista cobre."""
+    dist, meia, tipo = faixa
     nomes = list(LARGURA_VIA)
-    # Tipo de cada ponto do eixo: o da via desenhada mais próxima.
-    tipo_px = -np.ones(h.shape, np.int8)
-    for i, n in enumerate(nomes):
-        tipo_px[malha_vias[n]] = i
-    _, (iy, ix) = ndimage.distance_transform_edt(tipo_px < 0, return_indices=True)
-    tipo_eixo = tipo_px[iy[ys, xs], ix[ys, xs]]
-    eixo = np.zeros(h.shape, np.int8) - 1
-    eixo[ys, xs] = tipo_eixo
-    dist, (ey, ex) = ndimage.distance_transform_edt(eixo < 0, return_indices=True)
-    tipo = eixo[ey, ex]
-    meia = np.array([LARGURA_VIA[n] / 2.0 for n in nomes])[tipo]
     # No mínimo 1 pixel para cada lado do eixo, para a via não ter falhas na diagonal.
-    na_via = (dist * mpp <= np.maximum(meia, mpp * 1.01)) & terra
+    na_via = (dist <= np.maximum(meia, mpp * 1.01)) & terra
 
     pisos = np.full(h.shape, PISO_GRAMA, np.uint8)
     pisos[na_via] = np.array([PISO_VIA[n] for n in nomes], np.uint8)[tipo[na_via]]
@@ -708,11 +713,232 @@ def superficies(h, malha_vias, grafo, terra, mpp):
     cor = np.stack([np.interp(h, xs_p, [p[1][c] for p in paradas]) for c in range(3)], axis=2)
     rocha = suave((declividade(h, mpp) - 45.0) / 40.0)[..., None]
     cor = cor * (1 - rocha) + np.array((122, 116, 106)) * rocha
-    for piso, c in COR_PISO.items():
-        cor[pisos == piso] = c
-    cor[na_via & (tipo == nomes.index("rodovia"))] = COR_RODOVIA
+    acostamento = (1.0 - suave((dist - meia) / ACOSTAMENTO_M))[..., None] * terra[..., None]
+    cor = cor * (1 - 0.8 * acostamento) + np.array(COR_ACOSTAMENTO) * 0.8 * acostamento
     rgba = np.dstack([np.clip(cor, 0, 255).astype(np.uint8), np.full(h.shape, 128, np.uint8)])
     return pisos, rgba
+
+
+def tipo_dos_nos(malha_vias, grafo, forma):
+    """Tipo (índice em LARGURA_VIA) de cada nó do grafo: o da via desenhada
+    mais próxima. Vale também para a via de baixo dos viadutos, que no desenho
+    some sob a rodovia."""
+    ys, xs, _, _ = grafo
+    tipo_px = -np.ones(forma, np.int8)
+    for i, n in enumerate(LARGURA_VIA):
+        tipo_px[malha_vias[n]] = i
+    _, (iy, ix) = ndimage.distance_transform_edt(tipo_px < 0, return_indices=True)
+    return tipo_px[iy[ys, xs], ix[ys, xs]]
+
+
+def adjacencia_eixo(grafo):
+    """Vizinhos de cada nó do eixo, sem as ligações dos tabuleiros e sem as
+    diagonais que cortam um canto (num esqueleto de 8 vizinhos, um canto em L
+    faz três pixels se tocarem e parecer um cruzamento)."""
+    ys, xs, _, vizinhos = grafo
+    n = len(ys)
+    no_px = {(int(y), int(x)): i for i, (y, x) in enumerate(zip(ys, xs))}
+    adj = [set() for _ in range(n)]
+    passos = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    for (dy, dx), (j_arr, _) in zip(passos, vizinhos[:8]):
+        for i in np.nonzero(j_arr >= 0)[0]:
+            j = int(j_arr[i])
+            if dy and dx and ((int(ys[i]) + dy, int(xs[i])) in no_px or (int(ys[i]), int(xs[i]) + dx) in no_px):
+                continue
+            adj[i].add(j)
+            adj[j].add(int(i))
+    return adj
+
+
+def podar_galhos(adj, tamanho_max):
+    """Tira os galhos curtos do esqueleto: pontas soltas que chegam a um
+    cruzamento em menos de tamanho_max pixels (sobras da grossura do traço)."""
+    for _ in range(3):
+        mudou = False
+        for i in range(len(adj)):
+            if len(adj[i]) != 1:
+                continue
+            caminho, ant, cur = [i], -1, i
+            while len(adj[cur]) <= 2 and len(caminho) <= tamanho_max:
+                prox = [j for j in adj[cur] if j != ant]
+                if not prox:
+                    break
+                ant, cur = cur, prox[0]
+                caminho.append(cur)
+            if len(adj[cur]) >= 3 and len(caminho) <= tamanho_max:
+                for a in caminho[:-1]:
+                    for b in list(adj[a]):
+                        adj[b].discard(a)
+                    adj[a].clear()
+                mudou = True
+        if not mudou:
+            break
+
+
+def cadeias(adj):
+    """Percorre o eixo de nó em nó (pontas e cruzamentos) e devolve as cadeias
+    de pixels entre eles; os anéis sem cruzamento saem fechados."""
+    no = np.array([len(a) != 2 and len(a) > 0 for a in adj])
+    usado = set()
+    lista = []
+    for u in np.nonzero(no)[0]:
+        for v in adj[u]:
+            if (u, v) in usado:
+                continue
+            cadeia, ant, cur = [int(u), v], int(u), v
+            usado.update(((u, v), (v, u)))
+            while not no[cur]:
+                prox = [j for j in adj[cur] if j != ant][0]
+                usado.update(((cur, prox), (prox, cur)))
+                ant, cur = cur, prox
+                cadeia.append(cur)
+            lista.append(cadeia)
+    for u in range(len(adj)):
+        if no[u] or len(adj[u]) != 2 or any((u, v) in usado for v in adj[u]):
+            continue
+        cadeia, ant, cur = [u], -1, u
+        while True:
+            prox = [j for j in adj[cur] if j != ant and (cur, j) not in usado]
+            if not prox:
+                break
+            usado.update(((cur, prox[0]), (prox[0], cur)))
+            ant, cur = cur, prox[0]
+            cadeia.append(cur)
+            if cur == u:
+                break
+        lista.append(cadeia)
+    return lista
+
+
+def alisar_cadeia(v, sigma):
+    """Média gaussiana ao longo da cadeia, com as pontas presas (é ali que as
+    cadeias se encontram)."""
+    if len(v) < 3 or sigma <= 0:
+        return v.astype(float)
+    liso = ndimage.gaussian_filter1d(v.astype(float), sigma, axis=0, mode="nearest")
+    k = np.arange(len(v), dtype=float)
+    preso = np.clip(np.minimum(k, k[::-1]) / (2.0 * sigma), 0.0, 1.0)
+    preso = preso.reshape((-1,) + (1,) * (v.ndim - 1))
+    return v * (1 - preso) + liso * preso
+
+
+def simplificar(p, tol):
+    """Douglas-Peucker em 3D (p em metros): tira os pontos que ficam a menos de
+    tol da reta entre os vizinhos que sobram."""
+    manter = np.zeros(len(p), bool)
+    manter[[0, -1]] = True
+    pilha = [(0, len(p) - 1)]
+    while pilha:
+        a, b = pilha.pop()
+        if b <= a + 1:
+            continue
+        seg = p[b] - p[a]
+        comp = np.linalg.norm(seg)
+        rel = p[a + 1:b] - p[a]
+        if comp < 1e-9:
+            d = np.linalg.norm(rel, axis=1)
+        else:
+            d = np.linalg.norm(np.cross(rel, seg / comp), axis=1)
+        k = int(np.argmax(d))
+        if d[k] > tol:
+            m = a + 1 + k
+            manter[m] = True
+            pilha += [(a, m), (m, b)]
+    return manter
+
+
+def tracado_vias(h, malha_vias, grafo, mpp):
+    """Eixo de cada via como polilinha suave, com a altura do perfil em cada
+    ponto, para a Godot montar as vias como malhas (vias.json).
+
+    O esqueleto vira cadeias de pixels entre cruzamentos e pontas; cada cadeia
+    é cortada onde muda o tipo da via, alisada e simplificada. Em cada ponta
+    fica o raio do cruzamento (0 numa ponta solta ou numa troca de tipo), até
+    onde as faixas e o meio-fio são cortados."""
+    ys, xs, _, _ = grafo
+    nomes = list(LARGURA_VIA)
+    tipo_no = tipo_dos_nos(malha_vias, grafo, h.shape)
+    adj = adjacencia_eixo(grafo)
+    podar_galhos(adj, GALHO_MAX_PX)
+    lista = cadeias(adj)
+
+    # Tipo de cada cadeia, trecho a trecho: filtro de maioria e trechos curtos absorvidos.
+    pedacos = []
+    for c in lista:
+        t = tipo_no[c].astype(int)
+        if len(t) >= TROCA_TIPO_MIN_PX:
+            votos = np.stack([ndimage.uniform_filter1d((t == k).astype(float), TROCA_TIPO_MIN_PX, mode="nearest")
+                              for k in range(len(nomes))])
+            t = np.argmax(votos, axis=0)
+        cortes = [0] + [i for i in range(1, len(t)) if t[i] != t[i - 1]] + [len(t)]
+        trechos = [[cortes[k], cortes[k + 1], int(t[cortes[k]])] for k in range(len(cortes) - 1)]
+        k = 0
+        while len(trechos) > 1 and k < len(trechos):
+            a, b, _ = trechos[k]
+            if b - a < TROCA_TIPO_MIN_PX:
+                viz = k - 1 if k > 0 else k + 1
+                lo, hi = min(trechos[viz][0], a), max(trechos[viz][1], b)
+                trechos[viz][0], trechos[viz][1] = lo, hi
+                del trechos[k]
+                k = 0
+                continue
+            k += 1
+        for k, (a, b, tipo) in enumerate(trechos):
+            # Os trechos dividem o pixel da troca, para ficarem emendados.
+            ini, fim = (a - 1 if k > 0 else a), b
+            pedacos.append((c[ini:fim], tipo, k == 0, k == len(trechos) - 1))
+
+    # Raio de cada cruzamento: meia largura da via mais larga que chega a ele, mais uma sobra.
+    raio_no = {}
+    for c, tipo, _, _ in pedacos:
+        for u in (c[0], c[-1]):
+            if len(adj[u]) >= 3:
+                raio_no[u] = max(raio_no.get(u, 0.0), LARGURA_VIA[nomes[tipo]] / 2.0 + SOBRA_CRUZAMENTO_M)
+
+    vias_json = []
+    for c, tipo, ponta_ini, ponta_fim in pedacos:
+        if len(c) < 2:
+            continue
+        nome = nomes[tipo]
+        sigma = ALISAR_TRACADO_PX.get(nome, 2.0)
+        xy = alisar_cadeia(np.stack([xs[c], ys[c]], axis=1).astype(float), sigma)
+        alt = alisar_cadeia(h[ys[c], xs[c]], ALISAR_ALTURA_PX)
+        p_m = np.column_stack([xy * mpp, alt])
+        manter = simplificar(p_m, TOL_TRACADO_M)
+        pts = [[round(float(x), 2), round(float(y), 2), round(float(z), 2)]
+               for (x, y), z, m in zip(xy, alt, manter) if m]
+        fechada = c[0] == c[-1] and len(c) > 3
+        r_ini = raio_no.get(c[0], 0.0) if ponta_ini and not fechada else 0.0
+        r_fim = raio_no.get(c[-1], 0.0) if ponta_fim and not fechada else 0.0
+        comp = float(np.sum(np.linalg.norm(np.diff(p_m[:, :2], axis=0), axis=1)))
+        if comp < 1.0:
+            continue
+        vias_json.append({"tipo": nome, "cruzamento": [round(r_ini, 1), round(r_fim, 1)], "pontos": pts})
+    return vias_json
+
+
+def faixa_das_vias(malha_vias, grafo, forma, mpp):
+    """Distância (m) de cada pixel ao eixo mais próximo e a meia largura da via
+    desse eixo."""
+    ys, xs, _, _ = grafo
+    eixo = -np.ones(forma, np.int8)
+    eixo[ys, xs] = tipo_dos_nos(malha_vias, grafo, forma)
+    dist, (ey, ex) = ndimage.distance_transform_edt(eixo < 0, return_indices=True)
+    meia = np.array([LARGURA_VIA[n] / 2.0 for n in LARGURA_VIA])[eixo[ey, ex]]
+    return dist * mpp, meia, eixo[ey, ex]
+
+
+def rebaixar_sob_vias(h, faixa, terra):
+    """Abaixa o terreno sob as vias (que são malhas na Godot), para o relevo,
+    que só tem um vértice a cada 4,5 m, não furar a pista entre um vértice e
+    outro. A borda da pista fica um pouco acima do terreno, como um acostamento."""
+    dist, meia, _ = faixa
+    peso = 1.0 - suave((dist - meia) / ABAIXO_DAS_VIAS_TRANSICAO_M)
+    # Sob a via o relevo é uma escada (cada pixel tem a altura do ponto do eixo
+    # mais próximo, e na rampa ela muda de um pixel para o outro), e a pista
+    # passa entre os degraus: cada pixel desce até o menor vizinho.
+    baixo = ndimage.minimum_filter(h, size=3) - ABAIXO_DAS_VIAS_M
+    return np.where(terra, h * (1 - peso) + np.minimum(h, baixo) * peso, h)
 
 
 def declividade(h, mpp):
@@ -791,6 +1017,10 @@ def main() -> None:
     zonas = zonas_viaduto(h.shape)
     h, grafo, corte_aterro, lista_tabuleiros, folgas = ajustar_vias(h, malha_vias, mpp, terra, zonas)
     h = relevo_longe_das_vias(h, reg, malha_vias, terra, mpp, rng)
+    lista_vias = tracado_vias(h, malha_vias, grafo, mpp)
+    faixa = faixa_das_vias(malha_vias, grafo, h.shape, mpp)
+    h_previa = h
+    h = rebaixar_sob_vias(h, faixa, terra)
 
     SAIDA_DADOS.mkdir(parents=True, exist_ok=True)
     h_min, h_max = float(np.floor(h.min())), float(np.ceil(h.max()))
@@ -804,7 +1034,7 @@ def main() -> None:
         "conversao": "altura_m = altura_min_m + valor / 65535 * (altura_max_m - altura_min_m)",
         "origem": "docs/imagens/mapa-ilha-desenho.png, gerado por ferramentas/mapa/gerar_relevo.py",
     }
-    pisos, cores = superficies(h, malha_vias, grafo, terra, mpp)
+    pisos, cores = superficies(h, faixa, terra, mpp)
     Image.fromarray(pisos).save(SAIDA_DADOS / "pisos_ilha.png", optimize=True)
     Image.fromarray(cores).save(SAIDA_DADOS / "cores_ilha.png", optimize=True)
     info["pisos"] = "pisos_ilha.png: 0 grama, 1 asfalto, 2 terra, 3 paralelepipedo"
@@ -817,7 +1047,20 @@ def main() -> None:
         "tabuleiros": lista_tabuleiros,
     }
     (SAIDA_DADOS / "viadutos.json").write_text(json.dumps(viadutos_info, indent=1, ensure_ascii=False) + "\n")
-    previa(h, malha_vias, terra, mpp, SAIDA_PREVIA)
+    vias_info = {
+        "descricao": "Eixo de cada via, de cruzamento a cruzamento. pontos: [coluna, linha, altura_m] da pista "
+                     "no eixo, em pixels das imagens do relevo. cruzamento: raio (m) do cruzamento em cada "
+                     "ponta (0 numa ponta solta), onde as faixas e o meio-fio param. O terreno fica "
+                     f"{ABAIXO_DAS_VIAS_M} m abaixo da pista.",
+        "tipos": {n: {"largura_m": LARGURA_VIA[n], "piso": ["grama", "asfalto", "terra", "paralelepipedo"][PISO_VIA[n]]}
+                  for n in LARGURA_VIA},
+        "vias": lista_vias,
+    }
+    texto = json.dumps(vias_info, ensure_ascii=False, separators=(",", ":"))
+    # Uma via por linha, para o diff do Git ficar legível.
+    texto = texto.replace(',{"tipo"', ',\n{"tipo"').replace('"vias":[{', '"vias":[\n{')
+    (SAIDA_DADOS / "vias.json").write_text(texto + "\n")
+    previa(h_previa, malha_vias, terra, mpp, SAIDA_PREVIA)
 
     # Conferência: altura por região, rampa ao longo das vias e corte ou aterro.
     print(f"{h.shape[1]}×{h.shape[0]} px, {mpp:.2f} m/px, altura {h_min:.0f} a {h_max:.0f} m")
@@ -832,8 +1075,15 @@ def main() -> None:
         print(f"    sem folga: {f:5.1f} m no pixel ({meio[0]:.0f}, {meio[1]:.0f}) do desenho")
     for n, m in reg.items():
         print(f"  {n:10s} altura média {h[m].mean():5.0f} m  (p5 {np.percentile(h[m], 5):4.0f}, p95 {np.percentile(h[m], 95):4.0f})")
+    comp_tipo = {}
+    for v in lista_vias:
+        p = np.array(v["pontos"])[:, :2] * mpp
+        comp_tipo[v["tipo"]] = comp_tipo.get(v["tipo"], 0.0) + float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+    n_pontos = sum(len(v["pontos"]) for v in lista_vias)
+    print(f"  {len(lista_vias)} vias, {n_pontos} pontos, {sum(comp_tipo.values()) / 1000:.0f} km: "
+          + ", ".join(f"{n} {c / 1000:.1f}" for n, c in sorted(comp_tipo.items(), key=lambda x: -x[1])))
     ys, xs, rampa, _ = grafo
-    final = rampas_finais(h, grafo, mpp)
+    final = rampas_finais(h_previa, grafo, mpp)
     for nome, g in RAMPA_MAX.items():
         sel = np.isclose(rampa, g) & ndimage.binary_dilation(malha_vias[nome], iterations=2)[ys, xs]
         if sel.any():

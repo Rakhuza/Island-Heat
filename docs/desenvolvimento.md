@@ -74,9 +74,10 @@ res://
         sudeste_capital.tscn
         gerador.gd         monta o trecho em graybox e expõe marcadores
         rotas.tres         pontos das rotas em dados — quando o traçado for editado no editor
-    ilha/                  a ilha inteira (fase 4), em graybox: terreno (Terrain3D) e viadutos
+    ilha/                  a ilha inteira (fase 4), em graybox: terreno (Terrain3D), vias e viadutos
       ilha.tscn, ilha.gd   terreno, mar, céu e sol; transform_largada() e marcadores
       terreno_ilha.gd      TerrenoIlha (Terrain3D): importa o relevo, pinta as cores e diz o piso de cada ponto
+      vias_ilha.gd         ViasIlha: as vias como malhas (pista, faixas, meio-fio, cruzamentos), com colisão por piso
       viadutos_ilha.gd     ViadutosIlha: os tabuleiros dos viadutos da rodovia, com mureta e piso de asfalto
 
   corridas/
@@ -114,8 +115,8 @@ res://
   assets/
     terreno/               gerados por ferramentas/mapa/gerar_relevo.py: relevo_ilha.r16 (alturas
                            que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
-                           (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox)
-                           e viadutos.json (tabuleiros dos viadutos)
+                           (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox),
+                           viadutos.json (tabuleiros dos viadutos) e vias.json (eixo de cada via, com altura)
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -136,9 +137,9 @@ res://
     trevo.*                a IA sobe a alça e entra na rodovia
     menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
-    ilha.*                 relevo no Terrain3D, pisos, colisão e o carro andando na ilha
+    ilha.*                 relevo no Terrain3D, vias, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta
-    ferramentas/           fotos.*, teste_re.*, ficha.* (mede todos os carros numa reta)
+    ferramentas/           fotos.*, fotos_ilha.*, teste_re.*, ficha.* (mede todos os carros numa reta)
   docs/                    planejamento.md, desenvolvimento.md, carros.md, personalizacao.md
     imagens/               mapa, carros/ e personalizacao/
 ```
@@ -261,9 +262,11 @@ Falta:
 
 ## Fase 4: a ilha
 
-Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O relevo gerado a partir do mapa entra num `TerrenoIlha` (`mundo/ilha/`), com cores por altitude e declividade, as vias pintadas com a largura do seu tipo e o piso de cada ponto (o carro lê asfalto, terra ou paralelepípedo nas vias e grama fora delas). O menu inicial tem **Ilha (prévia)**, um passeio livre com o carro da garagem, sem corrida nem encontros (`passeio_ilha.tscn`).
+Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O relevo gerado a partir do mapa entra num `TerrenoIlha` (`mundo/ilha/`), com cores por altitude e declividade e o piso de cada ponto. O menu inicial tem **Ilha (prévia)**, um passeio livre com o carro da garagem, sem corrida nem encontros (`passeio_ilha.tscn`).
 
-- Vias como malhas (com meio-fio, faixas e pontes), no lugar das vias pintadas no terreno, que têm a resolução do relevo (4,5 m por pixel).
+**Vias como malhas** (7 de dezembro de 2026): as 1.445 vias da ilha (354 km) são malhas montadas pelo `ViasIlha` a partir de `assets/terreno/vias.json`, com a largura e a cor do seu tipo, faixas pintadas (bordas e tracejado na rodovia, faixa dupla amarela e faixas brancas na avenida, eixo amarelo na Estrada antiga), meio-fio nas ruas e avenidas, saia até o terreno nas outras e uma placa redonda em cada cruzamento. A colisão é da própria pista, com o piso de cada via (ver decisões).
+
+- Pontes de verdade no lugar dos tabuleiros retos dos viadutos, e calçadas na capital.
 - Modelos no lugar dos blocos e prédios na capital, no distrito e nas vilas.
 - Divisão do mapa em regiões carregadas sob demanda.
 - Polícia com calor por região, calendário e celular.
@@ -287,7 +290,7 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 
 - **Regressão de física:** o piloto automático roda as quatro combinações de rota e preparação e compara com uma tabela de tempos de referência. Um script `testes/rodar_todos` faz isso pela linha de comando, sem janela.
 - **Testes de regras:** economia, reputação, aposta e recompra são lógica pura, sem física, e ganham testes de unidade (GUT ou gdUnit4) a partir da fase 2.
-- **Ferramentas:** `fotos` e `teste_re` continuam como utilitários.
+- **Ferramentas:** `fotos` e `teste_re` continuam como utilitários. `fotos_ilha` fotografa as vias da ilha (o meio de cada tipo, cruzamentos e um viaduto; `-- so=<nome>` tira só algumas). Sem placa de vídeo, roda com `xvfb-run` e o renderizador de compatibilidade (`--rendering-method gl_compatibility --rendering-driver opengl3`); com o Vulkan por software (lavapipe), o Terrain3D derruba a Godot.
 - **Integração contínua (opcional):** uma Action do GitHub com a Godot em modo headless roda os testes a cada push.
 
 # 9. Desempenho
@@ -300,6 +303,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Vias da ilha como malhas** (7 de dezembro de 2026). Pintadas no terreno, as vias tinham a resolução do relevo (4,5 m por pixel), sem faixas nem meio-fio. Agora o `gerar_relevo.py` percorre o eixo das vias (o esqueleto do desenho, já com o perfil que respeita as rampas), poda os galhos curtos, corta as cadeias nos cruzamentos e onde muda o tipo de via, alisa e simplifica cada uma (até 12 cm de desvio) e grava `vias.json`: os pontos de cada via com a altura da pista e o raio do cruzamento em cada ponta, onde faixas e meio-fio param. O `ViasIlha` (`mundo/ilha/`) monta tudo em blocos de 512 m: uma malha por bloco (cores por vértice, um material), que some a 3,5 km, e um `StaticBody3D` por piso com a colisão da pista. Num cruzamento, a via mais importante fica alguns centímetros acima da outra, para não piscar. O terreno sob as vias desce 40 cm e, antes, cada pixel desce até o menor vizinho: sob uma via, o relevo é uma escada (cada pixel copia a altura do eixo mais próximo, que muda até meio metro de um pixel para o outro numa rampa) e a pista suave passava entre os degraus. O mapa de cores deixou de pintar as vias e ganhou um acostamento de terra batida em volta delas; `pisos_ilha.png` continua marcando as vias. Montar as vias leva cerca de 1 s (532 mil triângulos, 372 corpos).
 - **Viadutos da rodovia fora do relevo** (7 de dezembro de 2026). Num mapa de alturas não dá para uma via passar por cima de outra, então onde o desenho marca um viaduto ou ponte (traços pretos dos dois lados da rodovia) o `gerar_relevo.py` tira a rodovia do terreno, liga por baixo a via que a cruza e faz a rodovia subir em aterro até ficar pelo menos 7 m acima dela (até 14 m de aterro; a via de baixo desce em trincheira, num trecho de até 150 m de cada lado). Os trechos tirados viram tabuleiros retos em `assets/terreno/viadutos.json`, que `ViadutosIlha` (`mundo/ilha/`) monta como caixas com mureta e piso de asfalto. As duas pontas de cada tabuleiro ficam ligadas no grafo das vias pelo comprimento dele, para o perfil respeitar a rampa da rodovia também sobre o viaduto (sem isso, alguns tabuleiros saíam com dezenas de metros de desnível). Com o desenho de 7 de dezembro (trevo da serra redesenhado, com alças mais longas e o cruzamento mais para oeste, onde a rodovia está mais alta): 38 viadutos, 62 tabuleiros, todos sobre outra via com a folga. O gerador lista os viadutos que ficam sem ela; a regra é a rodovia passar por cima, então, quando aparecer algum, o desenho é que muda. A largura da rodovia no relevo passou de 16 para 11 m, porque o desenho agora traz uma linha por sentido.
 - **Escala da ilha: 40 km de rodovia** (6 de dezembro de 2026). Medido no desenho do mapa, dá cerca de 9 m por pixel, uma ilha de 13 × 8 km (59 km²) e uns 340 km de vias. Foi comparada com 77 km de rodovia (25 × 16 km, 220 km², 655 km de vias); a escala menor deixa os quarteirões da capital com uns 300 m, os deslocamentos curtos e bem menos mapa para construir. As regiões da fase 4 seguem essa escala.
 - **Terrain3D adotado para a ilha** (6 de dezembro de 2026). Versão 1.1.0, em `addons/terrain_3d/`, só com as bibliotecas de Windows e Linux x86_64 (as outras ficam no pacote oficial). O relevo é importado a cada carga a partir de `assets/terreno/relevo_ilha.r16` (menos de 1 s), sem salvar os dados do Terrain3D: a fonte do relevo continua sendo o `gerar_relevo.py`, e o `.r16` passou a ir para o Git. Um pixel do relevo é um vértice (4,49 m). A colisão é dinâmica e acompanha o carro (uns 290 m em volta); a completa levava 5 s para montar. O piso vem de `pisos_ilha.png`: o carro pergunta `piso_em(ponto)` a corpos que cobrem vários pisos, e continua lendo o metadado `piso` nos outros. O trecho do protótipo segue em blocos, como antes. Para exportar o jogo, inclua `assets/terreno/*.r16` e `*.json` no filtro de arquivos que não são recursos.
