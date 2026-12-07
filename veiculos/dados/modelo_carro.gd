@@ -50,6 +50,8 @@ const NOMES_ALIMENTACAO := {
 @export var nome: String = ""
 @export var marca: String = ""
 @export var tipo: Tipo = Tipo.CARRO
+## Quanto aparece no mundo (tráfego, estacionado): Frequencia.Nivel.
+@export var frequencia: Frequencia.Nivel = Frequencia.Nivel.COMUM
 ## Ano do modelo (0 = sem ano).
 @export var ano: int = 0
 ## Posição na lista de carros da garagem (menor primeiro).

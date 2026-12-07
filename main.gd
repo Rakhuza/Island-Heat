@@ -23,6 +23,11 @@ const CARRETA_INICIAL := preload("res://veiculos/dados/carretas/cegonha.tres")
 ## Para testes: põe na prova todos os desafiantes dos encontros, sem precisar
 ## falar com eles antes.
 @export var forcar_rivais := false
+## Veículos que não são do jogador: a parada de caminhões e o tráfego na
+## rodovia. Os testes que medem tempo desligam.
+@export var com_veiculos_mundo := true
+## Semente do sorteio dos veículos do mundo (0 = um sorteio a cada sessão).
+@export var semente_mundo := 0
 
 var recordes := Recordes.new()
 var progresso: Dictionary = {}
@@ -46,6 +51,9 @@ var menu: MenuGaragem
 var carretas: Array[Carreta] = []
 ## Os veículos do jogador deixados no mundo (estacionados ou na cegonha).
 var frota: FrotaJogador
+## Os veículos que não são do jogador e o tráfego da rodovia.
+var mundo: VeiculosMundo
+var trafego: Trafego
 
 
 func _ready() -> void:
@@ -79,6 +87,8 @@ func _ready() -> void:
 	add_child(frota)
 	frota.carregar()
 	carro.troca_pedida.connect(_on_troca_pedida)
+	if com_veiculos_mundo:
+		_montar_mundo()
 
 	resgate = Resgate.new()
 	resgate.name = "Resgate"
@@ -251,6 +261,27 @@ func _on_garagem_fechada() -> void:
 		carro.definir_controlador(ControladorJogador.new())
 	camera.vitrine = false
 	Eventos.aviso.emit("%s pronto. Saia da garagem para começar a corrida." % garagem.modelo_atual().nome_completo())
+
+
+## A parada de caminhões (uma cegonha com carros dos outros e dois caminhões,
+## sorteados pela frequência) e os caminhões na rodovia.
+func _montar_mundo() -> void:
+	mundo = VeiculosMundo.new()
+	mundo.name = "VeiculosMundo"
+	mundo.modelos = garagem.modelos
+	if semente_mundo != 0:
+		mundo.rng.seed = semente_mundo
+	add_child(mundo)
+	var vagas := trecho.vagas_parada()
+	mundo.estacionar_carreta(CARRETA_INICIAL, vagas["carreta"], 3)
+	for t: Transform3D in vagas["caminhoes"]:
+		mundo.estacionar(mundo.sortear("caminhao"), t)
+	trafego = Trafego.new()
+	trafego.name = "Trafego"
+	trafego.mundo = mundo
+	trafego.faixas = trecho.faixas_rodovia()
+	add_child(trafego)
+	trafego.iniciar()
 
 
 ## Troca de veículo (F). Trocar no meio do sprint cancela a prova (ela

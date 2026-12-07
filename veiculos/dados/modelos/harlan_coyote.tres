@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Coyote"
 marca = "Harlan"
 tipo = 1
+frequencia = 2
 ano = 1978
 ordem = 101
 deslocamento_aro = 0.11

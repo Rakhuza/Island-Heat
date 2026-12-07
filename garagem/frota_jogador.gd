@@ -125,14 +125,21 @@ func _trocar() -> String:
 	else:
 		var c := a.carreta if a.carreta != null else perto
 		var da_carga: Carro = null
+		var de_outro := false
 		if c != null and c.andar_aberto() >= 0:
 			da_carga = c.carro_mais_atras(c.andar_aberto())
+			if da_carga != null and not da_carga in veiculos:
+				# O carro mais atrás não é do jogador: os outros não saem antes.
+				da_carga = null
+				de_outro = true
 		var estacionado := _mais_proximo_estacionado(a)
 		if da_carga != null and (a.carreta == c or estacionado == null):
 			alvo = da_carga
 		else:
 			alvo = estacionado
 		if alvo == null:
+			if de_outro:
+				return "O carro mais atrás nessa cegonha não é seu."
 			if c != null and not c.carga.is_empty() and c.andar_aberto() < 0:
 				return "Abra as rampas (K) para tirar um carro da cegonha."
 			return "Não há outro veículo seu por perto."
