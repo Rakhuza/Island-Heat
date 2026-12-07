@@ -14,7 +14,7 @@ Plano fechado em 7 de dezembro de 2026. É desenvolvido na branch `fase2/tunagem
 - `Montagem` (Resource novo, por carro): peças instaladas (categoria → id) e ajustes. Usada pelo jogador (`GaragemJogador`) e pelos rivais (`Piloto`). A `Personalizacao` continua só visual.
 - Cálculo: fábrica do modelo + peças + ajustes → `Preparacao` final → `ajustada_para(modelo)`. A `Preparacao` vira só o resultado calculado, sem `.tres` nem escolha na tela.
 - Peça retirada vai para o estoque da garagem e pode ir para outro carro compatível.
-- Saem a tecla T e a linha "Preparação" do menu da garagem e do HUD. Recordes passam a ser por rota + carro. Novos tempos de referência: 2 rotas × Sabiá de fábrica, mais um Sabiá montado para terra (dado de teste).
+- Saem a tecla T e a linha "Preparação" do menu da garagem e do HUD. Recordes passam a ser por rota + carro. Novos tempos de referência: o Vetra Sabiá (pneu de rua) e a Vetra Seriema (pneu misto), de fábrica, nas duas rotas.
 
 ## Ajustes
 
