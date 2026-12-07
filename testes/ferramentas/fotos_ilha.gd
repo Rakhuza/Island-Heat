@@ -1,7 +1,7 @@
 extends Node
 ## Tira fotos de alguns lugares da ilha (para conferir o visual das vias):
-## o meio da via mais longa de cada tipo, visto de trás do carro, e vistas
-## do alto. As fotos vão para user://foto_ilha_<nome>.png.
+## o meio da via mais longa de cada tipo, visto de trás do carro, vistas
+## do alto e o mapa grande aberto (mapa_inteiro e mapa_carro). As fotos vão para user://foto_ilha_<nome>.png.
 ## Uso: godot --path . res://testes/ferramentas/fotos_ilha.tscn [-- so=<nome>,<nome>…]
 ## [hora=<0 a 24>] (so= tira só as fotos cujo nome contém um dos trechos
 ## dados; hora= muda a hora do relógio, 15 por padrão, e entra no nome)
@@ -76,4 +76,20 @@ func _ready() -> void:
 		var sufixo := "" if is_equal_approx(hora, 15.0) else "_%02dh" % int(hora)
 		img.save_png("user://foto_ilha_%s%s.png" % [l[0], sufixo])
 		print("foto: %s" % l[0])
+	# O mapa grande, com a ilha inteira e aproximado no carro (Espaço).
+	if filtros.is_empty() or Array(filtros).any(func(f: String) -> bool: return "mapa".contains(f)):
+		passeio.carro.teleportar(largada)
+		passeio.camera.process_mode = Node.PROCESS_MODE_INHERIT
+		passeio.mapa.abrir()
+		for nome in ["mapa_inteiro", "mapa_carro"]:
+			if nome == "mapa_carro":
+				var espaco := InputEventAction.new()
+				espaco.action = "freio_de_mao"
+				espaco.pressed = true
+				Input.parse_input_event(espaco)
+			for i in 20:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png("user://foto_ilha_%s.png" % nome)
+			print("foto: %s" % nome)
+		passeio.mapa.fechar()
 	get_tree().quit()

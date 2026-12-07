@@ -111,10 +111,11 @@ res://
   camera/
     camera_perseguicao.gd  perseguição, interna, frontal, capô e livre
   ui/
-    hud/                   velocímetro, cronômetro, avisos
+    hud/                   velocímetro, cronômetro, avisos e mini mapa (mini_mapa.gd e .gdshader)
     resultado/             painel de chegada
     garagem/               menu da garagem: carro, pintura, peças de estilo e de desempenho
     menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
+    mapa/                  mapa grande da ilha (mapa_ilha.gd), aberto com Tab
     showroom/              os carros de fábrica, um de cada vez, com a ficha
     vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
     celular/               fase 4
@@ -124,7 +125,9 @@ res://
                            que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
                            (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox),
                            viadutos.json (tabuleiros dos viadutos) e vias.json (eixo de cada via, com altura);
-                           predios.json (construções) sai de ferramentas/mapa/gerar_predios.py
+                           predios.json (construções) sai de ferramentas/mapa/gerar_predios.py e
+                           gps_ilha.png (mapa do mini mapa e do mapa grande) e gps_ilha.json (nomes
+                           das regiões e dos lugares, legenda), de ferramentas/mapa/gerar_gps.py
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -133,7 +136,7 @@ res://
     carros/                gerar_<id>.py, um por carro
     pecas/                 gerar_aerofolios.py, gerar_aros.py, gerar_farois.py, gerar_lanternas.py
   ferramentas/mapa/        rotular_mapa.py (mapa com legenda), gerar_relevo.py (mapa de alturas e vias)
-                           e gerar_predios.py (construções; roda depois do gerar_relevo.py)
+                           e gerar_predios.py (construções) e gerar_gps.py (mapa do mini mapa), nessa ordem
   addons/terrain_3d/       plugin Terrain3D 1.1.0 (bibliotecas de Windows e Linux x86_64)
   main.tscn, main.gd       monta a sessão e liga os sistemas
   passeio_ilha.tscn, .gd   passeio livre pela ilha inteira (menu inicial → Ilha)
@@ -277,6 +280,10 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 
 **Construções** (7 de dezembro de 2026): 22 mil caixas geradas a partir do mapa pelo `gerar_predios.py` e montadas pelo `PrediosIlha`: prédios na capital (mais altos no centro e nas avenidas, até uns 80 m), galpões no distrito industrial e no bairro do porto, casas na vila da serra e nos núcleos do litoral, sítios espalhados na zona rural. Nada na serra fora da vila, e os lugares dos autódromos, do aeroporto, do porto e do mirante ficam livres. Prévia em `docs/imagens/predios-ilha.png`.
 
+**Mini mapa estilo GPS** (7 de dezembro de 2026): um círculo no canto do HUD com o mapa em volta do carro, girado para a frente do carro ficar para cima, a seta do carro no meio e o N na borda; o zoom abre com a velocidade (220 m de raio parado, 650 m a 160 km/h). O desenho é `assets/terreno/gps_ilha.png` (3 m por pixel, tema escuro: mar, terra, construções e as vias com a cor do seu tipo, mais largas que de verdade).
+
+**Mapa grande** (7 de dezembro de 2026): Tab (↓ no direcional) abre o mapa da ilha inteira por cima do jogo, que fica pausado, com os nomes das regiões e dos lugares (autódromos, aeroporto, porto, mirante, vila da serra, cidade litorânea, península), a legenda das vias e o carro do jogador (seta com um círculo que pulsa). Roda do mouse, Q/E ou LB/RB aproximam; WASD, setas, analógico ou arrastar movem; Espaço (A) volta ao carro; Tab ou Esc fecham. Usa a mesma imagem do mini mapa, e os nomes vêm de `assets/terreno/gps_ilha.json`.
+
 **Calçadas, postes e a cidade à noite** (7 de dezembro de 2026): as ruas e avenidas têm calçada atrás do meio-fio (2,5 e 3 m, na altura dele). Uns 12,5 mil postes (`PostesIlha`) ficam junto ao meio-fio das ruas (alternando os lados), das avenidas (dos dois lados, desencontrados) e das vias de paralelepípedo, e acendem nas horas do `CicloDiaNoite`: a luminária brilha, uma mancha de luz aparece no asfalto e 24 luzes de verdade vão para os postes mais perto da câmera. Os prédios e as casas têm janelas (shader), e à noite parte delas acende.
 
 - Pontes de verdade no lugar dos tabuleiros retos dos viadutos.
@@ -318,6 +325,7 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 # 10. Decisões tomadas
 
+- **Mini mapa a partir de uma imagem gerada** (7 de dezembro de 2026). Desenhar as vias em volta do carro a cada quadro (centenas de segmentos na capital) pesaria no FX-8300, então o `gerar_gps.py` desenha a ilha inteira uma vez numa imagem (4.599 × 3.066 px, 3 m por pixel, com as vias mais largas que de verdade para lerem bem com o zoom aberto), e o HUD só recorta e gira um círculo dela num shader. A imagem entra como textura comprimida na placa de vídeo (S3TC, com mipmaps), uns 14 MB em vez de 56. O mini mapa não sabe nada da ilha: recebe a textura e o retângulo do mundo que ela cobre (`Ilha.mapa_gps()`), então serve para outro mapa no futuro. O traçado das vias passou a descartar pedaços de eixo soltos com até 6 pixels (pixels perdidos do desenho, que viravam vias de poucos metros na praia e apareciam como pontos no mapa).
 - **Luz da cidade sem milhares de luzes** (7 de dezembro de 2026). Uma luz de verdade por poste (uns 12,5 mil) não cabe no orçamento de quadro. Cada poste tem uma luminária que brilha (emissão) e uma mancha de luz no chão (um quadrado com degradê, somado à cor da pista), as duas por MultiMesh, e só 24 `OmniLight3D` existem: a cada 0,25 s, vão para os postes mais perto da câmera, para iluminar o carro e o que está em volta dele. As janelas dos prédios são do shader, numa grade em coordenadas do mundo (o tamanho não depende da escala da caixa), e de longe viram o brilho médio da grade, para não cintilarem. A luz depende da hora (`Eventos.hora_mudou`), com as mesmas horas de acender e apagar dos postes do trecho.
 - **Construções geradas a partir das vias** (7 de dezembro de 2026). Em vez de recortar quarteirões como polígonos, o `gerar_predios.py` caminha ao longo de cada via e tenta pôr uma construção de cada lado, de frente para ela, com o recuo, a frente, o fundo, a altura e o vão do tipo da região (constantes `ZONAS`); na capital entra uma segunda fileira atrás da primeira. Depois, uma grade preenche o miolo dos quarteirões da capital, do distrito e do litoral, alinhada à via da zona mais próxima. Cada tentativa é recusada se encostar numa pista (2,5 m da borda, 12 m da rodovia, das alças e dos viadutos), em outra construção, no mar, num desnível maior que o do tipo ou num lugar reservado. A zona sai da região do desenho e de alguns pontos marcados no código (vila da serra, bairro do porto, núcleos do litoral, centro da capital), porque o desenho não traz essa informação. A base de cada caixa desce até o ponto mais baixo do terreno sob ela. Na Godot, cada bloco de 512 m é um `MultiMeshInstance3D` (some a 4 km) e um `StaticBody3D` com as faces de todas as caixas. Gerar leva cerca de 1 min; montar, uns 0,2 s.
 - **Vias da ilha como malhas** (7 de dezembro de 2026). Pintadas no terreno, as vias tinham a resolução do relevo (4,5 m por pixel), sem faixas nem meio-fio. Agora o `gerar_relevo.py` percorre o eixo das vias (o esqueleto do desenho, já com o perfil que respeita as rampas), poda os galhos curtos, corta as cadeias nos cruzamentos e onde muda o tipo de via, alisa e simplifica cada uma (até 12 cm de desvio) e grava `vias.json`: os pontos de cada via com a altura da pista e o raio do cruzamento em cada ponta, onde faixas e meio-fio param. O `ViasIlha` (`mundo/ilha/`) monta tudo em blocos de 512 m: uma malha por bloco (cores por vértice, um material), que some a 3,5 km, e um `StaticBody3D` por piso com a colisão da pista. Num cruzamento, a via mais importante fica alguns centímetros acima da outra, para não piscar. O terreno sob as vias desce 40 cm e, antes, cada pixel desce até o menor vizinho: sob uma via, o relevo é uma escada (cada pixel copia a altura do eixo mais próximo, que muda até meio metro de um pixel para o outro numa rampa) e a pista suave passava entre os degraus. O mapa de cores deixou de pintar as vias e ganhou um acostamento de terra batida em volta delas; `pisos_ilha.png` continua marcando as vias. Montar as vias leva cerca de 1 s (uns 530 mil triângulos). O esqueleto da rodovia sai sem o fechamento morfológico que tapa as falhas do traço das outras vias: o desenho traz uma linha por sentido, separadas por um canteiro de um pixel, e o fechamento colava as duas pistas numa via só, que zigue-zagueava de uma para a outra e fazia laços (corrigido no mesmo dia). A via que passa sob um viaduto pega o tipo da via desenhada mais próxima que não seja rodovia nem alça.

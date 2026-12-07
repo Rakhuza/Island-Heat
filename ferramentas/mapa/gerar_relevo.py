@@ -132,6 +132,7 @@ ACOSTAMENTO_M = 4.0
 
 # Traçado das vias (vias.json), que a Godot monta como malhas.
 GALHO_MAX_PX = 6             # galhos do esqueleto mais curtos que isso são podados
+PEDACO_SOLTO_MAX_PX = 6      # pedaços de eixo soltos com até isso são descartados
 TROCA_TIPO_MIN_PX = 7        # trecho mínimo de um tipo de via dentro de uma cadeia
 ALISAR_TRACADO_PX = {"rodovia": 4.0, "ligacao": 3.0, "avenida": 2.5, "estrada_antiga": 2.0}  # padrão 2
 ALISAR_ALTURA_PX = 2.0
@@ -795,6 +796,28 @@ def podar_galhos(adj, tamanho_max):
             break
 
 
+def tirar_pedacos_soltos(adj, tamanho_max):
+    """Tira os pedaços de eixo soltos (sem ligação com nenhuma outra via) com
+    até tamanho_max pixels: pixels perdidos do desenho, que viravam vias de
+    poucos metros na praia."""
+    visto = np.zeros(len(adj), bool)
+    for i in range(len(adj)):
+        if visto[i] or not adj[i]:
+            continue
+        grupo, fila = [i], [i]
+        visto[i] = True
+        while fila:
+            a = fila.pop()
+            for b in adj[a]:
+                if not visto[b]:
+                    visto[b] = True
+                    grupo.append(b)
+                    fila.append(b)
+        if len(grupo) <= tamanho_max:
+            for a in grupo:
+                adj[a].clear()
+
+
 def cadeias(adj):
     """Percorre o eixo de nó em nó (pontas e cruzamentos) e devolve as cadeias
     de pixels entre eles; os anéis sem cruzamento saem fechados."""
@@ -880,6 +903,7 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None):
     tipo_no = tipo_dos_nos(malha_vias, grafo, h.shape, de_baixo)
     adj = adjacencia_eixo(grafo)
     podar_galhos(adj, GALHO_MAX_PX)
+    tirar_pedacos_soltos(adj, PEDACO_SOLTO_MAX_PX)
     lista = cadeias(adj)
 
     # Tipo de cada cadeia, trecho a trecho: filtro de maioria e trechos curtos absorvidos.

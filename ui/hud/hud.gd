@@ -1,8 +1,8 @@
 class_name Hud
 extends CanvasLayer
 ## Velocímetro, piso (e se o carro derrapa, patina ou larga com o controle de
-## largada), nitro (só com nitro instalado), cronômetro, avisos e ajuda de
-## controles.
+## largada), nitro (só com nitro instalado), cronômetro, avisos, ajuda de
+## controles e, onde houver mapa, o mini mapa (mostrar_mapa()).
 ## Só lê o estado do carro e da corrida; avisos chegam por Eventos.aviso.
 
 const DURACAO_AVISO := 6.0
@@ -21,6 +21,8 @@ var _nitro: ProgressBar
 var _rotulo_nitro: Label
 var _cor_nitro := StyleBoxFlat.new()
 var _mensagem := ""
+## O mini mapa (MiniMapa), invisível até mostrar_mapa().
+var mini_mapa: MiniMapa
 var _mensagem_t := 0.0
 
 
@@ -50,7 +52,17 @@ func _ready() -> void:
 	var ajuda := _label(15, Vector2(820, 782))
 	ajuda.text = texto_ajuda
 	ajuda.modulate = Color(1, 1, 1, 0.75)
+	mini_mapa = MiniMapa.new()
+	mini_mapa.position = Vector2(1330, 130)
+	mini_mapa.carro = carro
+	add_child(mini_mapa)
 	Eventos.aviso.connect(avisar)
+
+
+## Mostra o mini mapa com a textura que cobre o retângulo do mundo (XZ).
+func mostrar_mapa(textura: Texture2D, retangulo: Rect2) -> void:
+	mini_mapa.carro = carro
+	mini_mapa.configurar(textura, retangulo)
 
 
 func avisar(texto: String) -> void:

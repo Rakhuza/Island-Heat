@@ -54,7 +54,7 @@ A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/m
 
 Não há corrida nem encontros. R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
 
-Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele), e `python3 ferramentas/mapa/gerar_gps.py`, que desenha o mapa do mini mapa e do mapa grande (Tab) e grava os nomes dos lugares. O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
 
 ![Relevo da ilha](docs/imagens/relevo-ilha.png)
 
