@@ -160,7 +160,8 @@ func _terminar() -> void:
 	var resultado := {
 		"evento": evento.id,
 		"rota": rota,
-		"preparacao": jogador.preparacao.nome if jogador.preparacao != null else "",
+		"carro": jogador.modelo.id() if jogador.modelo != null else "",
+		"nome_carro": jogador.modelo.nome_completo() if jogador.modelo != null else "",
 		"tempo": tempo,
 		"posicao": posicao,
 		"participantes": lista.size(),

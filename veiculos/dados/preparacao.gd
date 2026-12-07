@@ -1,20 +1,26 @@
 class_name Preparacao
 extends Resource
-## Uma preparação (setup) do carro. Trocar de preparação é trocar este recurso.
+## O acerto completo de um carro, no espaço relativo ao carro de referência.
+## Ninguém escolhe uma Preparacao pronta: ela é calculada. A Montagem do carro
+## parte de Preparacao.de_fabrica(modelo) (o acerto de série do ModeloCarro) e,
+## nas próximas etapas da tunagem, aplica peças e ajustes (docs/tunagem.md).
 ## Os valores são pensados para direção arcade, não para simulação.
 ##
-## Os números de uma preparação são relativos: forca_motor contra
-## FORCA_REFERENCIA, velocidade_maxima e marchas contra VELOCIDADE_REFERENCIA
-## (a da preparação de asfalto), tracao_dianteira para um carro de tração
-## traseira. O Carro usa ajustada_para(modelo), que aplica a ficha do
-## ModeloCarro: preparação final = preparação × ficha do modelo.
+## Os números são relativos: forca_motor contra FORCA_REFERENCIA,
+## velocidade_maxima e marchas contra VELOCIDADE_REFERENCIA, tracao_dianteira
+## para um carro de tração traseira. O Carro usa ajustada_para(modelo), que
+## aplica a ficha do ModeloCarro: preparação final = preparação × ficha do modelo.
+## Os valores padrão são os do carro de referência (pneu de rua, suspensão
+## baixa e firme, câmbio longo).
 
 ## Potência a que forca_motor se refere, em cv (usada só na ré).
 const POTENCIA_REFERENCIA := 80.0
-## Velocidade máxima da preparação de asfalto, em km/h. A do modelo vale com ela.
+## Velocidade máxima do câmbio de referência, em km/h. A do modelo vale com ele.
 const VELOCIDADE_REFERENCIA := 195.0
-## Força de motor da preparação de referência (asfalto), em N. Uma preparação
-## com forca_motor diferente muda a potência na mesma proporção.
+## Velocidade máxima de cada marcha no câmbio de referência, em km/h.
+const MARCHAS_REFERENCIA: Array[float] = [50.0, 88.0, 125.0, 160.0, 195.0]
+## Força de motor de referência, em N. Uma preparação com forca_motor
+## diferente muda a potência na mesma proporção.
 const FORCA_REFERENCIA := 9500.0
 ## Potência nas rodas por cv do modelo, em W (arcade: um pouco acima do real).
 const WATTS_POR_CV := 1000.0
@@ -25,39 +31,36 @@ const ARRASTO_MINIMO := 0.15
 ## Pisos em que vale a aderencia_terra do modelo.
 const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 
-@export var nome: String = "Preparação"
-@export_multiline var descricao: String = ""
-
 @export_group("Motor e câmbio")
 ## Acerto do motor, em N: a potência do carro é multiplicada por
 ## forca_motor / FORCA_REFERENCIA (e a força da ré cresce com ele).
-@export var forca_motor: float = 9000.0
+@export var forca_motor: float = FORCA_REFERENCIA
 ## Velocidade máxima em km/h, contra VELOCIDADE_REFERENCIA: abaixo dela, as
 ## marchas são mais curtas, o carro acelera um pouco mais e chega menos longe.
-@export var velocidade_maxima: float = 190.0
+@export var velocidade_maxima: float = VELOCIDADE_REFERENCIA
 ## Velocidade máxima de cada marcha, em km/h (o HUD mostra a marcha).
-@export var marchas: PackedFloat32Array = PackedFloat32Array([45, 80, 115, 150, 190])
+@export var marchas: PackedFloat32Array = PackedFloat32Array(MARCHAS_REFERENCIA)
 
 @export_group("Suspensão")
 ## Distância de repouso da suspensão, em metros (altura do carro).
-@export var curso_suspensao: float = 0.35
+@export var curso_suspensao: float = 0.28
 ## Rigidez da mola (N/m por roda).
-@export var rigidez_mola: float = 38000.0
+@export var rigidez_mola: float = 46000.0
 ## Amortecimento (N·s/m por roda).
-@export var amortecimento: float = 3200.0
+@export var amortecimento: float = 3800.0
 
 @export_group("Pneus")
 ## Aderência base do pneu (coeficiente de atrito).
-@export var aderencia: float = 1.35
+@export var aderencia: float = 1.45
 ## Multiplicador de aderência por tipo de piso.
 @export var aderencia_por_piso: Dictionary = {
 	"asfalto": 1.0,
-	"terra": 0.55,
-	"paralelepipedo": 0.7,
-	"grama": 0.45,
+	"terra": 0.45,
+	"paralelepipedo": 0.65,
+	"grama": 0.35,
 }
 ## Quanto da aderência traseira sobra com o freio de mão puxado.
-@export var aderencia_freio_de_mao: float = 0.35
+@export var aderencia_freio_de_mao: float = 0.3
 ## Divisão da tração: 0 = só traseira, 1 = só dianteira, 0.5 = integral.
 ## Numa preparação, vale para o carro de referência (traseira); em outro carro,
 ## o que ela manda para a frente vira aproximação da integral.
@@ -65,9 +68,9 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 
 @export_group("Direção")
 ## Ângulo máximo de esterço, em graus, parado.
-@export var direcao_maxima: float = 32.0
+@export var direcao_maxima: float = 30.0
 ## Ângulo de esterço que sobra em velocidade alta, em graus.
-@export var direcao_em_alta: float = 9.0
+@export var direcao_em_alta: float = 8.0
 
 @export_group("Freios")
 ## Multiplicador da força de freio.
@@ -88,8 +91,8 @@ func aderencia_no(piso: String) -> float:
 ## modelo, usa um ModeloCarro de fábrica (igual ao carro de referência).
 ##
 ## - Potência nas rodas = potência do modelo × WATTS_POR_CV, × forca_motor /
-##   FORCA_REFERENCIA, × a raiz do encurtamento das marchas (a de terra, com
-##   marchas curtas, acelera um pouco mais e chega menos longe).
+##   FORCA_REFERENCIA, × a raiz do encurtamento das marchas (um câmbio mais
+##   curto acelera um pouco mais e chega menos longe).
 ## - Velocidade máxima e marchas crescem com a do modelo.
 ## - Arrasto: calibrado para que a potência do modelo, com a preparação de
 ##   referência, equilibre o ar e o rolamento um pouco acima da velocidade
@@ -132,16 +135,23 @@ func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	return p
 
 
-## Todas as preparações de uma pasta, em ordem alfabética de arquivo.
-## Para criar uma preparação nova, basta salvar um .tres nesta pasta.
-static func carregar_todas(pasta := "res://veiculos/dados/preparacoes") -> Array[Preparacao]:
-	var lista: Array[Preparacao] = []
-	var arquivos := Array(ResourceLoader.list_directory(pasta))
-	arquivos.sort()
-	for arquivo: String in arquivos:
-		if not arquivo.ends_with(".tres") and not arquivo.ends_with(".res"):
-			continue
-		var p := load(pasta.path_join(arquivo)) as Preparacao
-		if p != null:
-			lista.append(p)
-	return lista
+## O acerto de série do modelo (grupo "De fábrica" do ModeloCarro): pneu,
+## suspensão e relação do câmbio sobre os valores de referência. Sem modelo,
+## devolve a preparação de referência.
+static func de_fabrica(modelo: ModeloCarro) -> Preparacao:
+	var p := Preparacao.new()
+	if modelo == null:
+		return p
+	p.velocidade_maxima = VELOCIDADE_REFERENCIA * modelo.relacao_cambio
+	var marchas_fabrica := PackedFloat32Array()
+	for v in MARCHAS_REFERENCIA:
+		marchas_fabrica.append(v * modelo.relacao_cambio)
+	p.marchas = marchas_fabrica
+	p.curso_suspensao = modelo.altura_suspensao
+	p.rigidez_mola = modelo.rigidez_mola
+	p.amortecimento = modelo.amortecimento
+	if modelo.pneu != null:
+		p.aderencia = modelo.pneu.aderencia
+		p.aderencia_por_piso = modelo.pneu.aderencia_por_piso.duplicate()
+		p.aderencia_freio_de_mao = modelo.pneu.aderencia_freio_de_mao
+	return p

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/misto.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/brava_maracaja.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 23
 deslocamento_aro = 0.0945
 descricao = "Buggy de fibra do fim dos anos 70, sobre mecânica de carro popular com o motor a ar atrás, à mostra. Sem portas nem teto, leve e à vontade na areia e na terra; o carro da cidade litorânea."
 massa = 650.0
-preparacao_padrao = ExtResource("2")
 potencia = 60.0
 velocidade_maxima = 130.0
 tracao = 0
@@ -21,6 +20,10 @@ aderencia = 0.95
 aderencia_terra = 1.3
 agilidade = 1.15
 freios = 0.9
+pneu = ExtResource("2")
+altura_suspensao = 0.45
+rigidez_mola = 30000.0
+amortecimento = 2600.0
 cena_modelo = ExtResource("3")
 altura_modelo = -0.6
 cor = Color(0.08, 0.55, 0.58, 1)

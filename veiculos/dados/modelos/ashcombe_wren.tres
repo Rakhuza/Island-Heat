@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
-[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carros/ashcombe_wren.glb" id="3"]
 
 [resource]
@@ -13,7 +13,6 @@ ordem = 26
 deslocamento_aro = 0.0708
 descricao = "Roadster inglês de dois lugares dos anos 60, quase só chassi e motor, com paralamas de moto, rodas de fora e cockpit aberto. Um dos carros mais leves da ilha: freia e contorna como poucos, mas os faróis pequenos iluminam pouco à noite."
 massa = 600.0
-preparacao_padrao = ExtResource("2")
 potencia = 95.0
 velocidade_maxima = 170.0
 tracao = 0
@@ -21,6 +20,7 @@ aderencia = 1.1
 aderencia_terra = 0.85
 agilidade = 1.2
 freios = 1.15
+pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.57
 cor = Color(0.05, 0.24, 0.13, 1)

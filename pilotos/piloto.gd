@@ -8,8 +8,8 @@ extends Resource
 @export var nome: String = ""
 @export_multiline var descricao: String = ""
 @export var modelo: ModeloCarro
-## Preparação usada nas provas. Vazio = a preparação padrão do modelo.
-@export var preparacao: Preparacao
+## Peças e ajustes do carro do piloto. Vazio = o carro como sai de fábrica.
+@export var montagem: Montagem
 ## Cor do carro. Transparente = a cor do modelo.
 @export var cor := Color(0, 0, 0, 0)
 
@@ -18,10 +18,6 @@ extends Resource
 @export var rota_preferida: String = ""
 ## 1,0 = piloto automático dos testes. Menor = mais lento.
 @export_range(0.4, 1.1, 0.01) var ritmo: float = 0.8
-
-
-func preparacao_efetiva() -> Preparacao:
-	return preparacao if preparacao != null else modelo.preparacao_padrao
 
 
 ## Cópia do modelo com a cor do piloto, para não alterar o recurso original.

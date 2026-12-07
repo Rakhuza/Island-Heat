@@ -6,12 +6,13 @@ extends RigidBody3D
 ## carro na velocidade máxima da ficha.
 ##
 ## Contrato:
-##   recebe   um ModeloCarro (massa, ficha de desempenho, colisão, aparência),
-##            uma Preparacao (o setup, ajustada à ficha do modelo em
-##            preparacao_final), uma Personalizacao (opcional) e um ControladorPiloto
-##            (quem dirige);
+##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
+##            colisão, aparência), uma Montagem (peças e ajustes; vazia = de
+##            fábrica), uma Personalizacao (opcional) e um ControladorPiloto
+##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
+##            fica em preparacao_final;
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
-##            derrapando, teleportar(), trocar_modelo(), personalizar(),
+##            derrapando, teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -23,8 +24,9 @@ signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
 
-## A preparação escolhida (o que a garagem e o HUD mostram).
-@export var preparacao: Preparacao
+## Peças de desempenho e ajustes do dono. Vazio = como sai de fábrica.
+## Depois de pôr o carro na cena, use montar().
+@export var montagem: Montagem
 ## Modelo do carro. Defina antes de pôr o carro na cena; depois, use trocar_modelo().
 @export var modelo: ModeloCarro:
 	set(valor):
@@ -72,7 +74,7 @@ const POSICOES := [
 	Vector3(0.82, -0.05, 1.25),   # traseira direita
 ]
 
-## A preparação ajustada à ficha do modelo: é o que a física usa.
+## O acerto da montagem ajustado à ficha do modelo: é o que a física usa.
 var preparacao_final: Preparacao
 ## Posições das rodas do modelo atual, na ordem de POSICOES (seguem o modelo
 ## desde que ele é definido, antes mesmo do _ready).
@@ -129,7 +131,8 @@ func _ready() -> void:
 	_ajustar_preparacao()
 
 
-## Troca o carro por outro modelo, mantendo posição, preparação e controlador.
+## Troca o carro por outro modelo, mantendo posição, montagem e controlador
+## (o acerto é recalculado para o modelo novo).
 ## Use parado (na garagem): a massa e a colisão mudam na hora.
 func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null) -> void:
 	modelo = novo
@@ -166,13 +169,15 @@ func cor_pintura() -> Color:
 	return modelo.cor if modelo != null else COR_PADRAO
 
 
-func aplicar_preparacao(p: Preparacao) -> void:
-	preparacao = p
+## Troca as peças e os ajustes. null = de fábrica.
+func montar(nova: Montagem) -> void:
+	montagem = nova
 	_ajustar_preparacao()
 
 
 func _ajustar_preparacao() -> void:
-	preparacao_final = preparacao.ajustada_para(modelo) if preparacao != null else null
+	var m := montagem if montagem != null else Montagem.new()
+	preparacao_final = m.preparacao_para(modelo).ajustada_para(modelo)
 
 
 ## Troca quem dirige. O controlador anterior é removido.

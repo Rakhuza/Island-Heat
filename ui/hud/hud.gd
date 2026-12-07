@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Velocímetro, preparação e piso, cronômetro, avisos e ajuda de controles.
+## Velocímetro, piso, cronômetro, avisos e ajuda de controles.
 ## Só lê o estado do carro e da corrida; avisos chegam por Eventos.aviso.
 
 const DURACAO_AVISO := 6.0
@@ -8,7 +8,7 @@ const DURACAO_AVISO := 6.0
 var carro: Carro
 var corrida: GerenciadorCorrida
 ## Ajuda de controles no canto da tela. Mude antes de pôr o HUD na árvore.
-var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nM: garagem (carro, pintura)   T: preparação   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)\nControle: RT/LT, analógico, A, Start, X, LB, B, Y, Back, RB"
+var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nM: garagem (carro, pintura, peças)   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)\nControle: RT/LT, analógico, A, Start, LB, B, Y, Back, RB"
 
 var _vel: Label
 var _info: Label
@@ -42,8 +42,7 @@ func _process(delta: float) -> void:
 	if carro != null:
 		var marcha_txt := "R" if carro.marcha < 0 else "%dª" % carro.marcha
 		_vel.text = "%d km/h   %s" % [int(absf(carro.velocidade_kmh())), marcha_txt]
-		var nome_prep := carro.preparacao.nome if carro.preparacao != null else "—"
-		_info.text = "Preparação: %s\nPiso: %s%s" % [nome_prep, Pisos.nome(carro.piso_atual), "   (derrapando)" if carro.derrapando else ""]
+		_info.text = "Piso: %s%s" % [Pisos.nome(carro.piso_atual), "   (derrapando)" if carro.derrapando else ""]
 	if corrida != null:
 		if corrida.estado == GerenciadorCorrida.Estado.AGUARDANDO:
 			_tempo.text = "Na garagem"

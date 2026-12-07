@@ -14,7 +14,7 @@ Plano fechado em 7 de dezembro de 2026. É desenvolvido na branch `fase2/tunagem
 - `Montagem` (Resource novo, por carro): peças instaladas (categoria → id) e ajustes. Usada pelo jogador (`GaragemJogador`) e pelos rivais (`Piloto`). A `Personalizacao` continua só visual.
 - Cálculo: fábrica do modelo + peças + ajustes → `Preparacao` final → `ajustada_para(modelo)`. A `Preparacao` vira só o resultado calculado, sem `.tres` nem escolha na tela.
 - Peça retirada vai para o estoque da garagem e pode ir para outro carro compatível.
-- Saem a tecla T e a linha "Preparação" do menu da garagem e do HUD. Recordes passam a ser por rota + carro. Novos tempos de referência: 2 rotas × Sabiá de fábrica, mais um Sabiá montado para terra (dado de teste).
+- Saem a tecla T e a linha "Preparação" do menu da garagem e do HUD. Recordes passam a ser por rota + carro. Novos tempos de referência: o Vetra Sabiá (pneu de rua) e a Vetra Seriema (pneu misto), de fábrica, nas duas rotas.
 
 ## Ajustes
 
@@ -128,7 +128,7 @@ Dados: `MarcaPeca` (`.tres`) em `veiculos/dados/pecas/marcas/`; `PecaDesempenho`
 
 Primeira leva (sem física nova):
 
-1. **Carros de fábrica:** grupo "De fábrica" e `alimentacao` no `ModeloCarro`, `Montagem` vazia, remoção das preparações, novos tempos de referência.
+1. ✅ **Carros de fábrica:** grupo "De fábrica" e `alimentacao` no `ModeloCarro`, `Montagem` vazia, remoção das preparações, novos tempos de referência. Feito em 7 de dezembro de 2026: o pneu de série é um `CompostoPneu` (`veiculos/dados/pneus/`: rua e misto); a Vetra Seriema, o Brava Maracajá e o Bridger Mesa saem com pneu misto e suspensão alta, os outros com o acerto que era a preparação Asfalto (os tempos deles no asfalto não mudaram). Referências: Sabiá e Seriema nas duas rotas. Com pneu de rua, o piloto automático não termina o Atalho de terra com quatro carros (Tropeiro, Torre, Basalt, Wren): sai da pista na grama e encalha. A IA não considera o pneu ao escolher a linha; anotar para quando os pneus de loja entrarem.
 2. **Peças como dados:** `PecaDesempenho`, `MarcaPeca` e as peças das categorias sem ⚙ (inclui ignição, módulo, limitador e instrumentos).
 3. **Instalar e trocar:** estoque da garagem e save (`VERSAO` + migração).
 4. **Ajustes:** faixas abertas pelas peças, no menu da garagem, com a ficha mostrando antes e depois.
