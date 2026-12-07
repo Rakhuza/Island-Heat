@@ -43,10 +43,12 @@ res://
   veiculos/
     carro/
       carro.tscn
-      carro.gd             física: suspensão, pneus, câmbio
+      carro.gd             física: motor, freio, câmbio e as quatro rodas
       carro_visual.gd      graybox hoje, modelo amanhã
       comando_piloto.gd    acelerar, frear, direcao, freio_de_mao
       resgate.gd           reposiciona o carro capotado ou caído
+    roda/
+      roda_veiculo.gd      uma roda: suspensão por raycast e pneu (carro e carreta)
     controladores/
       controlador_piloto.gd  base de quem dirige
       controlador_jogador.gd

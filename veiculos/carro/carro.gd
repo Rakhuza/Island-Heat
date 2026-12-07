@@ -1,7 +1,7 @@
 class_name Carro
 extends RigidBody3D
-## Física do carro arcade: suspensão por raycast (uma por roda), pneus com
-## aderência por piso e câmbio automático. O motor entrega potência (força =
+## Física do carro arcade: quatro rodas (RodaVeiculo: suspensão por raycast e
+## pneu com aderência por piso) e câmbio automático. O motor entrega potência (força =
 ## potência ÷ velocidade, limitada pelos pneus); o ar e o rolamento seguram o
 ## carro na velocidade máxima da ficha, e o corte do motor, logo acima dela,
 ## segura o carro com potência a mais. Com nitro instalado, o comando nitro
@@ -57,16 +57,10 @@ const RAIO_RODA := 0.33
 const GRAVIDADE := 9.8
 const VELOCIDADE_RE := 30.0 # km/h
 ## Resistência ao rolamento de cada roda no chão, em N por m/s.
-const ROLAMENTO := 1.5
+const ROLAMENTO := RodaVeiculo.ROLAMENTO
 ## Abaixo desta velocidade (m/s) a força do motor para de crescer (potência ÷
 ## velocidade iria ao infinito parado; os pneus limitam bem antes).
 const VELOCIDADE_MIN_POTENCIA := 3.0
-## Altura acima do chão em que a força longitudinal dos pneus é aplicada: a do
-## centro de massa (≈ 0,2 m), para acelerar e frear não passarem peso de um
-## eixo para o outro. Mais alto, o carro afunda a frente ao acelerar e a
-## tração traseira perde força; mais baixo (no chão, como num carro de
-## verdade), os carros potentes ficam instáveis nas freadas e saídas de curva.
-const ALTURA_FORCA_LONGITUDINAL := 0.2
 ## Força de freio total, em fração do peso (os pneus limitam antes).
 const FREIO_MAXIMO := 1.5
 ## Freio motor ao soltar o acelerador, em fração do peso, sem modelo (cada
@@ -78,11 +72,6 @@ const FREIO_MOTOR := ModeloCarro.FREIO_MOTOR_PADRAO
 const FAIXA_CORTE := 0.04
 ## A largada (saindo parado, acelerando) vai até esta velocidade, em km/h.
 const VELOCIDADE_FIM_LARGADA := 50.0
-## Na largada, a roda motriz patina quando o motor pede mais que esta fração
-## acima do que o pneu passa ao chão...
-const TOLERANCIA_PATINAR := 0.05
-## ...e, patinando, perde esta fração da aderência.
-const PERDA_PATINANDO := 0.12
 ## Segundos para a pressão do turbo cair de cheia a zero ao soltar o acelerador.
 const QUEDA_TURBO := 0.4
 ## Abaixo desta velocidade (km/h) o carro conta como parado.
@@ -106,6 +95,13 @@ var preparacao_final: Preparacao
 var posicoes: Array[Vector3] = [POSICOES[0], POSICOES[1], POSICOES[2], POSICOES[3]]
 ## Raio da roda do modelo atual.
 var raio_roda := RAIO_RODA
+## As quatro rodas, na ordem de POSICOES: a física de cada uma (RodaVeiculo).
+var rodas: Array[RodaVeiculo] = [
+	RodaVeiculo.new(POSICOES[0], RAIO_RODA, true),
+	RodaVeiculo.new(POSICOES[1], RAIO_RODA, true),
+	RodaVeiculo.new(POSICOES[2], RAIO_RODA, false),
+	RodaVeiculo.new(POSICOES[3], RAIO_RODA, false),
+]
 
 ## Quem dirige. Sem controlador, o carro fica parado.
 var controlador: ControladorPiloto
@@ -139,10 +135,7 @@ var nitro_ligado := false
 ## Nitro proibido (prova legal): o comando não liga.
 var nitro_bloqueado := false
 
-var _no_chao := [false, false, false, false]
-## Força do motor que cada roda não conseguiu passar ao chão no quadro anterior
-## (patinou). O autoblocante passa uma parte dela para a outra roda do eixo.
-var _excesso_motor: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _quadro_rodas := RodaVeiculo.Quadro.new()
 var _massa := MASSA_PADRAO
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
@@ -207,6 +200,9 @@ func _aplicar_geometria() -> void:
 	else:
 		posicoes = [POSICOES[0], POSICOES[1], POSICOES[2], POSICOES[3]]
 		raio_roda = RAIO_RODA
+	for i in rodas.size():
+		rodas[i].posicao = posicoes[i]
+		rodas[i].raio = raio_roda
 
 
 ## Troca a personalização. O aerofólio conta na física (pressão e arrasto),
@@ -384,115 +380,44 @@ func _physics_process(delta: float) -> void:
 	var freio_roda_tras := forca_freio * (1.0 - p.balanco_freio) * 0.5
 
 	# --- Rodas ---
-	var space := get_world_3d().direct_space_state
-	var comprimento := p.curso_suspensao + raio_roda
-	var massa_roda := _massa / 4.0
-	var freio_motor := _freio_motor()
+	var q := _quadro_rodas
+	q.corpo = self
+	q.espaco = get_world_3d().direct_space_state
+	q.delta = delta
+	q.up = up
+	q.frente = frente
+	q.preparacao = p
+	q.massa = _massa
+	q.massa_roda = _massa / 4.0
+	q.angulo_direcao = angulo_direcao
+	q.freio_de_mao = freio_mao
+	q.largando = largando
+	q.freio_motor = 0.0 if acel_apertado or dando_re else _massa * GRAVIDADE * _freio_motor() / 4.0
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
 	patinando = false
 	# Autoblocante: o que a outra roda do mesmo eixo (0↔1, 2↔3) patinou no
 	# quadro anterior.
-	var excesso_anterior := _excesso_motor.duplicate()
+	var excesso_anterior: Array[float] = []
+	for roda in rodas:
+		excesso_anterior.append(roda.excesso_motor)
 
-	for i in 4:
-		var local: Vector3 = posicoes[i]
-		var origem := global_transform * local
-		var q := PhysicsRayQueryParameters3D.create(origem, origem - up * comprimento, 1)
-		q.exclude = [get_rid()]
-		var hit := space.intersect_ray(q)
-		if hit.is_empty():
-			_no_chao[i] = false
-			distancia_rodas[i] = comprimento
-			_excesso_motor[i] = 0.0
-			continue
-		var ponto: Vector3 = hit["position"]
-		var dist := origem.distance_to(ponto)
-		_no_chao[i] = true
-		distancia_rodas[i] = dist
-		rodas_no_chao += 1
-
-		var piso := Pisos.ASFALTO
-		var corpo: Object = hit["collider"]
-		if corpo != null:
-			# Terrenos grandes (TerrenoIlha) dizem o piso de cada ponto.
-			if corpo.has_method("piso_em"):
-				piso = str(corpo.call("piso_em", ponto))
-			elif corpo.has_meta("piso"):
-				piso = str(corpo.get_meta("piso"))
-		pisos[piso] = int(pisos.get(piso, 0)) + 1
-
-		# Mola e amortecedor
-		var compressao := comprimento - dist
-		var offset := ponto - global_position
-		var vel_ponto := linear_velocity + angular_velocity.cross(offset)
-		var vel_mola := vel_ponto.dot(up)
-		var f_mola := p.rigidez_mola * compressao - p.amortecimento * vel_mola
-		f_mola = clampf(f_mola, 0.0, _massa * GRAVIDADE * 2.5)
-		apply_force(up * f_mola, offset)
-
-		# Direção da roda
-		var dianteira := i < 2
-		var frente_roda := frente
-		if dianteira:
-			frente_roda = frente.rotated(up, -deg_to_rad(angulo_direcao))
-		var lado := frente_roda.cross(up).normalized()
-		var v_lat := vel_ponto.dot(lado)
-		var v_long := vel_ponto.dot(frente_roda)
-
-		# Aderência disponível nesta roda
-		var mu := p.aderencia_no(piso) * (p.aderencia_frente if dianteira else p.aderencia_tras)
-		if freio_mao and not dianteira:
-			mu *= p.aderencia_freio_de_mao
-		var limite := mu * f_mola
-
-		# Força lateral: tenta anular o deslizamento lateral
-		var f_lat := -v_lat * massa_roda / delta * 0.85
-
-		# Força longitudinal: motor, freio, freio de mão e rolamento
-		var f_long := 0.0
-		var parte_motor := p.tracao_dianteira if dianteira else (1.0 - p.tracao_dianteira)
-		var forca_motor_roda := forca_total * parte_motor * 0.5
-		if largando and forca_motor_roda > 0.0:
-			if p.controle_largada > 0.0:
-				# Controle de largada: mais aderência com o giro certo e a força
-				# segura no que o pneu passa ao chão.
-				limite *= 1.0 + p.ganho_largada(piso)
-				forca_motor_roda = minf(forca_motor_roda, sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)))
-			elif forca_motor_roda > sqrt(maxf(limite * limite - f_lat * f_lat, 0.0)) * (1.0 + TOLERANCIA_PATINAR):
-				# Sem controle, a roda que recebe força demais patina.
-				limite *= 1.0 - PERDA_PATINANDO
-				patinando = true
-		f_long += forca_motor_roda
-		if p.travamento > 0.0:
-			# Autoblocante: o que a outra roda do eixo patinou vem para esta.
-			f_long += float(excesso_anterior[i ^ 1]) * p.travamento
-			var folga := sqrt(maxf(limite * limite - f_lat * f_lat, 0.0))
-			_excesso_motor[i] = signf(forca_motor_roda) * maxf(absf(forca_motor_roda) - folga, 0.0)
+	for i in rodas.size():
+		var roda := rodas[i]
+		var parte_motor := p.tracao_dianteira if roda.dianteira else (1.0 - p.tracao_dianteira)
+		var forca_freio_roda := 0.0
 		if aplicando_freio:
-			var forca_freio_roda := freio_roda_frente if dianteira else freio_roda_tras
-			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)
-		if freio_mao and not dianteira:
-			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
-		f_long -= v_long * ROLAMENTO
-		if not acel_apertado and not dando_re:
-			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * freio_motor / 4.0, absf(v_long) * massa_roda / delta)
-
-		# Círculo de atrito: a soma não passa do limite do pneu
-		var f := Vector2(f_long, f_lat)
-		if f.length() > limite:
-			f = f.normalized() * limite
-			if absf(v_lat) > 2.0:
-				derrapando = true
-
-		# A força longitudinal vai na altura do centro de massa (ver
-		# ALTURA_FORCA_LONGITUDINAL); a lateral, um pouco acima, para o carro
-		# não capotar à toa nas curvas.
-		apply_force(frente_roda * f.x, ponto + up * ALTURA_FORCA_LONGITUDINAL - global_position)
-		apply_force(lado * f.y, ponto + up * 0.4 - global_position)
-
-		giro_rodas[i] += v_long / raio_roda * delta
+			forca_freio_roda = freio_roda_frente if roda.dianteira else freio_roda_tras
+		roda.simular(q, forca_total * parte_motor * 0.5, forca_freio_roda, excesso_anterior[i ^ 1])
+		distancia_rodas[i] = roda.distancia
+		giro_rodas[i] = roda.giro
+		if not roda.no_chao:
+			continue
+		rodas_no_chao += 1
+		pisos[roda.piso] = int(pisos.get(roda.piso, 0)) + 1
+		derrapando = derrapando or roda.derrapando
+		patinando = patinando or roda.patinando
 
 	# Piso predominante
 	var novo_piso := piso_atual
