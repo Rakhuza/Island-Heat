@@ -39,6 +39,8 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Rodovia da serra** em viaduto. As ruas passam por baixo, sem acesso a ela.
 - **Trevo**: a avenida ao norte da garagem segue para leste até uma alça que sobe para a rodovia. Pelas regras da ilha, só avenidas têm acesso às rodovias. A rodovia ainda termina em barreiras nas duas pontas.
 - **Posto do trevo**, ao lado da alça: cobertura, bombas e loja. À noite é o ponto de encontro.
+- **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
+- **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
@@ -117,9 +119,9 @@ veiculos/carro/               física do carro, visual, comando do piloto, resga
 veiculos/roda/                RodaVeiculo: uma roda (suspensão e pneu), do carro e da carreta
 veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e rampas
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               ModeloCarro, ModeloCarreta, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
+veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D), VeiculosMundo (veículos dos outros) e Trafego
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
@@ -127,7 +129,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
@@ -163,7 +165,7 @@ Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o 
 
 ### Testes
 
-Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

@@ -56,6 +56,7 @@ res://
       controlador_jogador.gd
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
       controlador_estacionado.gd  ninguém dirige: freio de mão puxado
+      controlador_trafego.gd segue uma faixa do tráfego, freando para quem está à frente
     dados/
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
@@ -77,6 +78,8 @@ res://
   mundo/
     pisos.gd               lista única de pisos e nomes de exibição
     ciclo_dia_noite.gd     céu, sol ou lua, luz ambiente e postes conforme a hora
+    veiculos_mundo.gd      veículos que não são do jogador: estacionados e carretas paradas (sorteados pela frequência)
+    trafego.gd             veículos andando nas faixas, que voltam ao começo no fim
     estrada.gd             estrada com piso, a partir de pontos — quando houver o 2º trecho
     trechos/
       sudeste_capital/
@@ -151,6 +154,7 @@ res://
     menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
+    trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta

@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Älg"
 marca = "Norrvik"
 tipo = 1
+frequencia = 1
 ano = 1981
 ordem = 102
 deslocamento_aro = 0.135

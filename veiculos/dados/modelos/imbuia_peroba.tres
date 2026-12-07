@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Peroba"
 marca = "Imbuia Diesel"
 tipo = 1
+frequencia = 3
 ano = 1976
 ordem = 100
 deslocamento_aro = 0.125

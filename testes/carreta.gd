@@ -87,6 +87,7 @@ func _ready() -> void:
 	Carreta.engate_assistido = false
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false
+	main.com_veiculos_mundo = false
 	add_child(main)
 
 

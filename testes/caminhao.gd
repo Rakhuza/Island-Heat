@@ -42,6 +42,7 @@ func _ready() -> void:
 	_conferir_dados()
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false
+	main.com_veiculos_mundo = false
 	add_child(main)
 
 

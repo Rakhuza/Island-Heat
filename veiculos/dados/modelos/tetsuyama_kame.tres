@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Kame"
 marca = "Tetsuyama"
 tipo = 1
+frequencia = 0
 ano = 1987
 ordem = 103
 deslocamento_aro = 0.1

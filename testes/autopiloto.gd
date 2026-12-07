@@ -34,7 +34,8 @@ func _ready() -> void:
 			aros = a.substr(5)
 	Salvamento.modo_teste() # não mexe no save do jogador
 	main = load("res://main.tscn").instantiate()
-	main.com_rival = false # o teste mede só o carro do jogador
+	main.com_rival = false
+	main.com_veiculos_mundo = false # o teste mede só o carro do jogador
 	add_child(main)
 
 

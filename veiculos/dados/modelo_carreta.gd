@@ -69,6 +69,9 @@ const NOMES_RAMPAS := {
 @export var angulos_rampa_traseira: PackedFloat32Array = PackedFloat32Array([-90.0, 20.5, 20.5])
 @export var angulos_secao_superior: PackedFloat32Array = PackedFloat32Array([0.0, 18.1, 0.0])
 
+## Quanto aparece no mundo (estacionada): Frequencia.Nivel.
+@export var frequencia: Frequencia.Nivel = Frequencia.Nivel.COMUM
+
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
 ## termina em Z). Os carros travados ficam um atrás do outro; quantos cabem
