@@ -120,7 +120,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Corsini | Itália | aero e rodas de ponta |
 | Maison Arceau | França | curva excelente, frágil no limite |
 
-Traços de marca: rendimento, durabilidade, caráter e consumo de potencial. Preço = base da categoria × nível × marca. Lojas por região: Dustbowl e Fúria no distrito industrial, Tengu e Arceau na serra, Waldner e Rovere perto do autódromo, Caiçara na zona rural e no litoral. As marcas são os patrocinadores do planejamento: o adesivo da marca no carro dá desconto nas peças dela.
+Traços de marca: rendimento, durabilidade, caráter e consumo de potencial. Preço = preço base da peça (que já reflete a categoria e o nível) × marca. Lojas por região: Dustbowl e Fúria no distrito industrial, Tengu e Arceau na serra, Waldner e Rovere perto do autódromo, Caiçara na zona rural e no litoral. As marcas são os patrocinadores do planejamento: o adesivo da marca no carro dá desconto nas peças dela.
 
 Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de preço em tudo o que fabrica). Por isso os forjados premium são da Fratelli Rovere e o nitro premium é da Relâmpago, a especialista; a Dustbowl fica na intermediária.
 
