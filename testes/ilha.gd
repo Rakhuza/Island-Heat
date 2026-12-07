@@ -1,9 +1,14 @@
 extends Node
 ## Teste da ilha (fase 4): o relevo entra no Terrain3D, os pisos batem com o
-## mapa, a colisão segura o carro e ele anda pela rua da largada.
+## mapa, as vias viram malhas com o piso certo e acima do terreno, a colisão
+## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 271.6 # pixel (1244, 905) do relevo_ilha.r16
+const ALTURA_LARGADA_M := 271.4 # topo da pista no pixel (1244, 905) do relevo
+const PISO_DO_TIPO := {
+	"rodovia": Pisos.ASFALTO, "ligacao": Pisos.ASFALTO, "avenida": Pisos.ASFALTO, "rua": Pisos.ASFALTO,
+	"estrada_antiga": Pisos.ASFALTO, "paralelepipedo": Pisos.PARALELEPIPEDO, "terra": Pisos.TERRA,
+}
 const TEMPO_DIRIGINDO_S := 6.0
 
 
@@ -77,6 +82,8 @@ func _ready() -> void:
 				mais_alto += 1
 		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
 
+	_conferir_vias(ilha)
+
 	terreno.set_collision_target(carro)
 	alvo.queue_free()
 	for i in 3:
@@ -93,8 +100,9 @@ func _ready() -> void:
 	_conferir(andou > 40.0, "o carro anda")
 	_conferir(carro.rodas_no_chao >= 3, "rodas no chão")
 	_conferir(absf(fim.y - terreno.altura_em(fim)) < 3.0, "carro sobre o relevo")
-	_conferir(carro.piso_atual == Pisos.ASFALTO, "carro lê o piso do terreno")
+	_conferir(carro.piso_atual == Pisos.ASFALTO, "carro lê o piso da pista")
 	await _atravessar_viaduto(ilha, carro)
+	await _andar_na_terra(ilha, carro)
 
 	print("ILHA OK" if falhas == 0 else "ILHA FALHA (%d)" % falhas)
 	get_tree().quit(0 if falhas == 0 else 1)
@@ -137,6 +145,60 @@ func _atravessar_viaduto(ilha: Ilha, carro: Carro) -> void:
 				break
 	print("viaduto %d: %.1f m sobre o terreno; carro a %.1f m do topo no meio" % [melhor, folga_melhor, carro.global_position.y - meio.y])
 	_conferir(passou_por_cima, "o carro passa por cima do viaduto")
+
+
+## As vias como malhas: quantas são, o piso de cada tipo pela colisão e a
+## pista sempre acima do terreno.
+func _conferir_vias(ilha: Ilha) -> void:
+	var vias := ilha.vias
+	var terreno := ilha.terreno
+	print("%d vias, %.0f km" % [vias.quantidade, vias.comprimento_total_m / 1000.0])
+	_conferir(vias.quantidade > 1000 and vias.comprimento_total_m > 300000.0, "vias da ilha inteira")
+	var espaco := get_viewport().get_world_3d().direct_space_state
+	for tipo: String in PISO_DO_TIPO:
+		var t := vias.meio_da_via(tipo)
+		var q := PhysicsRayQueryParameters3D.create(t.origin + Vector3.UP * 3.0, t.origin + Vector3.DOWN * 3.0)
+		var hit := espaco.intersect_ray(q)
+		var ok: bool = not hit.is_empty() and hit["collider"] is StaticBody3D \
+				and hit["collider"].get_meta("piso", "") == PISO_DO_TIPO[tipo] \
+				and absf(float(hit["position"].y) - t.origin.y) < 0.1
+		_conferir(ok, "pista de %s com piso %s" % [tipo, PISO_DO_TIPO[tipo]])
+	# A cada 20 m de cada via, o terreno tem de ficar abaixo da pista.
+	var pontos := 0
+	var furos := 0
+	for i in vias.quantidade:
+		var v := vias.via(i)
+		var pp: PackedVector3Array = v["pontos"]
+		var dist: PackedFloat32Array = v["distancias"]
+		var s := 0.0
+		var k := 1
+		while s < float(v["comprimento"]):
+			while k < pp.size() - 1 and dist[k] < s:
+				k += 1
+			var f := clampf((s - dist[k - 1]) / maxf(dist[k] - dist[k - 1], 0.001), 0.0, 1.0)
+			var p := pp[k - 1].lerp(pp[k], f)
+			pontos += 1
+			if terreno.altura_em(p) > p.y - 0.05:
+				furos += 1
+			s += 20.0
+	print("terreno acima da pista em %d de %d pontos" % [furos, pontos])
+	_conferir(furos <= pontos / 200, "pista acima do terreno")
+
+
+## Põe o carro no meio da estrada de terra mais longa e anda um pouco.
+func _andar_na_terra(ilha: Ilha, carro: Carro) -> void:
+	var t := ilha.vias.meio_da_via("terra")
+	carro.teleportar(Transform3D(t.basis, t.origin + Vector3.UP * 1.0))
+	for i in 3:
+		await get_tree().physics_frame
+	var inicio := carro.global_position
+	var tempo := 0.0
+	while tempo < 3.0:
+		await get_tree().physics_frame
+		tempo += get_physics_process_delta_time()
+	var andou := Vector2(carro.global_position.x - inicio.x, carro.global_position.z - inicio.z).length()
+	print("na terra: andou %.0f m, piso %s, %d rodas no chão" % [andou, carro.piso_atual, carro.rodas_no_chao])
+	_conferir(andou > 10.0 and carro.piso_atual == Pisos.TERRA, "o carro anda na estrada de terra")
 
 
 func _primeiro_pixel(terreno: TerrenoIlha, indice: int) -> Vector2i:
