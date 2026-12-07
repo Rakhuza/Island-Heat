@@ -323,6 +323,26 @@ litorânea, e Brava e Castellani nos leilões de colecionador. Para o
 primeiro protótipo bastam três modelos: um Vetra usado, um Montana e um
 Kaizen.
 
+**Rivalidades de marca.** Carros de proposta parecida em marcas
+diferentes são de propósito: cada par vira uma rivalidade, com
+desempenhos que se equilibram por caminhos diferentes. Elas servem de
+base para eventos de marca contra marca, rivais de IA fiéis a uma marca e
+conversas nos encontros. As de agora:
+
+- Hongxing Kunlun × Bridger Mesa: jipes 4x4 de lona. O chinês é lento e
+  pesado e agarra mais na terra; o americano tem quase o dobro de motor.
+- Morikawa Ookami × Vernay Izoard: rali japonês turbo de tração integral
+  contra rali francês leve de tração dianteira.
+- Morikawa Kitsune × Vernay Izoard e Lucienne Velours: hatches
+  esportivos de tração dianteira, o japonês de giro alto contra os
+  franceses.
+- Morikawa Taka × Kaizen Hayate: a rivalidade de casa, no Japão. Os dois
+  têm faróis escamoteáveis e ficam a meio segundo um do outro na Estrada
+  antiga. O Ashcombe Merlin e o Ricci Volpino, de motor central, entram
+  nessa briga quando chegarem.
+- Hongxing Taishan × Halvorsen Kingsnake: limusine oficial contra barca
+  americana, os dois carros mais pesados do jogo.
+
 **Vetra Sabiá (carro inicial).** Hatch de duas portas inspirado nos
 populares brasileiros dos anos 80 e 90: linhas retas, faróis
 retangulares, para-choques de plástico preto e rodas de aço com calota.
