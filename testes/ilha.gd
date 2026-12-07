@@ -3,7 +3,7 @@ extends Node
 ## mapa, a colisão segura o carro e ele anda pela rua da largada.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 262.3 # pixel (1240, 870) do relevo_ilha.r16
+const ALTURA_LARGADA_M := 266.5 # pixel (1244, 905) do relevo_ilha.r16
 const TEMPO_DIRIGINDO_S := 6.0
 
 
