@@ -12,11 +12,12 @@ extends RigidBody3D
 ## largada segura a força no limite do pneu e, com o giro certo para o piso,
 ## tira um pouco mais dele. O turbo soma potência conforme a pressão, que
 ## enche acelerando (atraso_turbo) e cai ao soltar; o compressor entrega na
-## hora. A redução de peso muda a massa (Preparacao.massa).
+## hora. A redução de peso muda a massa (Preparacao.massa). O centro de massa
+## e o freio motor são os do modelo (o caminhão tem os dele: docs/caminhoes.md).
 ##
 ## Contrato:
 ##   recebe   um ModeloCarro (massa, ficha de desempenho, acerto de fábrica,
-##            colisão, aparência), uma Montagem (peças e ajustes; vazia = de
+##            física, colisão, aparência), uma Montagem (peças e ajustes; vazia = de
 ##            fábrica), uma Personalizacao (opcional) e um ControladorPiloto
 ##            (quem dirige). O acerto da Montagem, ajustado à ficha do modelo,
 ##            fica em preparacao_final;
@@ -68,8 +69,9 @@ const VELOCIDADE_MIN_POTENCIA := 3.0
 const ALTURA_FORCA_LONGITUDINAL := 0.2
 ## Força de freio total, em fração do peso (os pneus limitam antes).
 const FREIO_MAXIMO := 1.5
-## Freio motor ao soltar o acelerador, em fração do peso.
-const FREIO_MOTOR := 0.08
+## Freio motor ao soltar o acelerador, em fração do peso, sem modelo (cada
+## modelo tem o seu: ModeloCarro.freio_motor).
+const FREIO_MOTOR := ModeloCarro.FREIO_MOTOR_PADRAO
 ## O corte do motor tira a força entre a velocidade máxima e tantos % acima
 ## dela. De fábrica o ar segura o carro na velocidade máxima, antes do corte;
 ## com potência a mais, o corte segura.
@@ -153,7 +155,7 @@ func _ready() -> void:
 	_massa = modelo.massa if modelo != null else MASSA_PADRAO
 	mass = _massa
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0, -0.4, 0.05)
+	center_of_mass = _centro_massa()
 	can_sleep = false
 	continuous_cd = true
 	angular_damp = 0.6
@@ -178,6 +180,7 @@ func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null
 	personalizacao = nova_personalizacao
 	_massa = modelo.massa if modelo != null else MASSA_PADRAO
 	mass = _massa
+	center_of_mass = _centro_massa()
 	for filho in get_children():
 		if filho is CollisionShape3D:
 			remove_child(filho)
@@ -185,6 +188,16 @@ func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null
 	_montar_colisao()
 	_ajustar_preparacao()
 	modelo_mudou.emit()
+
+
+## Centro de massa do modelo (o dos carros, sem modelo).
+func _centro_massa() -> Vector3:
+	return modelo.centro_massa if modelo != null else ModeloCarro.CENTRO_MASSA_PADRAO
+
+
+## Freio motor do modelo, em fração do peso.
+func _freio_motor() -> float:
+	return modelo.freio_motor if modelo != null else FREIO_MOTOR
 
 
 func _aplicar_geometria() -> void:
@@ -374,6 +387,7 @@ func _physics_process(delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	var comprimento := p.curso_suspensao + raio_roda
 	var massa_roda := _massa / 4.0
+	var freio_motor := _freio_motor()
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
@@ -463,7 +477,7 @@ func _physics_process(delta: float) -> void:
 			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * 0.5, absf(v_long) * massa_roda / delta)
 		f_long -= v_long * ROLAMENTO
 		if not acel_apertado and not dando_re:
-			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * FREIO_MOTOR / 4.0, absf(v_long) * massa_roda / delta)
+			f_long -= signf(v_long) * minf(_massa * GRAVIDADE * freio_motor / 4.0, absf(v_long) * massa_roda / delta)
 
 		# Círculo de atrito: a soma não passa do limite do pneu
 		var f := Vector2(f_long, f_lat)

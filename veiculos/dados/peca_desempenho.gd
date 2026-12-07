@@ -143,13 +143,13 @@ func aplicar(p: Preparacao, fator: float) -> void:
 	p.pressao_traseira += Preparacao.pressao_de_kg(pressao_traseira_kg) * fator
 	p.arrasto_extra += arrasto
 	for campo: String in somas:
-		if campo in SOMAS:
+		if campo == "ganho_turbo":
+			_aplicar_turbo(p, float(somas[campo]) * fator, fator)
+		elif campo in SOMAS:
 			p.set(campo, float(p.get(campo)) + float(somas[campo]) * fator)
 		else:
 			push_warning("PecaDesempenho %s: soma desconhecida '%s'." % [id(), campo])
 	p.travamento = minf(p.travamento, 1.0)
-	if atraso_turbo > 0.0:
-		p.atraso_turbo = atraso_turbo / maxf(fator, 0.1)
 	for campo: String in efeitos:
 		var m := 1.0 + (float(efeitos[campo]) - 1.0) * fator
 		match campo:
@@ -170,6 +170,16 @@ func aplicar(p: Preparacao, fator: float) -> void:
 					p.set(campo, float(p.get(campo)) * m)
 				else:
 					push_warning("PecaDesempenho %s: efeito desconhecido '%s'." % [id(), campo])
+
+
+## Turbo ou compressor: um motor tem uma sobrealimentação só. A peça substitui
+## a de série (ModeloCarro.turbo) quando rende mais, com o atraso dela (que a
+## marca encurta); senão, fica o turbo de série. Sem turbo de série, é só somar.
+func _aplicar_turbo(p: Preparacao, ganho: float, fator: float) -> void:
+	if ganho <= p.ganho_turbo:
+		return
+	p.ganho_turbo = ganho
+	p.atraso_turbo = atraso_turbo / maxf(fator, 0.1)
 
 
 ## Todas as peças: {id: PecaDesempenho}, de todas as pastas de categoria.
