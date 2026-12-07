@@ -42,7 +42,7 @@ Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa
 | Grupo | Peças |
 |---|---|
 | Motor | admissão, escape, cabeçote e comando, forjado, turbo ou compressor ⚙, arrefecimento |
-| Eletrônica | ignição (carburados), módulo de injeção ou chip (injetados), limitador de giro, controle de largada ⚙ (nível Competição), instrumentos |
+| Eletrônica | ignição (carburados), módulo de injeção ou chip (injetados), bomba injetora (diesel), limitador de giro, controle de largada ⚙ (nível Competição), instrumentos |
 | Transmissão | câmbio, embreagem e volante leve ⚙, autoblocante ⚙ |
 | Chassi | molas e amortecedores, barras estabilizadoras ⚙, caixa de direção, redução de peso ⚙ |
 | Rodas, pneus e freios | pneus por composto (rua, esportivo, semi-slick, misto, drift), freios, freio de mão hidráulico, rodas leves ⚙ (os aros ganham peso) |
@@ -94,6 +94,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Forjados | Fúria | Dustbowl | Fratelli Rovere |
 | Arrefecimento | Geleira | Ferradura | Nordkühl |
 | Ignição e módulo | Faísca | Tengu Racing | Ohmberg Elektronik |
+| Bomba injetora (diesel) | Sertão Diesel | Ferradura | Ohmberg Elektronik |
 | Limitador e controle de largada | Faísca | Dustbowl | Ohmberg Elektronik |
 | Instrumentos | Faísca | Tengu Racing | Ohmberg Elektronik |
 | Câmbio e embreagem | Marcha Forte | Tengu Racing | Fratelli Rovere |
@@ -105,7 +106,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Rodas leves | Raio de Ouro | Kumori | Corsini |
 | Aerodinâmica | Vento Sul | Kazeyama | Corsini |
 | Nitro | Foguete | Dustbowl | Relâmpago |
-| Turbo ou compressor | Fúria | Dustbowl, Tengu Racing | Fratelli Rovere |
+| Turbo ou compressor | Fúria, Sertão Diesel | Dustbowl, Tengu Racing | Fratelli Rovere |
 | Redução de peso | Vento Sul | Kazeyama | Corsini |
 
 ### Elenco de marcas
@@ -126,6 +127,7 @@ Uma Esportiva premium pode render perto de uma Competição econômica e custar 
 | Ferradura | Brasil | robusta e durável, média em tudo |
 | Asfaltec | Brasil | pneus de rua equilibrados |
 | Relâmpago | Brasil | nitro especialista, premium |
+| Sertão Diesel | Brasil | bombas injetoras e turbos de diesel, baratos e fumacentos |
 | Tengu Racing | Japão | giro alto, serra |
 | Kumori | Japão | rodas leves |
 | Kazeyama | Japão | aerodinâmica |
@@ -150,6 +152,7 @@ Cada marca fica numa faixa só (o mesmo rendimento e o mesmo multiplicador de pr
 - A eletrônica destrava o motor: admissão, escape, cabeçote e turbo ou compressor de nível Esportiva ou Competição, acima do nível da ignição ou do módulo, rendem 60% do ganho.
 - O limitador mexe no `corte_giro`: estica a velocidade em que o motor corta sem mudar a potência; de fábrica o ar segura o carro na velocidade máxima da ficha, então o limitador só rende com potência a mais. O câmbio encurta as marchas: mais força, menos final.
 - `somas` soma ao que de fábrica é zero (travamento do autoblocante, potência e duração do nitro, controle de largada, ganho do turbo), escalado pelo rendimento da marca.
+- A peça diz em que alimentação serve (`alimentacao`: qualquer, carburador, injeção ou diesel) e em que veículo (`veiculo`: carros e caminhões, só carros ou só caminhões). Nitro, controle de largada, freio de mão hidráulico, pneus de drift e esportivos, a aerodinâmica dos carros e o compressor são só de carro; a aerodinâmica de caminhão (defletor de teto, carenagens), que tira arrasto, é só de caminhão. O que serve num caminhão está em [caminhoes.md](caminhoes.md).
 - Marca ou peça nova é um arquivo novo, sem mexer em script.
 
 ## Ordem de entrega

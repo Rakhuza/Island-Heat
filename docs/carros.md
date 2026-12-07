@@ -1,6 +1,6 @@
 # Os carros do Island Heat
 
-São 28 carros de 12 marcas, todos com modelo 3D (as quatro marcas mais novas, Bridger, Ashcombe, Ricci e Vernay, têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 28 carros de 12 marcas, todos com modelo 3D (as quatro marcas mais novas, Bridger, Ashcombe, Ricci e Vernay, têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. O grupo De fábrica é o acerto de série: alimentação do motor (carburador ou injeção), pneu (`veiculos/dados/pneus/`: rua ou misto), altura, mola, amortecimento e relação do câmbio. O carro parte desse acerto (`Preparacao.de_fabrica()`), a `Montagem` do dono vai somar peças e ajustes ([tunagem.md](tunagem.md)) e a ficha é aplicada por `Preparacao.ajustada_para()`; é essa versão que a física usa (`Carro.preparacao_final`).
 
@@ -243,6 +243,28 @@ Esportivos de rali, leves e de traseira nervosa, fortes na terra e no paralelep�
 ![Vernay Izoard](imagens/carros/vernay-izoard.png)
 
 **Vernay Izoard**, o primeiro carro da Vernay: hot hatch francês de três portas e tração dianteira do meio dos anos 80. Linhas retas, faróis retangulares finos com a grade estreita e o losango da marca, para-choques pretos com filete vermelho, saias e bordas de paralama pretas, aba no fim do teto, tampa traseira inclinada, lanternas largas e rodas de chapa furada. Sai de fábrica branco. Entre-eixos de 2,40 m e roda de 0,30 m. Na linha Aerofólio, ganha o **teto solar** basculado ou os **adesivos de rali** (faixas tricolores, número 12 nas portas e VERNAY no para-brisa).
+
+## Caminhões
+
+Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista.
+
+| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Imbuia Diesel | Peroba | 1976 | 5400 kg | 145 cv | 90 km/h | traseira | 0,85 | 1,05 | 0,90 | 0,45 | 28 |
+
+| Caminhão | 0–60 km/h | 400 m | Vel. alcançada | 90–0 km/h | Estrada antiga | Atalho de terra |
+|---|---|---|---|---|---|---|
+| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m | 68,80 s | 74,38 s |
+
+Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 65,03 s na Estrada antiga.
+
+## Imbuia Diesel (Brasil)
+
+Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e barata, o caminhão das frotas. Os modelos têm nomes de árvores.
+
+![Imbuia Peroba](imagens/carros/imbuia-peroba.png)
+
+**Imbuia Peroba**, o primeiro caminhão: médio bicudo de dois eixos ("toco") dos anos 70, diesel de seis cilindros e dez marchas. Capô comprido com grade de barras verticais e IMBUIA no alto, para-lamas redondos separados do capô com um farol em cada, cabine alta de para-brisa dividido com três luzes de teto, retrovisores de braço, tanque ao lado do chassi, rodas de aço vermelhas com rodado duplo atrás (só visual: a física usa dois eixos), carroceria de madeira com fueiros e taipal alto, para-choque traseiro zebrado e para-barros. Sai de fábrica azul de frota. Entre-eixos de 4,40 m (2,40 m à frente do centro e 2,00 m atrás), meia bitola de 0,96 m e roda de 0,50 m. Na linha Aerofólio, ganha o **defletor de teto** (−4% de arrasto) ou a **lona amarrada** sobre a carroceria (−2%); nos faróis, **milha** ou **grade protetora**; nas lanternas, **redondas** ou **tripla**.
 
 ## Como os modelos são feitos
 

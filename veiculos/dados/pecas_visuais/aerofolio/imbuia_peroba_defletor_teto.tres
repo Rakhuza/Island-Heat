@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PecaVisual" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/personalizacao/aerofolio/imbuia_peroba_defletor_teto.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Defletor de teto"
+categoria = "aerofolio"
+cena = ExtResource("2")
+carros = PackedStringArray("imbuia_peroba")
+arrasto = -0.04

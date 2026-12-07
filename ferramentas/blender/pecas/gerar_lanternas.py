@@ -402,6 +402,20 @@ def izoard_faixa(l):
     l.barra(.150,0,.040,.020,"cristal",.022)
 
 
+def peroba_redondas(l):
+    for x, cor in ((-.110,"freio"),(0,"ambar"),(.110,"cristal")):
+        l.disco(x,0,.052,"cromo",.018)
+        l.disco(x,0,.044,cor,.024)
+
+
+def peroba_tripla(l):
+    l.barra(-.060,0,.200,.110,"freio")
+    for z in (-.03,.03):
+        l.barra(-.060,z,.200,.008,"rubi",.026)
+    l.barra(.090,.026,.090,.050,"ambar")
+    l.barra(.090,-.030,.090,.040,"cristal")
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, desenho in (("blocos",sabia_blocos),("contorno",sabia_contorno)):
     gerar("vetra_sabia_"+nome, desenho, (.61,-1.997,.675),.382,.231)
@@ -459,3 +473,5 @@ for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
     gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
 for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
     gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
+for nome, desenho in (("redondas",peroba_redondas),("tripla",peroba_tripla)):
+    gerar("imbuia_peroba_"+nome, desenho, (.85,-4.078,.79),.346,.146)

@@ -354,11 +354,12 @@ func _detalhe(linha: String) -> String:
 			if linha != "aerofolio":
 				return texto + " Só muda a aparência."
 			var peca := PecaVisual.buscar(PecaVisual.todas(), "aerofolio", garagem.personalizacao_atual().peca("aerofolio"))
-			texto += " A peça da linha Aerofólio conta na física: asas e kits dão pressão, o que fica para fora do carro dá arrasto."
+			texto += " A peça da linha Aerofólio conta na física: asas e kits dão pressão, o que fica para fora do carro dá arrasto, e no caminhão o defletor e a lona tiram arrasto."
 			if peca == null or not peca.tem_aero():
 				return texto + "\nA de agora não muda nada na física."
-			return texto + "\n%s: pressão a 150 km/h de %d kg na frente e %d kg atrás · arrasto +%d%%." % [
-				peca.nome, roundi(peca.pressao_dianteira_kg), roundi(peca.pressao_traseira_kg), roundi(peca.arrasto * 100.0)]
+			return texto + "\n%s: pressão a 150 km/h de %d kg na frente e %d kg atrás · arrasto %s%d%%." % [
+				peca.nome, roundi(peca.pressao_dianteira_kg), roundi(peca.pressao_traseira_kg),
+				"+" if peca.arrasto >= 0.0 else "", roundi(peca.arrasto * 100.0)]
 
 
 func _detalhe_desempenho(categoria: String) -> String:
@@ -385,7 +386,11 @@ func _detalhe_desempenho(categoria: String) -> String:
 	var modelo := garagem.modelo_atual()
 	if categoria in PecaDesempenho.CATEGORIAS_DESTRAVADAS and p.nivel >= 2 \
 			and p.nivel > garagem.montagem_atual().nivel_eletronica(modelo):
-		var eletronica := "ignição" if modelo.alimentacao == ModeloCarro.Alimentacao.CARBURADOR else "módulo"
+		var eletronica: String = {
+			ModeloCarro.Alimentacao.CARBURADOR: "ignição",
+			ModeloCarro.Alimentacao.INJECAO: "módulo",
+			ModeloCarro.Alimentacao.DIESEL: "bomba injetora",
+		}.get(modelo.alimentacao, "eletrônica")
 		situacao = "Sem %s do mesmo nível, rende só %d%% do ganho. " % [eletronica, roundi(PecaDesempenho.FRACAO_SEM_ELETRONICA * 100.0)]
 	if instalada:
 		situacao += "Instalada."

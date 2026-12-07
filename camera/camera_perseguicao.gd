@@ -3,6 +3,9 @@ extends Camera3D
 ## Câmera que segue um carro. Modo 0: atrás do carro, afastando e abrindo o
 ## campo de visão com a velocidade (e mais um pouco com o nitro ligado). Modos seguintes: interna, frontal, capô e livre.
 ## Com vitrine ligada (menu da garagem), gira devagar em volta do carro parado.
+## Num caminhão (ModeloCarro.eh_caminhao()), a câmera se afasta e sobe na
+## medida do que ele passa de um carro (_folga()): a traseira longa e a
+## cabine alta não tapam a vista; a interna vai na altura do motorista.
 
 enum Modo { PERSEGUICAO, INTERNA, FRONTAL, CAPO, LIVRE }
 const MODOS := 5
@@ -21,6 +24,10 @@ const GIRO_VITRINE := 0.3
 const DESVIO_VITRINE := 2.2
 ## Quanto o campo de visão abre com o nitro ligado, em graus.
 const ABERTURA_NITRO := 8.0
+## Até onde vai a traseira e o teto de um carro, no corpo, em metros: o que o
+## caminhão passa disso afasta e sobe a câmera.
+const TRASEIRA_CARRO := 2.2
+const TETO_CARRO := 0.9
 
 var _angulo_vitrine := 0.6
 
@@ -66,6 +73,7 @@ func _process(delta: float) -> void:
 		return
 	var base := alvo.global_transform.basis
 	var frente := -base.z
+	var folga := _folga()
 	frente.y = 0
 	if frente.length() < 0.1:
 		frente = Vector3.FORWARD
@@ -74,7 +82,7 @@ func _process(delta: float) -> void:
 	if vitrine:
 		_angulo_vitrine += delta * GIRO_VITRINE
 		var lado := frente.rotated(Vector3.UP, _angulo_vitrine)
-		var pos := alvo.global_position + lado * DISTANCIA_VITRINE + Vector3.UP * ALTURA_VITRINE
+		var pos := alvo.global_position + lado * (DISTANCIA_VITRINE + folga.x * 1.6) + Vector3.UP * (ALTURA_VITRINE + folga.y)
 		global_position = global_position.lerp(pos, clampf(delta * 4.0, 0.0, 1.0))
 		# Mira um pouco à direita do carro, para ele ficar à esquerda do menu.
 		var direita := (alvo.global_position - global_position).cross(Vector3.UP).normalized()
@@ -82,16 +90,16 @@ func _process(delta: float) -> void:
 		fov = lerpf(fov, 55.0, delta * 3.0)
 	elif modo == 0:
 		var vel := alvo.linear_velocity.length()
-		var distancia := 6.5 + clampf(vel / 30.0, 0.0, 1.5)
-		var alvo_pos := alvo.global_position - frente * distancia + Vector3.UP * 2.4
-		olhar = alvo.global_position + frente * 4.0 + Vector3.UP * 0.8
+		var distancia := 6.5 + clampf(vel / 30.0, 0.0, 1.5) + folga.x
+		var alvo_pos := alvo.global_position - frente * distancia + Vector3.UP * (2.4 + folga.y)
+		olhar = alvo.global_position + frente * 4.0 + Vector3.UP * (0.8 + folga.y)
 		global_position = global_position.lerp(alvo_pos, clampf(delta * 6.0, 0.0, 1.0))
 		# Com o nitro ligado, o campo de visão abre um pouco mais.
 		var extra_nitro := ABERTURA_NITRO if alvo.nitro_ligado else 0.0
 		fov = lerpf(fov, 70.0 + clampf(vel * 0.35, 0.0, 15.0) + extra_nitro, delta * 3.0)
 	elif modo == Modo.FRONTAL:
 		# Fica à frente do carro e olha para sua dianteira.
-		global_position = alvo.global_position + frente * 6.0 + Vector3.UP * 1.6
+		global_position = alvo.global_position + frente * (6.0 + folga.x) + Vector3.UP * (1.6 + folga.y)
 		olhar = alvo.global_position + Vector3.UP * 0.5
 		fov = 60.0
 	elif modo == Modo.CAPO:
@@ -102,9 +110,27 @@ func _process(delta: float) -> void:
 		global_position = alvo.global_transform * Vector3(0, altura, z)
 		olhar = alvo.global_transform * Vector3(0, altura, z - 20.0)
 		fov = 75.0
+	elif alvo.modelo != null and alvo.modelo.eh_caminhao():
+		# Interna do caminhão: na altura do motorista, no meio da cabine.
+		fov = 70.0
+		var cab := alvo.modelo
+		var y := cab.posicao_cabine.y + 0.05
+		global_position = alvo.global_transform * Vector3(0, y, cab.posicao_cabine.z - cab.tamanho_cabine.z * 0.25)
+		olhar = alvo.global_transform * Vector3(0, y - 0.15, -20)
 	else:
 		fov = 70.0
 		global_position = alvo.global_transform * Vector3(0, 0.75, -0.6)
 		olhar = alvo.global_transform * Vector3(0, 0.6, -20)
 	if not global_position.is_equal_approx(olhar):
 		look_at(olhar, Vector3.UP)
+
+
+## Quanto o veículo seguido passa de um carro: x = traseira a mais (afasta a
+## câmera), y = teto a mais (sobe a câmera). Zero nos carros.
+func _folga() -> Vector2:
+	var m := alvo.modelo
+	if m == null or not m.eh_caminhao():
+		return Vector2.ZERO
+	var traseira := m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5
+	var teto := maxf(m.posicao_cabine.y + m.tamanho_cabine.y * 0.5, m.posicao_carroceria.y + m.tamanho_carroceria.y * 0.5)
+	return Vector2(maxf(traseira - TRASEIRA_CARRO, 0.0), maxf(teto - TETO_CARRO, 0.0))

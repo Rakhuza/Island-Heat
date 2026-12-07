@@ -11,6 +11,7 @@ nivel = 2
 preco_base = 1200
 potencial = 1
 alimentacao = 0
+veiculo = 1
 efeitos = {
 "aderencia_freio_de_mao": 0.7
 }

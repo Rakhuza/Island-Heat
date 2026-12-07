@@ -1,6 +1,6 @@
 # Personalização: pintura e peças de estilo
 
-Na garagem (M, parado na vaga), cada carro pode trocar a pintura e quatro peças de estilo: aerofólio, aros, faróis e lanternas. Faróis e lanternas só mudam a aparência. Os aros pesam (`peso_roda`, em relação à roda de série: o Rali Branco, de aço, pesa 8% a mais; os de liga, de 4% a 6% a menos), e isso conta na massa girante do carro. A peça da linha Aerofólio também conta na física: cada `PecaVisual` dessa linha tem `pressao_dianteira_kg` e `pressao_traseira_kg` (pressão aerodinâmica a 150 km/h) e `arrasto` (fração do arrasto do carro). Asas e kits dão pressão; o que fica para fora do carro sem ser asa (bagageiros, giroflex, caixa de teto) dá só arrasto; faixas, adesivos, tetos e capotas não mudam nada. As regras estão em [tunagem.md](tunagem.md). Cada carro guarda as suas escolhas no save (seção `garagem`, por `GaragemJogador`).
+Na garagem (M, parado na vaga), cada carro pode trocar a pintura e quatro peças de estilo: aerofólio, aros, faróis e lanternas. Faróis e lanternas só mudam a aparência. Os aros pesam (`peso_roda`, em relação à roda de série: o Rali Branco, de aço, pesa 8% a mais; os de liga, de 4% a 6% a menos), e isso conta na massa girante do carro. A peça da linha Aerofólio também conta na física: cada `PecaVisual` dessa linha tem `pressao_dianteira_kg` e `pressao_traseira_kg` (pressão aerodinâmica a 150 km/h) e `arrasto` (fração do arrasto do carro). Asas e kits dão pressão; o que fica para fora do carro sem ser asa (bagageiros, giroflex, caixa de teto) dá só arrasto; faixas, adesivos, tetos e capotas não mudam nada. No caminhão, o defletor de teto e a lona tiram arrasto (`arrasto` negativo). As regras estão em [tunagem.md](tunagem.md). Cada carro guarda as suas escolhas no save (seção `garagem`, por `GaragemJogador`).
 
 ## Como uma peça funciona
 
@@ -8,10 +8,10 @@ Cada peça é um `PecaVisual` (`.tres`) em `veiculos/dados/pecas_visuais/<catego
 
 | Categoria | Por carro | Peças | Nome do arquivo |
 |---|---|---|---|
-| `aerofolio` | 2 | 56 | `<id do carro>_<peça>` |
+| `aerofolio` | 2 | 58 | `<id do carro>_<peça>` |
 | `aros` | todos | 4 | `<peça>` (servem em todos) |
-| `farois` | 2 | 54 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
-| `lanternas` | 2 | 56 | `<id do carro>_<peça>` |
+| `farois` | 2 | 56 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
+| `lanternas` | 2 | 58 | `<id do carro>_<peça>` |
 
 **Peça nova de uma categoria que já existe:** gere o `.glb` e crie o `.tres`; não é preciso mexer em código. **Categoria nova:** precisa da regra de montagem em `CarroVisual._instalar_pecas()` e da linha no menu da garagem.
 

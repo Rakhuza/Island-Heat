@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Sertão Diesel"
+origem = "Brasil"
+perfil = "Retífica de diesel do interior que virou marca. Bombas injetoras e turbos baratos e fumacentos, para caminhão de trabalho."
+faixa = 1
+rendimento = 0.86
+preco = 0.65
+durabilidade = 0.9
+categorias = PackedStringArray("bomba_injetora", "sobrealimentacao")

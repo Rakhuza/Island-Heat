@@ -345,6 +345,18 @@ def izoard_amarelos(lado, m):
     barra("seta",lado*.180,0,.040,.080,.020,m["ambar"])
 
 
+def peroba_milha(lado, m):
+    projetor(0,.015,.118,m["marfim"],m)
+    barra("seta",0,-.128,.22,.030,.022,m["ambar"])
+
+
+def peroba_grade(lado, m):
+    projetor(0,0,.120,m["vidro"],m)
+    for d in (-.06,0,.06):
+        barra("grade_v",d,0,.012,.25,.040,m["mascara"])
+        barra("grade_h",0,d,.25,.012,.042,m["mascara"])
+
+
 DESTINO.mkdir(parents=True,exist_ok=True)
 for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
@@ -400,3 +412,5 @@ for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
     gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)
 for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
     gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
+for nome, desenho in (("milha",peroba_milha),("grade_protetora",peroba_grade)):
+    gerar("imbuia_peroba_"+nome,desenho,.88,3.245,1.05,.30,.30)

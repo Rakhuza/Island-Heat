@@ -20,7 +20,7 @@ extends Resource
 ## aerodinâmica e nitro; depois vieram turbo ou compressor e redução de peso.
 const CATEGORIAS := [
 	"admissao", "escape", "cabecote", "forjado", "sobrealimentacao", "arrefecimento",
-	"ignicao", "modulo", "limitador", "controle_largada", "instrumentos",
+	"ignicao", "modulo", "bomba_injetora", "limitador", "controle_largada", "instrumentos",
 	"cambio", "embreagem", "autoblocante", "suspensao", "barras", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
 	"aerodinamica", "alivio", "nitro",
 ]
@@ -33,6 +33,7 @@ const NOMES_CATEGORIAS := {
 	"arrefecimento": "Arrefecimento",
 	"ignicao": "Ignição",
 	"modulo": "Módulo de injeção",
+	"bomba_injetora": "Bomba injetora",
 	"limitador": "Limitador de giro",
 	"controle_largada": "Controle de largada",
 	"instrumentos": "Instrumentos",
@@ -52,10 +53,10 @@ const NOMES_CATEGORIAS := {
 }
 const NOMES_NIVEL := {1: "Rua", 2: "Esportiva", 3: "Competição", 4: "Exclusiva"}
 ## Peças de motor que a eletrônica destrava: de nível Esportiva para cima,
-## acima do nível da ignição ou do módulo instalado, rendem só
-## FRACAO_SEM_ELETRONICA do ganho.
+## acima do nível da ignição, do módulo ou da bomba injetora (no diesel)
+## instalada, rendem só FRACAO_SEM_ELETRONICA do ganho.
 const CATEGORIAS_DESTRAVADAS := ["admissao", "escape", "cabecote", "sobrealimentacao"]
-const CATEGORIAS_ELETRONICA := ["ignicao", "modulo"]
+const CATEGORIAS_ELETRONICA := ["ignicao", "modulo", "bomba_injetora"]
 const FRACAO_SEM_ELETRONICA := 0.6
 ## Nos pneus, a marca muda só esta fração da aderência que mudaria nas outras
 ## peças: o composto manda (um pneu de rua paralelo não vira pneu careca).
@@ -73,6 +74,9 @@ const EFEITOS := [
 ## Campos da Preparacao que uma peça pode somar (somas).
 const SOMAS := ["travamento", "nitro_duracao", "nitro_potencia", "controle_largada", "ganho_turbo"]
 const PASTA := "res://veiculos/dados/pecas"
+## Valores de veiculo.
+const VEICULO_SO_CARROS := 1
+const VEICULO_SO_CAMINHOES := 2
 
 static var _todas: Dictionary = {}
 
@@ -87,8 +91,11 @@ static var _todas: Dictionary = {}
 ## Pontos do potencial do carro que a peça consome.
 @export var potencial: int = 0
 ## Alimentação do motor em que a peça serve: 0 = qualquer, 1 = só carburador,
-## 2 = só injeção.
-@export_enum("Qualquer", "Carburador", "Injeção") var alimentacao: int = 0
+## 2 = só injeção, 3 = só diesel.
+@export_enum("Qualquer", "Carburador", "Injeção", "Diesel") var alimentacao: int = 0
+## Veículo em que a peça serve: 0 = carros e caminhões, 1 = só carros, 2 = só
+## caminhões (docs/caminhoes.md: o nitro, por exemplo, não serve em caminhão).
+@export_enum("Carros e caminhões", "Só carros", "Só caminhões") var veiculo: int = 0
 ## {campo da Preparacao (um de EFEITOS): multiplicador}.
 @export var efeitos: Dictionary = {}
 ## {campo da Preparacao (um de SOMAS): valor somado}, escalado pelo fator. Para
@@ -102,7 +109,8 @@ static var _todas: Dictionary = {}
 ## Pressão que a peça soma em cada eixo a 150 km/h, em kg.
 @export var pressao_dianteira_kg: float = 0.0
 @export var pressao_traseira_kg: float = 0.0
-## Arrasto que a peça soma, em fração do arrasto do carro.
+## Arrasto que a peça soma, em fração do arrasto do carro. Negativo tira
+## arrasto (o defletor de teto do caminhão).
 @export var arrasto: float = 0.0
 
 @export_group("Turbo")
@@ -121,11 +129,20 @@ func nome_nivel() -> String:
 
 
 func serve_em(modelo: ModeloCarro) -> bool:
-	if modelo == null or alimentacao == 0:
+	if modelo == null:
 		return true
-	if alimentacao == 1:
-		return modelo.alimentacao == ModeloCarro.Alimentacao.CARBURADOR
-	return modelo.alimentacao == ModeloCarro.Alimentacao.INJECAO
+	if veiculo == VEICULO_SO_CARROS and modelo.eh_caminhao():
+		return false
+	if veiculo == VEICULO_SO_CAMINHOES and not modelo.eh_caminhao():
+		return false
+	match alimentacao:
+		1:
+			return modelo.alimentacao == ModeloCarro.Alimentacao.CARBURADOR
+		2:
+			return modelo.alimentacao == ModeloCarro.Alimentacao.INJECAO
+		3:
+			return modelo.alimentacao == ModeloCarro.Alimentacao.DIESEL
+	return true
 
 
 func preco_com(marca: MarcaPeca) -> int:

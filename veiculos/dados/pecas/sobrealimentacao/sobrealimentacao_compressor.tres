@@ -11,6 +11,7 @@ nivel = 2
 preco_base = 9000
 potencial = 3
 alimentacao = 0
+veiculo = 1
 efeitos = {}
 somas = {
 "ganho_turbo": 0.18
