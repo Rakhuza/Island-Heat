@@ -3,8 +3,10 @@ extends Node
 ## marcas de caminhão pesa no sorteio (Imbuia > Harlan > Norrvik >
 ## Tetsuyama). A parada de caminhões tem uma cegonha com três carros dos
 ## outros, assentados e travados, e dois caminhões estacionados. Na rodovia,
-## seis caminhões andam cada um na sua faixa, sem sair dela; um caminhão para
-## atrás de um carro parado na faixa sem bater; quem chega ao fim da faixa
+## seis caminhões andam cada um na sua faixa, sem sair dela, o primeiro de
+## cada faixa puxando uma cegonha com dois carros (que vai junto, de pé e
+## alinhada); o que puxa a cegonha para atrás de um carro parado na faixa sem
+## bater; quem chega ao fim da faixa
 ## volta ao começo como um caminhão novo. Os carros dos outros na cegonha não
 ## são do jogador: F não os tira.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/trafego.tscn
@@ -53,9 +55,13 @@ func _physics_process(_delta: float) -> void:
 		5:
 			_frequencias(mundo)
 			_conferir(trafego.veiculos.size() == 6, "seis caminhões no tráfego (%d)" % trafego.veiculos.size())
+			var conjuntos := 0
 			for v in trafego.veiculos:
 				_conferir(v.modelo.eh_caminhao(), "no tráfego, só caminhões (%s)" % v.modelo.id())
 				_inicio[v] = v.global_position
+				if v.carreta != null:
+					conjuntos += 1
+			_conferir(conjuntos == 2, "um caminhão com cegonha em cada faixa (%d)" % conjuntos)
 			main.carro.definir_controlador(Parado.new())
 		360: # 3 s: a parada assentou.
 			var c: Carreta = mundo.carretas[0]
@@ -87,9 +93,15 @@ func _physics_process(_delta: float) -> void:
 				_conferir(andou > 200.0, "%s anda na faixa (%.0f m em 20 s)" % [v.modelo.id(), andou])
 				_conferir(fora < 1.5, "%s não sai da faixa (%.2f m)" % [v.modelo.id(), fora])
 				_conferir(v.global_basis.y.dot(Vector3.UP) > 0.95, "%s de pé" % v.modelo.id())
+				if v.carreta != null:
+					var c := v.carreta
+					_conferir(c.engatada() and c.global_basis.y.dot(Vector3.UP) > 0.95 and c.angulo_articulacao() < 10.0,
+						"a cegonha do tráfego vai junto, de pé e alinhada (%.1f°)" % c.angulo_articulacao())
+					_conferir(c.carga.size() == 2, "com dois carros travados (%d)" % c.carga.size())
 			_medidas.append("tráfego: %s" % ", ".join(trafego.veiculos.map(func(v: Carro) -> String: return "%.0f km/h" % v.velocidade_kmh())))
 			# Um carro parado na faixa, 60 m à frente de um caminhão.
 			_seguidor = trafego.veiculos[0]
+			_conferir(_seguidor.carreta != null, "o primeiro da faixa puxa a cegonha")
 			var f0: PackedVector3Array = trafego._faixa_de[_seguidor]
 			var frente := (f0[1] - f0[0]).normalized()
 			var ponto := Vector3(f0[0].x, f0[0].y + 1.2, _seguidor.global_position.z) + frente * 60.0

@@ -78,6 +78,7 @@ var _carga: Carro
 var _local_travado := Transform3D()
 var _desvio := 0.0
 var _max_vel := 0.0
+var _estab_vazia := 0.0
 
 
 func _ready() -> void:
@@ -122,11 +123,12 @@ func _physics_process(_delta: float) -> void:
 			_proxima()
 		1:
 			if t == 240:
+				_estab_vazia = carreta.estabilidade()
 				var alg := frota.veiculos[0]
 				carreta.engatar(alg, false)
 				_conferir(carreta.trator == alg, "a cegonha engata no Älg estacionado")
 				_piloto.ir(carreta.global_transform * Vector3(0, 0, 3.5), 8.0)
-			elif t > 240 and _piloto.chegou and carro.velocidade_kmh() < 0.3:
+			elif t > 240 and _piloto.chegou and absf(carro.velocidade_kmh()) < 0.3:
 				_conferir(Carreta.embaixo_de(carro) == carreta, "o Sabiá subiu no andar de baixo")
 				_apertar_trocar()
 				_proxima()
@@ -156,7 +158,7 @@ func _physics_process(_delta: float) -> void:
 				_max_vel = maxf(_max_vel, carro.velocidade_kmh())
 				var agora := carreta.global_transform.affine_inverse() * _carga.global_transform
 				_desvio = maxf(_desvio, agora.origin.distance_to(_local_travado.origin))
-				if _piloto.chegou and carro.velocidade_kmh() < 0.3 and carreta.velocidade_kmh() < 0.3:
+				if _piloto.chegou and absf(carro.velocidade_kmh()) < 0.3 and carreta.velocidade_kmh() < 0.3:
 					_conferir(_max_vel > 25.0, "puxa a cegonha carregada (%.0f km/h)" % _max_vel)
 					_conferir(_desvio < 0.1, "o carro travado vai junto, no mesmo lugar (desvio %.3f m)" % _desvio)
 					_medidas.append("carga a %.0f km/h, desvio %.3f m" % [_max_vel, _desvio])
@@ -182,7 +184,7 @@ func _physics_process(_delta: float) -> void:
 				_conferir(Carreta.embaixo_de(carro) == carreta, "o Sabiá continua em cima da cegonha")
 			elif t == 300:
 				_piloto.ir(carreta.global_transform * Vector3(0, 0, carreta.modelo.traseira + 7.0), 6.0, true, 0.5)
-			elif t > 300 and _piloto.chegou and carro.velocidade_kmh() < 0.3:
+			elif t > 300 and _piloto.chegou and absf(carro.velocidade_kmh()) < 0.3:
 				_conferir(Carreta.embaixo_de(carro) == null, "o Sabiá desceu da cegonha de ré")
 				Carreta.engate_assistido = true
 				carreta.definir_rampas(ModeloCarreta.Rampas.CIMA, true)
@@ -255,6 +257,9 @@ func _physics_process(_delta: float) -> void:
 				_conferir(carreta.vaga_livre(SABIA, ModeloCarreta.Andar.CIMA, 0.6) == null, "dois carros do tamanho do Sabiá enchem o andar de cima")
 				carreta.definir_rampas(ModeloCarreta.Rampas.RECOLHIDAS, true)
 				var nivelado := carreta.local_da_carga(w)
+				var estab := carreta.estabilidade()
+				_conferir(estab < _estab_vazia * 0.85, "com dois carros em cima, a cegonha fica menos estável (%.2f, vazia %.2f)" % [estab, _estab_vazia])
+				_medidas.append("estabilidade da cegonha: vazia %.2f, dois carros em cima %.2f" % [_estab_vazia, estab])
 				_conferir(absf(nivelado.origin.y - (carreta.modelo.andar_cima.x + 0.6)) < 0.05 and nivelado.basis.get_euler().length() < 0.01,
 					"ao recolher as rampas, a seção sobe com ele (%.2f m)" % nivelado.origin.y)
 				var vaga: Variant = carreta.vaga_livre(SABIA, ModeloCarreta.Andar.BAIXO, 0.6)

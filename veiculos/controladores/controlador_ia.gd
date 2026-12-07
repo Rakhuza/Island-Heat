@@ -4,6 +4,13 @@ extends ControladorPiloto
 ## curvas e lombadas à frente, pela aderência do piso e pela velocidade máxima
 ## do carro. Freia antes das curvas contando a distância até elas. Serve para
 ## os testes de tempo e é a base dos rivais.
+##
+## Num caminhão, a velocidade de curva também respeita o tombamento (v² ≤
+## fator de estabilidade × g × raio, com folga). Com carreta engatada: conta a
+## estabilidade dela (carregada, menor), freia mais cedo (a carreta freia com
+## força fixa, que não cresce com a carga), freia menos em curva, abre a
+## curva (a carreta corta por dentro) e, se a carreta começa a dobrar em L,
+## solta o freio e puxa de leve para ela se alinhar.
 
 ## Pontos da linha de corrida, em ordem.
 var caminho := PackedVector3Array()
@@ -31,6 +38,20 @@ const MEIA_BASE_RAIO := 12.0
 ## Numa lombada, a IA aceita ficar até este tanto mais leve (v² ≤ fator × g × raio).
 const FATOR_CRISTA := 1.2
 const GRAVIDADE := 9.8
+## Fração do limite de tombamento que a IA usa numa curva (INF = ignora).
+var fator_tombamento := 0.7
+## Acima deste ângulo entre a carreta e o cavalo (graus), a IA solta o freio.
+const ARTICULACAO_MAX := 30.0
+## Quanto a IA abre a curva, no máximo, por causa da carreta (m).
+const ABRIR_MAX := 2.0
+## Com carreta, numa curva fechada, a freada cai até esta fração.
+const FREIO_EM_CURVA := 0.6
+## Com carreta, a IA usa só esta fração da aderência que usaria nas curvas: a
+## carreta empurra a quinta roda para fora, acima do centro de massa do cavalo.
+const ADERENCIA_COM_CARRETA := 0.6
+## Com carreta, a IA conta com esta fração da desaceleração do conjunto (freia
+## menos forte, e antes).
+const FRENAGEM_COM_CARRETA := 0.8
 
 ## Raio horizontal e raio de crista (lombada) da linha em cada ponto, em m.
 ## INF = reta ou baixada. Calculados quando o caminho muda.
@@ -42,6 +63,8 @@ const TEMPO_QUEDA_ADERENCIA := 1.5
 
 var _raios := PackedFloat32Array()
 var _cristas := PackedFloat32Array()
+## Fator de estabilidade (do conjunto), suavizado.
+var _estabilidade := -1.0
 
 
 func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
@@ -63,12 +86,19 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var vel := carro.linear_velocity.length()
 	var olhar := 8.0 + vel * 0.5
 	var alvo := caminho[caminho.size() - 1]
+	var k_alvo := caminho.size() - 1
 	var acum := 0.0
 	for i in range(melhor, caminho.size() - 1):
 		acum += caminho[i].distance_to(caminho[i + 1])
 		if acum > olhar:
 			alvo = caminho[i + 1]
+			k_alvo = i + 1
 			break
+	if _raios.size() != caminho.size():
+		_medir_caminho()
+	var carreta := carro.carreta
+	if carreta != null:
+		alvo += _abrir_curva(k_alvo, carreta)
 	var frente := -carro.global_transform.basis.z
 	frente.y = 0
 	var para := alvo - pos
@@ -89,13 +119,27 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var mu := _mu
 	var v_reta := (velocidade_reta if velocidade_reta > 0.0 else carro.preparacao_final.velocidade_maxima) * ritmo / 3.6
 	var desaceleracao := mu * GRAVIDADE * FATOR_FRENAGEM
+	if carreta != null:
+		# O cavalo freia na proporção da massa dele; a carreta, com força fixa.
+		var total := carro.mass + carreta.mass
+		desaceleracao = minf(desaceleracao, (desaceleracao * carro.mass + carreta.modelo.freio * FATOR_FRENAGEM) / total) * FRENAGEM_COM_CARRETA
+	# Tombamento: só caminhões (os carros têm a força lateral alta dos pneus).
+	var a_tombamento := INF
+	if carro.modelo.eh_caminhao() or carreta != null:
+		var estab := carro.estabilidade()
+		if carreta != null:
+			estab = minf(estab, carreta.estabilidade())
+		_estabilidade = estab if _estabilidade < 0.0 else lerpf(_estabilidade, estab, 0.05)
+		a_tombamento = _estabilidade * GRAVIDADE * fator_tombamento
 	var pressao := carro.preparacao_final.pressao_dianteira + carro.preparacao_final.pressao_traseira
 	var alcance := vel * vel / (2.0 * desaceleracao) + 20.0
 	var v_alvo := v_reta
 	var dist := 0.0
 	var j := melhor
+	var uso := uso_aderencia * (ADERENCIA_COM_CARRETA if carreta != null else 1.0)
 	while j < caminho.size() - 1 and dist <= alcance:
-		var v_ponto := minf(v_reta, ritmo * _velocidade_de_curva(uso_aderencia * mu, _raios[j], pressao, carro.mass))
+		var v_ponto := minf(v_reta, ritmo * _velocidade_de_curva(uso * mu, _raios[j], pressao, carro.mass))
+		v_ponto = minf(v_ponto, sqrt(a_tombamento * _raios[j]))
 		v_ponto = minf(v_ponto, ritmo * sqrt(FATOR_CRISTA * GRAVIDADE * _cristas[j]))
 		v_alvo = minf(v_alvo, sqrt(v_ponto * v_ponto + 2.0 * desaceleracao * dist))
 		dist += caminho[j].distance_to(caminho[j + 1])
@@ -112,6 +156,38 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 		comando.nitro = usa_nitro and v_alvo >= v_reta * 3.6 * 0.98 and kmh < v_alvo - FOLGA_NITRO and absf(dir) < 0.2
 	elif kmh > v_alvo + 8:
 		comando.frear = clampf((kmh - v_alvo) / 30.0, 0.2, 1.0)
+	if carreta != null:
+		# Pesado, o conjunto freia antes e com mais pedal (o alvo já conta a
+		# distância de freada dele)...
+		if kmh > v_alvo + 3.0:
+			comando.acelerar = 0.0
+			comando.frear = clampf((kmh - v_alvo) / 12.0, 0.3, 1.0)
+		# ...mas, com o volante virado, freia menos: a freada forte em curva
+		# leva ao L. Se a carreta já está dobrando, solta o freio.
+		comando.frear *= lerpf(1.0, FREIO_EM_CURVA, minf(absf(dir), 1.0))
+		if carreta.angulo_articulacao() > ARTICULACAO_MAX and kmh > 15.0:
+			comando.frear = 0.0
+			comando.acelerar = 0.0
+		comando.nitro = false
+
+
+## Quanto deslocar o ponto de mira para fora da curva: a carreta corta por
+## dentro (L² ÷ 2R, onde L vai do pino-rei ao eixo do meio dela).
+func _abrir_curva(k: int, carreta: Carreta) -> Vector3:
+	if k <= 0 or k >= caminho.size() - 1 or _raios[k] > 300.0:
+		return Vector3.ZERO
+	var d1 := caminho[k] - caminho[k - 1]
+	var d2 := caminho[k + 1] - caminho[k]
+	d1.y = 0.0
+	d2.y = 0.0
+	if d1.is_zero_approx() or d2.is_zero_approx():
+		return Vector3.ZERO
+	var dentro := d2.normalized() - d1.normalized()
+	if dentro.length() < 0.001:
+		return Vector3.ZERO
+	var eixos := carreta.modelo.eixos
+	var l := eixos[eixos.size() / 2] if not eixos.is_empty() else 10.0
+	return -dentro.normalized() * minf(l * l / (2.0 * _raios[k]), ABRIR_MAX)
 
 
 ## Velocidade máxima numa curva de raio r com o atrito mu. Com pressão

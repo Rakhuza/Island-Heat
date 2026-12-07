@@ -47,6 +47,8 @@ const NOMES_RAMPAS := {
 ## Posição de cada eixo em Z (para trás do pino-rei), em metros.
 @export var eixos: PackedFloat32Array = PackedFloat32Array([8.8, 10.1, 11.4])
 @export var meia_bitola: float = 0.95
+## Altura acima do chão (m) onde a força lateral dos pneus age (ver ModeloCarro).
+@export var altura_forca_lateral: float = 0.4
 @export var raio_roda: float = 0.45
 ## Altura do ponto de fixação das rodas, no corpo.
 @export var altura_rodas: float = -0.65

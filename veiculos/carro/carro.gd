@@ -55,6 +55,9 @@ signal troca_pedida
 @export var personalizacao: Personalizacao
 
 ## Massa usada quando não há modelo.
+## Fração da massa da carreta engatada que conta nas rodas do cavalo, para
+## segurar o conjunto de lado.
+const MASSA_CARRETA_NAS_RODAS := 0.5
 const MASSA_PADRAO := 1150.0
 ## Cor usada quando não há modelo nem personalização.
 const COR_PADRAO := Color(0.85, 0.32, 0.1)
@@ -276,6 +279,15 @@ func velocidade_kmh() -> float:
 	return linear_velocity.dot(-global_transform.basis.z) * 3.6
 
 
+## Fator de estabilidade: meia bitola ÷ braço do tombamento (a altura do
+## centro de massa sobre o chão menos a altura em que a força lateral dos
+## pneus age). Numa curva, acima de (fator × g) de aceleração lateral o
+## veículo tomba.
+func estabilidade() -> float:
+	var h := Carreta.altura_sobre_chao(self, global_transform * center_of_mass)
+	return modelo.meia_bitola / maxf(h - modelo.altura_forca_lateral, 0.1)
+
+
 func teleportar(destino: Transform3D) -> void:
 	# A carreta não vai junto: fica onde está, desengatada.
 	if carreta != null:
@@ -424,9 +436,14 @@ func _physics_process(delta: float) -> void:
 	q.preparacao = p
 	q.massa = _massa
 	q.massa_roda = _massa / 4.0
+	if carreta != null:
+		# A carreta engatada também é massa que as rodas do cavalo seguram de
+		# lado (a parte dela que vai na quinta roda e a que ela empurra).
+		q.massa_roda = (_massa + carreta.mass * MASSA_CARRETA_NAS_RODAS) / 4.0
 	q.angulo_direcao = angulo_direcao
 	q.freio_de_mao = freio_mao
 	q.largando = largando
+	q.altura_forca_lateral = modelo.altura_forca_lateral
 	q.freio_motor = 0.0 if acel_apertado or dando_re else _massa * GRAVIDADE * _freio_motor() / 4.0
 	rodas_no_chao = 0
 	var pisos := {}

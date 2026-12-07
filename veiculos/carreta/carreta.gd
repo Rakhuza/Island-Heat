@@ -40,6 +40,8 @@ const ALTURA_ENGATE := 0.4
 ## Até onde (m, da quinta roda ao pino-rei) o engate enxerga a carreta para
 ## orientar o jogador.
 const RAIO_PROCURA := 8.0
+## Altura do pino-rei sobre o chão de uma carreta parada nos pés (m).
+const ALTURA_PINO := 1.32
 ## Velocidade máxima do cavalo para engatar, desengatar e mexer nas rampas, em km/h.
 const VELOCIDADE_MANOBRA := 3.0
 ## Andando acima disto (km/h), as rampas recolhem sozinhas.
@@ -147,6 +149,41 @@ func engatada() -> bool:
 
 func velocidade_kmh() -> float:
 	return linear_velocity.length() * 3.6
+
+
+## Fator de estabilidade da carreta (meia bitola ÷ braço do tombamento, com a
+## carga; ver Carro.estabilidade()). Carregada no andar de cima, fica bem menor.
+func estabilidade() -> float:
+	var h := altura_sobre_chao(self, global_transform * center_of_mass)
+	return modelo.meia_bitola / maxf(h - modelo.altura_forca_lateral, 0.1)
+
+
+## Ângulo (graus, no plano) entre a carreta e o cavalo: 0 = alinhados. Perto
+## de 90 é o "L" (efeito canivete).
+func angulo_articulacao() -> float:
+	if trator == null:
+		return 0.0
+	var a := -global_basis.z
+	var b := -trator.global_basis.z
+	a.y = 0.0
+	b.y = 0.0
+	if a.is_zero_approx() or b.is_zero_approx():
+		return 0.0
+	return rad_to_deg(a.angle_to(b))
+
+
+## Altura de um ponto sobre o cenário logo abaixo (sem o próprio corpo nem a
+## carreta dele).
+static func altura_sobre_chao(corpo: RigidBody3D, ponto: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(ponto, ponto + Vector3.DOWN * 8.0, 1)
+	var excluir: Array[RID] = [corpo.get_rid()]
+	if corpo is Carro and (corpo as Carro).carreta != null:
+		excluir.append((corpo as Carro).carreta.get_rid())
+	elif corpo is Carreta and (corpo as Carreta).trator != null:
+		excluir.append((corpo as Carreta).trator.get_rid())
+	q.exclude = excluir
+	var r := corpo.get_world_3d().direct_space_state.intersect_ray(q)
+	return ponto.y - (r["position"] as Vector3).y if not r.is_empty() else 1.0
 
 
 ## Posição do pino-rei no mundo.
@@ -369,6 +406,7 @@ func _physics_process(delta: float) -> void:
 	q.massa = mass
 	q.massa_roda = mass / rodas.size()
 	q.angulo_direcao = 0.0
+	q.altura_forca_lateral = modelo.altura_forca_lateral
 	q.freio_de_mao = false
 	q.largando = false
 	q.freio_motor = 0.0

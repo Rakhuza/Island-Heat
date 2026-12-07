@@ -139,6 +139,10 @@ const NOMES_ALIMENTACAO := {
 @export var eixo_traseiro: float = 1.25
 ## Meia bitola: distância do centro da roda ao meio do carro, em metros.
 @export var meia_bitola: float = 0.82
+## Altura acima do chão (m) onde a força lateral dos pneus age. Quanto mais
+## baixa, mais o veículo inclina e mais cedo tomba numa curva: os carros usam
+## 0,4 (não capotam à toa); os caminhões, menos.
+@export var altura_forca_lateral: float = 0.4
 ## Raio da roda com o pneu, em metros.
 @export var raio_roda: float = 0.33
 

@@ -39,6 +39,7 @@ altura_modelo = -0.81
 cor = Color(0.58, 0.09, 0.08, 1)
 eixo_dianteiro = 2.2
 eixo_traseiro = 1.7
+altura_forca_lateral = 0.25
 meia_bitola = 1.0
 raio_roda = 0.53
 tamanho_carroceria = Vector3(2.44, 1.27, 4.6)

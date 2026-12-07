@@ -5,8 +5,12 @@ extends ControladorPiloto
 ## fim da faixa, onde para e marca `chegou`. Olha à frente com uma caixa da
 ## largura de um carro, na altura dos para-choques.
 ##
-## Contrato: recebe faixa (PackedVector3Array) e velocidade (km/h); oferece
-## reiniciar(indice) e chegou; preenche o comando como qualquer piloto.
+## Com carreta engatada, deixa mais espaço e freia mais cedo (o conjunto
+## pesa o dobro e a carreta freia com força fixa).
+##
+## Contrato: recebe faixa (PackedVector3Array), velocidade (km/h) e espera
+## (s parado antes de sair); oferece reiniciar(indice) e chegou; preenche o
+## comando como qualquer piloto.
 
 ## Distância (m) do ponto que o motorista mira, à frente.
 const OLHAR := 14.0
@@ -16,10 +20,15 @@ const ALCANCE := 45.0
 const FOLGA := 8.0
 ## Quanto da velocidade (km/h) cada metro livre permite ao chegar perto.
 const KMH_POR_METRO := 2.2
+## Com carreta: a folga e os km/h por metro livre mudam nestas proporções.
+const FOLGA_COM_CARRETA := 1.6
+const KMH_COM_CARRETA := 0.65
 
 var faixa := PackedVector3Array()
 var velocidade := 70.0
 var chegou := false
+## Segundos parado (com o freio de mão) antes de sair.
+var espera := 0.0
 ## Ponto da faixa que ele mira agora.
 var indice := 1
 
@@ -29,9 +38,10 @@ func reiniciar(inicio := 1) -> void:
 	chegou = false
 
 
-func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
+func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	comando.zerar()
-	if faixa.size() < 2:
+	espera -= delta
+	if faixa.size() < 2 or espera > 0.0:
 		comando.freio_de_mao = true
 		return
 	var pos := carro.global_position
@@ -49,9 +59,12 @@ func preencher(comando: ComandoPiloto, carro: Carro, _delta: float) -> void:
 		return
 	var local := carro.global_transform.affine_inverse() * faixa[indice]
 	comando.direcao = clampf(atan2(local.x, -local.z) * 2.0, -1.0, 1.0)
-	var desejada := minf(velocidade, maxf(ate_fim - 4.0, 0.0) * KMH_POR_METRO)
+	var com_carreta := carro.carreta != null
+	var kmh_por_metro := KMH_POR_METRO * (KMH_COM_CARRETA if com_carreta else 1.0)
+	var folga := FOLGA * (FOLGA_COM_CARRETA if com_carreta else 1.0)
+	var desejada := minf(velocidade, maxf(ate_fim - 4.0, 0.0) * kmh_por_metro)
 	var livre := espaco_a_frente(carro)
-	desejada = minf(desejada, maxf(livre - FOLGA, 0.0) * KMH_POR_METRO)
+	desejada = minf(desejada, maxf(livre - folga, 0.0) * kmh_por_metro)
 	if desejada < 1.0 and v < 2.0:
 		comando.freio_de_mao = true
 	elif v < desejada:
