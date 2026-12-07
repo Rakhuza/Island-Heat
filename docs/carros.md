@@ -251,10 +251,18 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Imbuia Diesel | Peroba | 1976 | 5400 kg | 145 cv | 90 km/h | traseira | 0,85 | 1,05 | 0,90 | 0,45 | 28 |
+| Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
+| Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
+| Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
 
-| Caminhão | 0–60 km/h | 400 m | Vel. alcançada | 90–0 km/h | Estrada antiga | Atalho de terra |
+| Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|
-| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m | 68,80 s | 74,38 s |
+| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 68,80 s | 74,38 s |
+| Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 63,02 s | 67,97 s |
+| Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 60,80 s | 69,24 s |
+| Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 65,73 s | 71,43 s |
+
+O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
 Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 65,03 s na Estrada antiga.
 
@@ -265,6 +273,30 @@ Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e 
 ![Imbuia Peroba](imagens/carros/imbuia-peroba.png)
 
 **Imbuia Peroba**, o primeiro caminhão: médio bicudo de dois eixos ("toco") dos anos 70, diesel de seis cilindros e dez marchas. Capô comprido com grade de barras verticais e IMBUIA no alto, para-lamas redondos separados do capô com um farol em cada, cabine alta de para-brisa dividido com três luzes de teto, retrovisores de braço, tanque ao lado do chassi, rodas de aço vermelhas com rodado duplo atrás (só visual: a física usa dois eixos), carroceria de madeira com fueiros e taipal alto, para-choque traseiro zebrado e para-barros. Sai de fábrica azul de frota. Entre-eixos de 4,40 m (2,40 m à frente do centro e 2,00 m atrás), meia bitola de 0,96 m e roda de 0,50 m. Na linha Aerofólio, ganha o **defletor de teto** (−4% de arrasto) ou a **lona amarrada** sobre a carroceria (−2%); nos faróis, **milha** ou **grade protetora**; nas lanternas, **redondas** ou **tripla**.
+
+## Harlan (EUA)
+
+Americana montada no Brasil, de bicudos com motores grandes a gasolina e diesel. Comum na ilha. Os modelos têm nomes de bichos americanos.
+
+![Harlan Coyote](imagens/carros/harlan-coyote.png)
+
+**Harlan Coyote**, o caminhão leve ("três-quartos") da Harlan, do fim dos anos 70: frente larga e quadrada, inteiriça com os para-lamas, grade horizontal com HARLAN no meio e um farol redondo em cada ponta, capô baixo e chato, cabine simples de para-brisa largo, retrovisores altos de braço, para-choque cromado, rodas de aço brancas com rodado duplo atrás e carroceria de madeira. Sai de fábrica verde-garrafa. Entre-eixos de 3,60 m e roda de 0,42 m. Na linha Aerofólio, ganha o **defletor de teto** (−3% de arrasto) ou o **toldo de lona** alto em arcos (+3%).
+
+## Norrvik (Suécia)
+
+A "rainha da estrada": cavalos mecânicos V8 de cabine confortável. Cara e pouco comum na ilha. Os modelos têm nomes de bichos nórdicos.
+
+![Norrvik Älg](imagens/carros/norrvik-alg.png)
+
+**Norrvik Älg** (*älg* é alce em sueco), o cavalo mecânico 4x2 do começo dos anos 80: capô comprido e quadrado com grade cromada alta e NORRVIK no alto, para-lamas largos, faróis retangulares no para-choque, cabine leito com pala de sol, luzes e buzinas a ar no teto, chaminé de escape cromada, filtro de ar, tanques dos dois lados, quinta roda sobre o eixo de trás, para-lamas de quarto e a barra de luzes no fim do chassi. V8 turbodiesel de 375 cv com turbo de série e dez marchas. Sai de fábrica vermelho. Entre-eixos de 3,90 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor alto** (−5% de arrasto) ou o **kit do campeonato** (lábio, saias, aba no teto e o número 7 nas portas: 40 kg de pressão na frente e 20 atrás, +3% de arrasto). A colisão cobre o capô, a cabine e a frente do chassi; a traseira fica livre para a carreta encaixar na quinta roda.
+
+## Tetsuyama (Japão)
+
+Cara-chatas econômicos e confiáveis, importados e raros na ilha. Os modelos têm nomes de bichos japoneses.
+
+![Tetsuyama Kame](imagens/carros/tetsuyama-kame.png)
+
+**Tetsuyama Kame** (*kame* é tartaruga em japonês, que leva a casa nas costas), o caminhão leve de cabine avançada do fim dos anos 80, na versão de guincho de plataforma: cabine quadrada e alta sobre o eixo da frente, para-brisa grande e reto, faróis quadrados embaixo, painel com TETSUYAMA, para-choque preto e a plataforma amarela de chapa xadrez, com a ponta rebaixada, a cabeceira com o guincho, caixas de ferramentas e a asa de reboque embaixo. Sai de fábrica branco. Entre-eixos de 3,30 m e roda de 0,38 m. Na linha Aerofólio, ganha o **giroflex âmbar** (+2% de arrasto) ou o **defletor de teto** (−3%).
 
 ## Como os modelos são feitos
 
@@ -280,6 +312,7 @@ for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python
 
 Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
+- Os caminhões usam também `ferramentas/blender/carros/caminhao.py` (rodas com rodado duplo atrás, só visual, e texturas de roda de aço, madeira, zebrado e lanterna). A prévia de um veículo alto mira mais para cima com `executar(..., alvo_z=…)`.
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
 - As rodas seguem a geometria do `ModeloCarro` (grupo Rodas: `eixo_dianteiro`, `eixo_traseiro`, `meia_bitola` e `raio_roda`). O padrão, usado pelos 24 primeiros carros, é entre-eixos de 2,55 m (1,30 m à frente do centro e 1,25 m atrás), meia bitola de 0,82 m e roda de 0,33 m, os mesmos de `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`. Um carro fora do padrão chama `comum.geometria(eixo_diant=…, eixo_tras=…, raio_roda=…)` antes do `from comum import *` e repete os valores no `.tres`. Os aros personalizados crescem na proporção do raio.
 - O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear. Os nós opcionais `escamoteavel_e` e `escamoteavel_d` (faróis escamoteáveis, com a origem na dobradiça) giram 80° em X à noite.
