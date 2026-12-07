@@ -247,6 +247,7 @@ Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
 - Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
+- Caminhões e carretas: quatro marcas de caminhão (Imbuia, Harlan, Norrvik, Tetsuyama), física de caminhão realista, carreta que engata e desengata, cegonha que leva carros, e caminhões e carretas no mundo. Plano completo em [caminhoes.md](caminhoes.md), desenvolvido na branch `fase2/caminhoes`.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.
