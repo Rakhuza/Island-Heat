@@ -24,9 +24,11 @@ const MARCHAS_REFERENCIA: Array[float] = [50.0, 88.0, 125.0, 160.0, 195.0]
 const FORCA_REFERENCIA := 9500.0
 ## Potência nas rodas por cv do modelo, em W (arcade: um pouco acima do real).
 const WATTS_POR_CV := 1000.0
-## O arrasto é calibrado para o carro chegar a esta fração acima da velocidade
-## máxima; o corte do motor o segura nela.
-const FOLGA_ARRASTO := 1.06
+## O arrasto é calibrado para o ar segurar o carro de fábrica nesta fração da
+## velocidade máxima da ficha (1 = nela). O corte do motor fica logo acima
+## (Carro.FAIXA_CORTE): de fábrica quem manda na final é o ar, e por isso o
+## arrasto extra tira velocidade final e a potência a mais a dá.
+const FOLGA_ARRASTO := 1.0
 const ARRASTO_MINIMO := 0.15
 ## Massa girante de referência (rodas e motor), em kg equivalentes: o carro de
 ## fábrica. A física compara com ela (ver fator_aceleracao()).
@@ -47,8 +49,8 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## Velocidade máxima de cada marcha, em km/h (o HUD mostra a marcha).
 @export var marchas: PackedFloat32Array = PackedFloat32Array(MARCHAS_REFERENCIA)
 ## Corte do motor (limitador de giro): multiplica a velocidade em que o motor
-## corta sem mudar as marchas nem a potência. 1,0 = de fábrica. Passar de
-## FOLGA_ARRASTO não adianta: o ar segura o carro antes.
+## corta sem mudar as marchas nem a potência. 1,0 = de fábrica. Só adianta com
+## potência a mais que a de fábrica: sem ela, o ar segura o carro antes.
 @export var corte_giro: float = 1.0
 
 @export_group("Suspensão")
@@ -172,21 +174,25 @@ func aderencia_no(piso: String) -> float:
 
 
 ## Velocidade final de verdade, em km/h, numa preparação já ajustada ao
-## modelo: a menor entre o corte do motor (velocidade_maxima) e a velocidade
-## em que a potência empata com o ar (com o arrasto extra) e o rolamento. De
-## fábrica, o ar segura uns 6% acima do corte; com arrasto extra, limitador ou
-## relação longa, quem manda pode passar a ser o ar.
+## modelo: onde a força do motor (com o corte, que tira a força entre
+## velocidade_maxima e FAIXA_CORTE acima dela) empata com o ar (com o arrasto
+## extra) e o rolamento. De fábrica, é a velocidade máxima da ficha; arrasto
+## extra ou relação longa a baixam, e potência a mais a sobe até o corte.
 func velocidade_final() -> float:
 	var k := arrasto * (1.0 + arrasto_extra)
 	var r := 4.0 * Carro.ROLAMENTO
-	var v := velocidade_maxima * 1.2 / 3.6
-	for _i in 30:
-		var f := k * v * v * v + r * v * v - potencia_rodas
-		var d := 3.0 * k * v * v + 2.0 * r * v
-		if d <= 0.0:
-			break
-		v = maxf(v - f / d, 1.0)
-	return minf(velocidade_maxima, v * 3.6)
+	var corte := velocidade_maxima / 3.6
+	var teto := corte * (1.0 + Carro.FAIXA_CORTE)
+	var baixo := 1.0
+	var alto := teto
+	for _i in 40:
+		var v := (baixo + alto) * 0.5
+		var fracao := clampf((teto - v) / (corte * Carro.FAIXA_CORTE), 0.0, 1.0)
+		if potencia_rodas / v * fracao > k * v * v + r * v:
+			baixo = v
+		else:
+			alto = v
+	return baixo * 3.6
 
 
 ## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
@@ -219,9 +225,9 @@ func resumo() -> Dictionary:
 ## - Velocidade máxima e marchas crescem com a do modelo e com o corte_giro
 ##   (o limitador estica o corte sem mexer na potência).
 ## - Arrasto: calibrado para que a potência do modelo, com a preparação de
-##   referência, equilibre o ar e o rolamento um pouco acima da velocidade
-##   máxima. Assim a ficha diz a verdade: potência = aceleração, velocidade
-##   máxima = final.
+##   referência, equilibre o ar e o rolamento na velocidade máxima
+##   (FOLGA_ARRASTO). Assim a ficha diz a verdade: potência = aceleração,
+##   velocidade máxima = final.
 func ajustada_para(modelo: ModeloCarro) -> Preparacao:
 	var m := modelo if modelo != null else ModeloCarro.new()
 	var p := duplicate() as Preparacao

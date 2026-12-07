@@ -30,7 +30,7 @@ const DADOS := {
 	},
 	"relacao": {
 		"nome": "Relação final", "peca": "cambio", "menos": "Curta", "mais": "Longa",
-		"descricao": "Curta acelera mais e chega menos longe; longa, o contrário.",
+		"descricao": "Curta acelera mais e corta antes da velocidade final. Longa só chega mais longe com o motor preparado; de fábrica, o ar já segura o carro e ela só tira aceleração.",
 	},
 	"balanco_freio": {
 		"nome": "Balanço de freio", "peca": "freios", "menos": "Traseira", "mais": "Dianteira",

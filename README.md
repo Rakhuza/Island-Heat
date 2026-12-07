@@ -142,10 +142,10 @@ Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, montagem (
 
 | Rota | Vetra Sabiá (pneu de rua) | Vetra Seriema (pneu misto) |
 |---|---|---|
-| Estrada antiga | **51,79 s** | 57,77 s |
-| Atalho de terra | 58,67 s | **47,49 s** |
+| Estrada antiga | **51,92 s** | 57,97 s |
+| Atalho de terra | 58,72 s | **47,91 s** |
 
-Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 46,94 s na Estrada antiga (47,51 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,43 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,04 s só com autoblocante e barras de competição, 51,05 s só com o nitro esportivo, 47,73 s no Atalho de terra só com pneus mistos, 47,37 s na Estrada antiga com tudo de competição e 46,89 s com essas peças e ajustes (baixo, firme, freio para trás). O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,13 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
+Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 47,00 s na Estrada antiga (47,61 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,52 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,19 s só com autoblocante e barras de competição, 51,22 s só com o nitro esportivo, 48,05 s no Atalho de terra só com pneus mistos, 47,64 s na Estrada antiga com tudo de competição e 47,27 s com essas peças e ajustes (baixo, firme, freio para trás). O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,22 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
 Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
