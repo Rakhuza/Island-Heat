@@ -28,9 +28,12 @@ Como está no jogo (classe `Ajustes`, valores em `Montagem.ajustes`):
 | Firmeza | Macia ↔ Firme | suspensão | mola e amortecedor; firme agarra um pouco mais no asfalto, macia passa melhor no paralelepípedo e na terra |
 | Relação final | Curta ↔ Longa | câmbio | velocidade final e força (curta acelera mais) |
 | Balanço de freio | Traseira ↔ Dianteira | freios | fração da frenagem em cada eixo (de 38% a 62% na frente) |
-| Tração | Traseira ↔ Dianteira | autoblocante (segunda leva) | só nos integrais: fração da força em cada eixo (de 30% a 70% na frente) |
+| Tração | Traseira ↔ Dianteira | autoblocante | só nos integrais: fração da força em cada eixo (de 30% a 70% na frente) |
+| Equilíbrio das barras | Frente ↔ Trás | barras estabilizadoras | aderência de cada eixo (até 4% para um lado); mais atrás, o carro sai de traseira |
+| Travamento | Fraco ↔ Forte | autoblocante | quanto o autoblocante trava (só com ele instalado) |
+| Ângulo da asa | Baixo ↔ Alto | aerodinâmica | pressão atrás e arrasto (só com asa ou aba) |
 
-Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça. Os da segunda leva (asa, nitro, largada, autoblocante, barras) entram com as peças deles.
+Cada ajuste vai de -1 a 1 em passos de 0,25 (0 = fábrica). De fábrica, a faixa é ±0,25; com a peça de Rua, ±0,5; Esportiva, ±0,75; Competição, ±1. Trocar por uma peça mais fraca não apaga o ajuste: ele passa a valer só até onde a peça nova deixa. Ponto de ignição, mapa do módulo e corte de giro ficam para quando o dano entrar: sem desgaste, seriam potência de graça. Os de nitro e largada entram com as peças deles.
 
 ## Peças
 
@@ -176,6 +179,10 @@ Segunda leva (física nova, com tempos de referência medidos de novo a cada ent
    - **A peça que se vê é a que funciona:** os aros de estilo têm peso (`PecaVisual.peso_roda`). O Rali Branco é de aço, 8% mais pesado que a roda de série; os de liga são de 4% a 6% mais leves.
    - **Troca de marcha:** a física não tem troca de marcha (as marchas são só do HUD), então a embreagem não encurta trocas: ela tira massa girando do lado do motor. Se um dia a troca entrar, a embreagem passa a encurtá-la também.
    - **Medidas:** o Sabiá com rodas de magnésio e embreagem de competição faz 51,43 s na Estrada antiga, contra 51,79 s de fábrica (referência nova). Com o aro de aço, 51,81 s; com um de liga, 51,76 s. O trecho é cheio de curvas e quem manda é o pneu, então o ganho é modesto, parecido com o de uma peça de motor barata.
+7. ✅ **Autoblocante e barras estabilizadoras** (7 de dezembro de 2026):
+   - **Autoblocante (física nova):** `Preparacao.travamento` (0 = diferencial aberto, de fábrica). A força do motor que uma roda motriz não consegue passar ao chão (patina) passa, nessa fração, para a outra roda do eixo, no quadro seguinte. Peças de Rua, Esportiva e Competição (travamento 0,3, 0,5 e 0,7; marcas Marcha Forte, Dustbowl e Waldner). Destrava o ajuste de travamento e o de tração dos integrais.
+   - **Barras estabilizadoras:** o modelo de pneu do jogo agarra em linha reta com a carga, então passar carga de uma roda para a outra (o que uma barra faz) não mudaria nada, e uma barra de verdade deixou o carro mais lento no teste. As barras entram pelo efeito: curva mais plana (mais aderência no asfalto, menos no piso irregular) e o equilíbrio entre os eixos, `Preparacao.aderencia_frente` e `aderencia_tras`, pelo ajuste "Equilíbrio das barras". Marcas Molabrás, Ferradura, Maison Arceau e Waldner.
+   - **Medidas:** o autoblocante de competição tira 0,27 s do Sabiá e 0,20 s do Halvorsen Rattler na Estrada antiga. O Sabiá com autoblocante e barras de competição, equilíbrio meio para trás, faz 51,04 s (referência nova); com o equilíbrio meio para a frente, 51,86 s (sai de frente). De fábrica, nada muda.
 
 Depois: turbo e redução de peso.
 

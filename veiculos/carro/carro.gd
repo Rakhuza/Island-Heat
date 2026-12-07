@@ -103,6 +103,9 @@ var distancia_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var giro_rodas: Array[float] = [0.0, 0.0, 0.0, 0.0]
 
 var _no_chao := [false, false, false, false]
+## Força do motor que cada roda não conseguiu passar ao chão no quadro anterior
+## (patinou). O autoblocante passa uma parte dela para a outra roda do eixo.
+var _excesso_motor: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _massa := MASSA_PADRAO
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
@@ -300,6 +303,9 @@ func _physics_process(delta: float) -> void:
 	rodas_no_chao = 0
 	var pisos := {}
 	derrapando = false
+	# Autoblocante: o que a outra roda do mesmo eixo (0↔1, 2↔3) patinou no
+	# quadro anterior.
+	var excesso_anterior := _excesso_motor.duplicate()
 
 	for i in 4:
 		var local: Vector3 = posicoes[i]
@@ -310,6 +316,7 @@ func _physics_process(delta: float) -> void:
 		if hit.is_empty():
 			_no_chao[i] = false
 			distancia_rodas[i] = comprimento
+			_excesso_motor[i] = 0.0
 			continue
 		var ponto: Vector3 = hit["position"]
 		var dist := origem.distance_to(ponto)
@@ -346,7 +353,7 @@ func _physics_process(delta: float) -> void:
 		var v_long := vel_ponto.dot(frente_roda)
 
 		# Aderência disponível nesta roda
-		var mu := p.aderencia_no(piso)
+		var mu := p.aderencia_no(piso) * (p.aderencia_frente if dianteira else p.aderencia_tras)
 		if freio_mao and not dianteira:
 			mu *= p.aderencia_freio_de_mao
 		var limite := mu * f_mola
@@ -357,7 +364,13 @@ func _physics_process(delta: float) -> void:
 		# Força longitudinal: motor, freio, freio de mão e rolamento
 		var f_long := 0.0
 		var parte_motor := p.tracao_dianteira if dianteira else (1.0 - p.tracao_dianteira)
-		f_long += forca_total * parte_motor * 0.5
+		var forca_motor_roda := forca_total * parte_motor * 0.5
+		f_long += forca_motor_roda
+		if p.travamento > 0.0:
+			# Autoblocante: o que a outra roda do eixo patinou vem para esta.
+			f_long += float(excesso_anterior[i ^ 1]) * p.travamento
+			var folga := sqrt(maxf(limite * limite - f_lat * f_lat, 0.0))
+			_excesso_motor[i] = signf(forca_motor_roda) * maxf(absf(forca_motor_roda) - folga, 0.0)
 		if aplicando_freio:
 			var forca_freio_roda := freio_roda_frente if dianteira else freio_roda_tras
 			f_long -= signf(v_long) * minf(forca_freio_roda, absf(v_long) * massa_roda / delta)

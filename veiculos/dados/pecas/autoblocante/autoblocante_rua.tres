@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Autoblocante de rua"
+descricao = "Diferencial que passa parte da força da roda que patina para a outra. Sai melhor das curvas de bairro."
+categoria = "autoblocante"
+nivel = 1
+preco_base = 1200
+potencial = 1
+alimentacao = 0
+efeitos = {}
+somas = {
+"travamento": 0.3
+}

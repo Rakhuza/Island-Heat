@@ -16,12 +16,12 @@ extends Resource
 ## menos pressão).
 
 ## Categorias de peça, na ordem do menu. Da segunda leva da tunagem, já entraram
-## aerodinâmica, rodas leves e embreagem; autoblocante, barras, nitro e
+## aerodinâmica, rodas leves, embreagem, autoblocante e barras; nitro e
 ## controle de largada entram depois.
 const CATEGORIAS := [
 	"admissao", "escape", "cabecote", "forjado", "arrefecimento",
 	"ignicao", "modulo", "limitador", "instrumentos",
-	"cambio", "embreagem", "suspensao", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
+	"cambio", "embreagem", "autoblocante", "suspensao", "barras", "direcao", "rodas", "pneus", "freios", "freio_de_mao",
 	"aerodinamica",
 ]
 const NOMES_CATEGORIAS := {
@@ -36,6 +36,8 @@ const NOMES_CATEGORIAS := {
 	"instrumentos": "Instrumentos",
 	"cambio": "Câmbio",
 	"embreagem": "Embreagem e volante",
+	"autoblocante": "Autoblocante",
+	"barras": "Barras estabilizadoras",
 	"rodas": "Rodas leves",
 	"suspensao": "Suspensão",
 	"direcao": "Caixa de direção",
@@ -64,6 +66,8 @@ const EFEITOS := [
 	"aderencia", "aderencia_fora_de_estrada", "aderencia_freio_de_mao",
 	"direcao_maxima", "direcao_em_alta", "freio",
 ]
+## Campos da Preparacao que uma peça pode somar (somas).
+const SOMAS := ["travamento"]
 const PASTA := "res://veiculos/dados/pecas"
 
 static var _todas: Dictionary = {}
@@ -83,6 +87,9 @@ static var _todas: Dictionary = {}
 @export_enum("Qualquer", "Carburador", "Injeção") var alimentacao: int = 0
 ## {campo da Preparacao (um de EFEITOS): multiplicador}.
 @export var efeitos: Dictionary = {}
+## {campo da Preparacao (um de SOMAS): valor somado}, escalado pelo fator. Para
+## o que de fábrica é zero (o travamento do autoblocante).
+@export var somas: Dictionary = {}
 ## Só pneus: o composto que a peça monta no carro.
 @export var composto: CompostoPneu
 
@@ -125,6 +132,12 @@ func aplicar(p: Preparacao, fator: float) -> void:
 	p.pressao_dianteira += Preparacao.pressao_de_kg(pressao_dianteira_kg) * fator
 	p.pressao_traseira += Preparacao.pressao_de_kg(pressao_traseira_kg) * fator
 	p.arrasto_extra += arrasto
+	for campo: String in somas:
+		if campo in SOMAS:
+			p.set(campo, float(p.get(campo)) + float(somas[campo]) * fator)
+		else:
+			push_warning("PecaDesempenho %s: soma desconhecida '%s'." % [id(), campo])
+	p.travamento = minf(p.travamento, 1.0)
 	for campo: String in efeitos:
 		var m := 1.0 + (float(efeitos[campo]) - 1.0) * fator
 		match campo:
