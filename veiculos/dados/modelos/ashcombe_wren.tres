@@ -20,6 +20,7 @@ aderencia = 1.1
 aderencia_terra = 0.85
 agilidade = 1.2
 freios = 1.15
+potencial = 14
 pneu = ExtResource("2")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.57

@@ -7,11 +7,16 @@ extends Resource
 ##
 ## Contrato: preparacao_para(modelo) devolve o acerto do carro (antes da ficha);
 ## o Carro aplica a ficha com Preparacao.ajustada_para(). A ordem é fábrica →
-## pneus → outras peças → ajustes (Ajustes.ORDEM, cada um limitado pela peça
-## que o destrava). O plano está em docs/tunagem.md. Peça que não existe,
-## marca que não a fabrica ou peça que não serve no modelo (a ignição num carro
-## de injeção) é ignorada: a montagem pode passar de um carro para outro sem
-## quebrar.
+## pneus → outras peças → ajustes (Ajustes.ORDEM, cada um limitado pela peça que
+## o destrava) → instabilidade, se as peças passam do potencial do carro. O
+## plano está em docs/tunagem.md. Peça que não existe, marca que não a fabrica
+## ou peça que não serve no modelo (a ignição num carro de injeção) é ignorada:
+## a montagem pode passar de um carro para outro sem quebrar.
+
+## Aderência perdida por ponto de potencial usado acima do que o carro aguenta
+## (ModeloCarro.potencial), até PERDA_MAXIMA.
+const PERDA_POR_PONTO := 0.02
+const PERDA_MAXIMA := 0.3
 
 ## Peças instaladas: categoria -> {"peca": id da PecaDesempenho, "marca": id da
 ## MarcaPeca}. Sem a categoria = peça de fábrica.
@@ -123,7 +128,20 @@ func preparacao_para(modelo: ModeloCarro) -> Preparacao:
 	for ajuste: String in Ajustes.ORDEM:
 		if ajustes.has(ajuste):
 			Ajustes.aplicar(p, ajuste, Ajustes.valor(ajuste, self, modelo))
+	p.aderencia *= 1.0 - perda_por_instabilidade(modelo)
 	return p
+
+
+## Pontos de potencial usados acima do que o carro aguenta (0 = dentro).
+func excesso_de_potencial(modelo: ModeloCarro) -> int:
+	if modelo == null:
+		return 0
+	return maxi(potencial_usado(modelo) - modelo.potencial, 0)
+
+
+## Fração da aderência que o carro perde por estar acima do potencial.
+func perda_por_instabilidade(modelo: ModeloCarro) -> float:
+	return minf(excesso_de_potencial(modelo) * PERDA_POR_PONTO, PERDA_MAXIMA)
 
 
 ## A peça da categoria, se ela existe, é da categoria, serve no modelo e a
