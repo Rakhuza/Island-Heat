@@ -77,6 +77,7 @@ res://
     ilha/                  a ilha inteira (fase 4), em graybox: terreno (Terrain3D) e viadutos
       ilha.tscn, ilha.gd   terreno, mar, céu e sol; transform_largada() e marcadores
       terreno_ilha.gd      TerrenoIlha (Terrain3D): importa o relevo, pinta as cores e diz o piso de cada ponto
+      viadutos_ilha.gd     ViadutosIlha: os tabuleiros dos viadutos da rodovia, com mureta e piso de asfalto
 
   corridas/
     evento_corrida.gd      Resource: tipo, largada, checkpoints, chegada, regras
@@ -113,7 +114,8 @@ res://
   assets/
     terreno/               gerados por ferramentas/mapa/gerar_relevo.py: relevo_ilha.r16 (alturas
                            que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
-                           (escala), pisos_ilha.png (piso por pixel) e cores_ilha.png (cores do graybox)
+                           (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox)
+                           e viadutos.json (tabuleiros dos viadutos)
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
