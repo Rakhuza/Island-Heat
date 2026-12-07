@@ -26,6 +26,7 @@ O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem
 - **Iniciar** leva ao trecho, na garagem.
 - **Showroom** mostra os 28 carros como saem de fábrica, um de cada vez, com marca, massa, alimentação, pneu de fábrica, potencial de preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
 - **Ilha (prévia)** é um passeio livre pela ilha inteira, com o seu carro (veja abaixo).
+- **Engate: realista / assistido** escolhe como a carreta engata (veja **Carreta** abaixo). Fica salvo.
 - **Sair** fecha o jogo.
 
 Teclado, controle (direcional e A) e mouse funcionam no menu.
@@ -73,6 +74,8 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Acender / apagar faróis | L | Direcional para cima |
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
+| Engatar / desengatar a carreta (caminhão com quinta roda) | T | Direcional para baixo |
+| Rampas da carreta (parado perto dela) | K | Direcional para a direita |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
 
@@ -81,6 +84,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 **Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas e, em azul, as 24 categorias de peças de desempenho; a lista rola), e setas para os lados mudam o valor, com a câmera girando em volta do carro. Carro, pintura e peças de estilo mudam na hora. Nas peças de desempenho, as setas escolhem o nível (ou o composto, nos pneus) e a marca, o detalhe mostra a peça, o rendimento da marca, o preço e o potencial que ela consome (cada carro aguenta um tanto; acima disso fica instável e perde aderência), e Enter instala; a peça que sai vai para o estoque da garagem e pode voltar a qualquer carro em que sirva. No fim, em verde, os ajustes (altura, firmeza, equilíbrio das barras, relação final, balanço de freio, travamento do autoblocante, ângulo da asa, vazão do nitro, giro de largada e, nos integrais, tração): as setas mudam na hora, até onde a peça que os destrava deixa. O detalhe mostra a ficha do carro antes e depois de cada peça ou ajuste. Esc sai. Os 28 carros e todas as peças estão livres por enquanto (os preços aparecem, mas ninguém cobra). Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica), as suas peças de estilo e de desempenho, e o carro escolhido e o estoque ficam salvos.
 
 **Peças de estilo** (só aparência, menos a linha Aerofólio, em que asas e kits dão pressão aerodinâmica e o que fica para fora do carro dá arrasto, e os aros, que pesam mais ou menos que a roda de série): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
+
+**Carreta:** a cegonha Transilha fica estacionada no pátio a oeste da garagem, sobre os pés de apoio. Com o Norrvik Älg (o cavalo mecânico), dê ré até o pino-rei da carreta ficar sobre a quinta roda (no engate realista, a menos de meio metro e alinhado; no assistido, basta parar a uns 3 m) e aperte T. Engatada, a carreta segue o caminhão e freia junto. Parado, T desengata: os pés descem e ela fica onde foi deixada. Com qualquer carro parado perto da cegonha, K passa pelas posições das rampas (recolhidas, para o andar de cima, para o andar de baixo); com as rampas abertas, os carros sobem dirigindo e andam nos dois andares. Andando, as rampas recolhem sozinhas. Onde ficou a carreta e as rampas ficam salvos. Por enquanto o carro em cima não vira carga: puxar a cegonha carregada é a próxima etapa.
+
+![Cegonha Transilha](docs/imagens/carretas/cegonha.png)
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
@@ -104,8 +111,10 @@ O código é dividido por sistema. Cada pasta tem um dono e conversa com as outr
 main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento, Relogio
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
+veiculos/roda/                RodaVeiculo: uma roda (suspensão e pneu), do carro e da carreta
+veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e rampas
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               ModeloCarro, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
+veiculos/dados/               ModeloCarro, ModeloCarreta, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
 mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
@@ -115,7 +124,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
@@ -151,7 +160,7 @@ Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o 
 
 ### Testes
 
-Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

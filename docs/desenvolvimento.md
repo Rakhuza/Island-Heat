@@ -49,6 +49,8 @@ res://
       resgate.gd           reposiciona o carro capotado ou caído
     roda/
       roda_veiculo.gd      uma roda: suspensão por raycast e pneu (carro e carreta)
+    carreta/
+      carreta.gd           semirreboque: rodas sem tração, pés de apoio, engate na quinta roda, rampas
     controladores/
       controlador_piloto.gd  base de quem dirige
       controlador_jogador.gd
@@ -144,7 +146,8 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
-    menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
+    menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
+    carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta

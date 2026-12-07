@@ -5,7 +5,8 @@ extends Camera3D
 ## Com vitrine ligada (menu da garagem), gira devagar em volta do carro parado.
 ## Num caminhão (ModeloCarro.eh_caminhao()), a câmera se afasta e sobe na
 ## medida do que ele passa de um carro (_folga()): a traseira longa e a
-## cabine alta não tapam a vista; a interna vai na altura do motorista.
+## cabine alta não tapam a vista; a interna vai na altura do motorista. Com
+## carreta engatada, afasta mais.
 
 enum Modo { PERSEGUICAO, INTERNA, FRONTAL, CAPO, LIVRE }
 const MODOS := 5
@@ -28,6 +29,9 @@ const ABERTURA_NITRO := 8.0
 ## caminhão passa disso afasta e sobe a câmera.
 const TRASEIRA_CARRO := 2.2
 const TETO_CARRO := 0.9
+## Quanto do comprimento da carreta engatada afasta a câmera (o resto fica no
+## campo de visão).
+const FOLGA_CARRETA := 0.55
 
 var _angulo_vitrine := 0.6
 
@@ -132,5 +136,8 @@ func _folga() -> Vector2:
 	if m == null or not m.eh_caminhao():
 		return Vector2.ZERO
 	var traseira := m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5
+	if alvo.carreta != null:
+		# Com carreta, a traseira é a dela (a partir da quinta roda).
+		traseira = maxf(traseira, m.quinta_roda.z + alvo.carreta.modelo.traseira * FOLGA_CARRETA)
 	var teto := maxf(m.posicao_cabine.y + m.tamanho_cabine.y * 0.5, m.posicao_carroceria.y + m.tamanho_carroceria.y * 0.5)
 	return Vector2(maxf(traseira - TRASEIRA_CARRO, 0.0), maxf(teto - TETO_CARRO, 0.0))
