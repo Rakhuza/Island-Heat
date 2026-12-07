@@ -5,7 +5,7 @@ extends Node3D
 ##
 ## O relevo leva um instante para importar (menos de 1 s); enquanto isso a tela mostra
 ## "Carregando a ilha". O sinal pronto sai quando o carro já está na largada.
-## Esc volta ao menu inicial.
+## Tab abre o mapa grande (MapaIlha); Esc volta ao menu inicial.
 
 signal pronto
 
@@ -16,7 +16,7 @@ const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
-const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
+const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
 var garagem := GaragemJogador.new()
 
@@ -26,6 +26,7 @@ var camera: CameraPerseguicao
 var resgate: Resgate
 var hud: Hud
 var ciclo: CicloDiaNoite
+var mapa: MapaIlha
 var esta_pronto := false
 
 
@@ -85,14 +86,22 @@ func _montar() -> void:
 	hud.texto_ajuda = AJUDA
 	add_child(hud)
 	var gps := ilha.mapa_gps()
-	hud.mostrar_mapa(gps[0], gps[1])
+	hud.mostrar_mapa(gps["textura"], gps["retangulo"])
+	mapa = MapaIlha.new()
+	mapa.name = "Mapa"
+	mapa.carro = carro
+	add_child(mapa)
+	mapa.configurar(gps["textura"], gps["retangulo"], gps["nomes"])
 	Eventos.aviso.emit("Passeio pela ilha (prévia em graybox). As vias seguem o mapa; fora delas é grama.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not esta_pronto:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("mapa"):
+		get_viewport().set_input_as_handled()
+		mapa.abrir()
+	elif event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(CENA_MENU)
 	elif event.is_action_pressed("reposicionar"):
 		resgate.reposicionar()

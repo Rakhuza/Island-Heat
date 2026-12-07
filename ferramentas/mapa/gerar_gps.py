@@ -7,6 +7,9 @@ Lê o relevo, as vias, os viadutos e as construções já gerados e desenha:
                                  mais largas que de verdade para lerem bem de
                                  longe. Cobre o mesmo retângulo do relevo, com
                                  PIXEL_M metros por pixel.
+  assets/terreno/gps_ilha.json   nomes das regiões e dos lugares, com a
+                                 posição no mapa (UV de 0 a 1), e a legenda
+                                 das cores das vias, para o mapa grande.
 
 Uso, na raiz do repositório, depois de gerar_relevo.py e gerar_predios.py:
     python3 ferramentas/mapa/gerar_gps.py
@@ -22,9 +25,32 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gerar_predios as gp  # noqa: E402
 import gerar_relevo as gr  # noqa: E402
+from scipy import ndimage  # noqa: E402
 
 SAIDA = gr.SAIDA_DADOS / "gps_ilha.png"
+SAIDA_NOMES = gr.SAIDA_DADOS / "gps_ilha.json"
+
+# Nome de cada região do desenho no mapa grande (o rótulo fica no ponto mais
+# para dentro dela).
+NOMES_REGIOES = {"capital": "Capital", "distrito": "Distrito industrial", "serra": "Serra",
+                 "rural": "Zona rural", "baixada": "Baixada"}
+# Lugares, em pixels do desenho (os reservados e os núcleos vêm do gerar_predios.py).
+# Os nomes ficam à direita do ponto, salvo os de LUGARES_A_ESQUERDA.
+LUGARES_A_ESQUERDA = {"Autódromo da capital"}
+LUGARES = [
+    ("Autódromo da capital", gp.RESERVADOS["autodromo_capital"][0]),
+    ("Aeroporto", gp.RESERVADOS["aeroporto"][0]),
+    ("Porto", gp.RESERVADOS["porto"][0]),
+    ("Autódromo da ponta", gp.RESERVADOS["autodromo_ponta"][0]),
+    ("Mirante", gp.RESERVADOS["mirante"][0]),
+    ("Vila da serra", gp.VILA_DA_SERRA[0]),
+    ("Cidade litorânea", gp.NUCLEOS_LITORAL[0][0]),
+    ("Península", gp.NUCLEOS_LITORAL[2][0]),
+]
+NOMES_VIAS = {"rodovia": "Rodovia", "ligacao": "Alça", "avenida": "Avenida", "rua": "Rua",
+              "estrada_antiga": "Estrada antiga", "paralelepipedo": "Paralelepípedo", "terra": "Terra"}
 PIXEL_M = 3.0          # metros por pixel do mapa
 SUPERAMOSTRA = 2       # desenha maior e reduz, para as bordas ficarem lisas
 
@@ -98,6 +124,29 @@ def main() -> None:
     img = img.resize((w, a), Image.LANCZOS)
     img.save(SAIDA, optimize=True)
     print(f"{SAIDA.name}: {w} × {a} px, {PIXEL_M} m por pixel")
+    nomes(largura_px, altura_px)
+
+
+def nomes(largura_px: int, altura_px: int) -> None:
+    """Regiões e lugares com a posição em UV do mapa, e a legenda das vias."""
+    _, reg = gr.regioes(gr.ler_desenho())
+    lista = []
+    for chave, nome in NOMES_REGIOES.items():
+        mascara = reg[chave]
+        # O ponto mais longe da borda da região (o centro pode cair fora dela).
+        dist = ndimage.distance_transform_edt(mascara)
+        y, x = np.unravel_index(np.argmax(dist), dist.shape)
+        lista.append({"nome": nome, "tipo": "regiao", "uv": [round(x / largura_px, 4), round(y / altura_px, 4)]})
+    for nome, (x, y) in LUGARES:
+        lista.append({"nome": nome, "tipo": "lugar",
+                      "uv": [round(x * gr.FATOR / largura_px, 4), round(y * gr.FATOR / altura_px, 4)],
+                      "lado": "esquerda" if nome in LUGARES_A_ESQUERDA else "direita"})
+    legenda = [{"nome": NOMES_VIAS[n], "cor": "#%02x%02x%02x" % cor} for n, cor, _ in reversed(VIAS)]
+    dados = {"descricao": "Nomes do mapa grande (posição em UV de gps_ilha.png) e legenda das vias. "
+                          "Gerado por ferramentas/mapa/gerar_gps.py.",
+             "lugares": lista, "legenda": legenda}
+    SAIDA_NOMES.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
+    print(f"{SAIDA_NOMES.name}: {len(lista)} nomes")
 
 
 def _linhas(d: ImageDraw.ImageDraw, linhas: list, largura: float, cor) -> None:

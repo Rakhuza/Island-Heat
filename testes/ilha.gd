@@ -217,7 +217,7 @@ func _conferir_predios(ilha: Ilha) -> void:
 func _conferir_mini_mapa(hud: Hud, ilha: Ilha) -> void:
 	var mapa := hud.mini_mapa
 	var gps := ilha.mapa_gps()
-	var imagem: Image = (gps[0] as Texture2D).get_image()
+	var imagem: Image = (gps["textura"] as Texture2D).get_image()
 	if imagem.is_compressed():
 		imagem.decompress()
 	var uv := mapa.uv_do_carro()
@@ -225,6 +225,16 @@ func _conferir_mini_mapa(hud: Hud, ilha: Ilha) -> void:
 	var cor := imagem.get_pixelv(px.clamp(Vector2i.ZERO, imagem.get_size() - Vector2i.ONE))
 	print("mini mapa: carro em uv %s, cor %s" % [uv, cor])
 	_conferir(mapa.visible and cor.get_luminance() > 0.45, "mini mapa com o carro sobre uma via")
+	# Mapa grande: abre pausando o jogo, com os nomes e o carro na tela; fecha despausando.
+	var grande: MapaIlha = passeio.mapa
+	grande.abrir()
+	var na_tela := grande.ponto_na_tela(grande.uv_do_carro())
+	var dentro := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).has_point(na_tela)
+	print("mapa grande: %d nomes, carro na tela em %s" % [(gps["nomes"]["lugares"] as Array).size(), na_tela])
+	_conferir(grande.aberto and get_tree().paused and dentro and (gps["nomes"]["lugares"] as Array).size() >= 10,
+			"mapa grande abre com o carro e os nomes")
+	grande.fechar()
+	_conferir(not grande.aberto and not get_tree().paused, "mapa grande fecha e o jogo continua")
 
 
 ## Põe o carro no meio da estrada de terra mais longa e anda um pouco.

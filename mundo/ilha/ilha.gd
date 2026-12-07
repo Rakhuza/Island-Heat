@@ -16,6 +16,7 @@ const LARGADA_RUMO := Vector2(0.07, 1.0)
 ## Nível do mar e tamanho do plano de água, em metros.
 const NIVEL_MAR := 0.0
 const MAPA_GPS := "res://assets/terreno/gps_ilha.png"
+const NOMES_GPS := "res://assets/terreno/gps_ilha.json"
 const TAMANHO_MAR := 40000.0
 
 var terreno: TerrenoIlha
@@ -49,13 +50,16 @@ func _ready() -> void:
 	marcadores["largada"] = _no_chao(terreno.pixel_para_mundo(LARGADA_PX))
 
 
-## Mapa do GPS (assets/terreno/gps_ilha.png) e o retângulo do mundo que ele
-## cobre: posição = canto noroeste (X, Z), tamanho em metros.
-func mapa_gps() -> Array:
+## Mapa do GPS: "textura" (assets/terreno/gps_ilha.png), "retangulo" (o
+## retângulo do mundo que ela cobre: posição = canto noroeste em X e Z,
+## tamanho em metros) e "nomes" (gps_ilha.json: regiões, lugares e legenda).
+func mapa_gps() -> Dictionary:
 	var textura: Texture2D = load(MAPA_GPS)
 	var canto := terreno.pixel_para_mundo(Vector2.ZERO)
 	var tamanho := Vector2(terreno.tamanho_px) * terreno.metros_por_pixel
-	return [textura, Rect2(Vector2(canto.x, canto.z), tamanho)]
+	var nomes: Variant = JSON.parse_string(FileAccess.get_file_as_string(NOMES_GPS))
+	return {"textura": textura, "retangulo": Rect2(Vector2(canto.x, canto.z), tamanho),
+			"nomes": nomes if nomes is Dictionary else {}}
 
 
 func transform_largada(vaga := 0) -> Transform3D:

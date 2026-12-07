@@ -113,6 +113,7 @@ res://
     resultado/             painel de chegada
     garagem/               menu da garagem: carro, pintura, peças de estilo e de desempenho
     menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
+    mapa/                  mapa grande da ilha (mapa_ilha.gd), aberto com Tab
     showroom/              os carros de fábrica, um de cada vez, com a ficha
     vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
     celular/               fase 4
@@ -123,7 +124,8 @@ res://
                            (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox),
                            viadutos.json (tabuleiros dos viadutos) e vias.json (eixo de cada via, com altura);
                            predios.json (construções) sai de ferramentas/mapa/gerar_predios.py e
-                           gps_ilha.png (mapa do mini mapa), de ferramentas/mapa/gerar_gps.py
+                           gps_ilha.png (mapa do mini mapa e do mapa grande) e gps_ilha.json (nomes
+                           das regiões e dos lugares, legenda), de ferramentas/mapa/gerar_gps.py
     modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
@@ -277,6 +279,8 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 **Construções** (7 de dezembro de 2026): 22 mil caixas geradas a partir do mapa pelo `gerar_predios.py` e montadas pelo `PrediosIlha`: prédios na capital (mais altos no centro e nas avenidas, até uns 80 m), galpões no distrito industrial e no bairro do porto, casas na vila da serra e nos núcleos do litoral, sítios espalhados na zona rural. Nada na serra fora da vila, e os lugares dos autódromos, do aeroporto, do porto e do mirante ficam livres. Prévia em `docs/imagens/predios-ilha.png`.
 
 **Mini mapa estilo GPS** (7 de dezembro de 2026): um círculo no canto do HUD com o mapa em volta do carro, girado para a frente do carro ficar para cima, a seta do carro no meio e o N na borda; o zoom abre com a velocidade (220 m de raio parado, 650 m a 160 km/h). O desenho é `assets/terreno/gps_ilha.png` (3 m por pixel, tema escuro: mar, terra, construções e as vias com a cor do seu tipo, mais largas que de verdade).
+
+**Mapa grande** (7 de dezembro de 2026): Tab (↓ no direcional) abre o mapa da ilha inteira por cima do jogo, que fica pausado, com os nomes das regiões e dos lugares (autódromos, aeroporto, porto, mirante, vila da serra, cidade litorânea, península), a legenda das vias e o carro do jogador (seta com um círculo que pulsa). Roda do mouse, Q/E ou LB/RB aproximam; WASD, setas, analógico ou arrastar movem; Espaço (A) volta ao carro; Tab ou Esc fecham. Usa a mesma imagem do mini mapa, e os nomes vêm de `assets/terreno/gps_ilha.json`.
 
 - Pontes de verdade no lugar dos tabuleiros retos dos viadutos, e calçadas na capital.
 - Os lugares especiais: autódromos, aeroporto, porto, pátio e mirante (hoje só reservados, sem nada construído).
