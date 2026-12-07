@@ -253,6 +253,23 @@ func _conferir_calcada(ilha: Ilha) -> void:
 	var hit := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0))
 	var ok: bool = not hit.is_empty() and absf(float(hit["position"].y) - (t.origin.y + ViasIlha.MEIO_FIO_ALTURA_M)) < 0.05
 	_conferir(ok, "calçada na altura do meio-fio")
+	# Nos cruzamentos em T, a via que segue reto tem o lado sem rua contínuo.
+	var continuos := 0
+	var cortados := 0
+	for i in ilha.vias.quantidade:
+		var v := ilha.vias.via(i)
+		if not ViasIlha.ESTILOS[v["tipo"]]["meio_fio"]:
+			continue
+		for ponta in 2:
+			if float(v["cruzamento"][ponta]) <= 0.0:
+				continue
+			var c: Array = v["cortes"][ponta]
+			if minf(c[0], c[1]) == 0.0 and maxf(c[0], c[1]) > 0.0:
+				continuos += 1
+			elif minf(c[0], c[1]) > 0.0:
+				cortados += 1
+	print("pontas em cruzamento: %d com um lado contínuo, %d cortadas dos dois lados" % [continuos, cortados])
+	_conferir(continuos > 200, "calçada contínua do lado sem rua nos cruzamentos em T")
 
 
 ## Postes, luzes de verdade e janelas: acesos às 21h, apagados ao meio-dia.
