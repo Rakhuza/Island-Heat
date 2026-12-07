@@ -316,6 +316,45 @@ def taishan_quadrados(lado, m):
         barra("friso",lado*x,0,.170,.008,.030,m["friso"])
 
 
+def kitsune_projetores(lado, m):
+    barra("moldura",0,0,.47,.078,.016,m["mascara"])
+    for x in (-.150,-.060,.030):
+        projetor(lado*x,0,.032,m["vidro"],m)
+    barra("pisca",lado*.180,0,.070,.050,.022,m["ambar"])
+
+
+def kitsune_fume(lado, m):
+    barra("lente_fume",0,0,.47,.078,.018,m["mascara"])
+    barra("refletor",-lado*.040,.004,.34,.034,.021,m["metal"])
+    barra("guia",-lado*.040,-.026,.36,.008,.024,m["friso"])
+    barra("pisca",lado*.190,0,.060,.060,.022,m["ambar"])
+
+
+def ookami_projetores(lado, m):
+    barra("moldura",0,0,.39,.090,.016,m["mascara"])
+    for x in (-.110,-.010):
+        projetor(lado*x,0,.038,m["vidro"],m)
+    barra("pisca",lado*.150,0,.070,.060,.022,m["ambar"])
+
+
+def ookami_amarelos(lado, m):
+    barra("moldura",0,0,.39,.096,.019,m["metal"])
+    barra("lente",-lado*.030,0,.300,.076,.026,m["marfim"])
+    barra("pisca",lado*.160,0,.050,.076,.022,m["ambar"])
+
+
+def taka_amarelos(lado, m):
+    for x in (-.090,.090):
+        projetor(lado*x,0,.072,m["marfim"],m)
+
+
+def taka_quatro_retangulares(lado, m):
+    for x in (-.090,.090):
+        for z in (-.065,.065):
+            barra("moldura",lado*x,z,.165,.115,.012,m["metal"])
+            barra("lente",lado*x,z,.150,.100,.016,m["vidro"])
+
+
 def gerar(nome, desenho, x, y, z, largura, altura, movel=False):
     if not pedida(nome):
         return
@@ -444,3 +483,9 @@ for nome, desenho in (("amarelos",kunlun_amarelos),("grade",kunlun_grade)):
     gerar("hongxing_kunlun_"+nome,desenho,.63,1.958,.76,.306,.286)
 for nome, desenho in (("amarelos",taishan_amarelos),("quadrados",taishan_quadrados)):
     gerar("hongxing_taishan_"+nome,desenho,.66,2.497,.73,.446,.226)
+for nome, desenho in (("projetores",kitsune_projetores),("fume",kitsune_fume)):
+    gerar("morikawa_kitsune_"+nome,desenho,.54,2.048,.5425,.486,.091)
+for nome, desenho in (("projetores",ookami_projetores),("amarelos",ookami_amarelos)):
+    gerar("morikawa_ookami_"+nome,desenho,.60,2.158,.58,.406,.106)
+for nome, desenho in (("amarelos",taka_amarelos),("quatro_retangulares",taka_quatro_retangulares)):
+    gerar("morikawa_taka_"+nome,desenho,.595,1.58,.712,.368,.320,True)

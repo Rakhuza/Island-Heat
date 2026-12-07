@@ -8,10 +8,10 @@ Cada peça é um `PecaVisual` (`.tres`) em `veiculos/dados/pecas_visuais/<catego
 
 | Categoria | Por carro | Peças | Nome do arquivo |
 |---|---|---|---|
-| `aerofolio` | 2 | 62 | `<id do carro>_<peça>` |
+| `aerofolio` | 2 | 68 | `<id do carro>_<peça>` |
 | `aros` | todos | 4 | `<peça>` (servem em todos) |
-| `farois` | 2 | 60 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
-| `lanternas` | 2 | 62 | `<id do carro>_<peça>` |
+| `farois` | 2 | 66 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
+| `lanternas` | 2 | 68 | `<id do carro>_<peça>` |
 
 **Peça nova de uma categoria que já existe:** gere o `.glb` e crie o `.tres`; não é preciso mexer em código. **Categoria nova:** precisa da regra de montagem em `CarroVisual._instalar_pecas()` e da linha no menu da garagem.
 
@@ -35,8 +35,8 @@ O deslocamento põe o fundo do aro à frente da face de fábrica e depende do pn
 
 | Pneu | `deslocamento_aro` | Carros |
 |---|---|---|
-| Do Sabiá | 0,08025 m | Sabiá, Carcará, Seriema, Kumo, Brise, Velours, Escapade, Granit, Marmor, Basalt, Kingsnake, Torre, Jaguatirica, Onça, Huashan, Taishan |
-| Largo, do Tropeiro | 0,0945 m | Tropeiro, Boiadeiro, Capataz, Rattler, Sidewinder, Bastione, Rocca, Maracajá, Kunlun |
+| Do Sabiá | 0,08025 m | Sabiá, Carcará, Seriema, Kumo, Brise, Velours, Escapade, Granit, Marmor, Basalt, Kingsnake, Torre, Jaguatirica, Onça, Huashan, Taishan, Kitsune, Taka |
+| Largo, do Tropeiro | 0,0945 m | Tropeiro, Boiadeiro, Capataz, Rattler, Sidewinder, Bastione, Rocca, Maracajá, Kunlun, Ookami |
 | Do Hayate | 0,077875 m | Hayate, Arashi |
 | De cravo, do Mesa | 0,1183 m | Mesa |
 | Do Izoard | 0,085 m | Izoard |
@@ -52,7 +52,7 @@ Nos carros de roda maior ou menor que a padrão (0,33 m), o aro cresce ou diminu
 Cada `.glb` em `assets/modelos/personalizacao/farois/` tem as lentes esquerda e direita de uma opção, com as medidas do carro do prefixo. A luz projetada continua nos `SpotLight3D` do `CarroVisual`.
 
 - **Faróis fixos:** o conjunto entra como filho da raiz do modelo, com transformação identidade, e as máscaras novas cobrem os faróis de fábrica.
-- **Faróis escamoteáveis** (Hayate, Bastione, Rocca e Onça): o conjunto entra na origem do modelo e os nós `lente_e` e `lente_d` passam para dentro de `escamoteavel_e` e `escamoteavel_d`, com transformação local identidade. Assim cada lente acompanha a sua tampa ao abrir. Os quatro carros têm tampas do mesmo tamanho e na mesma inclinação, e o gerador faz as peças deles com `movel=True`.
+- **Faróis escamoteáveis** (Hayate, Bastione, Rocca, Onça e Taka): o conjunto entra na origem do modelo e os nós `lente_e` e `lente_d` passam para dentro de `escamoteavel_e` e `escamoteavel_d`, com transformação local identidade. Assim cada lente acompanha a sua tampa ao abrir. Os cinco carros têm tampas do mesmo tamanho e na mesma inclinação, e o gerador faz as peças deles com `movel=True`.
 
 Os materiais que acendem com os faróis (tecla L, ou pelo relógio) são os listados em `CarroVisual.MATERIAIS_FAROL` e os que começam com `lente_`.
 

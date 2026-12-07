@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/preparacoes/asfalto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/morikawa_taka.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Taka"
+marca = "Morikawa"
+ano = 1989
+ordem = 45
+deslocamento_aro = 0.08025
+descricao = "Cupê japonês dos anos 80, de motor central e dois lugares. Pequeno e em cunha, vira na hora; faróis escamoteáveis que abrem à noite."
+massa = 1050.0
+preparacao_padrao = ExtResource("2")
+potencia = 145.0
+velocidade_maxima = 210.0
+tracao = 0
+aderencia = 1.1
+aderencia_terra = 0.85
+agilidade = 1.15
+freios = 1.1
+cena_modelo = ExtResource("3")
+altura_modelo = -0.6
+cor = Color(0.7, 0.71, 0.73, 1)
+tamanho_carroceria = Vector3(1.7, 0.6, 4.0)
+posicao_carroceria = Vector3(0, -0.01, -0.07)
+tamanho_cabine = Vector3(1.4, 0.4, 1.95)
+posicao_cabine = Vector3(0, 0.405, 0.45)

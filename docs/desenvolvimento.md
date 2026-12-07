@@ -59,7 +59,7 @@ res://
       paletas/             pintura.tres
       peca_visual.gd       Resource de peça de estilo: categoria, .glb, carros em que serve
       pecas_visuais/       aerofolio/, aros/, farois/, lanternas/ (um .tres por peça)
-      modelos/             um .tres por carro, 31 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
+      modelos/             um .tres por carro, 34 ao todo (vetra_sabia.tres, montana_tropeiro.tres,
                            kaizen_hayate.tres, …; a lista está em docs/carros.md)
       preparacoes/         asfalto.tres, terra.tres
       pecas/               fase 2
@@ -132,7 +132,7 @@ res://
     corrida_rival.*        prova com o rival: placar e tempo do rival
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
-    menu.*                 menu inicial e showroom: botões, os 31 carros, dia e noite
+    menu.*                 menu inicial e showroom: botões, os 34 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta
@@ -219,6 +219,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 
 - **21 carros novos**, três por marca nas oito marcas do planejamento (24 ao todo), cada um com modelo 3D gerado no Blender e duas opções de aerofólio, faróis e lanternas. O catálogo está em [carros.md](carros.md). Por enquanto todos ficam liberados na garagem. A raridade da Brava (celeiro, leilão) depende da economia e do mercado.
 - **Hongxing** (dezembro de 2026), a nona marca, chinesa: o sedã Huashan, o jipe Kunlun e a limusine Taishan, com modelo 3D e as mesmas duas opções de aerofólio, faróis e lanternas. Ficam depois das quatro marcas novas na ordem da garagem (`ordem` 40 a 42).
+- **Morikawa** (dezembro de 2026), a segunda marca japonesa: o hatch Kitsune, o sedã de rali Ookami e o cupê de motor central Taka (`ordem` 43 a 45).
 - **Ficha de desempenho por carro** (dezembro de 2026): cada `ModeloCarro` tem potência, velocidade máxima, tração e multiplicadores de aderência, terra, agilidade e freios, e o carro usa a preparação escolhida ajustada a essa ficha (`Preparacao.ajustada_para()`, em `Carro.preparacao_final`). O motor passou a entregar potência e o arrasto de cada carro é calculado pela ficha (ver decisões). A IA mede o raio das curvas e lombadas e freia antes delas, e serve para qualquer carro. O showroom mostra a ficha e barras que comparam o carro com os outros; `testes/ferramentas/ficha.tscn` mede todos numa reta, e `testes/autopiloto.tscn -- modelo=<id>` faz o sprint com qualquer carro.
 - **Geometria por carro** (dezembro de 2026): cada `ModeloCarro` tem os seus eixos, bitola e raio de roda (grupo Rodas), que a física e o `CarroVisual` usam; o padrão é o dos 24 primeiros carros.
 - **Quatro marcas novas** (planejadas em dezembro de 2026): Bridger (EUA, 4x4), Ashcombe (Inglaterra, esportivos de fibra), Ricci (Itália, populares) e Vernay (França, rali), três carros cada (36 ao todo), descritas no [planejamento](planejamento.md). Ordem: um carro por marca primeiro, o que testa algo novo (Bridger Mesa, Ricci Grillo, Ashcombe Wren e Vernay Izoard, já no jogo), depois os outros, aproveitando geradores (o Turini parte do Izoard, a Timberline divide a frente com a Badlands, o Merlin e o Volpino usam o escamoteável do Hayate). Fichas propostas:

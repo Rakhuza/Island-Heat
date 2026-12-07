@@ -364,6 +364,43 @@ def taishan_blocos(l):
     l.barra(0,-.150,.076,.090,"cristal")
 
 
+def kitsune_fume(l):
+    l.barra(0,0,.360,.096,"rubi",.016)
+    l.barra(.040,0,.260,.030,"freio",.022)
+    l.barra(-.150,0,.050,.070,"cristal",.020)
+
+
+def kitsune_blocos(l):
+    for x in (-.020,.080):
+        l.barra(x,0,.090,.090,"freio")
+    l.barra(-.135,0,.090,.090,"cristal")
+    l.barra(.160,0,.040,.090,"ambar")
+
+
+def ookami_fume(l):
+    l.barra(0,0,.460,.120,"rubi",.016)
+    l.barra(.020,.020,.400,.036,"freio",.022)
+    l.barra(-.170,-.035,.090,.030,"cristal",.020)
+
+
+def ookami_redondas(l):
+    for x, acab in ((-.150,"cristal"),(0,"freio"),(.150,"freio")):
+        l.disco(x,0,.060,"cromo",.015)
+        l.disco(x,0,.051,acab,.020)
+
+
+def taka_redondas(l):
+    for x, acab in ((-.140,"cristal"),(0,"freio"),(.140,"freio")):
+        l.disco(x,0,.064,"cromo",.015)
+        l.disco(x,0,.055,acab,.020)
+
+
+def taka_fume(l):
+    l.barra(0,0,.420,.140,"rubi",.016)
+    l.barra(.040,.020,.320,.040,"freio",.022)
+    l.barra(-.165,-.030,.070,.040,"ambar",.020)
+
+
 def gerar(nome, desenho, centro, largura, altura):
     if not pedida(nome):
         return
@@ -503,3 +540,9 @@ for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas
     gerar("hongxing_kunlun_"+nome, desenho, (.74,-1.947,.65),.166,.146)
 for nome, desenho in (("fume",taishan_fume),("blocos",taishan_blocos)):
     gerar("hongxing_taishan_"+nome, desenho, (.83,-2.730,.7525),.096,.471)
+for nome, desenho in (("fume",kitsune_fume),("blocos",kitsune_blocos)):
+    gerar("morikawa_kitsune_"+nome, desenho, (.61,-1.846,.5875),.386,.121)
+for nome, desenho in (("fume",ookami_fume),("redondas",ookami_redondas)):
+    gerar("morikawa_ookami_"+nome, desenho, (.58,-2.186,.67),.486,.146)
+for nome, desenho in (("redondas",taka_redondas),("fume",taka_fume)):
+    gerar("morikawa_taka_"+nome, desenho, (.60,-1.906,.70),.446,.166)

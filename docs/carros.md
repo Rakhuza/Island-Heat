@@ -1,6 +1,6 @@
 # Os carros do Island Heat
 
-São 31 carros de 13 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 34 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`, e é essa versão que a física usa (`Carro.preparacao_final`).
 
@@ -44,6 +44,9 @@ Como cada número age na pilotagem:
 | Hongxing | Huashan | 1983 | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 |
 | Hongxing | Kunlun | 1979 | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 |
 | Hongxing | Taishan | 1972 | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 |
+| Morikawa | Kitsune | 1988 | 900 kg | 115 cv | 195 km/h | dianteira | 1,10 | 0,95 | 1,15 | 1,05 |
+| Morikawa | Ookami | 1992 | 1250 kg | 230 cv | 225 km/h | integral | 1,10 | 1,15 | 1,05 | 1,10 |
+| Morikawa | Taka | 1989 | 1050 kg | 145 cv | 210 km/h | traseira | 1,10 | 0,85 | 1,15 | 1,10 |
 
 Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferramentas/ficha.tscn`), e tempos do piloto automático no sprint do trecho, pela Estrada antiga com a preparação de asfalto e pelo Atalho de terra com a de terra (`testes/autopiloto.tscn -- modelo=<id>`). O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde.
 
@@ -80,8 +83,11 @@ Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferrame
 | Hongxing Huashan | 6,8 s | 7,7 s | 15,2 s | 150 km/h | 27,7 m | 52,47 s | 47,33 s |
 | Hongxing Kunlun | 10,6 s | — | 17,0 s | 111 km/h | 28,0 m | 56,82 s | 52,22 s |
 | Hongxing Taishan | 5,5 s | 5,1 s | 14,1 s | 174 km/h | 32,3 m | 53,34 s | 49,32 s |
+| Morikawa Kitsune | 4,4 s | 3,7 s | 13,0 s | 189 km/h | 23,6 m | 48,37 s | 42,61 s |
+| Morikawa Ookami | 2,6 s | 2,5 s | 10,8 s | 218 km/h | 23,3 m | 45,87 s | 38,22 s |
+| Morikawa Taka | 4,0 s | 3,4 s | 12,4 s | 203 km/h | 23,3 m | 47,22 s | 43,35 s |
 
-No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 111 km/h e não chega aos 120 km/h da retomada (—).
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. O Morikawa Ookami, de turbo e tração integral, empata com o Granit no asfalto e é o mais rápido de todos na terra. Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 111 km/h e não chega aos 120 km/h da retomada (—).
 
 O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Hongxing Taishan (2050 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
 
@@ -261,6 +267,22 @@ Esportivos de rali, leves e de traseira nervosa, fortes na terra e no paralelep�
 
 **Hongxing Taishan**, a limusine oficial da Hongxing: quatro portas, anos 70, V8 e tração traseira. Enorme, alta e solene, com balanços longos, grade grande em leque com a estrela no alto, dois faróis redondos de cada lado, mascote com bandeirinha vermelha no capô, retrovisores nos para-lamas, para-choques cromados maciços com garras, friso cromado de ponta a ponta, cortinas creme nas janelas de trás, pequenas barbatanas com lanternas verticais "de palácio", escape duplo e calotas cromadas com pneus de faixa branca. Sai de fábrica preto. Na linha Aerofólio, ganha as **bandeirinhas** nos para-lamas ou os **alto-falantes de comitiva** com giroflex no teto.
 
+## Morikawa (Japão)
+
+O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor girando alto. Forte no rali e na terra. Os modelos têm nomes de animais em japonês; o emblema é um M de três picos.
+
+![Morikawa Kitsune](imagens/carros/morikawa-kitsune.png)
+
+**Morikawa Kitsune**, o hatch esportivo da Morikawa: três portas e tração dianteira, fim dos anos 80, baixo e de giro alto. Capô curto e baixo, faróis finos e largos rentes à carroceria, fenda de grade com o emblema, cintura em cunha, teto longo que desce num vidro traseiro bem deitado até a aba integrada, a janelinha vertical na traseira entre a aba e as lanternas, para-choques e saias cinza-grafite, DOHC 16V nas portas e rodas de liga tipo turbina. Sai de fábrica vermelho. Na linha Aerofólio, ganha a **aba de teto** ou o **kit de pista** (splitter, gancho de reboque vermelho e MORIKAWA no para-brisa).
+
+![Morikawa Ookami](imagens/carros/morikawa-ookami.png)
+
+**Morikawa Ookami**, o sedã de rali da Morikawa: quatro portas, começo dos anos 90, na versão de homologação, com turbo e tração integral. Capô com a tomada do intercooler e duas saídas de ar, faróis retangulares largos, para-choque com a boca grande do intercooler e faróis de neblina, abas alargadas nos para-lamas, saias, asa alta de dois pés, para-barros de rali, escape grosso, TURBO 4WD na traseira e rodas douradas de cinco raios. Sai de fábrica azul-escuro. Na linha Aerofólio, ganha o **kit de rali** (quatro faróis na ponta do capô e tomada de ar no teto) ou a **pintura de equipe** (faixas brancas e vermelhas, o número 5 nas portas e MORIKAWA no para-brisa).
+
+![Morikawa Taka](imagens/carros/morikawa-taka.png)
+
+**Morikawa Taka**, o cupê de motor central da Morikawa: dois lugares, fim dos anos 80, pequeno, baixo e em cunha. Faróis escamoteáveis que sobem à noite (como os do Hayate), fenda com piscas e neblinas no para-choque, para-brisa deitado, tomada de ar preta no flanco atrás da porta, janelinha lateral traseira, tampa do motor com venezianas, aba integrada, painel traseiro preto de ponta a ponta com as lanternas, pintura em dois tons (prata em cima, grafite embaixo, com filete vermelho) e rodas de liga em malha. Sai de fábrica prata. Na linha Aerofólio, ganha o **teto T** (dois painéis de vidro fumê) ou a **asa de pista**.
+
 ## Como os modelos são feitos
 
 Todos seguem o estilo dos jogos de PS2: cerca de 3 mil triângulos, arestas chanfradas e detalhes (faróis, grade, lanternas, placa e rodas) em texturas pequenas. Os modelos (`assets/modelos/carros/<id>.glb`) são gerados por scripts do Blender, um por carro, em `ferramentas/blender/carros/gerar_<id>.py`. Para mudar alguma coisa, edite o script e rode de novo na raiz do projeto:
@@ -273,7 +295,7 @@ blender --background --python ferramentas/blender/carros/gerar_kaizen_hayate.py 
 for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python "$s"; done
 ```
 
-Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
+Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca, o Onça e o Taka usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan, e o Ookami e o Taka, o emblema da Morikawa do gerador do Kitsune (o Ookami também usa as abas de para-lama do Kunlun). As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
 - As rodas seguem a geometria do `ModeloCarro` (grupo Rodas: `eixo_dianteiro`, `eixo_traseiro`, `meia_bitola` e `raio_roda`). O padrão, usado pelos 24 primeiros carros, é entre-eixos de 2,55 m (1,30 m à frente do centro e 1,25 m atrás), meia bitola de 0,82 m e roda de 0,33 m, os mesmos de `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`. Um carro fora do padrão chama `comum.geometria(eixo_diant=…, eixo_tras=…, raio_roda=…)` antes do `from comum import *` e repete os valores no `.tres`. Os aros personalizados crescem na proporção do raio.
