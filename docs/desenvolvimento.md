@@ -244,7 +244,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
-- Peças como `Resource` que modificam a preparação: preparação final = base do modelo + peças instaladas.
+- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes; saem as preparações Asfalto e Terra. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.

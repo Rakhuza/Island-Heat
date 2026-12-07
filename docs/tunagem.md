@@ -1,0 +1,145 @@
+# Island Heat: tunagem e troca de peças
+
+Plano fechado em 7 de dezembro de 2026. É desenvolvido na branch `fase2/tunagem`, que só volta para a `main` quando o plano estiver completo (ver "Como o trabalho é organizado", no fim).
+
+## Princípios
+
+- Saem as preparações Asfalto e Terra. Não há preparação pronta para escolher: o jogador monta a sua.
+- Cada carro sai de fábrica com desempenho próprio. O jogador o adapta com **peças** (o que compra) e **ajustes** (como regula).
+- A peça define o teto; o ajuste escolhe onde ficar dentro dele. O carro de fábrica tem faixa estreita de ajuste, e cada peça alarga a faixa do ajuste dela.
+
+## Estrutura
+
+- `ModeloCarro` ganha o grupo "De fábrica" (altura, firmeza, pneu e relação do câmbio de série) e o campo `alimentacao` (carburador ou injeção).
+- `Montagem` (Resource novo, por carro): peças instaladas (categoria → id) e ajustes. Usada pelo jogador (`GaragemJogador`) e pelos rivais (`Piloto`). A `Personalizacao` continua só visual.
+- Cálculo: fábrica do modelo + peças + ajustes → `Preparacao` final → `ajustada_para(modelo)`. A `Preparacao` vira só o resultado calculado, sem `.tres` nem escolha na tela.
+- Peça retirada vai para o estoque da garagem e pode ir para outro carro compatível.
+- Saem a tecla T e a linha "Preparação" do menu da garagem e do HUD. Recordes passam a ser por rota + carro. Novos tempos de referência: 2 rotas × Sabiá de fábrica, mais um Sabiá montado para terra (dado de teste).
+
+## Ajustes
+
+Altura, firmeza, relação do câmbio, balanço de freio, tração (só integrais), ponto de ignição (carburados), mapa do módulo (injetados), corte de giro, ângulo do aerofólio (asa regulável), vazão do nitro, giro de largada, travamento do autoblocante, rigidez das barras.
+
+## Peças
+
+| Grupo | Peças |
+|---|---|
+| Motor | admissão, escape, cabeçote e comando, forjado, arrefecimento |
+| Eletrônica | ignição (carburados), módulo de injeção ou chip (injetados), limitador de giro, controle de largada ⚙ (nível Competição), instrumentos |
+| Transmissão | câmbio, embreagem e volante leve ⚙, autoblocante ⚙ |
+| Chassi | molas e amortecedores, barras estabilizadoras ⚙, caixa de direção |
+| Rodas, pneus e freios | pneus por composto (rua, esportivo, semi-slick, misto, drift), freios, freio de mão hidráulico, rodas leves ⚙ (os aros ganham peso) |
+| Aerodinâmica ⚙ | aerofólio (as peças visuais ganham valores de pressão), para-choque com defletor, saias e assoalho |
+| Nitro ⚙ | kit e garrafa; ajuste de vazão |
+| Depois | turbo ou compressor, redução de peso |
+
+⚙ = precisa de física nova no `Carro`.
+
+**Eletrônica.** Destrava o motor: sem ignição ou módulo do mesmo nível, admissão, escape e cabeçote de nível Esportiva ou Competição rendem só parte do ganho. Mapa agressivo dá potência e desgasta mais (com nitro, mais risco de pane quando o dano entrar). Instrumentos não dão desempenho: mostram giro, temperatura e pressão no HUD.
+
+**Aerodinâmica.** A pressão para baixo cresce com a velocidade: mais aderência em alta, menos velocidade final. O equilíbrio entre frente e trás muda o comportamento em alta. A peça que se vê é a que funciona.
+
+**Nitro.** Potência extra enquanto ligado; gasta o motor e consome potencial; proibido na vistoria dos eventos legais. Recarga mista: a garrafa enche na garagem ou na oficina (pago), e dirigir bem (drift, vácuo, quase-batida) devolve um pouco. Tecla própria, barra no HUD, chama no escape e campo de visão maior.
+
+## Níveis
+
+| Nível | Ganho (motor completo) | Preço por peça | Onde |
+|---|---|---|---|
+| 0 · Fábrica | — | — | vem no carro |
+| 1 · Rua | +5 a 8% | R$ 300–1.200 | qualquer loja |
+| 2 · Esportiva | +12 a 18% | R$ 1.500–5.000 | preparadoras, reputação mínima |
+| 3 · Competição | +25 a 35% | R$ 6.000–20.000 | preparadoras de ponta, reputação alta |
+| 4 · Exclusiva | especial | sem preço fixo | leilão, celeiro, rival, prêmio |
+
+Potencial consumido: 1, 2 e 4 pontos (níveis 1 a 3). Passar do potencial do carro o deixa instável. Pneus são escolha de composto, não de nível. Os valores em R$ são calibrados quando a economia entrar.
+
+## Marcas (fictícias)
+
+O nível diz quanto a peça rende; a marca diz por quanto e com que qualidade. Cada tipo de peça tem pelo menos três marcas, uma por faixa, além da Paralela.
+
+### Faixas de marca
+
+| Faixa | Preço | Rendimento (do teto do nível) | Desgaste |
+|---|---|---|---|
+| Paralela | ×0,5 | 75% | alto |
+| Econômica | ×0,6–0,8 | 85–90% | acima da média |
+| Intermediária | ×0,9–1,1 | 95–100% | normal |
+| Premium | ×1,3–1,7 | 103–110% | baixo (exceto onde o perfil diz o contrário) |
+
+Uma Esportiva premium pode render perto de uma Competição econômica e custar parecido: escolha real entre marca e nível. Padrão temático: as nacionais tendem a ser baratas, as importadas caras.
+
+### Marcas por tipo de peça
+
+| Peça | Econômica | Intermediária | Premium |
+|---|---|---|---|
+| Admissão e carburação | Fúria | Dustbowl | Fratelli Rovere |
+| Escape | Fúria | Dustbowl | Fratelli Rovere |
+| Cabeçote e comando | Fúria | Tengu Racing | Fratelli Rovere |
+| Forjados | Fúria | Dustbowl | Tengu Racing |
+| Arrefecimento | Geleira | Ferradura | Nordkühl |
+| Ignição e módulo | Faísca | Tengu Racing | Ohmberg Elektronik |
+| Limitador e controle de largada | Faísca | Dustbowl | Ohmberg Elektronik |
+| Instrumentos | Faísca | Tengu Racing | Ohmberg Elektronik |
+| Câmbio e embreagem | Marcha Forte | Tengu Racing | Fratelli Rovere |
+| Autoblocante | Marcha Forte | Dustbowl | Waldner Technik |
+| Suspensão e barras | Molabrás | Ferradura | Maison Arceau, Waldner Technik |
+| Caixa de direção | Molabrás | Ferradura | Maison Arceau |
+| Freios e freio de mão | Âncora | Ferradura | Waldner Technik |
+| Pneus | Caiçara | Asfaltec | Valcorsa |
+| Rodas leves | Raio de Ouro | Kumori | Corsini |
+| Aerodinâmica | Vento Sul | Kazeyama | Corsini |
+| Nitro | Foguete | Relâmpago | Dustbowl |
+
+### Elenco de marcas
+
+| Marca | Origem | Perfil |
+|---|---|---|
+| Paralela | — | sem marca, em todas as categorias |
+| Fúria Preparações | Brasil | potência por real, barulhenta, desgasta |
+| Faísca | Brasil | eletrônica simples e barata |
+| Geleira | Brasil | radiadores baratos |
+| Marcha Forte | Brasil | câmbio e diferencial baratos e duros |
+| Molabrás | Brasil | molas baratas, carro mais áspero |
+| Âncora | Brasil | freios baratos |
+| Caiçara | Brasil | pneus baratos, fortes em terra e paralelepípedo |
+| Raio de Ouro | Brasil | rodas de liga baratas e mais pesadas |
+| Vento Sul | Brasil | aero de fibra barata |
+| Foguete | Brasil | nitro barato e arriscado |
+| Ferradura | Brasil | robusta e durável, média em tudo |
+| Asfaltec | Brasil | pneus de rua equilibrados |
+| Relâmpago | Brasil | nitro especialista |
+| Tengu Racing | Japão | giro alto, serra |
+| Kumori | Japão | rodas leves |
+| Kazeyama | Japão | aerodinâmica |
+| Dustbowl Speed Shop | EUA | força bruta, reta e arrancada; nitro forte |
+| Waldner Technik | Alemanha | precisa, durável, cara |
+| Ohmberg Elektronik | Alemanha | eletrônica de ponta |
+| Nordkühl | Alemanha | arrefecimento de ponta |
+| Fratelli Rovere | Itália | melhor rendimento, manutenção cara |
+| Valcorsa | Itália | pneus de ponta |
+| Corsini | Itália | aero e rodas de ponta |
+| Maison Arceau | França | curva excelente, frágil no limite |
+
+Traços de marca: rendimento, durabilidade, caráter e consumo de potencial. Preço = base da categoria × nível × marca. Lojas por região: Dustbowl e Fúria no distrito industrial, Tengu e Arceau na serra, Waldner e Rovere perto do autódromo, Caiçara na zona rural e no litoral. As marcas são os patrocinadores do planejamento: o adesivo da marca no carro dá desconto nas peças dela.
+
+Dados: `MarcaPeca` (`.tres`) em `veiculos/dados/pecas/marcas/`; `PecaDesempenho` (`.tres`) em `veiculos/dados/pecas/<categoria>/`, apontando para marca e nível. Marca ou peça nova é um arquivo novo, sem mexer em script.
+
+## Ordem de entrega
+
+Primeira leva (sem física nova):
+
+1. **Carros de fábrica:** grupo "De fábrica" e `alimentacao` no `ModeloCarro`, `Montagem` vazia, remoção das preparações, novos tempos de referência.
+2. **Peças como dados:** `PecaDesempenho`, `MarcaPeca` e as peças das categorias sem ⚙ (inclui ignição, módulo, limitador e instrumentos).
+3. **Instalar e trocar:** estoque da garagem e save (`VERSAO` + migração).
+4. **Ajustes:** faixas abertas pelas peças, no menu da garagem, com a ficha mostrando antes e depois.
+
+Segunda leva (física nova, com tempos de referência medidos de novo a cada entrega): aerodinâmica, nitro, rodas leves, embreagem, autoblocante, barras e controle de largada.
+
+Depois: turbo e redução de peso.
+
+## Como o trabalho é organizado
+
+- `fase2/tunagem` é a branch de integração do plano, criada a partir da `main`. Ela só é mesclada na `main` quando o plano estiver completo.
+- Cada etapa é uma branch curta saída dela (`fase2/tunagem-fabrica`, `fase2/tunagem-pecas`…), com pull request para `fase2/tunagem`, e não para a `main`.
+- `fase2/tunagem` recebe a `main` de tempos em tempos, para não se afastar dela.
+- A regra da `main` sempre jogável vale também aqui: cada etapa mesclada deixa a branch jogável e com `testes/rodar_todos.sh` passando.
