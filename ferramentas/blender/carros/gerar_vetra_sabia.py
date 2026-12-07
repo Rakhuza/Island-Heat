@@ -175,8 +175,9 @@ def construir():
             co.x *= 1.0 - 0.035 * (co.z - 0.62) / 0.31
         return co
 
-    partes.append(solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                   chanfro=0.035, segmentos=2, ajuste=ajuste_inferior))
+    inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
+                                chanfro=0.035, segmentos=2, ajuste=ajuste_inferior)
+    partes.append(inferior)
 
     # ---------------------------------------------- cabine
     cab = Cabine(0.915, 1.37, 0.80, 0.68)
@@ -235,8 +236,12 @@ def construir():
 
     # ---------------------------------------------- laterais
     partes += caixa_lados("friso_lat", W - 0.01, W + 0.018, -0.84, 0.89, 0.47, 0.535, M["borracha"], 0.008)
-    for y in (0.86, -0.32):
-        partes += caixa_lados("vinco", W - 0.03, W + 0.006, y - 0.006, y + 0.006, 0.30, 0.90, M["chassi"], 0.0)
+    for y in (0.86, -0.32):                   # vãos da porta, colados na lataria
+        vinco_na_lataria(det, inferior, y, 0.30, 0.92, M["chassi"])
+    # apara-barros de borracha atrás das quatro rodas, na borda traseira de cada caixa de roda
+    for yc in (EIXO_DIANT, EIXO_TRAS):
+        y = yc - 0.42 + 0.02
+        partes += caixa_lados("apara_barro", 0.67, 0.86, y - 0.006, y + 0.006, 0.12, 0.32, M["borracha"], 0.003)
     partes += caixa_lados("macaneta", W - 0.02, W + 0.018, -0.26, -0.12, 0.80, 0.83, M["plastico"], 0.006)
     partes += caixa_lados("retrovisor", 0.78, 0.97, 0.56, 0.68, 0.96, 1.06, M["plastico"], 0.015)
     for yc in (EIXO_DIANT, EIXO_TRAS):
@@ -244,8 +249,11 @@ def construir():
         partes += caixa_lados("paralama_teto", 0.60, 0.80, yc - 0.45, yc + 0.45, 0.71, 0.74, M["chassi"], 0.0)
     partes += caixa_lados("calha", cab.meia_teto - 0.005, cab.meia_teto + 0.02, -1.50, 0.17,
                           cab.z_teto - 0.035, cab.z_teto - 0.01, M["plastico"], 0.004)
-    partes.append(caixa("tanque", (W - 0.03, -1.62, 0.70), (W + 0.006, -1.48, 0.82), M["pintura"], 0.008))
-    partes.append(caixa("tanque_vinco", (W - 0.035, -1.625, 0.695), (W + 0.002, -1.475, 0.825), M["chassi"], 0.0))
+    # tampa do tanque (lado direito), colada na lataria: contorno escuro e a tampa pintada
+    tanque = Malha("tanque")
+    painel_na_lataria(tanque, inferior, -1.715, -1.565, 0.735, 0.865, M["chassi"], 0.003, 2, 3, lados=(1,))
+    painel_na_lataria(tanque, inferior, -1.71, -1.57, 0.74, 0.86, M["pintura"], 0.006, 2, 3, lados=(1,))
+    partes.append(tanque.objeto())
     for x in (-0.32, 0.18):
         partes.append(caixa("limpador", (x, 0.72, 0.93), (x + 0.42, 0.75, 0.95), M["plastico"], 0.004))
     partes.append(caixa("assoalho", (-0.80, -1.90, 0.20), (0.80, 1.95, 0.24), M["chassi"], 0.0))
