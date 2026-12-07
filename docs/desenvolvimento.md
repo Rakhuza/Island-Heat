@@ -55,6 +55,7 @@ res://
       controlador_piloto.gd  base de quem dirige
       controlador_jogador.gd
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
+      controlador_estacionado.gd  ninguém dirige: freio de mão puxado
     dados/
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
@@ -107,6 +108,7 @@ res://
     elenco/                dimas.tres …
   garagem/
     garagem_jogador.gd     carro em uso, personalização e montagem de cada carro e estoque de peças, no save ("garagem")
+    frota_jogador.gd       veículos do jogador deixados no mundo (estacionados ou na cegonha) e a troca de veículo, no save ("frota")
   carreira/                reputação, equipes, economia — fases 2 e 3
   policia/                 calor por região — fase 4
 
@@ -148,6 +150,7 @@ res://
     trevo.*                a IA sobe a alça e entra na rodovia
     menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
+    carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta

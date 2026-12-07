@@ -11,7 +11,8 @@ extends RefCounted
 ## Saves sem "desempenho" ou "estoque" carregam com os carros de fábrica.
 ##
 ## Contrato: oferece modelos, pecas (PecaVisual por categoria), indice, estoque,
-## modelo_atual(), personalizacao_atual(), montagem_atual(),
+## modelo_atual(), personalizacao_atual(), montagem_atual(), indice_de(id),
+## modelo_de(id), personalizacao_de(id), montagem_de(id),
 ## pecas_compativeis(categoria), opcoes_desempenho(categoria), no_estoque(),
 ## escolher(indice), pintar(cor), instalar(categoria, id),
 ## instalar_desempenho(categoria, id_peca, id_marca), ajustar(ajuste, valor) e
@@ -67,18 +68,39 @@ func modelo_atual() -> ModeloCarro:
 
 ## Personalização do carro em uso (criada vazia, de fábrica, se não houver).
 func personalizacao_atual() -> Personalizacao:
-	var id := modelo_atual().id()
+	return personalizacao_de(modelo_atual().id())
+
+
+## Montagem do carro em uso (vazia, de fábrica, se não houver).
+func montagem_atual() -> Montagem:
+	return montagem_de(modelo_atual().id())
+
+
+## Personalização de um carro do jogador, pelo id do modelo.
+func personalizacao_de(id: String) -> Personalizacao:
 	if not _personalizacoes.has(id):
 		_personalizacoes[id] = Personalizacao.new()
 	return _personalizacoes[id]
 
 
-## Montagem do carro em uso (vazia, de fábrica, se não houver).
-func montagem_atual() -> Montagem:
-	var id := modelo_atual().id()
+## Montagem de um carro do jogador, pelo id do modelo.
+func montagem_de(id: String) -> Montagem:
 	if not _montagens.has(id):
 		_montagens[id] = Montagem.new()
 	return _montagens[id]
+
+
+## Posição do modelo na lista (-1 se não houver).
+func indice_de(id: String) -> int:
+	for i in modelos.size():
+		if modelos[i].id() == id:
+			return i
+	return -1
+
+
+func modelo_de(id: String) -> ModeloCarro:
+	var i := indice_de(id)
+	return modelos[i] if i >= 0 else null
 
 
 func escolher(novo_indice: int) -> void:

@@ -17,6 +17,9 @@ var engatar := false
 ## Muda as rampas da carreta engatada ou parada perto (o carro age quando o
 ## pedido começa).
 var rampas := false
+## Troca de veículo: entra no veículo seu mais perto e deixa este estacionado
+## (ou travado na cegonha, se estiver em cima dela).
+var trocar := false
 
 
 func zerar() -> void:
@@ -27,3 +30,4 @@ func zerar() -> void:
 	nitro = false
 	engatar = false
 	rampas = false
+	trocar = false

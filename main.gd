@@ -3,7 +3,7 @@ extends Node3D
 ## corrida, encontro, HUD) e liga os sistemas entre si. As regras ficam em
 ## cada sistema; aqui só ficam as ligações, o progresso da sessão e as ações
 ## do jogador que atravessam sistemas (garagem, voltar à garagem, esperar,
-## falar).
+## falar, trocar de veículo).
 
 const CENA_TRECHO := preload("res://mundo/trechos/sudeste_capital/sudeste_capital.tscn")
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
@@ -44,6 +44,8 @@ var painel: PainelResultado
 var menu: MenuGaragem
 ## Carretas no mundo (a cegonha, de início no pátio).
 var carretas: Array[Carreta] = []
+## Os veículos do jogador deixados no mundo (estacionados ou na cegonha).
+var frota: FrotaJogador
 
 
 func _ready() -> void:
@@ -69,6 +71,14 @@ func _ready() -> void:
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
 	_montar_carretas()
+	frota = FrotaJogador.new()
+	frota.name = "Frota"
+	frota.garagem = garagem
+	frota.carro = carro
+	frota.carretas = carretas
+	add_child(frota)
+	frota.carregar()
+	carro.troca_pedida.connect(_on_troca_pedida)
 
 	resgate = Resgate.new()
 	resgate.name = "Resgate"
@@ -97,6 +107,7 @@ func _ready() -> void:
 	camera.alvo = carro
 	add_child(camera)
 	camera.posicionar_atras()
+	frota.trocou.connect(camera.posicionar_atras)
 
 	hud = Hud.new()
 	hud.carro = carro
@@ -199,6 +210,8 @@ func abrir_garagem() -> void:
 
 func _on_carro_escolhido(indice: int) -> void:
 	garagem.escolher(indice)
+	# Se esse carro ficou no mundo (estacionado ou na cegonha), ele volta.
+	frota.recolher(garagem.modelo_atual().id())
 	carro.trocar_modelo(garagem.modelo_atual(), garagem.personalizacao_atual())
 	carro.montar(garagem.montagem_atual())
 	# Outro carro, outra altura: recoloca na vaga para assentar a suspensão.
@@ -238,6 +251,21 @@ func _on_garagem_fechada() -> void:
 		carro.definir_controlador(ControladorJogador.new())
 	camera.vitrine = false
 	Eventos.aviso.emit("%s pronto. Saia da garagem para começar a corrida." % garagem.modelo_atual().nome_completo())
+
+
+## Troca de veículo (F). Trocar no meio do sprint cancela a prova (ela
+## começa de novo ao sair da garagem).
+func _on_troca_pedida() -> void:
+	# Depois do quadro de física: o carro pediu no meio do dele.
+	_trocar_veiculo.call_deferred()
+
+
+func _trocar_veiculo() -> void:
+	var correndo := corrida.estado == GerenciadorCorrida.Estado.CORRENDO
+	if frota.trocar() == "" and correndo:
+		corrida.reiniciar()
+		painel.esconder()
+		Eventos.aviso.emit("Prova cancelada: você trocou de veículo.")
 
 
 ## Passa uma hora, parado na garagem (para chegar à hora de um encontro).

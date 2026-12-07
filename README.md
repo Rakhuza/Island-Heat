@@ -76,6 +76,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Esperar uma hora (parado na garagem) | H | LB |
 | Engatar / desengatar a carreta (caminhão com quinta roda) | T | Direcional para baixo |
 | Rampas da carreta (parado perto dela) | K | Direcional para a direita |
+| Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
 
@@ -85,7 +86,9 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 **Peças de estilo** (só aparência, menos a linha Aerofólio, em que asas e kits dão pressão aerodinâmica e o que fica para fora do carro dá arrasto, e os aros, que pesam mais ou menos que a roda de série): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
 
-**Carreta:** a cegonha Transilha fica estacionada no pátio a oeste da garagem, sobre os pés de apoio. Com o Norrvik Älg (o cavalo mecânico), dê ré até o pino-rei da carreta ficar sobre a quinta roda (no engate realista, a menos de meio metro e alinhado; no assistido, basta parar a uns 3 m) e aperte T. Engatada, a carreta segue o caminhão e freia junto. Parado, T desengata: os pés descem e ela fica onde foi deixada. Com qualquer carro parado perto da cegonha, K passa pelas posições das rampas (recolhidas, para o andar de cima, para o andar de baixo); com as rampas abertas, os carros sobem dirigindo e andam nos dois andares. Andando, as rampas recolhem sozinhas. Onde ficou a carreta e as rampas ficam salvos. Por enquanto o carro em cima não vira carga: puxar a cegonha carregada é a próxima etapa.
+**Carreta:** a cegonha Transilha fica estacionada no pátio a oeste da garagem, sobre os pés de apoio. Com o Norrvik Älg (o cavalo mecânico), dê ré até o pino-rei da carreta ficar sobre a quinta roda (no engate realista, a menos de meio metro e alinhado; no assistido, basta parar a uns 3 m) e aperte T. Engatada, a carreta segue o caminhão e freia junto. Parado, T desengata: os pés descem e ela fica onde foi deixada. Com qualquer carro parado perto da cegonha, K passa pelas posições das rampas (recolhidas, para o andar de cima, para o andar de baixo); com as rampas abertas, os carros sobem dirigindo e andam nos dois andares. Andando, as rampas recolhem sozinhas. Onde ficou a carreta e as rampas ficam salvos.
+
+**Trocar de veículo e levar carros na cegonha:** parado, F passa para o veículo seu mais perto (até uns 10 m), e o que você deixa fica estacionado ali, com o freio de mão (um cavalo fica com a carreta engatada). Para levar um carro: estacione o Älg engatado na cegonha, pegue o carro na garagem, abra as rampas (K), suba dirigindo, pare e aperte F. O carro fica travado na cegonha (a massa dele soma na carreta) e você vai para o caminhão. Para tirar: parado, abra as rampas e aperte F no caminhão; você entra no carro travado mais atrás do andar aberto e desce de ré. No engate assistido, basta parar atrás da cegonha com as rampas abertas e apertar F: o carro vai para a primeira vaga livre do andar aberto; e, ao tirar, ele aparece no chão atrás da carreta. Quantos carros cabem depende do comprimento deles. Cada carro é um só: escolher na garagem um que ficou no mundo o traz de volta. Trocar de veículo no meio do sprint cancela a prova. Os veículos estacionados e os carros na cegonha ficam salvos; ao abrir o jogo, você está na garagem com o último veículo que dirigiu.
 
 ![Cegonha Transilha](docs/imagens/carretas/cegonha.png)
 
@@ -115,7 +118,7 @@ veiculos/roda/                RodaVeiculo: uma roda (suspensão e pneu), do carr
 veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e rampas
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/dados/               ModeloCarro, ModeloCarreta, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
-garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
+garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
 mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
@@ -124,7 +127,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
@@ -160,7 +163,7 @@ Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o 
 
 ### Testes
 
-Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh

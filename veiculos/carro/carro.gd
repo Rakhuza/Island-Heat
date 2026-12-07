@@ -28,8 +28,10 @@ extends RigidBody3D
 ##            engatada; o comando engatar engata ou desengata e o comando
 ##            rampas muda as rampas da carreta engatada ou parada perto),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
-##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
-##            personalizacao_mudou.
+##            cor_pintura() e os sinais piso_mudou, modelo_mudou,
+##            personalizacao_mudou e troca_pedida (o piloto pediu para trocar
+##            de veículo; quem cuida da frota decide). Congelado (freeze), o
+##            carro é carga de uma carreta e não simula nada.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
 ## fica em CarroVisual, que só lê o estado das rodas.
 
@@ -38,6 +40,8 @@ signal piso_mudou(piso: String)
 signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
+## O piloto pediu para trocar de veículo (o comando trocar começou).
+signal troca_pedida
 
 ## Peças de desempenho e ajustes do dono. Vazio = como sai de fábrica.
 ## Depois de pôr o carro na cena, use montar().
@@ -144,6 +148,7 @@ var carreta: Carreta
 var _quadro_rodas := RodaVeiculo.Quadro.new()
 var _engatar_antes := false
 var _rampas_antes := false
+var _trocar_antes := false
 var _dica_engate := 0.0
 var _carreta_avisada: Carreta
 var _massa := MASSA_PADRAO
@@ -288,7 +293,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if preparacao_final == null:
+	if preparacao_final == null or freeze:
 		return
 	var p := preparacao_final
 	var base := global_transform.basis
@@ -312,6 +317,9 @@ func _physics_process(delta: float) -> void:
 	if comando.rampas and not _rampas_antes:
 		_mudar_rampas()
 	_rampas_antes = comando.rampas
+	if comando.trocar and not _trocar_antes:
+		troca_pedida.emit()
+	_trocar_antes = comando.trocar
 	_dica_engate -= delta
 	if _dica_engate <= 0.0:
 		_dica_engate = 0.5
@@ -399,7 +407,8 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
-	freio_pedido = intensidade_freio
+	# O freio de mão (estacionado) também segura a carreta.
+	freio_pedido = maxf(intensidade_freio, 1.0 if freio_mao else 0.0)
 	# Força de freio por roda: o balanço divide a frenagem entre os eixos.
 	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio * p.fator_frenagem(_massa)
 	var freio_roda_frente := forca_freio * p.balanco_freio * 0.5
@@ -510,8 +519,12 @@ func _mudar_rampas() -> void:
 		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS)
 	if alvo == null:
 		return
-	if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA or not alvo.proximas_rampas():
+	if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA:
 		Eventos.aviso.emit("Pare para mexer nas rampas da carreta.")
+		return
+	var motivo := alvo.proximas_rampas()
+	if motivo != "":
+		Eventos.aviso.emit(motivo)
 		return
 	Eventos.aviso.emit("Rampas %s." % alvo.modelo.nome_rampas(alvo.rampas))
 
