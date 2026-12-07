@@ -50,11 +50,11 @@ O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo 
 
 ### A ilha (prévia)
 
-A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem prédios nem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, e as construções são caixas (prédios na capital, mais altos no centro e nas avenidas, galpões no distrito e no porto, casas na vila da serra e no litoral, sítios na zona rural). Servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
 
 Não há corrida nem encontros. R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
 
-Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
 
 ![Relevo da ilha](docs/imagens/relevo-ilha.png)
 
@@ -117,7 +117,7 @@ passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
 testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
-assets/terreno/               relevo, pisos, cores, vias e viadutos da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
+assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
 docs/                         planejamento, desenvolvimento, carros, personalização, tunagem e imagens/
 ```

@@ -1,10 +1,11 @@
 extends Node
 ## Teste da ilha (fase 4): o relevo entra no Terrain3D, os pisos batem com o
-## mapa, as vias viram malhas com o piso certo e acima do terreno, a colisão
+## mapa, as vias viram malhas com o piso certo e acima do terreno, as
+## construções de cada tipo entram com colisão, a colisão
 ## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 271.4 # topo da pista no pixel (1244, 905) do relevo
+const ALTURA_LARGADA_M := 270.8 # topo da pista no pixel (1244, 905) do relevo
 const PISO_DO_TIPO := {
 	"rodovia": Pisos.ASFALTO, "ligacao": Pisos.ASFALTO, "avenida": Pisos.ASFALTO, "rua": Pisos.ASFALTO,
 	"estrada_antiga": Pisos.ASFALTO, "paralelepipedo": Pisos.PARALELEPIPEDO, "terra": Pisos.TERRA,
@@ -83,6 +84,7 @@ func _ready() -> void:
 		_conferir(mais_alto >= viadutos.quantidade / 2, "%d de %d tabuleiros com 5 m ou mais sobre o terreno" % [mais_alto, viadutos.quantidade])
 
 	_conferir_vias(ilha)
+	_conferir_predios(ilha)
 
 	terreno.set_collision_target(carro)
 	alvo.queue_free()
@@ -183,6 +185,30 @@ func _conferir_vias(ilha: Ilha) -> void:
 			s += 20.0
 	print("terreno acima da pista em %d de %d pontos" % [furos, pontos])
 	_conferir(furos <= pontos / 200, "pista acima do terreno")
+
+
+## As construções: de cada tipo, com colisão no telhado e a base no terreno.
+func _conferir_predios(ilha: Ilha) -> void:
+	var predios := ilha.predios
+	print("%d construções: %d prédios, %d galpões, %d casas, %d sítios" % [predios.quantidade,
+			predios.quantidade_do_tipo(PrediosIlha.Tipo.PREDIO), predios.quantidade_do_tipo(PrediosIlha.Tipo.GALPAO),
+			predios.quantidade_do_tipo(PrediosIlha.Tipo.CASA), predios.quantidade_do_tipo(PrediosIlha.Tipo.SITIO)])
+	var todos_os_tipos := true
+	for tipo in PrediosIlha.Tipo.values():
+		todos_os_tipos = todos_os_tipos and predios.quantidade_do_tipo(tipo) > 0
+	_conferir(predios.quantidade > 10000 and todos_os_tipos, "construções de todos os tipos")
+	var espaco := get_viewport().get_world_3d().direct_space_state
+	var c := predios.caixa(predios.quantidade / 2)
+	var topo := c.origin + Vector3.UP * c.basis.y.length() / 2.0
+	var hit := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(topo + Vector3.UP * 5.0, topo + Vector3.DOWN * 5.0))
+	_conferir(not hit.is_empty() and absf(float(hit["position"].y) - topo.y) < 0.1, "colisão no telhado de uma construção")
+	var enterradas := 0
+	for i in range(0, predios.quantidade, 50):
+		var b := predios.caixa(i)
+		var base := b.origin.y - b.basis.y.length() / 2.0
+		if base > ilha.terreno.altura_em(b.origin) + 0.1:
+			enterradas += 1
+	_conferir(enterradas == 0, "construções apoiadas no terreno (%d soltas)" % enterradas)
 
 
 ## Põe o carro no meio da estrada de terra mais longa e anda um pouco.
