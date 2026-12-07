@@ -54,6 +54,7 @@ res://
     dados/
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
+      ajustes.gd           os ajustes: pontas, peça que destrava, faixa por nível e efeito
       composto_pneu.gd     Resource de composto de pneu
       pneus/               rua, esportivo, semi_slick, misto, drift
       peca_desempenho.gd   Resource de peça de desempenho: categoria, nível, preço, potencial, efeitos
@@ -247,7 +248,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
-- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapas 1 a 3 feitas: acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`; peças de desempenho no menu da garagem, com estoque e montagem salvos por carro.
+- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Primeira leva feita (etapas 1 a 4): acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`; peças de desempenho no menu da garagem, com estoque e montagem salvos por carro; ajustes destravados pelas peças, com a ficha antes e depois. Falta a segunda leva (física nova).
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.

@@ -3,8 +3,9 @@ extends Node
 ## estilo e de peças de desempenho pelas teclas do menu e confere que o carro do
 ## jogador muda de verdade (massa, colisão, modelo 3D, cor, peças montadas no
 ## lugar certo, potência), que a peça de desempenho só entra com Enter, que a
-## que sai vai para o estoque, que o menu rola, que tudo fica salvo e que o
-## carro assenta no chão.
+## que sai vai para o estoque, que o ajuste de altura muda o carro dentro da
+## faixa de fábrica, que o menu rola, que tudo fica salvo e que o carro assenta
+## no chão.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/garagem.tscn
 
 var main: Node
@@ -108,8 +109,19 @@ func _rodar() -> void:
 	var desempenho_salvo: Dictionary = (((Salvamento.ler("garagem").get("carros", {}) as Dictionary).get("montana_tropeiro", {})) as Dictionary).get("desempenho", {})
 	_conferir(((desempenho_salvo.get("pecas", {}) as Dictionary).get("escape", {}) as Dictionary).get("marca", "") == "paralela", "montagem salva")
 	_conferir((Salvamento.ler("garagem").get("estoque", []) as Array).size() == 1, "estoque salvo")
-	for _i in menu.linhas.size() - 1 - linha_escape:
-		await _tecla("ui_down") # até a última linha (freio de mão)
+	# Ajuste de altura: sem peça de suspensão, só a faixa de fábrica.
+	var linha_altura := menu.linhas.find("ajuste:altura")
+	for _i in linha_altura - linha_escape:
+		await _tecla("ui_down")
+	var curso_antes := carro.preparacao_final.curso_suspensao
+	await _tecla("ui_left")
+	await _tecla("ui_left") # já no limite: não passa da faixa de fábrica
+	_conferir(is_equal_approx(float(carro.montagem.ajustes.get("altura", 0.0)), -Ajustes.AMPLITUDES[0]), "altura limitada à faixa de fábrica")
+	_conferir(carro.preparacao_final.curso_suspensao < curso_antes, "ajuste de altura baixa o carro na hora")
+	var ajustes_salvos: Dictionary = (((((Salvamento.ler("garagem").get("carros", {}) as Dictionary).get("montana_tropeiro", {})) as Dictionary).get("desempenho", {})) as Dictionary).get("ajustes", {})
+	_conferir(ajustes_salvos.has("altura"), "ajuste salvo")
+	for _i in menu.linhas.size() - 1 - linha_altura:
+		await _tecla("ui_down") # até a última linha
 	_conferir(menu._primeira > 0 and menu._primeira + MenuGaragem.VISIVEIS == menu.linhas.size(), "o menu rola até a última linha")
 	await _tecla("ui_down") # volta ao topo (Carro)
 	_conferir(menu._linha == 0 and menu._primeira == 0, "da última linha volta à primeira")
@@ -129,6 +141,7 @@ func _rodar() -> void:
 	_conferir(main.PALETA.indice_de(outra.personalizacao_atual().cor_pintura) == 0, "save carrega a pintura")
 	_conferir(outra.montagem_atual().peca("escape") != null and outra.montagem_atual().marca("escape").id() == "paralela", "save carrega a montagem")
 	_conferir(outra.estoque.size() == 1 and outra.no_estoque("escape_rua", "furia"), "save carrega o estoque")
+	_conferir(is_equal_approx(float(outra.montagem_atual().ajustes.get("altura", 0.0)), -Ajustes.AMPLITUDES[0]), "save carrega os ajustes")
 	outra.escolher(2)
 	_conferir(outra.personalizacao_atual().peca("aros") == "colmeia_bronze", "save carrega as peças")
 	_conferir(outra.montagem_atual().esta_vazia(), "cada carro tem a sua montagem")

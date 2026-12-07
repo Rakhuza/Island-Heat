@@ -103,6 +103,7 @@ func _ready() -> void:
 	menu.pintura_escolhida.connect(_on_pintura_escolhida)
 	menu.peca_escolhida.connect(_on_peca_escolhida)
 	menu.desempenho_escolhido.connect(_on_desempenho_escolhido)
+	menu.ajuste_escolhido.connect(_on_ajuste_escolhido)
 	menu.fechado.connect(_on_garagem_fechada)
 
 	if rivais.is_empty():
@@ -186,6 +187,11 @@ func _on_desempenho_escolhido(categoria: String, id_peca: String, id_marca: Stri
 		Eventos.aviso.emit("%s: de volta à peça de fábrica." % nome_categoria)
 	else:
 		Eventos.aviso.emit("%s: agora com %s (%s)." % [nome_categoria, montagem.peca(categoria).nome, montagem.marca(categoria).nome])
+
+
+func _on_ajuste_escolhido(ajuste: String, valor: float) -> void:
+	garagem.ajustar(ajuste, valor)
+	carro.montar(garagem.montagem_atual())
 
 
 func _on_garagem_fechada() -> void:
