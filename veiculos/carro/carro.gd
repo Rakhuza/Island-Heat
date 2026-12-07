@@ -157,8 +157,11 @@ func _aplicar_geometria() -> void:
 		raio_roda = RAIO_RODA
 
 
+## Troca a personalização. O aerofólio conta na física (pressão e arrasto),
+## então o acerto é recalculado.
 func personalizar(nova: Personalizacao) -> void:
 	personalizacao = nova
+	_ajustar_preparacao()
 	personalizacao_mudou.emit()
 
 
@@ -177,7 +180,7 @@ func montar(nova: Montagem) -> void:
 
 func _ajustar_preparacao() -> void:
 	var m := montagem if montagem != null else Montagem.new()
-	preparacao_final = m.preparacao_para(modelo).ajustada_para(modelo)
+	preparacao_final = m.preparacao_para(modelo, personalizacao).ajustada_para(modelo)
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -392,7 +395,15 @@ func _physics_process(delta: float) -> void:
 
 	# Arrasto do ar e pressão aerodinâmica
 	var v := linear_velocity
-	apply_central_force(-v * v.length() * p.arrasto)
+	apply_central_force(-v * v.length() * p.arrasto * (1.0 + p.arrasto_extra))
+	# Pressão das asas e defletores: em cada eixo, com o quadrado da velocidade.
+	var v_frente := maxf(v.dot(frente), 0.0)
+	if p.pressao_dianteira > 0.0:
+		apply_force(-up * p.pressao_dianteira * v_frente * v_frente,
+			global_transform.basis * Vector3(0, posicoes[0].y, posicoes[0].z))
+	if p.pressao_traseira > 0.0:
+		apply_force(-up * p.pressao_traseira * v_frente * v_frente,
+			global_transform.basis * Vector3(0, posicoes[2].y, posicoes[2].z))
 	if rodas_no_chao > 0:
 		apply_central_force(-up * v.length() * 18.0)
 	else:

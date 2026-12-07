@@ -9,3 +9,5 @@ nome = "Paralamas alargados"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("castellani_bastione")
+pressao_dianteira_kg = 25.0
+arrasto = 0.03

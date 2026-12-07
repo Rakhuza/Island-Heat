@@ -9,3 +9,5 @@ nome = "Aba de porta-malas"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("lucienne_velours")
+pressao_traseira_kg = 15.0
+arrasto = 0.01

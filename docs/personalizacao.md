@@ -1,6 +1,6 @@
 # Personalização: pintura e peças de estilo
 
-Na garagem (M, parado na vaga), cada carro pode trocar a pintura e quatro peças de estilo: aerofólio, aros, faróis e lanternas. As peças só mudam a aparência; a física é a mesma. Cada carro guarda as suas escolhas no save (seção `garagem`, por `GaragemJogador`).
+Na garagem (M, parado na vaga), cada carro pode trocar a pintura e quatro peças de estilo: aerofólio, aros, faróis e lanternas. Aros, faróis e lanternas só mudam a aparência. A peça da linha Aerofólio também conta na física: cada `PecaVisual` dessa linha tem `pressao_dianteira_kg` e `pressao_traseira_kg` (pressão aerodinâmica a 150 km/h) e `arrasto` (fração do arrasto do carro). Asas e kits dão pressão; o que fica para fora do carro sem ser asa (bagageiros, giroflex, caixa de teto) dá só arrasto; faixas, adesivos, tetos e capotas não mudam nada. As regras estão em [tunagem.md](tunagem.md). Cada carro guarda as suas escolhas no save (seção `garagem`, por `GaragemJogador`).
 
 ## Como uma peça funciona
 
