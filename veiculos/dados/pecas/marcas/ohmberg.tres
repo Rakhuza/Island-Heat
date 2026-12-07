@@ -11,4 +11,4 @@ faixa = 3
 rendimento = 1.07
 preco = 1.5
 durabilidade = 1.3
-categorias = PackedStringArray("ignicao", "modulo", "limitador", "controle_largada", "instrumentos")
+categorias = PackedStringArray("ignicao", "modulo", "bomba_injetora", "limitador", "controle_largada", "instrumentos")

@@ -1033,6 +1033,42 @@ def adesivos_rali_izoard():
     m.objeto()
 
 
+# --- Imbuia Peroba: caminhão médio -------------------------------------------
+
+def defletor_peroba():
+    """Defletor de fibra sobre a cabine: o ar passa por cima da carroceria."""
+    fibra = material("pintura", (0.30, 0.50, 0.66), 0.25, 0.40)
+    preto = material("suporte_defletor", (0.035, 0.037, 0.040), 0.35, 0.45)
+
+    def afinar(co):
+        if co.z > 2.70:
+            co.x *= 1.0 - 0.10 * (co.z - 2.70) / 0.45
+        return co
+
+    solido_extrudado("defletor", [(1.48, 2.57), (1.30, 2.70), (0.55, 3.05), (0.08, 3.12),
+                     (0.02, 3.06), (0.02, 2.57)], -0.98, 0.98, fibra, 0.03, segmentos=2, ajuste=afinar)
+    for x in (-0.70, 0.70):
+        caixa("pe_defletor", (x - 0.04, 0.10, 2.53), (x + 0.04, 1.30, 2.58), preto, 0.006)
+
+
+def lona_peroba():
+    """Lona esticada sobre a carroceria, amarrada nos ganchos das guardas."""
+    lona = material("lona", (0.16, 0.30, 0.20), 0.0, 0.85)
+    corda = material("corda", (0.75, 0.66, 0.42), 0.0, 0.9)
+
+    def abaular(co):
+        co.z += 0.10 * (1.0 - (co.x / 1.25) ** 2)
+        return co
+
+    solido_extrudado("lona", [(-4.08, 1.70), (-4.08, 1.86), (-0.15, 1.86), (-0.15, 1.70)],
+                     -1.25, 1.25, lona, 0.04, segmentos=2, ajuste=abaular)
+    for y in (-3.70, -3.05, -2.40, -1.75, -1.10, -0.45):
+        for lado in (-1, 1):
+            a, b = sorted((lado * 1.25, lado * 1.27))
+            caixa("corda", (a, y - 0.012, 1.40), (b, y + 0.012, 1.88), corda, 0.0)
+        caixa("corda_topo", (-1.24, y - 0.012, 1.955), (1.24, y + 0.012, 1.975), corda, 0.0)
+
+
 DESTINO.mkdir(parents=True, exist_ok=True)
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
@@ -1089,7 +1125,9 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("ashcombe_wren_capota", capota_wren),
                         ("ashcombe_wren_kit_corrida", kit_corrida_wren),
                         ("vernay_izoard_teto_solar", teto_solar_izoard),
-                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard)):
+                        ("vernay_izoard_adesivos_rali", adesivos_rali_izoard),
+                        ("imbuia_peroba_defletor_teto", defletor_peroba),
+                        ("imbuia_peroba_lona", lona_peroba)):
     if not pedida(nome):
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)

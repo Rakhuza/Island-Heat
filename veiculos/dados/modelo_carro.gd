@@ -37,12 +37,14 @@ const NOMES_TRACAO := {
 }
 
 ## Como o motor é alimentado. Decide que peças de eletrônica servem no carro
-## (ignição nos carburados, módulo de injeção nos injetados).
-enum Alimentacao { CARBURADOR, INJECAO }
+## (ignição nos carburados, módulo de injeção nos injetados, bomba injetora
+## nos diesel).
+enum Alimentacao { CARBURADOR, INJECAO, DIESEL }
 
 const NOMES_ALIMENTACAO := {
 	Alimentacao.CARBURADOR: "carburador",
 	Alimentacao.INJECAO: "injeção",
+	Alimentacao.DIESEL: "diesel",
 }
 
 @export var nome: String = ""

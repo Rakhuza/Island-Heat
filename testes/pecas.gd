@@ -6,7 +6,8 @@ extends Node
 ## pela peça, efeito de cada um, tração só nos integrais, save), nitro
 ## (potência e garrafa pela marca e pela vazão, corte acima da ficha) e
 ## controle de largada (ganho pelo giro e pelo piso), turbo ou compressor
-## (ganho, atraso, eletrônica) e redução de peso.
+## (ganho, atraso, eletrônica) e redução de peso, e o que serve num caminhão
+## diesel (bomba injetora, peças só de carro e só de caminhão).
 ## Uso: godot --headless --path . res://testes/pecas.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres") # carburador
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_nitro()
 	_largada()
 	_turbo_e_peso()
+	_diesel_e_caminhao()
 	if _falhas.is_empty():
 		print("PECAS OK")
 		get_tree().quit()
@@ -44,8 +46,8 @@ func _ready() -> void:
 func _catalogo() -> void:
 	var pecas := PecaDesempenho.todas()
 	var marcas := MarcaPeca.todas()
-	_conferir(pecas.size() == 73, "73 peças no catálogo (%d)" % pecas.size())
-	_conferir(marcas.size() == 25, "25 marcas no catálogo (%d)" % marcas.size())
+	_conferir(pecas.size() == 79, "79 peças no catálogo (%d)" % pecas.size())
+	_conferir(marcas.size() == 26, "26 marcas no catálogo (%d)" % marcas.size())
 	for cat: String in PecaDesempenho.CATEGORIAS:
 		_conferir(not PecaDesempenho.da_categoria(cat).is_empty(), "peças em %s" % cat)
 		for faixa in [MarcaPeca.Faixa.ECONOMICA, MarcaPeca.Faixa.INTERMEDIARIA, MarcaPeca.Faixa.PREMIUM]:
@@ -315,6 +317,52 @@ func _montar(_modelo: ModeloCarro, itens: Dictionary) -> Montagem:
 	for cat: String in itens:
 		m.pecas[cat] = {"peca": itens[cat][0], "marca": itens[cat][1]}
 	return m
+
+
+## Um caminhão diesel de teste (o Sabiá com outro tipo e outra alimentação).
+func _caminhao_diesel() -> ModeloCarro:
+	var m := SABIA.duplicate() as ModeloCarro
+	m.tipo = ModeloCarro.Tipo.CAMINHAO
+	m.alimentacao = ModeloCarro.Alimentacao.DIESEL
+	return m
+
+
+func _diesel_e_caminhao() -> void:
+	var caminhao := _caminhao_diesel()
+	var todas := PecaDesempenho.todas()
+	var servem_no_caminhao := ["bomba_injetora_rua", "bomba_injetora_competicao", "escape_competicao",
+		"sobrealimentacao_esportiva", "autoblocante_rua", "pneu_rua", "pneu_misto", "pneu_semi_slick",
+		"aerodinamica_caminhao_rua", "alivio_rua", "limitador_rua"]
+	for id_peca: String in servem_no_caminhao:
+		_conferir((todas[id_peca] as PecaDesempenho).serve_em(caminhao), "%s serve no caminhão diesel" % id_peca)
+	var so_de_carro := ["ignicao_rua", "modulo_rua", "nitro_rua", "controle_largada_competicao",
+		"freio_de_mao_rua", "pneu_drift", "pneu_esportivo", "aerodinamica_rua", "sobrealimentacao_compressor"]
+	for id_peca: String in so_de_carro:
+		_conferir(not (todas[id_peca] as PecaDesempenho).serve_em(caminhao), "%s não serve no caminhão diesel" % id_peca)
+		_conferir((todas[id_peca] as PecaDesempenho).serve_em(HAYATE if id_peca == "modulo_rua" else SABIA), "%s continua servindo num carro" % id_peca)
+	for id_peca: String in ["bomba_injetora_rua", "aerodinamica_caminhao_rua"]:
+		_conferir(not (todas[id_peca] as PecaDesempenho).serve_em(SABIA), "%s não serve no Sabiá" % id_peca)
+
+	# A bomba injetora destrava o motor do diesel, como a ignição no carburado.
+	var ganho := 0.07 * 1.10 # admissão de competição, Rovere
+	var sem := _montar(caminhao, {"admissao": ["admissao_competicao", "rovere"]}).preparacao_para(caminhao).forca_motor
+	_conferir(is_equal_approx(sem, Preparacao.FORCA_REFERENCIA * (1.0 + ganho * PecaDesempenho.FRACAO_SEM_ELETRONICA)),
+		"admissão de competição sem bomba rende só parte")
+	var com := _montar(caminhao, {"admissao": ["admissao_competicao", "rovere"], "bomba_injetora": ["bomba_injetora_competicao", "sertao_diesel"]})
+	_conferir(com.nivel_eletronica(caminhao) == 3, "bomba de competição vale no diesel")
+	var sertao := MarcaPeca.todas()["sertao_diesel"] as MarcaPeca
+	_conferir(is_equal_approx(com.preparacao_para(caminhao).forca_motor, Preparacao.FORCA_REFERENCIA * (1.0 + ganho) * (1.0 + 0.03 * sertao.rendimento)),
+		"com a bomba no nível, a admissão rende tudo")
+	var ignicao := _montar(caminhao, {"ignicao": ["ignicao_competicao", "faisca"]})
+	_conferir(ignicao.nivel_eletronica(caminhao) == 0 and is_equal_approx(ignicao.preparacao_para(caminhao).forca_motor, Preparacao.FORCA_REFERENCIA),
+		"ignição num diesel é ignorada")
+
+	# A aerodinâmica de caminhão tira arrasto: a final cresce.
+	var fabrica := Montagem.new().preparacao_para(caminhao).ajustada_para(caminhao)
+	var aero := _montar(caminhao, {"aerodinamica": ["aerodinamica_caminhao_competicao", "corsini"]}).preparacao_para(caminhao).ajustada_para(caminhao)
+	_conferir(is_equal_approx(aero.arrasto_extra, -0.14) and is_zero_approx(aero.pressao_traseira), "carenagem: -14% de arrasto, sem pressão")
+	_conferir(aero.velocidade_final() > fabrica.velocidade_final(), "com a carenagem, a final cresce (%.0f contra %.0f km/h)" % [aero.velocidade_final(), fabrica.velocidade_final()])
+	_conferir(sertao.fabrica("bomba_injetora") and sertao.faixa == MarcaPeca.Faixa.ECONOMICA, "Sertão Diesel: bomba injetora, econômica")
 
 
 func _conferir(condicao: bool, descricao: String) -> void:

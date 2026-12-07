@@ -44,7 +44,8 @@ static var _todas: Dictionary = {}
 ## Pressão em cada eixo a 150 km/h, em kg (só a linha Aerofólio).
 @export var pressao_dianteira_kg: float = 0.0
 @export var pressao_traseira_kg: float = 0.0
-## Arrasto a mais, em fração do arrasto do carro (0,03 = 3%).
+## Arrasto a mais, em fração do arrasto do carro (0,03 = 3%). Negativo tira
+## arrasto (o defletor de teto e a lona do caminhão).
 @export var arrasto: float = 0.0
 
 
@@ -56,7 +57,7 @@ func aplicar_aero(p: Preparacao) -> void:
 
 
 func tem_aero() -> bool:
-	return pressao_dianteira_kg > 0.0 or pressao_traseira_kg > 0.0 or arrasto > 0.0
+	return pressao_dianteira_kg > 0.0 or pressao_traseira_kg > 0.0 or not is_zero_approx(arrasto)
 
 
 ## Identificador estável (o nome do arquivo .tres), usado no save.

@@ -16,7 +16,10 @@
 # barras de competição, equilíbrio para trás (chassi), e só com o nitro
 # esportivo da Dustbowl, que a IA liga nas retas, só com o controle de
 # largada no giro do asfalto, só com o turbo esportivo (e a ignição que o
-# destrava) e só com o alívio de competição. "-" = de fábrica.
+# destrava) e só com o alívio de competição; e o primeiro caminhão, a Imbuia
+# Peroba, de fábrica nas duas rotas e preparado (bomba injetora e turbo
+# esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, carenagem
+# e freios). "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -41,6 +44,9 @@ REFERENCIAS=(
 	"asfalto vetra_sabia sabia_largada - 51.91"
 	"asfalto vetra_sabia sabia_turbo - 50.86"
 	"asfalto vetra_sabia sabia_alivio - 51.34"
+	"asfalto imbuia_peroba - - 68.80"
+	"terra imbuia_peroba - - 74.38"
+	"asfalto imbuia_peroba peroba_preparada - 65.03"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40

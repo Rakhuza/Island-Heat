@@ -75,9 +75,10 @@ func _turbo(id_peca: String, id_marca: String) -> Montagem:
 
 
 func _conferir_dados() -> void:
-	# Os carros de hoje não mudam.
+	# Os carros não mudam (os caminhões têm os valores deles).
 	for m in ModeloCarro.carregar_todos():
-		_conferir(not m.eh_caminhao(), "%s é carro" % m.id())
+		if m.eh_caminhao():
+			continue
 		_conferir(m.centro_massa == ModeloCarro.CENTRO_MASSA_PADRAO, "%s: centro de massa de sempre" % m.id())
 		_conferir(is_equal_approx(m.freio_motor, ModeloCarro.FREIO_MOTOR_PADRAO), "%s: freio motor de sempre" % m.id())
 		_conferir(m.marchas == ModeloCarro.MARCHAS_PADRAO and _acerto(m).marchas.size() == ModeloCarro.MARCHAS_PADRAO,
