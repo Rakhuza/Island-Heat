@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kit de nitro esportivo"
+descricao = "Injeção úmida, com combustível junto, e garrafa média. Mais força e mais tempo ligado."
+categoria = "nitro"
+nivel = 2
+preco_base = 9000
+potencial = 3
+alimentacao = 0
+efeitos = {}
+somas = {
+"nitro_duracao": 8.0,
+"nitro_potencia": 0.35
+}

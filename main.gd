@@ -142,6 +142,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func voltar_garagem(avisar := true) -> void:
 	carro.teleportar(trecho.transform_largada())
+	# A garrafa de nitro enche na garagem (de graça por enquanto: a oficina
+	# paga entra com o dinheiro).
+	carro.encher_nitro()
 	resgate.definir_ponto_seguro(trecho.transform_largada())
 	corrida.reiniciar()
 	painel.esconder()

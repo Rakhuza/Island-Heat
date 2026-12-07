@@ -114,6 +114,12 @@ const PISOS_FORA_DE_ESTRADA := ["terra", "grama"]
 ## passa do limite do ar, tira velocidade final (ver velocidade_final()).
 @export var arrasto_extra: float = 0.0
 
+@export_group("Nitro")
+## Duração da garrafa cheia, em segundos de nitro ligado (0 = sem nitro).
+@export var nitro_duracao: float = 0.0
+## Potência a mais com o nitro ligado, em fração (0,3 = 30% a mais).
+@export var nitro_potencia: float = 0.0
+
 @export_group("Freios")
 ## Multiplicador da força de freio.
 @export var freio: float = 1.0
@@ -137,6 +143,13 @@ func fator_aceleracao(m: float) -> float:
 ## O mesmo para o freio, em que só as rodas contam.
 func fator_frenagem(m: float) -> float:
 	return (m + MASSA_ROTATIVA_RODAS) / (m + massa_rotativa_rodas)
+
+
+## Com o nitro ligado, o motor passa do corte: a velocidade em que ele corta
+## cresce como a final de um carro com essa potência a mais (raiz cúbica,
+## porque o ar cresce com o cubo da velocidade).
+func fator_corte_nitro() -> float:
+	return pow(1.0 + nitro_potencia, 1.0 / 3.0)
 
 
 ## Massa girante total, em kg equivalentes.
@@ -178,7 +191,9 @@ func velocidade_final() -> float:
 
 ## Números para a ficha da garagem, numa preparação já ajustada ao modelo:
 ## potência nas rodas (cv), velocidade final (km/h, velocidade_final()),
-## aderência no asfalto e na terra, força de freio e pressão aerodinâmica.
+## aderência no asfalto e na terra, força de freio, pressão aerodinâmica,
+## massa girante, travamento, equilíbrio entre eixos e nitro (potência a mais e
+## duração da garrafa).
 func resumo() -> Dictionary:
 	return {
 		"potencia": potencia_rodas / WATTS_POR_CV,
@@ -190,6 +205,8 @@ func resumo() -> Dictionary:
 		"girante": massa_rotativa(),
 		"travamento": travamento,
 		"equilibrio": aderencia_frente / aderencia_tras,
+		"nitro": nitro_potencia,
+		"nitro_duracao": nitro_duracao,
 	}
 
 

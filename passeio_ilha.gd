@@ -16,7 +16,7 @@ const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
-const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nH: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, LB, Y, Back, RB"
+const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
 var garagem := GaragemJogador.new()
 
@@ -97,6 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("voltar_garagem"):
 		carro.teleportar(ilha.transform_largada())
 		resgate.definir_ponto_seguro(ilha.transform_largada())
+		carro.encher_nitro()
 	elif event.is_action_pressed("farois"):
 		var visual := carro.get_node("Visual") as CarroVisual
 		Eventos.aviso.emit("Faróis acesos" if visual.alternar_farois() else "Faróis apagados")

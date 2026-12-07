@@ -11,7 +11,9 @@ extends Node3D
 ##            Eventos.corrida_iniciada e Eventos.corrida_terminada.
 ## A prova começa quando o JOGADOR sai da largada. Ela termina para o jogador
 ## quando ele chega; os rivais que ainda não chegaram continuam correndo.
-## Não sabe de HUD, câmera, recordes nem dinheiro.
+## Numa prova legal (EventoCorrida.proibe_nitro), o nitro de todos fica
+## desligado da largada até a chegada do jogador; ao reiniciar, os rivais voltam
+## às vagas com a garrafa cheia. Não sabe de HUD, câmera, recordes nem dinheiro.
 
 signal iniciou
 signal terminou(resultado: Dictionary)
@@ -61,10 +63,12 @@ func reiniciar() -> void:
 	rota = ""
 	_relogio = 0.0
 	_situacao.clear()
+	_bloquear_nitro(false)
 	for i in rivais.size():
 		var r := rivais[i]
 		if r.controlador != null:
 			r.controlador.ativo = false
+		r.encher_nitro()
 		r.teleportar(trecho.transform_largada(i + 1))
 
 
@@ -146,12 +150,23 @@ func _on_saiu(id: String, corpo: Node3D) -> void:
 				r.controlador.ativo = true
 		if evento.mensagem_largada != "":
 			Eventos.aviso.emit(evento.mensagem_largada)
+		if evento.proibe_nitro:
+			_bloquear_nitro(true)
+			if jogador.tem_nitro():
+				Eventos.aviso.emit("Prova legal: o nitro foi lacrado na vistoria.")
 		iniciou.emit()
 		Eventos.corrida_iniciada.emit(evento)
 
 
+func _bloquear_nitro(bloquear: bool) -> void:
+	for c in _participantes():
+		if c != null:
+			c.nitro_bloqueado = bloquear
+
+
 func _terminar() -> void:
 	estado = Estado.TERMINADA
+	jogador.nitro_bloqueado = false
 	var lista := classificacao()
 	var posicao := 1
 	for i in lista.size():
