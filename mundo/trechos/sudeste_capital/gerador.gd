@@ -16,6 +16,9 @@ const RODOVIA_ALTURA := 8.0
 const RODOVIA_COMPRIMENTO := 900.0
 ## Posto ao lado do trevo, onde acontece o encontro.
 const POSTO := Vector3(100, 0, -121)
+## Onde a cegonha fica estacionada: na ponta oeste da rua ao norte da
+## garagem, virada para leste (fora das rotas das corridas).
+const PATIO_CARRETA := Vector3(-85, 0, -60)
 
 ## Alça do trevo: sai do fim da avenida, sobe ao lado da rodovia (longe o bastante
 ## para não bater no tabuleiro) e entra na pista oeste já na altura dela.
@@ -565,6 +568,7 @@ func _marcadores() -> void:
 		"meio_estrada_antiga": pontos_asfalto[int(pontos_asfalto.size() * 0.5)],
 		"meio_atalho_terra": pontos_terra[int(pontos_terra.size() * 0.5)],
 		"posto_trevo": POSTO,
+		"patio_carreta": PATIO_CARRETA,
 		"trevo": ALCA_TREVO[1],
 	}
 
@@ -582,6 +586,12 @@ func marcador(nome: String) -> Vector3:
 func transform_largada(vaga := 0) -> Transform3D:
 	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), GARAGEM + Vector3(-4, 1.2, 4.0 * vaga))
 	return t
+
+
+## Transform da carreta estacionada no pátio: o pino-rei à altura da quinta
+## roda (1,30 m), a frente para leste.
+func transform_patio_carreta() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), PATIO_CARRETA + Vector3(0, 1.32, 0))
 
 
 ## Linha de corrida da garagem até o mirante pela rota indicada ("asfalto" ou

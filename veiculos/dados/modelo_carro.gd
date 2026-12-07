@@ -117,6 +117,9 @@ const NOMES_ALIMENTACAO := {
 ## Freio motor: fração do peso que o motor segura sem acelerar (o caminhão
 ## segura bem mais, para descer a serra).
 @export_range(0.0, 0.5, 0.01) var freio_motor: float = FREIO_MOTOR_PADRAO
+## Centro da quinta roda no corpo, em metros (só cavalos mecânicos; zero = não
+## puxa carreta). É onde o pino-rei da carreta encaixa (Carreta.engatar()).
+@export var quinta_roda: Vector3 = Vector3.ZERO
 
 @export_group("Aparência")
 ## Cena do modelo 3D (.glb). Vazio = carro desenhado com caixas.
@@ -174,6 +177,10 @@ func posicoes_rodas() -> Array[Vector3]:
 ## Entre-eixos, em metros.
 func entre_eixos() -> float:
 	return eixo_dianteiro + eixo_traseiro
+
+
+func tem_quinta_roda() -> bool:
+	return quinta_roda != Vector3.ZERO
 
 
 func eh_caminhao() -> bool:

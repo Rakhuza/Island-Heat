@@ -35,7 +35,8 @@ func _ready() -> void:
 	tela.add_child(EstiloMenu.texto("Corridas de rua na ilha", 26, Vector2(96, 240), Color(0.85, 0.85, 0.9)))
 
 	var y := 400.0
-	for item: Array in [["Iniciar", iniciar], ["Showroom", abrir_showroom], ["Ilha (prévia)", abrir_ilha], ["Sair", sair]]:
+	for item: Array in [["Iniciar", iniciar], ["Showroom", abrir_showroom], ["Ilha (prévia)", abrir_ilha],
+			[_texto_engate(), alternar_engate], ["Sair", sair]]:
 		var b := EstiloMenu.botao(item[0], Vector2(90, y))
 		b.pressed.connect(item[1])
 		tela.add_child(b)
@@ -46,6 +47,20 @@ func _ready() -> void:
 	tela.add_child(EstiloMenu.texto("Seu carro: %s" % garagem.modelo_atual().nome_com_ano(), 20,
 		Vector2(96, 790), Color(0.75, 0.75, 0.8)))
 	tela.add_child(EstiloMenu.texto("↑↓ escolher   Enter: confirmar", 16, Vector2(96, 830), Color(0.6, 0.6, 0.65)))
+
+
+## Engate da carreta: realista (dar ré e alinhar na mão) ou assistido (parar
+## perto). Fica no save, seção "opcoes".
+func alternar_engate() -> void:
+	var opcoes := Salvamento.ler("opcoes")
+	opcoes["engate_assistido"] = not bool(opcoes.get("engate_assistido", false))
+	Salvamento.gravar("opcoes", opcoes)
+	botoes[3].text = _texto_engate()
+
+
+func _texto_engate() -> String:
+	var assistido := bool(Salvamento.ler("opcoes").get("engate_assistido", false))
+	return "Engate: %s" % ("assistido" if assistido else "realista")
 
 
 func iniciar() -> void:

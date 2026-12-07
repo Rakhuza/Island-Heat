@@ -12,6 +12,11 @@ const PALETA := preload("res://veiculos/dados/paletas/pintura.tres")
 const ENCONTROS: Array[Encontro] = [preload("res://encontros/dados/posto_do_trevo.tres")]
 ## Seção do salvamento com o progresso: {"rivais": [ids dos pilotos desafiados]}.
 const SECAO_PROGRESSO := "progresso"
+## Seção com as carretas deixadas no mundo: {"lista": [Carreta.para_dicionario()]}.
+const SECAO_CARRETAS := "carretas"
+## Seção com as opções do jogador: {"engate_assistido": bool}.
+const SECAO_OPCOES := "opcoes"
+const CARRETA_INICIAL := preload("res://veiculos/dados/carretas/cegonha.tres")
 
 ## Desligue para jogar (ou testar) sem rivais.
 @export var com_rival := true
@@ -37,6 +42,8 @@ var hud: Hud
 var ciclo: CicloDiaNoite
 var painel: PainelResultado
 var menu: MenuGaragem
+## Carretas no mundo (a cegonha, de início no pátio).
+var carretas: Array[Carreta] = []
 
 
 func _ready() -> void:
@@ -61,6 +68,7 @@ func _ready() -> void:
 	add_child(carro)
 	carro.global_transform = trecho.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
+	_montar_carretas()
 
 	resgate = Resgate.new()
 	resgate.name = "Resgate"
@@ -110,6 +118,32 @@ func _ready() -> void:
 		Eventos.aviso.emit("Saia da garagem: a corrida até o mirante começa ao sair. À noite, o pessoal se encontra no posto do trevo (avenida ao norte).")
 	else:
 		Eventos.aviso.emit("O Dimas espera ao lado. Saia da garagem: a corrida começa ao sair.")
+
+
+## Põe as carretas onde o save diz (ou a cegonha no pátio) e grava quando
+## alguma engata, desengata ou mexe nas rampas.
+func _montar_carretas() -> void:
+	Carreta.engate_assistido = bool(Salvamento.ler(SECAO_OPCOES).get("engate_assistido", false))
+	var lista: Array = Salvamento.ler(SECAO_CARRETAS).get("lista", [])
+	if lista.is_empty():
+		var t := trecho.transform_patio_carreta()
+		lista = [{"modelo": CARRETA_INICIAL.id(), "posicao": [t.origin.x, t.origin.y, t.origin.z], "angulo": deg_to_rad(-90.0), "rampas": 0}]
+	for dados: Dictionary in lista:
+		var caminho := "res://veiculos/dados/carretas/%s.tres" % str(dados.get("modelo", ""))
+		if not ResourceLoader.exists(caminho):
+			continue
+		var c := Carreta.criar(load(caminho) as ModeloCarreta)
+		add_child(c)
+		c.restaurar(dados)
+		c.estado_mudou.connect(_gravar_carretas)
+		carretas.append(c)
+
+
+func _gravar_carretas() -> void:
+	var lista: Array = []
+	for c in carretas:
+		lista.append(c.para_dicionario())
+	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 
 func _unhandled_input(event: InputEvent) -> void:

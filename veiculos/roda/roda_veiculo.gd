@@ -8,6 +8,9 @@ extends RefCounted
 ## (motor, autoblocante, freio, freio de mão, rolamento e freio motor) e a
 ## lateral, limitadas juntas pelo círculo de atrito do pneu. Na largada, a roda
 ## motriz que recebe força demais patina; com controle de largada, não.
+## Sobre um corpo que se move (a cegonha), a roda mede o deslizamento em
+## relação a ele e devolve a ele as forças que faz: o carro anda junto com a
+## carreta e pesa sobre ela.
 ##
 ## Contrato:
 ##   recebe   posicao (no corpo, frente = -Z), raio, dianteira (esterça e não
@@ -123,6 +126,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 
 	piso = Pisos.ASFALTO
 	var chao: Object = hit["collider"]
+	var corpo_chao := chao as RigidBody3D
 	if chao != null:
 		# Terrenos grandes (TerrenoIlha) dizem o piso de cada ponto.
 		if chao.has_method("piso_em"):
@@ -134,10 +138,15 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	var compressao := comprimento - dist
 	var offset := ponto - corpo.global_position
 	var vel_ponto := corpo.linear_velocity + corpo.angular_velocity.cross(offset)
+	if corpo_chao != null:
+		# Chão que se move: o que conta é a velocidade em relação a ele.
+		vel_ponto -= corpo_chao.linear_velocity + corpo_chao.angular_velocity.cross(ponto - corpo_chao.global_position)
 	var vel_mola := vel_ponto.dot(up)
 	var f_mola := p.rigidez_mola * compressao - p.amortecimento * vel_mola
 	f_mola = clampf(f_mola, 0.0, q.massa * GRAVIDADE * MOLA_MAXIMA)
 	corpo.apply_force(up * f_mola, offset)
+	if corpo_chao != null:
+		corpo_chao.apply_force(-up * f_mola, ponto - corpo_chao.global_position)
 
 	# Direção da roda
 	var frente_roda := q.frente
@@ -195,5 +204,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	# ALTURA_FORCA_LONGITUDINAL); a lateral, um pouco acima.
 	corpo.apply_force(frente_roda * f.x, ponto + up * ALTURA_FORCA_LONGITUDINAL - corpo.global_position)
 	corpo.apply_force(lado * f.y, ponto + up * ALTURA_FORCA_LATERAL - corpo.global_position)
+	if corpo_chao != null:
+		corpo_chao.apply_force(-(frente_roda * f.x + lado * f.y), ponto - corpo_chao.global_position)
 
 	giro += v_long / raio * delta

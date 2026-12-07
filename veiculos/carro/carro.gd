@@ -24,7 +24,9 @@ extends RigidBody3D
 ##   oferece  velocidade_kmh(), marcha, em_re, piso_atual, rodas_no_chao,
 ##            derrapando, largando, patinando, pressao_turbo, nitro_carga,
 ##            nitro_ligado, nitro_bloqueado (quem organiza uma prova sem nitro
-##            liga), tem_nitro(), encher_nitro(),
+##            liga), tem_nitro(), encher_nitro(), freio_pedido e carreta (a
+##            engatada; o comando engatar engata ou desengata e o comando
+##            rampas muda as rampas da carreta engatada ou parada perto),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou e
 ##            personalizacao_mudou.
@@ -134,8 +136,16 @@ var nitro_carga := 1.0
 var nitro_ligado := false
 ## Nitro proibido (prova legal): o comando não liga.
 var nitro_bloqueado := false
+## Freio pedido neste quadro, de 0 a 1 (a carreta engatada freia junto).
+var freio_pedido := 0.0
+## Carreta engatada na quinta roda (Carreta.engatar()); null = sem carreta.
+var carreta: Carreta
 
 var _quadro_rodas := RodaVeiculo.Quadro.new()
+var _engatar_antes := false
+var _rampas_antes := false
+var _dica_engate := 0.0
+var _carreta_avisada: Carreta
 var _massa := MASSA_PADRAO
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
@@ -169,6 +179,8 @@ func _ready() -> void:
 ## (o acerto é recalculado para o modelo novo).
 ## Use parado (na garagem): a massa e a colisão mudam na hora.
 func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null) -> void:
+	if carreta != null:
+		carreta.desengatar()
 	modelo = novo
 	personalizacao = nova_personalizacao
 	_massa = modelo.massa if modelo != null else MASSA_PADRAO
@@ -260,6 +272,9 @@ func velocidade_kmh() -> float:
 
 
 func teleportar(destino: Transform3D) -> void:
+	# A carreta não vai junto: fica onde está, desengatada.
+	if carreta != null:
+		carreta.desengatar()
 	_teleporte_destino = destino
 	_teleporte_pendente = true
 
@@ -291,6 +306,16 @@ func _physics_process(delta: float) -> void:
 	var freio := comando.frear
 	var direcao := comando.direcao
 	var freio_mao := comando.freio_de_mao
+	if comando.engatar and not _engatar_antes:
+		_alternar_engate()
+	_engatar_antes = comando.engatar
+	if comando.rampas and not _rampas_antes:
+		_mudar_rampas()
+	_rampas_antes = comando.rampas
+	_dica_engate -= delta
+	if _dica_engate <= 0.0:
+		_dica_engate = 0.5
+		_dar_dica_engate()
 
 	# --- Direção: menos esterço em velocidade alta ---
 	var t_vel := clampf(veloc / 140.0, 0.0, 1.0)
@@ -374,6 +399,7 @@ func _physics_process(delta: float) -> void:
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
+	freio_pedido = intensidade_freio
 	# Força de freio por roda: o balanço divide a frenagem entre os eixos.
 	var forca_freio := _massa * GRAVIDADE * FREIO_MAXIMO * p.freio * intensidade_freio * p.fator_frenagem(_massa)
 	var freio_roda_frente := forca_freio * p.balanco_freio * 0.5
@@ -453,6 +479,56 @@ func _physics_process(delta: float) -> void:
 	# Nitro que volta dirigindo bem (drift, vácuo, quase-batida).
 	if not nitro_ligado and nitro_carga < 1.0 and tem_nitro():
 		nitro_carga = minf(nitro_carga + _recarga_nitro.atualizar(self, delta), 1.0)
+
+
+# ---------------------------------------------------------------- carreta
+
+## Engata a carreta que está atrás (ou desengata a engatada, parado).
+func _alternar_engate() -> void:
+	if carreta != null:
+		if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA:
+			Eventos.aviso.emit("Pare o caminhão para desengatar a carreta.")
+			return
+		carreta.desengatar()
+		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
+		return
+	if modelo == null or not modelo.tem_quinta_roda():
+		return
+	var achou := Carreta.procurar_engate(self)
+	var alvo := achou["carreta"] as Carreta
+	if alvo == null or str(achou["motivo"]) != "":
+		Eventos.aviso.emit(str(achou["motivo"]))
+		return
+	alvo.engatar(self)
+	Eventos.aviso.emit("Carreta engatada. T desengata (parado); K abre as rampas (parado).")
+
+
+## Muda as rampas da carreta engatada ou da que está parada perto.
+func _mudar_rampas() -> void:
+	var alvo := carreta
+	if alvo == null:
+		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS)
+	if alvo == null:
+		return
+	if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA or not alvo.proximas_rampas():
+		Eventos.aviso.emit("Pare para mexer nas rampas da carreta.")
+		return
+	Eventos.aviso.emit("Rampas %s." % alvo.modelo.nome_rampas(alvo.rampas))
+
+
+## Quem dirige um cavalo perto de uma carreta solta ganha uma dica, uma vez.
+func _dar_dica_engate() -> void:
+	if carreta != null or modelo == null or not modelo.tem_quinta_roda() or not controlador is ControladorJogador:
+		return
+	var perto := Carreta.mais_proxima(global_transform * modelo.quinta_roda, Carreta.RAIO_DICA)
+	if perto == null or perto.engatada():
+		_carreta_avisada = null
+		return
+	if perto == _carreta_avisada:
+		return
+	_carreta_avisada = perto
+	var modo := "pare perto do pino-rei" if Carreta.engate_assistido else "dê ré até o pino-rei ficar sobre a quinta roda"
+	Eventos.aviso.emit("Carreta atrás: %s e aperte T para engatar." % modo)
 
 
 # ---------------------------------------------------------------- colisão
