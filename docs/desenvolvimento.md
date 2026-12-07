@@ -74,7 +74,7 @@ res://
         sudeste_capital.tscn
         gerador.gd         monta o trecho em graybox e expõe marcadores
         rotas.tres         pontos das rotas em dados — quando o traçado for editado no editor
-    ilha/                  a ilha inteira (fase 4), em graybox: terreno (Terrain3D) e viadutos
+    ilha/                  a ilha inteira (fase 4), em graybox: terreno (Terrain3D), vias e viadutos
       ilha.tscn, ilha.gd   terreno, mar, céu e sol; transform_largada() e marcadores
       terreno_ilha.gd      TerrenoIlha (Terrain3D): importa o relevo, pinta as cores e diz o piso de cada ponto
       vias_ilha.gd         ViasIlha: as vias como malhas (pista, faixas, meio-fio, cruzamentos), com colisão por piso
@@ -137,7 +137,7 @@ res://
     trevo.*                a IA sobe a alça e entra na rodovia
     menu.*                 menu inicial e showroom: botões, os 24 carros, dia e noite
     camera.*               modos de câmera, enquadramento e câmera livre
-    ilha.*                 relevo no Terrain3D, pisos, colisão e o carro andando na ilha
+    ilha.*                 relevo no Terrain3D, vias, pisos, colisão e o carro andando na ilha
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, fotos_ilha.*, teste_re.*, ficha.* (mede todos os carros numa reta)
   docs/                    planejamento.md, desenvolvimento.md, carros.md, personalizacao.md
