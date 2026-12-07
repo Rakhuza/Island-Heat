@@ -98,7 +98,7 @@ res://
     piloto.gd              Resource Piloto: carro, montagem, cor, rota preferida, ritmo
     elenco/                dimas.tres …
   garagem/
-    garagem_jogador.gd     carro em uso e personalização de cada carro, no save ("garagem")
+    garagem_jogador.gd     carro em uso, personalização e montagem de cada carro e estoque de peças, no save ("garagem")
   carreira/                reputação, equipes, economia — fases 2 e 3
   policia/                 calor por região — fase 4
 
@@ -107,7 +107,7 @@ res://
   ui/
     hud/                   velocímetro, cronômetro, avisos
     resultado/             painel de chegada
-    garagem/               menu da garagem: carro, pintura, peças de estilo
+    garagem/               menu da garagem: carro, pintura, peças de estilo e de desempenho
     menus/                 menu inicial (cena de abertura) e o estilo comum dos menus
     showroom/              os carros de fábrica, um de cada vez, com a ficha
     vitrine/               palco de exposição: piso, luzes, carro parado e câmera em órbita
@@ -247,7 +247,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
-- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapas 1 e 2 feitas: acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`.
+- Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Etapas 1 a 3 feitas: acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`; peças de desempenho no menu da garagem, com estoque e montagem salvos por carro.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.

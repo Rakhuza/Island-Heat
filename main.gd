@@ -21,7 +21,7 @@ const SECAO_PROGRESSO := "progresso"
 
 var recordes := Recordes.new()
 var progresso: Dictionary = {}
-## Carros do jogador e a personalização de cada um.
+## Carros do jogador, a personalização e a montagem de cada um.
 var garagem := GaragemJogador.new()
 
 var trecho: Trecho
@@ -56,6 +56,7 @@ func _ready() -> void:
 	carro.name = "Carro"
 	carro.modelo = garagem.modelo_atual()
 	carro.personalizacao = garagem.personalizacao_atual()
+	carro.montagem = garagem.montagem_atual()
 	carro.nome_piloto = "Você"
 	add_child(carro)
 	carro.global_transform = trecho.transform_largada()
@@ -101,6 +102,7 @@ func _ready() -> void:
 	menu.carro_escolhido.connect(_on_carro_escolhido)
 	menu.pintura_escolhida.connect(_on_pintura_escolhida)
 	menu.peca_escolhida.connect(_on_peca_escolhida)
+	menu.desempenho_escolhido.connect(_on_desempenho_escolhido)
 	menu.fechado.connect(_on_garagem_fechada)
 
 	if rivais.is_empty():
@@ -160,6 +162,7 @@ func abrir_garagem() -> void:
 func _on_carro_escolhido(indice: int) -> void:
 	garagem.escolher(indice)
 	carro.trocar_modelo(garagem.modelo_atual(), garagem.personalizacao_atual())
+	carro.montar(garagem.montagem_atual())
 	# Outro carro, outra altura: recoloca na vaga para assentar a suspensão.
 	carro.teleportar(trecho.transform_largada())
 
@@ -172,6 +175,17 @@ func _on_pintura_escolhida(cor: Color) -> void:
 func _on_peca_escolhida(categoria: String, id_peca: String) -> void:
 	garagem.instalar(categoria, id_peca)
 	carro.personalizar(garagem.personalizacao_atual())
+
+
+func _on_desempenho_escolhido(categoria: String, id_peca: String, id_marca: String) -> void:
+	garagem.instalar_desempenho(categoria, id_peca, id_marca)
+	carro.montar(garagem.montagem_atual())
+	var nome_categoria: String = PecaDesempenho.NOMES_CATEGORIAS.get(categoria, categoria)
+	var montagem := garagem.montagem_atual()
+	if montagem.peca(categoria) == null:
+		Eventos.aviso.emit("%s: de volta à peça de fábrica." % nome_categoria)
+	else:
+		Eventos.aviso.emit("%s: agora com %s (%s)." % [nome_categoria, montagem.peca(categoria).nome, montagem.marca(categoria).nome])
 
 
 func _on_garagem_fechada() -> void:

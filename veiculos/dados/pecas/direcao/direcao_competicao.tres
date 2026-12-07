@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Direção de competição"
-descricao = "Direção de competição. Rápida e nervosa."
+descricao = "Quase sem folga: rápida e nervosa."
 categoria = "direcao"
 nivel = 3
 preco_base = 7000

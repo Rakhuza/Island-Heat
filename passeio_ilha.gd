@@ -58,6 +58,7 @@ func _montar() -> void:
 	carro.name = "Carro"
 	carro.modelo = garagem.modelo_atual()
 	carro.personalizacao = garagem.personalizacao_atual()
+	carro.montagem = garagem.montagem_atual()
 	carro.nome_piloto = "Você"
 	add_child(carro)
 	carro.global_transform = ilha.transform_largada()
