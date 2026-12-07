@@ -106,7 +106,8 @@ ALTURA_LIVRE_M = 7.0
 ACESSO_VIADUTO_M = 150.0
 ESPESSURA_TABULEIRO_M = 1.2
 SUBIDA_MAX_M = 14.0     # o quanto a rodovia pode subir em aterro para um viaduto
-DESCIDA_MAX_M = 4.0     # o quanto a via de baixo pode descer em trincheira
+DESCIDA_MAX_M = 25.0    # o quanto a via de baixo pode descer em trincheira
+FOLGA_PASSES = 24      # rodadas de ajuste da folga dos viadutos
 
 # Largura de cada tipo de via (em metros) e o piso dela no jogo. A rodovia é
 # desenhada com uma linha por sentido; a largura é a de uma pista.
@@ -307,7 +308,7 @@ def grafo_vias(malha_vias, fora=None, extra=None):
     """Eixo das vias (esqueleto) como grafo de pixels, com a rampa máxima de cada nó.
     Pixels marcados em `fora` ficam fora do grafo (a rodovia sobre os viadutos) e
     os de `extra` entram (a via de baixo, que no desenho some sob a rodovia)."""
-    eixo, _ = eixo_vias(malha_vias)
+    eixo, tipo = eixo_vias(malha_vias)
     if fora is not None:
         eixo = eixo & ~fora
     if extra is not None:
@@ -327,6 +328,15 @@ def grafo_vias(malha_vias, fora=None, extra=None):
         ok = (ny >= 0) & (ny < eixo.shape[0]) & (nx >= 0) & (nx < eixo.shape[1])
         j = np.full(len(ys), -1)
         j[ok] = indice[ny[ok], nx[ok]]
+        if extra is not None:
+            # A via de baixo não se liga à rodovia que passa por cima dela.
+            rodovia = (tipo == list(LARGURA_VIA).index("rodovia")) & ~extra
+            de_baixo = extra[ys, xs]
+            em_cima = rodovia[ys, xs]
+            ok_j = j >= 0
+            corta = np.zeros(len(ys), bool)
+            corta[ok_j] = (de_baixo[ok_j] & em_cima[j[ok_j]]) | (em_cima[ok_j] & de_baixo[j[ok_j]])
+            j[corta] = -1
         vizinhos.append((j, np.hypot(dy, dx)))
     return ys, xs, rampa, vizinhos
 
@@ -348,7 +358,8 @@ def envelope(valores, rampa, vizinhos, mpp):
             j = j_arr[i]
             if j < 0 or feito[j]:
                 continue
-            nv = v + passo * mpp * min(rampa[i], rampa[j])
+            p = passo if np.isscalar(passo) else passo[i]
+            nv = v + p * mpp * min(rampa[i], rampa[j])
             if nv < melhor[j]:
                 melhor[j] = nv
                 heapq.heappush(fila, (nv, j))
@@ -472,6 +483,30 @@ def vias_de_baixo(grafo, decks, mpp, forma):
     return extra
 
 
+def ligar_tabuleiros(grafo, decks):
+    """Liga no grafo as duas pontas de cada tabuleiro, com o comprimento dele:
+    assim o perfil respeita a rampa máxima da rodovia também em cima do viaduto."""
+    ys, xs, rampa, vizinhos = grafo
+    n = len(ys)
+    arestas = []
+    for d in decks:
+        a = d["a"][np.argmin(np.hypot(xs[d["a"]] - d["ca"][0], ys[d["a"]] - d["ca"][1]))]
+        b = d["b"][np.argmin(np.hypot(xs[d["b"]] - d["cb"][0], ys[d["b"]] - d["cb"][1]))]
+        dist = float(np.hypot(xs[a] - xs[b], ys[a] - ys[b]))
+        arestas += [(a, b, dist), (b, a, dist)]
+    extras = []
+    for a, b, dist in arestas:
+        for j_arr, passo in extras:
+            if j_arr[a] < 0:
+                j_arr[a], passo[a] = b, dist
+                break
+        else:
+            j_arr, passo = np.full(n, -1), np.ones(n)
+            j_arr[a], passo[a] = b, dist
+            extras.append((j_arr, passo))
+    return ys, xs, rampa, vizinhos + extras
+
+
 def marcar_baixo(grafo, decks, extra):
     """Guarda em cada tabuleiro os nós da via de baixo (os pixels ligados por
     vias_de_baixo) e a posição de cada um ao longo do tabuleiro."""
@@ -490,12 +525,39 @@ def marcar_baixo(grafo, decks, extra):
         d["baixo"], d["t"] = sel, t[sel]
 
 
+def trechos_de_baixo(grafo, decks, livre, mpp):
+    """Para cada tabuleiro, a via de baixo dos dois lados dele, até
+    ACESSO_VIADUTO_M de distância: é o trecho que desce em trincheira.
+    `livre` marca os nós por onde se pode andar (nem rodovia nem alça)."""
+    from collections import deque
+    ys, xs, _, vizinhos = grafo
+    for d in decks:
+        if len(d["baixo"]) == 0:
+            d["trecho"], d["peso_trecho"] = d["baixo"], np.ones(0)
+            continue
+        dist = {int(i): 0.0 for i in d["baixo"]}
+        fila = deque(dist)
+        while fila:
+            i = fila.popleft()
+            for j_arr, passo in vizinhos[:8]:
+                j = int(j_arr[i])
+                if j < 0 or not livre[j]:
+                    continue
+                nd = dist[i] + passo * mpp
+                if nd <= ACESSO_VIADUTO_M and nd < dist.get(j, np.inf):
+                    dist[j] = nd
+                    fila.append(j)
+        nos = np.array(list(dist), np.int64)
+        d["trecho"] = nos
+        d["peso_trecho"] = 1.0 - suave(np.array([dist[int(i)] for i in nos]) / ACESSO_VIADUTO_M)
+
+
 def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
     """Ajuste dos valores de partida do perfil para que cada tabuleiro passe
     ALTURA_LIVRE_M acima da via de baixo: a rodovia sobe em aterro (até
     SUBIDA_MAX_M) e a via de baixo desce um pouco (até DESCIDA_MAX_M)."""
     ajuste = np.zeros(len(grafo[0])) if ajuste is None else ajuste.copy()
-    for _ in range(6):
+    for _ in range(FOLGA_PASSES):
         perfil = perfil_vias(h, grafo, mpp, ajuste)
         pior = 0.0
         for d in decks:
@@ -504,7 +566,8 @@ def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
             falta = ALTURA_LIVRE_M - folga_deck(perfil, d).min()
             if falta > 0.2:
                 ajuste[d["acesso"]] = np.minimum(ajuste[d["acesso"]] + falta * 0.8 * d["peso"], SUBIDA_MAX_M)
-                ajuste[d["baixo"]] = np.maximum(ajuste[d["baixo"]] - falta * 0.4, -DESCIDA_MAX_M)
+                tr, pt = d["trecho"], d["peso_trecho"]
+                ajuste[tr] = np.maximum(ajuste[tr] - falta * 0.4 * pt, -DESCIDA_MAX_M)
                 pior = max(pior, falta)
         if pior <= 0.2:
             break
@@ -543,8 +606,13 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
         d["a"] = no_px[ys0[d["a"]], xs0[d["a"]]]
         d["b"] = no_px[ys0[d["b"]], xs0[d["b"]]]
         d["acesso"] = no_px[ys0[d["acesso"]], xs0[d["acesso"]]]
-    grafo = grafo2
+    grafo = ligar_tabuleiros(grafo2, decks)
     marcar_baixo(grafo, decks, extra)
+    _, tipo = eixo_vias(malha_vias)
+    nomes = list(LARGURA_VIA)
+    tipo_no = tipo[grafo[0], grafo[1]]
+    livre = (tipo_no != nomes.index("rodovia")) & (tipo_no != nomes.index("ligacao"))
+    trechos_de_baixo(grafo, decks, livre, mpp)
     ys, xs, rampa, vizinhos = grafo
     ajuste = folga_viadutos(h, grafo, mpp, decks)
     for raio in DEFORMACAO_RAIOS_M:
@@ -561,7 +629,7 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
     ajuste = folga_viadutos(h, grafo, mpp, decks, ajuste)
     perfil = perfil_vias(h, grafo, mpp, ajuste)
     lista_tabuleiros = tabuleiros(perfil, decks)
-    folgas = [folga_deck(perfil, d).min() for d in decks if len(d["baixo"])]
+    folgas = [(float(folga_deck(perfil, d).min()), d["ca"], d["cb"]) for d in decks if len(d["baixo"])]
 
     eixo = np.zeros(h.shape, bool)
     eixo[ys, xs] = True
@@ -585,7 +653,8 @@ def rampas_finais(h, grafo, mpp):
     for j_arr, passo in vizinhos:
         ok = j_arr >= 0
         g = np.zeros(len(ys))
-        g[ok] = np.abs(hv[j_arr[ok]] - hv[ok]) / (passo * mpp)
+        p = passo if np.isscalar(passo) else passo[ok]
+        g[ok] = np.abs(hv[j_arr[ok]] - hv[ok]) / (p * mpp)
         maior = np.maximum(maior, g)
     return maior
 
@@ -747,10 +816,14 @@ def main() -> None:
     # Conferência: altura por região, rampa ao longo das vias e corte ou aterro.
     print(f"{h.shape[1]}×{h.shape[0]} px, {mpp:.2f} m/px, altura {h_min:.0f} a {h_max:.0f} m")
     _, qtd_z = ndimage.label(zonas)
-    folgas = np.array(folgas)
+    sem_folga = [(f, a, b) for f, a, b in folgas if f < ALTURA_LIVRE_M - 0.5]
+    folgas = np.array([f for f, _, _ in folgas])
     print(f"  {qtd_z} viadutos, {len(lista_tabuleiros)} tabuleiros, {len(folgas)} sobre outra via; "
           f"folga: mín {folgas.min():.1f} m, mediana {np.median(folgas):.1f} m, "
           f"{(folgas >= ALTURA_LIVRE_M - 0.5).sum()} com {ALTURA_LIVRE_M:.0f} m ou mais")
+    for f, a, b in sem_folga:
+        meio = (a + b) / 2 / FATOR
+        print(f"    sem folga: {f:5.1f} m no pixel ({meio[0]:.0f}, {meio[1]:.0f}) do desenho")
     for n, m in reg.items():
         print(f"  {n:10s} altura média {h[m].mean():5.0f} m  (p5 {np.percentile(h[m], 5):4.0f}, p95 {np.percentile(h[m], 95):4.0f})")
     ys, xs, rampa, _ = grafo

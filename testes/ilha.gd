@@ -63,6 +63,13 @@ func _ready() -> void:
 				"colisão do viaduto, com piso de asfalto")
 		if not hv.is_empty():
 			_conferir(absf(float(hv["position"].y) - topo.y) < 0.2, "tabuleiro na altura do perfil")
+		var ingremes := 0
+		for i in viadutos.quantidade:
+			var pp := viadutos.pontas(i)
+			var plano := Vector2(pp[1].x - pp[0].x, pp[1].z - pp[0].z).length()
+			if absf(pp[1].y - pp[0].y) > 0.085 * plano + 0.5:
+				ingremes += 1
+		_conferir(ingremes == 0, "tabuleiros na rampa da rodovia (%d íngremes)" % ingremes)
 		var mais_alto := 0
 		for i in viadutos.quantidade:
 			var p := viadutos.tabuleiro(i)
