@@ -19,7 +19,8 @@
 # destrava) e só com o alívio de competição; e o primeiro caminhão, a Imbuia
 # Peroba, de fábrica nas duas rotas e preparado (bomba injetora e turbo
 # esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, carenagem
-# e freios). "-" = de fábrica.
+# e freios); e os outros três caminhões (Harlan Coyote, Norrvik Älg, com turbo
+# de série, e Tetsuyama Kame), de fábrica nas duas rotas. "-" = de fábrica.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -47,6 +48,12 @@ REFERENCIAS=(
 	"asfalto imbuia_peroba - - 68.80"
 	"terra imbuia_peroba - - 74.38"
 	"asfalto imbuia_peroba peroba_preparada - 65.03"
+	"asfalto harlan_coyote - - 63.02"
+	"terra harlan_coyote - - 67.97"
+	"asfalto norrvik_alg - - 60.80"
+	"terra norrvik_alg - - 69.24"
+	"asfalto tetsuyama_kame - - 65.73"
+	"terra tetsuyama_kame - - 71.43"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40

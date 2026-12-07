@@ -357,6 +357,41 @@ def peroba_grade(lado, m):
         barra("grade_h",0,d,.25,.012,.042,m["mascara"])
 
 
+def coyote_milha(lado, m):
+    projetor(0,.020,.112,m["marfim"],m)
+    barra("seta",0,-.118,.22,.028,.022,m["ambar"])
+
+
+def coyote_duplos(lado, m):
+    for x in (-.065,.065):
+        projetor(lado*x,0,.058,m["vidro"],m)
+
+
+def kame_milha(lado, m):
+    barra("moldura",0,.020,.26,.20,.019,m["metal"])
+    projetor(0,.020,.085,m["marfim"],m)
+    barra("seta",0,-.118,.26,.040,.022,m["ambar"])
+
+
+def kame_duplos(lado, m):
+    for x in (-.065,.065):
+        barra("moldura",lado*x,.020,.12,.20,.019,m["metal"])
+        barra("lente",lado*x,.020,.10,.18,.026,m["vidro"])
+    barra("seta",0,-.118,.26,.040,.022,m["ambar"])
+
+
+def alg_milha(lado, m):
+    for x in (-.105,.105):
+        projetor(lado*x,0,.085,m["marfim"],m)
+
+
+def alg_quadrados(lado, m):
+    for x in (-.105,.105):
+        barra("moldura",lado*x,0,.19,.17,.019,m["metal"])
+        barra("lente",lado*x,0,.17,.15,.026,m["vidro"])
+        barra("nervura",lado*x,0,.17,.006,.030,m["friso"])
+
+
 DESTINO.mkdir(parents=True,exist_ok=True)
 for nome, desenho in (("rali_duplo",sabia_rali),("lamina_tripla",sabia_lamina)):
     gerar("vetra_sabia_"+nome,desenho,.5875,2.046,.64,.361,.185)
@@ -414,3 +449,9 @@ for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
     gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
 for nome, desenho in (("milha",peroba_milha),("grade_protetora",peroba_grade)):
     gerar("imbuia_peroba_"+nome,desenho,.88,3.245,1.05,.30,.30)
+for nome, desenho in (("milha",coyote_milha),("duplos",coyote_duplos)):
+    gerar("harlan_coyote_"+nome,desenho,.75,2.826,.98,.28,.28)
+for nome, desenho in (("milha",kame_milha),("duplos",kame_duplos)):
+    gerar("tetsuyama_kame_"+nome,desenho,.77,2.584,1.07,.30,.30)
+for nome, desenho in (("milha",alg_milha),("quadrados",alg_quadrados)):
+    gerar("norrvik_alg_"+nome,desenho,.91,3.756,.78,.44,.22)
