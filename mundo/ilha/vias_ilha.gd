@@ -9,8 +9,9 @@ extends Node3D
 ##
 ## A ilha é dividida em blocos de TAMANHO_BLOCO_M: cada bloco tem uma malha
 ## (cores por vértice, um só material) e um StaticBody3D por piso, com o
-## metadado "piso" que o carro lê. As faixas e o meio-fio param no raio de
-## cada cruzamento, onde as pistas se sobrepõem.
+## metadado "piso" que o carro lê. As faixas param no raio de cada
+## cruzamento, onde as pistas se sobrepõem; o meio-fio e a calçada param só
+## do lado por onde chega outra via (_calcular_cortes).
 ##
 ## Contrato: montar(terreno) cria tudo com as coordenadas do TerrenoIlha já
 ## carregado. quantidade, comprimento_total_m, via(i) e meio_da_via(tipo)
@@ -31,6 +32,12 @@ const MEIO_FIO_QUEDA_M := 0.6
 const CALCADA_QUEDA_M := 0.6
 const FAIXA_LARGURA_M := 0.15
 const FAIXA_ACIMA_M := 0.02
+## Cruzamentos: uma via "segue reto" se outra sai do mesmo ponto a mais de
+## 150° dela; a direção de saída é medida a SAIDA_MEDIDA_M da ponta; o corte
+## do meio-fio numa esquina muito fechada é limitado a CORTE_MAX_M.
+const COS_SEGUE_RETO := -0.866
+const SAIDA_MEDIDA_M := 8.0
+const CORTE_MAX_M := 25.0
 ## Placa dos cruzamentos: lados do polígono e quanto fica abaixo da pista.
 const LADOS_PLACA := 16
 const PLACA_ABAIXO_M := 0.01
@@ -108,7 +115,9 @@ func montar(terreno: TerrenoIlha) -> void:
 		via["cruzamento"] = [float(v["cruzamento"][0]), float(v["cruzamento"][1])]
 		_vias.append(via)
 		comprimento_total_m += float(via["comprimento"])
-		_construir(via, v["cruzamento"])
+	_calcular_cortes()
+	for via in _vias:
+		_construir(via, via["cruzamento"])
 	_criar_blocos()
 
 
@@ -199,8 +208,77 @@ func _rumo(a: Vector3, b: Vector3) -> Vector3:
 	return d.normalized() if d.length() > 0.0001 else Vector3.ZERO
 
 
+## Em cada cruzamento, até onde o meio-fio e a calçada de cada lado de cada
+## via param ("cortes": [[esquerda, direita] no início, [esquerda, direita] no
+## fim], em metros da ponta). Um lado só é cortado se outra via chega ao
+## cruzamento por ele, e só a boca dela: num T, a via que segue reto mantém
+## a calçada contínua do lado sem a rua, e do outro lado vai até o meio-fio
+## da rua que chega (fica com a esquina); a rua que chega para onde começa a
+## calçada da via principal.
+func _calcular_cortes() -> void:
+	var bracos := {}
+	for i in _vias.size():
+		var via := _vias[i]
+		for ponta in 2:
+			if float((via["cruzamento"] as Array)[ponta]) <= 0.0:
+				continue
+			var p := _ponta(via, ponta)
+			var chave := Vector2i(roundi(p.x * 10.0), roundi(p.z * 10.0))
+			if not bracos.has(chave):
+				bracos[chave] = []
+			(bracos[chave] as Array).append([i, ponta, _saida(via, ponta)])
+	for via in _vias:
+		via["cortes"] = [[0.0, 0.0], [0.0, 0.0]]
+	for chave: Vector2i in bracos:
+		var lista: Array = bracos[chave]
+		for b: Array in lista:
+			var via := _vias[int(b[0])]
+			var ponta := int(b[1])
+			var saida: Vector3 = b[2]
+			var direita := _lateral(via, 0.0 if ponta == 0 else float(via["comprimento"])).normalized()
+			var segue_reto := false
+			for o: Array in lista:
+				if o != b and saida.dot(o[2]) < COS_SEGUE_RETO:
+					segue_reto = true
+			for o: Array in lista:
+				if o == b:
+					continue
+				var d: Vector3 = o[2]
+				var cosseno := saida.dot(d)
+				if cosseno < COS_SEGUE_RETO or cosseno > 0.97:
+					continue
+				var outra := _vias[int(o[0])]
+				var estilo_outra: Dictionary = ESTILOS[outra["tipo"]]
+				var boca := float(outra["largura"]) / 2.0
+				if estilo_outra["meio_fio"]:
+					boca += MEIO_FIO_LARGURA_M
+					if not segue_reto:
+						boca += float(estilo_outra.get("calcada", 0.0))
+				var seno := sqrt(maxf(1.0 - cosseno * cosseno, 0.0))
+				var corte := minf(boca / maxf(seno, 0.35) + 0.2, CORTE_MAX_M)
+				var lado := 1 if d.dot(direita) > 0.0 else 0
+				var cortes: Array = via["cortes"]
+				cortes[ponta][lado] = maxf(float(cortes[ponta][lado]), corte)
+
+
+## Ponto da ponta (0 início, 1 fim) da via.
+func _ponta(via: Dictionary, ponta: int) -> Vector3:
+	var pontos: PackedVector3Array = via["pontos"]
+	return pontos[0] if ponta == 0 else pontos[-1]
+
+
+## Direção (horizontal) em que a via sai do cruzamento na ponta dada.
+func _saida(via: Dictionary, ponta: int) -> Vector3:
+	var comp := float(via["comprimento"])
+	var dist := minf(SAIDA_MEDIDA_M, comp)
+	var a := _ponta(via, ponta)
+	var b := _amostra(via, dist if ponta == 0 else comp - dist)
+	return _rumo(a, b)
+
+
 ## Pista, saias ou meio-fio e faixas de uma via. As pontas que dão num
-## cruzamento ficam sem faixas e sem meio-fio até o raio do cruzamento.
+## cruzamento ficam sem faixas até o raio do cruzamento; o meio-fio e a
+## calçada param só do lado por onde chega outra via (ver _calcular_cortes).
 func _construir(via: Dictionary, cruzamento: Array) -> void:
 	var estilo: Dictionary = ESTILOS[via["tipo"]]
 	var meia := float(via["largura"]) / 2.0
@@ -220,11 +298,15 @@ func _construir(via: Dictionary, cruzamento: Array) -> void:
 	if r_fim > 0.0:
 		_placa((via["pontos"] as PackedVector3Array)[-1], r_fim, cor, piso)
 	var saia_cor := cor if piso == Pisos.TERRA else COR_SAIA
+	var cortes: Array = via.get("cortes", [[r_ini, r_ini], [r_fim, r_fim]])
 	for lado in [-1.0, 1.0]:
 		var saia := [Vector2(lado * meia, 0.0), Vector2(lado * (meia + SAIA_LARGURA_M), -SAIA_QUEDA_M)]
 		if lado < 0.0:
 			saia.reverse()
-		if estilo["meio_fio"] and tem_meio:
+		var k := 1 if lado > 0.0 else 0
+		var mf_a := float(cortes[0][k])
+		var mf_b := comp - float(cortes[1][k])
+		if estilo["meio_fio"] and mf_b - mf_a > 1.0:
 			var borda := meia + MEIO_FIO_LARGURA_M
 			var meio_fio := [Vector2(lado * meia, 0.0), Vector2(lado * meia, MEIO_FIO_ALTURA_M),
 					Vector2(lado * borda, MEIO_FIO_ALTURA_M)]
@@ -234,10 +316,10 @@ func _construir(via: Dictionary, cruzamento: Array) -> void:
 			if lado < 0.0:
 				meio_fio.reverse()
 				calcada.reverse()
-			_tira(via, a, b, meio_fio, [COR_MEIO_FIO], piso)
-			_tira(via, a, b, calcada, [COR_CALCADA], piso)
-			_tira(via, 0.0, a, saia, [saia_cor], piso)
-			_tira(via, b, comp, saia, [saia_cor], piso)
+			_tira(via, mf_a, mf_b, meio_fio, [COR_MEIO_FIO], piso)
+			_tira(via, mf_a, mf_b, calcada, [COR_CALCADA], piso)
+			_tira(via, 0.0, mf_a, saia, [saia_cor], piso)
+			_tira(via, mf_b, comp, saia, [saia_cor], piso)
 		else:
 			_tira(via, 0.0, comp, saia, [saia_cor], piso)
 	if not tem_meio:
