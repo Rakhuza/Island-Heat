@@ -223,7 +223,13 @@ def zonas_viaduto(forma) -> np.ndarray:
 
 
 def vias(img: np.ndarray, terra: np.ndarray):
-    return {n: mascara_cor(img, c, 20) & terra for n, c in CORES_VIA.items()}
+    malha = {n: mascara_cor(img, c, 20) & terra for n, c in CORES_VIA.items()}
+    # O círculo do porto tem a cor das ligações; ligação de verdade encosta na rodovia.
+    rot, qtd = ndimage.label(malha["ligacao"], structure=np.ones((3, 3)))
+    perto = ndimage.binary_dilation(malha["rodovia"], iterations=6 * FATOR)
+    encostam = np.unique(rot[perto & (rot > 0)])
+    malha["ligacao"] = np.isin(rot, encostam[encostam > 0])
+    return malha
 
 
 def calcular_alturas(img, terra, reg, mpp, rng):

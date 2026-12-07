@@ -66,7 +66,9 @@ rodovia que cruza o norte da serra.
 
 **Baixada e litoral.** Todo o sudeste, com três núcleos: a cidade
 litorânea do sul, com o encontro da orla; o bairro portuário em volta do
-porto, onde ficam o pátio da polícia e os leilões; e a península do
+porto, onde ficam o pátio da polícia e os leilões e por onde os
+caminhões chegam ao cais por uma rua própria, saída da avenida do
+bairro; e a península do
 nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
 beira-mar, com retas longas, e também recebe a arrancada oficial.
 
