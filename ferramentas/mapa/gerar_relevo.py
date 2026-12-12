@@ -1,6 +1,8 @@
 """Gera o relevo da ilha a partir do desenho do mapa.
 
-Lê docs/imagens/mapa-ilha-desenho.png (regiões por cor e vias) e produz:
+Lê docs/imagens/mapa-ilha-vias.png (o mapa entregue, de onde saem as vias)
+e docs/imagens/mapa-ilha-desenho.png (regiões por cor, mar, lugares e
+viadutos; e as vias sob os viadutos e sob os nomes escritos no mapa) e produz:
 
   assets/terreno/relevo_ilha.png    mapa de alturas em 16 bits (tons de cinza)
   assets/terreno/relevo_ilha.r16    as mesmas alturas em bruto (uint16, little-endian)
@@ -45,6 +47,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
@@ -52,6 +55,9 @@ from skimage.morphology import skeletonize
 
 RAIZ = Path(__file__).resolve().parents[2]
 DESENHO = RAIZ / "docs/imagens/mapa-ilha-desenho.png"
+# Mapa das vias entregue (estilo GPS, as cores de gerar_gps.py): é dele que
+# saem as vias. Cobre o mesmo retângulo do desenho, em qualquer resolução.
+MAPA_VIAS = RAIZ / "docs/imagens/mapa-ilha-vias.png"
 SAIDA_DADOS = RAIZ / "assets/terreno"
 SAIDA_PREVIA = RAIZ / "docs/imagens/relevo-ilha.png"
 FONTE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -112,6 +118,8 @@ ESPESSURA_TABULEIRO_M = 1.2
 SUBIDA_MAX_M = 14.0     # o quanto a rodovia pode subir em aterro para um viaduto
 DESCIDA_MAX_M = 25.0    # o quanto a via de baixo pode descer em trincheira
 FOLGA_PASSES = 24      # rodadas de ajuste da folga dos viadutos
+RAMO_MAX_PX = 10.0       # distância máxima de uma pista sem par até o tabuleiro em que ela entra
+DECK_RETO_MAX_M = 450.0  # vão máximo de um tabuleiro reto entre pontas que o eixo não liga
 
 # Largura de cada tipo de via (em metros) e o piso dela no jogo. A rodovia é
 # desenhada com uma linha por sentido; a largura é a de uma pista.
@@ -132,12 +140,23 @@ ACOSTAMENTO_M = 4.0
 
 # Traçado das vias (vias.json), que a Godot monta como malhas.
 GALHO_MAX_PX = 6             # galhos do esqueleto mais curtos que isso são podados
-PEDACO_SOLTO_MAX_PX = 6      # pedaços de eixo soltos com até isso são descartados
+GALHO_RODOVIA_MAX_PX = 10    # o mesmo, para galhos de rodovia e alça
+PEDACO_SOLTO_MAX_PX = 18     # pedaços de eixo soltos com até isso (80 m) são descartados
 TROCA_TIPO_MIN_PX = 7        # trecho mínimo de um tipo de via dentro de uma cadeia
 ALISAR_TRACADO_PX = {"rodovia": 4.0, "ligacao": 3.0, "avenida": 2.5, "estrada_antiga": 2.0}  # padrão 2
 ALISAR_ALTURA_PX = 2.0
 TOL_TRACADO_M = 0.12         # quanto a polilinha simplificada pode se afastar da alisada
 SOBRA_CRUZAMENTO_M = 1.5     # além da meia largura da via mais larga do cruzamento
+JUNTAR_CRUZAMENTO_PX = 5      # nós de cruzamento ligados por até isso viram um só (linhas finas do mapa)
+OLHO_MAX_PX = 8              # laço que volta ao mesmo cruzamento com até isso some
+CHEGADA_PX = (4.0, 16.0)     # trecho de cada via usado para a reta de chegada ao cruzamento
+DESVIO_CRUZAMENTO_MAX_PX = 6.0  # o ponto do cruzamento não se afasta mais que isso dos nós
+APARAR_CRUZAMENTO_PX = 3.0   # além do nó mais distante, a via chega reta ao cruzamento
+# Hierarquia das vias nos cruzamentos (menor = mais importante): a mais
+# importante segue reta e as outras é que se dobram para chegar a ela.
+HIERARQUIA = {"rodovia": 0, "ligacao": 1, "avenida": 2, "estrada_antiga": 3, "rua": 4,
+              "paralelepipedo": 5, "terra": 6}
+RETA_CONTINUA_MAX_GRAUS = 35.0  # duas chegadas da via principal com até isso de desvio são a mesma reta
 ABAIXO_DAS_VIAS_M = 0.4      # o terreno fica esse tanto abaixo da pista
 ABAIXO_DAS_VIAS_TRANSICAO_M = 5.0  # e volta ao normal nessa distância além da borda
 
@@ -236,8 +255,70 @@ def zonas_viaduto(forma) -> np.ndarray:
     return zonas[: forma[0], : forma[1]]
 
 
+# Cor de cada tipo de via no mapa entregue (as de gerar_gps.py; o roxo é uma
+# ligação desenhada com a cor das ligações do desenho).
+CORES_MAPA = {
+    "rodovia": [(244, 128, 48)],
+    "ligacao": [(240, 150, 70), (163, 73, 164)],
+    "avenida": [(240, 208, 96)],
+    "rua": [(196, 198, 204)],
+    "estrada_antiga": [(226, 196, 130)],
+    "paralelepipedo": [(150, 140, 138)],
+    "terra": [(138, 112, 76)],
+}
+TOL_COR_MAPA = 70            # distância (soma dos canais) até a cor do tipo
+COBERTURA_MAPA = 0.3         # fração do pixel da saída coberta pela via para contar
+COR_ROTULO = (255, 220, 140)  # nomes e pontos dos lugares no mapa entregue
+ROTULO_MARGEM_PX = 10        # em volta de um rótulo, no mapa entregue
+
+
+def vias_do_mapa(forma, terra: np.ndarray, malha_desenho: dict) -> dict:
+    """As vias de cada tipo, lidas do mapa entregue (MAPA_VIAS), na
+    resolução da saída. Cada pixel do mapa vai para o tipo da cor mais
+    próxima; as bordas suavizadas das linhas, que imitam outras cores, saem
+    com uma abertura e, nas vias de terra, paralelepípedo e Estrada antiga,
+    longe das vias principais. Sob os nomes e pontos dos lugares (texto
+    claro ou amarelo) e nos viadutos marcados no desenho (onde o mapa corta
+    a rodovia para mostrar a via de baixo) valem as vias do desenho."""
+    mapa = np.array(Image.open(MAPA_VIAS).convert("RGB")).astype(np.int16)
+    nomes = list(CORES_MAPA)
+    melhor = np.full(mapa.shape[:2], 10 ** 4, np.int16)
+    tipo = np.full(mapa.shape[:2], -1, np.int8)
+    for i, n in enumerate(nomes):
+        for cor in CORES_MAPA[n]:
+            d = np.abs(mapa - np.array(cor, np.int16)).sum(axis=2, dtype=np.int16)
+            m = d < melhor
+            melhor[m] = d[m]
+            tipo[m] = i
+    tipo[melhor > TOL_COR_MAPA] = -1
+    rotulo = (mapa.min(axis=2) >= 225) | (np.abs(mapa - np.array(COR_ROTULO, np.int16)).sum(axis=2) <= 45)
+    rotulo = ndimage.binary_dilation(rotulo, iterations=ROTULO_MARGEM_PX)
+    del mapa, melhor
+
+    mascaras = {}
+    for i, n in enumerate(nomes):
+        mascaras[n] = ndimage.binary_opening(tipo == i, structure=np.ones((3, 3))) & ~rotulo
+    principais = ndimage.binary_dilation(mascaras["rodovia"] | mascaras["avenida"] | mascaras["rua"], iterations=4)
+    for n in ("estrada_antiga", "paralelepipedo", "terra"):
+        mascaras[n] &= ~principais
+
+    def reduzir(m):
+        return cv2.resize(m.astype(np.float32), (forma[1], forma[0]), interpolation=cv2.INTER_AREA)
+
+    sob_rotulo = reduzir(rotulo) > 0.0
+    sob_rotulo |= ndimage.binary_dilation(zonas_viaduto(forma), iterations=3 * FATOR)
+    malha = {}
+    for n in CORES_VIA:
+        m = reduzir(mascaras[n]) >= COBERTURA_MAPA
+        m |= sob_rotulo & malha_desenho[n]
+        malha[n] = m & terra
+    return malha
+
+
 def vias(img: np.ndarray, terra: np.ndarray):
     malha = {n: mascara_cor(img, c, 20) & terra for n, c in CORES_VIA.items()}
+    if MAPA_VIAS.exists():
+        malha = vias_do_mapa(img.shape[:2], terra, malha)
     # O círculo do porto tem a cor das ligações; ligação de verdade encosta na rodovia.
     rot, qtd = ndimage.label(malha["ligacao"], structure=np.ones((3, 3)))
     perto = ndimage.binary_dilation(malha["rodovia"], iterations=6 * FATOR)
@@ -400,13 +481,122 @@ def perfil_vias(h, grafo, mpp, ajuste=None):
     return (baixo + alto) / 2.0
 
 
+def projetar(pos, linha):
+    """Posição de cada ponto (N × 2) em relação a uma polilinha (M × 2): t, a
+    fração do comprimento dela até o ponto mais próximo (menor que 0 ou maior
+    que 1 além das pontas, na direção do primeiro e do último trecho), lado, a
+    distância com sinal (positiva à esquerda de quem anda de linha[0] para
+    linha[-1], no sentido de x para y), e dist, a distância sem sinal."""
+    a, b = linha[:-1], linha[1:]
+    seg = b - a
+    comp = np.hypot(seg[:, 0], seg[:, 1])
+    comp = np.maximum(comp, 1e-9)
+    acum = np.concatenate([[0.0], np.cumsum(comp)])
+    rel = pos[:, None, :] - a[None, :, :]
+    u = (rel * seg[None]).sum(axis=2) / comp ** 2
+    uc = np.clip(u, 0.0, 1.0)
+    perto = a[None] + uc[..., None] * seg[None]
+    dist = np.hypot(*(pos[:, None, :] - perto).transpose(2, 0, 1))
+    k = np.argmin(dist, axis=1)
+    i = np.arange(len(pos))
+    uk = u[i, k]
+    # Além das pontas, segue a direção do primeiro e do último trecho.
+    uk = np.where((k == 0) & (uk < 0), uk, np.where((k == len(seg) - 1) & (uk > 1), uk, uc[i, k]))
+    t = (acum[k] + uk * comp[k]) / acum[-1]
+    lado = (rel[i, k, 0] * seg[k, 1] - rel[i, k, 1] * seg[k, 0]) / comp[k]
+    return t, lado, dist[i, k]
+
+
+def comprimento(linha):
+    return float(np.hypot(*np.diff(linha, axis=0).T).sum())
+
+
+def _caminho_no_eixo(pixels, inicio, alvo):
+    """Menor caminho (8 vizinhos) entre dois conjuntos de pixels (linha, coluna)
+    andando só por `pixels`. Devolve a lista de pixels, ou None."""
+    from collections import deque
+    pai = {q: None for q in inicio}
+    fila = deque(inicio)
+    while fila:
+        q = fila.popleft()
+        if q in alvo:
+            caminho = []
+            while q is not None:
+                caminho.append(q)
+                q = pai[q]
+            return caminho[::-1]
+        y, x = q
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                r = (y + dy, x + dx)
+                if r in pixels and r not in pai:
+                    pai[r] = q
+                    fila.append(r)
+    return None
+
+
+def _linha_do_caminho(ca, caminho, cb=None):
+    """Polilinha (coluna, linha) de ca pelo caminho de pixels (até cb, se
+    houver), alisada e simplificada."""
+    pts = [ca] + [np.array([x, y], float) for y, x in caminho] + ([cb] if cb is not None else [])
+    v = alisar_cadeia(np.array(pts), 2.0)
+    manter = simplificar(np.column_stack([v, np.zeros(len(v))]), 0.35)
+    return v[manter]
+
+
+def _emparelhar(candidatos):
+    """Pares sem repetir ponta com o menor custo somado (candidatos: custo, i, j).
+    Exato até 10 pontas; acima disso, guloso."""
+    pontas = sorted({i for _, i, _ in candidatos} | {j for _, _, j in candidatos})
+    if len(pontas) > 10:
+        usadas, pares = set(), []
+        for c, i, j in sorted(candidatos):
+            if i not in usadas and j not in usadas:
+                usadas.update((i, j))
+                pares.append((i, j))
+        return pares
+    custo = {}
+    for c, i, j in candidatos:
+        custo[(i, j)] = custo[(j, i)] = c
+    # Cada par vale o quanto economiza; uma ponta sem par não custa nada.
+    melhor = {}
+
+    def resolver(restantes):
+        if len(restantes) < 2:
+            return 0.0, ()
+        chave = restantes
+        if chave in melhor:
+            return melhor[chave]
+        i, resto = restantes[0], restantes[1:]
+        res = resolver(resto)  # i fica sem par
+        res = (res[0], res[1])
+        for k, j in enumerate(resto):
+            if (i, j) in custo:
+                sub = resolver(resto[:k] + resto[k + 1:])
+                ganho = sub[0] + (10000.0 - custo[(i, j)])
+                if ganho > res[0]:
+                    res = (ganho, sub[1] + ((i, j),))
+        melhor[chave] = res
+        return res
+
+    return list(resolver(tuple(pontas))[1])
+
+
 def preparar_viadutos(malha_vias, zonas, mpp):
     """Tira do grafo a rodovia sobre os viadutos e monta os tabuleiros.
 
     Em cada viaduto, as pontas da rodovia que chegam a ele são ligadas duas a
-    duas pela direção em que cada pista entra; cada par é um tabuleiro reto.
-    Para cada tabuleiro ficam guardados os nós das pontas, os da rodovia que
-    chega a elas (o aterro de acesso) e os da via que passa por baixo."""
+    duas. Primeiro pelo próprio desenho: duas pontas ligadas pelo eixo da
+    rodovia dentro do viaduto viram um tabuleiro que segue esse eixo (reto ou
+    em curva). Onde o eixo junta mais de duas pontas (uma alça que entra na
+    pista sobre o viaduto), as pistas que seguem retas são pareadas e a que
+    sobra vira um tabuleiro que termina na pista em que entra (um ramo).
+    Depois, as pontas que sobram são pareadas pela direção em que cada pista
+    entra, com tabuleiros retos. Para cada tabuleiro ficam guardados a
+    polilinha, os nós das pontas, os da rodovia que chega a elas (o aterro de
+    acesso) e os da via que passa por baixo."""
+    SEM_PAR.clear()
+    DEVOLVIDOS.clear()
     eixo, tipo = eixo_vias(malha_vias)
     i_rod = list(LARGURA_VIA).index("rodovia")
     rodovia_eixo = eixo & (tipo == i_rod)
@@ -418,9 +608,37 @@ def preparar_viadutos(malha_vias, zonas, mpp):
     eh_rodovia = rodovia_eixo[ys, xs]
     pos = np.stack([xs, ys], axis=1).astype(float)
     perto_fora = ndimage.binary_dilation(fora, structure=np.ones((3, 3)))
+    rot_fora, _ = ndimage.label(fora, structure=np.ones((3, 3)))
     rot_z, _ = ndimage.label(ndimage.binary_dilation(fora, iterations=12))
     alcance = ACESSO_VIADUTO_M / mpp
     decks = []
+
+    def acesso_de(c, rumo):
+        rc = pos - c
+        dist_c = np.hypot(rc[:, 0], rc[:, 1])
+        sel = np.nonzero(eh_rodovia & (dist_c < alcance) & ((rc @ rumo) <= 0))[0]
+        return sel, 1.0 - suave(dist_c[sel] / alcance)
+
+    def novo_deck(linha, i, j, pontas, pai=None):
+        ca, na, ra = pontas[i]
+        acesso, peso = acesso_de(ca, ra)
+        d = {"linha": linha, "a": na, "b": None, "pai": pai, "baixo": np.zeros(0, np.int64), "t": np.zeros(0)}
+        if j is not None:
+            cb, nb, rb = pontas[j]
+            ac_b, pe_b = acesso_de(cb, rb)
+            acesso, peso = np.concatenate([acesso, ac_b]), np.concatenate([peso, pe_b])
+            d["b"] = nb
+        d["acesso"], d["peso"] = acesso, peso
+        decks.append(d)
+        return len(decks) - 1
+
+    def sai_na_direcao(linha, rumo):
+        """A pista sai da ponta para dentro do viaduto (não volta para trás)."""
+        alvo = linha[min(len(linha) - 1, 1)] if len(linha) > 2 else linha[-1]
+        v = alvo - linha[0]
+        n = np.hypot(*v)
+        return n < 1e-6 or float(v @ rumo) / n > 0.3
+
     for k, fatia in enumerate(ndimage.find_objects(rot_z), start=1):
         f = (slice(max(fatia[0].start - 12, 0), fatia[0].stop + 12), slice(max(fatia[1].start - 12, 0), fatia[1].stop + 12))
         zona = rot_z[f] == k
@@ -441,77 +659,253 @@ def preparar_viadutos(malha_vias, zonas, mpp):
             n = np.hypot(*rumo)
             if n < 1e-6:
                 continue
-            pontas.append((c, nos, rumo / n))
+            # Pixels do eixo da rodovia dentro do viaduto encostados na ponta.
+            enc = set()
+            for no in nos:
+                y, x = int(ys[no]), int(xs[no])
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if fora[y + dy, x + dx]:
+                            enc.add((y + dy, x + dx))
+            pontas.append((c, nos, rumo / n, enc))
+
+        usadas = set()
+        n_antes = len(decks)
+        so_pontas = [(c, nos, r) for c, nos, r, _ in pontas]
+        # 1. Pelo eixo desenhado: pontas ligadas pelo mesmo pedaço de eixo.
+        grupos = {}
+        for i, p in enumerate(pontas):
+            for lab in {int(rot_fora[q]) for q in p[3]}:
+                grupos.setdefault(lab, []).append(i)
+        for lab, idx in sorted(grupos.items()):
+            idx = [i for i in idx if i not in usadas]
+            if len(idx) < 2:
+                continue
+            pys, pxs = np.nonzero(rot_fora[f] == lab)
+            pixels = {(int(y) + f[0].start, int(x) + f[1].start) for y, x in zip(pys, pxs)}
+            caminhos = {}
+            candidatos = []
+            for a_i in range(len(idx)):
+                for b_i in range(a_i + 1, len(idx)):
+                    i, j = idx[a_i], idx[b_i]
+                    cam = _caminho_no_eixo(pixels, pontas[i][3], pontas[j][3])
+                    if cam is None:
+                        continue
+                    linha = _linha_do_caminho(pontas[i][0], cam, pontas[j][0])
+                    if not (sai_na_direcao(linha, pontas[i][2]) and sai_na_direcao(linha[::-1], pontas[j][2])):
+                        continue
+                    corda = pontas[j][0] - pontas[i][0]
+                    dc = np.hypot(*corda)
+                    alinhado = min(float(pontas[i][2] @ corda), float(pontas[j][2] @ -corda)) / max(dc, 1e-6)
+                    caminhos[(i, j)] = linha
+                    candidatos.append((comprimento(linha) * (2.0 - alinhado), i, j))
+            feitos = []
+            for i, j in _emparelhar(candidatos):
+                usadas.update((i, j))
+                feitos.append(novo_deck(caminhos[(i, j)], i, j, so_pontas))
+            # Ramos: a ponta que sobra entra numa pista já feita neste pedaço de eixo.
+            if feitos:
+                for i in idx:
+                    if i in usadas:
+                        continue
+                    linhas = [(kd, decks[kd]["linha"]) for kd in feitos]
+                    # Pixels do eixo a menos de 1,5 px de uma pista feita.
+                    pts = np.array([[x, y] for y, x in pixels], float)
+                    alvo = {}
+                    for kd, ln in linhas:
+                        t, _, dist = projetar(pts, ln)
+                        for q, tq, dq in zip(pts, t, dist):
+                            if dq < 1.5 and -0.02 <= tq <= 1.02:
+                                alvo[(int(q[1]), int(q[0]))] = (kd, float(np.clip(tq, 0.0, 1.0)))
+                    cam = _caminho_no_eixo(pixels, pontas[i][3], set(alvo))
+                    if cam is None or len(cam) < 2:
+                        continue
+                    linha = _linha_do_caminho(pontas[i][0], cam)
+                    if not sai_na_direcao(linha, pontas[i][2]):
+                        continue
+                    usadas.add(i)
+                    novo_deck(linha, i, None, so_pontas, pai=alvo[cam[-1]])
+
+        # 2. As que sobram: pela direção em que cada pista entra, em linha reta.
         candidatos = []
         for i in range(len(pontas)):
             for j in range(i + 1, len(pontas)):
+                if i in usadas or j in usadas:
+                    continue
                 d = pontas[j][0] - pontas[i][0]
                 dist = np.hypot(*d)
-                if dist < 2 or dist * mpp > 250:
+                if dist < 2 or dist * mpp > DECK_RETO_MAX_M:
                     continue
                 u = d / dist
                 alinhado = min(float(pontas[i][2] @ u), float(pontas[j][2] @ -u))
                 if alinhado > 0.6:
                     candidatos.append((dist * (2.0 - alinhado), i, j))
-        usadas = set()
-        for _, i, j in sorted(candidatos):
-            if i in usadas or j in usadas:
-                continue
+        for i, j in _emparelhar(candidatos):
             usadas.update((i, j))
-            ca, na, ra = pontas[i]
-            cb, nb, rb = pontas[j]
-            seg = cb - ca
-            comp = np.hypot(*seg)
-            u = seg / comp
-            baixo = np.zeros(0, np.int64)
-            acesso, peso = [], []
-            for c, rumo in ((ca, ra), (cb, rb)):
-                rc = pos - c
-                dist_c = np.hypot(rc[:, 0], rc[:, 1])
-                sel = np.nonzero(eh_rodovia & (dist_c < alcance) & ((rc @ rumo) <= 0))[0]
-                acesso.append(sel)
-                peso.append(1.0 - suave(dist_c[sel] / alcance))
-            decks.append({"a": na, "b": nb, "ca": ca, "cb": cb, "baixo": baixo, "t": np.zeros(0),
-                          "acesso": np.concatenate(acesso), "peso": np.concatenate(peso)})
+            novo_deck(np.array([pontas[i][0], pontas[j][0]]), i, j, so_pontas)
+        # 3. Pista que entra noutra sobre o viaduto sem o traço encostar: vira
+        #    um ramo reto até o tabuleiro mais próximo à frente dela.
+        da_zona = [kd for kd in range(n_antes, len(decks)) if decks[kd]["b"] is not None]
+        for i, p in enumerate(pontas):
+            if i in usadas or not da_zona:
+                continue
+            melhor = None
+            for kd in da_zona:
+                ln = decks[kd]["linha"]
+                acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(ln, axis=0).T))])
+                tt = np.linspace(0.0, acum[-1], max(int(acum[-1]) * 2, 2))
+                q = np.column_stack([np.interp(tt, acum, ln[:, 0]), np.interp(tt, acum, ln[:, 1])])
+                v = q - p[0]
+                dist = np.hypot(v[:, 0], v[:, 1])
+                frente = (v @ p[2]) > 0.5 * dist
+                ok = np.nonzero(frente & (dist <= RAMO_MAX_PX) & (dist > 0.5))[0]
+                if len(ok):
+                    k = ok[np.argmin(dist[ok])]
+                    if melhor is None or dist[k] < melhor[0]:
+                        melhor = (dist[k], kd, float(tt[k] / acum[-1]), q[k])
+            if melhor is not None:
+                usadas.add(i)
+                novo_deck(np.array([p[0], melhor[3]]), i, None, so_pontas, pai=(melhor[1], melhor[2]))
+        for i, p in enumerate(pontas):
+            if i not in usadas:
+                SEM_PAR.append((p[0], {int(rot_fora[q]) for q in p[3]}))
+
+    # Pedaços do eixo da rodovia dentro dos viadutos que nenhum tabuleiro usa
+    # (um toco de 1 px que cortava a pista, ou uma pista que só passa perto
+    # das muretas) voltam para o chão: a pista continua, sem buraco.
+    usado = np.zeros(rot_fora.max() + 1, bool)
+    for d in decks:
+        ln = d["linha"]
+        n = max(int(np.ceil(comprimento(ln))) * 2, 2)
+        acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(ln, axis=0).T))])
+        tt = np.linspace(0.0, acum[-1], n)
+        for x, y in zip(np.interp(tt, acum, ln[:, 0]), np.interp(tt, acum, ln[:, 1])):
+            y0, x0 = int(round(y)), int(round(x))
+            v = rot_fora[max(y0 - 1, 0):y0 + 2, max(x0 - 1, 0):x0 + 2]
+            usado[v[v > 0]] = True
+    usado[0] = True
+    sobra = ~usado[rot_fora] & fora
+    if sobra.any():
+        _, qtd_sobra = ndimage.label(sobra, structure=np.ones((3, 3)))
+        DEVOLVIDOS.append(qtd_sobra)
+        fora = fora & ~sobra
+        grafo2 = grafo_vias(malha_vias, fora)
+        no2 = -np.ones(fora.shape, np.int64)
+        no2[grafo2[0], grafo2[1]] = np.arange(len(grafo2[0]))
+        for d in decks:
+            for chave in ("a", "b", "acesso"):
+                if d[chave] is not None:
+                    d[chave] = no2[ys[d[chave]], xs[d[chave]]]
+        grafo = grafo2
+    # Sobram para o relatório as pontas sem par que chegam a um pedaço de eixo
+    # usado por outro tabuleiro (os de 1 a 3 px são a mesma ponta repetida).
+    tam = np.bincount(rot_fora.ravel())
+    SEM_PAR[:] = [c for c, labs in SEM_PAR if any(usado[l] and tam[l] > 3 for l in labs)]
+    for d in decks:
+        d["ca"], d["cb"] = d["linha"][0], d["linha"][-1]
     return grafo, fora, decks
 
 
-def vias_de_baixo(grafo, decks, mpp, forma, malha_vias):
+# Pontas de rodovia que chegam a um viaduto e ficam sem tabuleiro (relatório).
+SEM_PAR = []
+# Pedaços do eixo da rodovia devolvidos ao chão (relatório).
+DEVOLVIDOS = []
+
+
+def vias_de_baixo(grafo, decks, mpp, forma, malha_vias, sem_atalho=frozenset()):
     """Liga, por baixo de cada tabuleiro, as duas pontas da via que o cruza
     (no desenho, o traço dela some sob a rodovia). Devolve os pixels novos.
     Pontas de rodovia e de alça não contam: uma alça que termina encostada
-    no viaduto não passa por baixo dele."""
+    no viaduto não passa por baixo dele.
+
+    Quando do outro lado não há ponta solta (a via emenda ali noutra, como
+    a avenida que vira estrada antiga logo depois do viaduto), a ponta que
+    sobrou é ligada ao nó mais próximo de uma via do mesmo tipo do outro lado
+    (um atalho). Devolve também os atalhos: a ponta (linha, coluna) e os
+    pixels de cada um. As pontas em `sem_atalho` ficam sem atalho."""
     ys, xs, _, vizinhos = grafo
     _, tipo = eixo_vias(malha_vias)
     nomes = list(LARGURA_VIA)
-    de_cima = np.isin(tipo[ys, xs], [nomes.index("rodovia"), nomes.index("ligacao")])
+    tipo_no = tipo[ys, xs]
+    de_cima = np.isin(tipo_no, [nomes.index("rodovia"), nomes.index("ligacao")])
     grau = sum((j >= 0).astype(int) for j, _ in vizinhos)
     pos = np.stack([xs, ys], axis=1).astype(float)
     extra = np.zeros(forma, bool)
+
+    def ligar(i, j):
+        n = int(np.ceil(np.hypot(*(pos[i] - pos[j])))) + 1
+        lx = np.round(np.linspace(xs[i], xs[j], n)).astype(int)
+        ly = np.round(np.linspace(ys[i], ys[j], n)).astype(int)
+        extra[ly, lx] = True
+        return ly, lx
+
+    geometria = []
+    usados = set()
     for d in decks:
-        ca, cb = d["ca"], d["cb"]
-        seg = cb - ca
-        comp = np.hypot(*seg)
-        u = seg / comp
-        rel = pos - ca
-        t = (rel @ u) / comp
-        lado = rel[:, 0] * u[1] - rel[:, 1] * u[0]
-        perto = (t > 0.05) & (t < 0.95) & (np.abs(lado) * mpp < 80.0) & (grau <= 1)
+        t, lado, _ = projetar(pos, d["linha"])
         rodovia = np.zeros(len(ys), bool)
         rodovia[d["acesso"]] = True
-        pontas = np.nonzero(perto & ~rodovia & ~de_cima)[0]
+        sob = (t > 0.05) & (t < 0.95) & (np.abs(lado) * mpp < 80.0) & ~rodovia & ~de_cima
+        geometria.append((lado, sob))
+        pontas = np.nonzero(sob & (grau <= 1))[0]
         de_um, do_outro = pontas[lado[pontas] > 0], pontas[lado[pontas] < 0]
-        usados = set()
         pares = sorted((np.hypot(*(pos[i] - pos[j])), i, j) for i in de_um for j in do_outro)
+        neste = set()
         for dist, i, j in pares:
-            if i in usados or j in usados or dist * mpp > 160.0:
+            if i in neste or j in neste or dist * mpp > 160.0:
                 continue
-            usados.update((i, j))
-            n = int(np.ceil(dist)) + 1
-            lx = np.round(np.linspace(xs[i], xs[j], n)).astype(int)
-            ly = np.round(np.linspace(ys[i], ys[j], n)).astype(int)
-            extra[ly, lx] = True
-    return extra
+            neste.update((i, j))
+            ligar(i, j)
+        usados |= neste
+
+    # Pontas que ficaram sem par: o nó mais próximo da mesma via do outro lado,
+    # desde que não se chegue a ele andando pelas vias (seria voltar para a
+    # própria via e fechar um triângulo).
+    caminho = np.zeros(forma, bool)
+    caminho[ys, xs] = True
+    caminho |= extra
+
+    def passos_ate(i, limite):
+        """Distância em pixels, andando pelo eixo, de i até cada pixel a menos de `limite`."""
+        from collections import deque
+        dist = {(int(ys[i]), int(xs[i])): 0}
+        fila = deque(dist)
+        while fila:
+            y, x = fila.popleft()
+            d0 = dist[(y, x)]
+            if d0 >= limite:
+                continue
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    q = (y + dy, x + dx)
+                    if q not in dist and 0 <= q[0] < forma[0] and 0 <= q[1] < forma[1] and caminho[q]:
+                        dist[q] = d0 + 1
+                        fila.append(q)
+        return dist
+
+    atalhos = []
+    for lado, sob in geometria:
+        pontas = [i for i in np.nonzero(sob & (grau <= 1))[0] if i not in usados]
+        for i in pontas:
+            if i in usados or (int(ys[i]), int(xs[i])) in sem_atalho:
+                continue
+            alvo = np.nonzero(sob & (tipo_no == tipo_no[i]) & (np.sign(lado) == -np.sign(lado[i])))[0]
+            if len(alvo) == 0 or lado[i] == 0:
+                continue
+            dist = np.hypot(*(pos[alvo] - pos[i]).T)
+            perto = np.argsort(dist)
+            perto = perto[dist[perto] * mpp <= 160.0]
+            if len(perto) == 0:
+                continue
+            andando = passos_ate(i, int(3 * dist[perto[-1]]) + 10)
+            for k in perto:
+                j = int(alvo[k])
+                if andando.get((int(ys[j]), int(xs[j])), np.inf) <= 3 * dist[k] + 10:
+                    continue
+                usados.update((i, j))
+                atalhos.append({"ponta": (int(ys[i]), int(xs[i])), "pixels": ligar(i, j)})
+                break
+    return extra, atalhos
 
 
 def ligar_tabuleiros(grafo, decks):
@@ -520,11 +914,25 @@ def ligar_tabuleiros(grafo, decks):
     ys, xs, rampa, vizinhos = grafo
     n = len(ys)
     arestas = []
+
+    def no_da_ponta(nos, c):
+        return nos[np.argmin(np.hypot(xs[nos] - c[0], ys[nos] - c[1]))]
+
     for d in decks:
-        a = d["a"][np.argmin(np.hypot(xs[d["a"]] - d["ca"][0], ys[d["a"]] - d["ca"][1]))]
-        b = d["b"][np.argmin(np.hypot(xs[d["b"]] - d["cb"][0], ys[d["b"]] - d["cb"][1]))]
-        dist = float(np.hypot(xs[a] - xs[b], ys[a] - ys[b]))
-        arestas += [(a, b, dist), (b, a, dist)]
+        a = no_da_ponta(d["a"], d["linha"][0])
+        if d["b"] is not None:
+            b = no_da_ponta(d["b"], d["linha"][-1])
+            dist = comprimento(d["linha"])
+            arestas += [(a, b, dist), (b, a, dist)]
+        else:
+            # Ramo: liga a ponta às duas pontas da pista em que ele entra.
+            kp, tp = d["pai"]
+            pai = decks[kp]
+            comp_pai = comprimento(pai["linha"])
+            for nos, c, frac in ((pai["a"], pai["linha"][0], tp), (pai["b"], pai["linha"][-1], 1.0 - tp)):
+                b = no_da_ponta(nos, c)
+                dist = comprimento(d["linha"]) + frac * comp_pai
+                arestas += [(a, b, dist), (b, a, dist)]
     extras = []
     for a, b, dist in arestas:
         for j_arr, passo in extras:
@@ -545,13 +953,7 @@ def marcar_baixo(grafo, decks, extra):
     no_extra = extra[ys, xs]
     pos = np.stack([xs, ys], axis=1).astype(float)
     for d in decks:
-        ca, cb = d["ca"], d["cb"]
-        seg = cb - ca
-        comp = np.hypot(*seg)
-        u = seg / comp
-        rel = pos - ca
-        t = (rel @ u) / comp
-        lado = np.abs(rel[:, 0] * u[1] - rel[:, 1] * u[0])
+        t, _, lado = projetar(pos, d["linha"])
         sel = np.nonzero(no_extra & (t > 0.0) & (t < 1.0) & (lado < 3.0))[0]
         d["baixo"], d["t"] = sel, t[sel]
 
@@ -594,7 +996,7 @@ def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
         for d in decks:
             if len(d["baixo"]) == 0:
                 continue
-            falta = ALTURA_LIVRE_M - folga_deck(perfil, d).min()
+            falta = ALTURA_LIVRE_M - folga_deck(perfil, d, decks).min()
             if falta > 0.2:
                 ajuste[d["acesso"]] = np.minimum(ajuste[d["acesso"]] + falta * 0.8 * d["peso"], SUBIDA_MAX_M)
                 tr, pt = d["trecho"], d["peso_trecho"]
@@ -605,38 +1007,117 @@ def folga_viadutos(h, grafo, mpp, decks, ajuste=None):
     return ajuste
 
 
-def folga_deck(perfil, d):
-    ha, hb = perfil[d["a"]].mean(), perfil[d["b"]].mean()
+def alturas_deck(perfil, d, decks):
+    """Altura do topo do tabuleiro nas duas pontas. A ponta de um ramo tem a
+    altura da pista em que ele entra, naquele ponto."""
+    ha = float(perfil[d["a"]].mean())
+    if d["b"] is not None:
+        return ha, float(perfil[d["b"]].mean())
+    kp, tp = d["pai"]
+    pa, pb = alturas_deck(perfil, decks[kp], decks)
+    return ha, pa + (pb - pa) * tp
+
+
+def impor_folga(perfil, grafo, mpp, decks, passes=8):
+    """Garante a folga dos viadutos no perfil já calculado: onde falta, a via
+    de baixo ganha um teto e as pontas do tabuleiro um piso, metade da falta
+    para cada lado (até SUBIDA_MAX_M de aterro e DESCIDA_MAX_M de trincheira
+    no total). O teto e o piso se espalham pelas vias com a rampa máxima de
+    cada uma, então o perfil continua respeitando as rampas."""
+    _, _, rampa, vizinhos = grafo
+    inicial = perfil.copy()
+    for _ in range(passes):
+        teto = np.full(len(perfil), np.inf)
+        piso = np.full(len(perfil), -np.inf)
+        pior = 0.0
+        for d in decks:
+            if len(d["baixo"]) == 0:
+                continue
+            falta = ALTURA_LIVRE_M - folga_deck(perfil, d, decks).min()
+            if falta <= 0.05:
+                continue
+            pior = max(pior, falta)
+            pontas = [d["a"]] + ([d["b"]] if d["b"] is not None else [])
+            sobe_max = max(0.0, SUBIDA_MAX_M - max(float((perfil[n] - inicial[n]).max()) for n in pontas))
+            sobe = min(falta * 0.5, sobe_max)
+            desce = falta - sobe + 0.1
+            for n in pontas:
+                piso[n] = np.maximum(piso[n], perfil[n] + sobe + 0.1)
+            b = d["baixo"]
+            teto[b] = np.minimum(teto[b], np.maximum(perfil[b] - desce, inicial[b] - DESCIDA_MAX_M))
+        if pior <= 0.05:
+            break
+        if np.isfinite(teto).any():
+            perfil = np.minimum(perfil, _envelope_finito(teto, rampa, vizinhos, mpp))
+        if np.isfinite(piso).any():
+            perfil = np.maximum(perfil, -_envelope_finito(-piso, rampa, vizinhos, mpp))
+    return perfil
+
+
+def _envelope_finito(valores, rampa, vizinhos, mpp):
+    """envelope() só a partir dos nós com valor finito (os outros ficam +inf
+    até serem alcançados)."""
+    import heapq
+    melhor = valores.copy()
+    fila = [(v, i) for i, v in enumerate(valores) if np.isfinite(v)]
+    heapq.heapify(fila)
+    feito = np.zeros(len(valores), bool)
+    while fila:
+        v, i = heapq.heappop(fila)
+        if feito[i]:
+            continue
+        feito[i] = True
+        for j_arr, passo in vizinhos:
+            j = j_arr[i]
+            if j < 0 or feito[j]:
+                continue
+            p = passo if np.isscalar(passo) else passo[i]
+            nv = v + p * mpp * min(rampa[i], rampa[j])
+            if nv < melhor[j]:
+                melhor[j] = nv
+                heapq.heappush(fila, (nv, j))
+    return melhor
+
+
+def folga_deck(perfil, d, decks):
+    ha, hb = alturas_deck(perfil, d, decks)
     return ha + (hb - ha) * d["t"] - perfil[d["baixo"]]
 
 
 def tabuleiros(perfil, decks):
+    """Um tabuleiro reto por trecho da polilinha de cada viaduto, com a altura
+    variando por igual ao longo dela."""
     lista = []
     for d in decks:
-        ha, hb = float(perfil[d["a"]].mean()), float(perfil[d["b"]].mean())
-        lista.append({"de": [round(float(d["ca"][0]), 2), round(float(d["ca"][1]), 2), round(ha, 2)],
-                      "ate": [round(float(d["cb"][0]), 2), round(float(d["cb"][1]), 2), round(hb, 2)]})
+        ha, hb = alturas_deck(perfil, d, decks)
+        ln = d["linha"]
+        acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(ln, axis=0).T))])
+        alt = ha + (hb - ha) * acum / acum[-1]
+        pts = [[round(float(x), 2), round(float(y), 2), round(float(z), 2)] for (x, y), z in zip(ln, alt)]
+        for p, q in zip(pts[:-1], pts[1:]):
+            lista.append({"de": p, "ate": q})
     return lista
 
 
-def ajustar_vias(h, malha_vias, mpp, terra, zonas):
+def ajustar_vias(h, malha_vias, mpp, terra, zonas, sem_atalho=frozenset()):
     """Ajusta o perfil das vias à rampa máxima e assenta o terreno sobre elas.
 
     Primeiro a paisagem inteira é deformada aos poucos na direção do perfil das
     vias (morros descem, vales sobem), para que o corte e o aterro que sobram
     sejam pequenos. Depois o terreno é assentado sobre o perfil final. Nos
-    viadutos, a rodovia fica fora do terreno e ganha folga sobre a via de baixo."""
+    viadutos, a rodovia fica fora do terreno e ganha folga sobre a via de baixo.
+    Devolve também os atalhos de vias_de_baixo (sem os de `sem_atalho`)."""
     grafo, fora, decks = preparar_viadutos(malha_vias, zonas, mpp)
-    extra = vias_de_baixo(grafo, decks, mpp, h.shape, malha_vias)
+    extra, atalhos = vias_de_baixo(grafo, decks, mpp, h.shape, malha_vias, sem_atalho)
     grafo2 = grafo_vias(malha_vias, fora, extra)
     # Os nós do primeiro grafo continuam nos mesmos pixels; renumera para o novo.
     ys0, xs0 = grafo[0], grafo[1]
     no_px = -np.ones(h.shape, np.int64)
     no_px[grafo2[0], grafo2[1]] = np.arange(len(grafo2[0]))
     for d in decks:
-        d["a"] = no_px[ys0[d["a"]], xs0[d["a"]]]
-        d["b"] = no_px[ys0[d["b"]], xs0[d["b"]]]
-        d["acesso"] = no_px[ys0[d["acesso"]], xs0[d["acesso"]]]
+        for chave in ("a", "b", "acesso"):
+            if d[chave] is not None:
+                d[chave] = no_px[ys0[d[chave]], xs0[d[chave]]]
     grafo = ligar_tabuleiros(grafo2, decks)
     marcar_baixo(grafo, decks, extra)
     _, tipo = eixo_vias(malha_vias)
@@ -647,7 +1128,7 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
     ys, xs, rampa, vizinhos = grafo
     ajuste = folga_viadutos(h, grafo, mpp, decks)
     for raio in DEFORMACAO_RAIOS_M:
-        perfil = perfil_vias(h, grafo, mpp, ajuste)
+        perfil = impor_folga(perfil_vias(h, grafo, mpp, ajuste), grafo, mpp, decks)
         dif = np.zeros(h.shape)
         peso = np.zeros(h.shape)
         dif[ys, xs] = perfil - h[ys, xs]
@@ -658,9 +1139,17 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
         h = np.where(terra, h + campo * alcance, h)
     natural = h[ys, xs].copy()
     ajuste = folga_viadutos(h, grafo, mpp, decks, ajuste)
-    perfil = perfil_vias(h, grafo, mpp, ajuste)
+    perfil = impor_folga(perfil_vias(h, grafo, mpp, ajuste), grafo, mpp, decks)
     lista_tabuleiros = tabuleiros(perfil, decks)
-    folgas = [(float(folga_deck(perfil, d).min()), d["ca"], d["cb"]) for d in decks if len(d["baixo"])]
+    folgas = [(float(folga_deck(perfil, d, decks).min()), d["linha"]) for d in decks if len(d["baixo"])]
+    # Pontas dos tabuleiros (nó do grafo → coluna, linha e altura), para as vias encaixarem nelas.
+    pontas_deck = {}
+    for d in decks:
+        ha, hb = alturas_deck(perfil, d, decks)
+        for nos, (x, y), z in ((d["a"], d["linha"][0], ha), (d["b"], d["linha"][-1], hb)):
+            if nos is not None:
+                for n in nos:
+                    pontas_deck[int(n)] = (float(x), float(y), float(z))
 
     eixo = np.zeros(h.shape, bool)
     eixo[ys, xs] = True
@@ -674,7 +1163,22 @@ def ajustar_vias(h, malha_vias, mpp, terra, zonas):
     peso = 1 - suave((dist - MEIA_PISTA_M) / (largura - MEIA_PISTA_M + 1e-6))
     h = h + diferenca * peso
     corte_aterro = perfil - natural
-    return h, grafo, corte_aterro, lista_tabuleiros, folgas, extra
+    return h, grafo, corte_aterro, lista_tabuleiros, folgas, extra, atalhos, pontas_deck
+
+
+def atalhos_sem_folga(folgas, atalhos, mpp):
+    """Pontas dos atalhos a menos de ACESSO_VIADUTO_M de um tabuleiro sem a
+    folga mínima: o atalho mudou o perfil da via de baixo dele."""
+    pontas = set()
+    for f, linha in folgas:
+        if f >= ALTURA_LIVRE_M - 0.5:
+            continue
+        for a in atalhos:
+            ly, lx = a["pixels"]
+            _, _, dist = projetar(np.stack([lx, ly], axis=1).astype(float), linha)
+            if (dist * mpp < ACESSO_VIADUTO_M).any():
+                pontas.add(a["ponta"])
+    return pontas
 
 
 def rampas_finais(h, grafo, mpp):
@@ -710,7 +1214,7 @@ def superficies(h, faixa, terra, mpp):
 
     As vias em si são malhas (vias.json); no mapa de cores fica só um
     acostamento de terra batida em volta delas, que a pista cobre."""
-    dist, meia, tipo = faixa
+    dist, meia, tipo, _ = faixa
     nomes = list(LARGURA_VIA)
     # No mínimo 1 pixel para cada lado do eixo, para a via não ter falhas na diagonal.
     na_via = (dist <= np.maximum(meia, mpp * 1.01)) & terra
@@ -771,9 +1275,11 @@ def adjacencia_eixo(grafo):
     return adj
 
 
-def podar_galhos(adj, tamanho_max):
+def podar_galhos(adj, tamanho_max, protegidos=frozenset(), so=None):
     """Tira os galhos curtos do esqueleto: pontas soltas que chegam a um
-    cruzamento em menos de tamanho_max pixels (sobras da grossura do traço)."""
+    cruzamento em menos de tamanho_max pixels (sobras da grossura do traço).
+    Um galho com nó `protegido` (a ponta de um viaduto) fica. Com `so`
+    (máscara dos nós), só são podados os galhos feitos desses nós."""
     for _ in range(3):
         mudou = False
         for i in range(len(adj)):
@@ -787,6 +1293,10 @@ def podar_galhos(adj, tamanho_max):
                 ant, cur = cur, prox[0]
                 caminho.append(cur)
             if len(adj[cur]) >= 3 and len(caminho) <= tamanho_max:
+                if any(a in protegidos for a in caminho[:-1]):
+                    continue
+                if so is not None and not all(so[a] for a in caminho[:-1]):
+                    continue
                 for a in caminho[:-1]:
                     for b in list(adj[a]):
                         adj[b].discard(a)
@@ -796,10 +1306,11 @@ def podar_galhos(adj, tamanho_max):
             break
 
 
-def tirar_pedacos_soltos(adj, tamanho_max):
+def tirar_pedacos_soltos(adj, tamanho_max, protegidos=frozenset()):
     """Tira os pedaços de eixo soltos (sem ligação com nenhuma outra via) com
     até tamanho_max pixels: pixels perdidos do desenho, que viravam vias de
-    poucos metros na praia."""
+    poucos metros na praia, e sobras do vão entre duas pistas coladas. Um
+    pedaço com nó `protegido` (a ponta de um viaduto) não está solto."""
     visto = np.zeros(len(adj), bool)
     for i in range(len(adj)):
         if visto[i] or not adj[i]:
@@ -813,7 +1324,7 @@ def tirar_pedacos_soltos(adj, tamanho_max):
                     visto[b] = True
                     grupo.append(b)
                     fila.append(b)
-        if len(grupo) <= tamanho_max:
+        if len(grupo) <= tamanho_max and not any(a in protegidos for a in grupo):
             for a in grupo:
                 adj[a].clear()
 
@@ -890,26 +1401,197 @@ def simplificar(p, tol):
     return manter
 
 
-def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None):
+def _juntar_cruzamentos(adj, lista):
+    """Junta os nós de cruzamento ligados por uma cadeia curta (até
+    JUNTAR_CRUZAMENTO_PX): o esqueleto de dois traços grossos que se cruzam
+    sai com dois ou três nós a alguns pixels um do outro, e as vias
+    entortavam para chegar a cada um. Também tira os olhos (duas cadeias
+    curtas entre os mesmos cruzamentos) e os laços curtos. Devolve as cadeias
+    que ficam e o grupo de cada nó de cruzamento."""
+    pai = {}
+
+    def raiz(u):
+        while pai.setdefault(u, u) != u:
+            pai[u] = pai[pai[u]]
+            u = pai[u]
+        return u
+
+    cruz = lambda u: len(adj[u]) >= 3  # noqa: E731
+    curtas = set()
+    for k, c in enumerate(lista):
+        if len(c) - 1 <= JUNTAR_CRUZAMENTO_PX and c[0] != c[-1] and cruz(c[0]) and cruz(c[-1]):
+            pai[raiz(c[0])] = raiz(c[-1])
+            curtas.add(k)
+    ficam = []
+    for k, c in enumerate(lista):
+        if k in curtas:
+            continue
+        if cruz(c[0]) and cruz(c[-1]) and raiz(c[0]) == raiz(c[-1]) and len(c) - 1 <= OLHO_MAX_PX:
+            continue  # olho ou laço curto que volta ao mesmo cruzamento
+        ficam.append(c)
+    grupo = {u: raiz(u) for u in range(len(adj)) if len(adj[u]) >= 3}
+    return ficam, grupo
+
+
+def _reta_de_chegada(pts, centro=None, raio=0.0):
+    """Ponto médio e direção (para longe do cruzamento) do trecho de chegada
+    de uma via, ou None se ela for curta demais. O trecho começa fora da
+    mancha do cruzamento (raio em volta do centro dos nós), onde o esqueleto
+    do traço grosso já não entorta para as outras vias."""
+    acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+    r1 = min(CHEGADA_PX[1] + raio, acum[-1] * 0.6)
+    sel = (acum >= CHEGADA_PX[0]) & (acum <= r1)
+    if centro is not None:
+        longe = np.hypot(*(pts - centro).T) >= raio + CHEGADA_PX[0]
+        if (sel & longe).sum() >= 3:
+            sel &= longe
+    if sel.sum() < 3:
+        return None
+    q = pts[sel]
+    m = q.mean(axis=0)
+    _, _, vt = np.linalg.svd(q - m)
+    d = vt[0]
+    if np.dot(q[-1] - q[0], d) < 0:
+        d = -d
+    return q, m, d
+
+
+def _ponto_do_cruzamento(pontas, centro, postos=None, raio=0.0):
+    """Ponto de encontro das vias que chegam a um cruzamento.
+
+    Só a via mais importante que chega a ele (menor posto em HIERARQUIA)
+    decide o ponto: se ela atravessa o cruzamento (duas chegadas quase em
+    linha), o ponto fica sobre a reta dela, onde as outras vias a cruzam, e
+    ela segue sem dobra; senão, é o mais perto das retas de chegada dela
+    (mínimos quadrados). As vias menores se dobram para chegar ao ponto.
+    Tudo puxado de leve para o centro dos nós; se cair longe dele, fica o
+    centro."""
+    retas = [_reta_de_chegada(p, centro, raio) for p in pontas]
+    postos = postos if postos is not None else [0] * len(pontas)
+    validas = [(r, k) for r, k in zip(retas, postos) if r is not None]
+    if not validas:
+        return centro
+
+    def minimos_quadrados(lst, peso_centro=0.15):
+        A = np.eye(2) * peso_centro * max(len(lst), 1)
+        b = A @ centro
+        for _, m, d in lst:
+            M = np.eye(2) - np.outer(d, d)
+            A += M
+            b += M @ m
+        return np.linalg.solve(A, b)
+
+    topo = min(k for _, k in validas)
+    principais = [r for r, k in validas if k == topo]
+    p = minimos_quadrados([r for r, _ in validas])
+    reta = None  # reta da via principal que atravessa o cruzamento
+    if len(principais) == 2:
+        (q1, _, d1), (q2, _, d2) = principais
+        # Chegadas opostas (direções para longe do cruzamento quase contrárias).
+        if np.degrees(np.arccos(np.clip(-np.dot(d1, d2), -1.0, 1.0))) <= RETA_CONTINUA_MAX_GRAUS:
+            q = np.vstack([q1, q2])
+            m = q.mean(axis=0)
+            _, _, vt = np.linalg.svd(q - m)
+            d = vt[0]
+            reta = (m, d)
+            p = m + d * np.dot(p - m, d)
+        else:
+            p = minimos_quadrados(principais)
+    elif len(principais) >= 3:
+        p = minimos_quadrados(principais)
+    limite = DESVIO_CRUZAMENTO_MAX_PX + raio
+    if np.hypot(*(p - centro)) <= limite:
+        return p
+    if reta is not None:
+        # Longe demais: o ponto da reta principal mais perto do centro, para
+        # ela continuar sem dobra.
+        m, d = reta
+        q = m + d * np.dot(centro - m, d)
+        if np.hypot(*(q - centro)) <= limite:
+            return q
+    return centro
+
+
+def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
     """Eixo de cada via como polilinha suave, com a altura do perfil em cada
     ponto, para a Godot montar as vias como malhas (vias.json).
 
-    O esqueleto vira cadeias de pixels entre cruzamentos e pontas; cada cadeia
-    é cortada onde muda o tipo da via, alisada e simplificada. Em cada ponta
+    O esqueleto vira cadeias de pixels entre cruzamentos e pontas. Os nós de
+    um mesmo cruzamento são juntados num ponto só, onde as retas de chegada
+    das vias se encontram, e cada via chega reta a ele (o trecho dela dentro
+    do traço grosso do cruzamento é trocado por uma reta). Cada cadeia é
+    cortada onde muda o tipo da via, alisada e simplificada. Em cada ponta
     fica o raio do cruzamento (0 numa ponta solta ou numa troca de tipo), até
-    onde as faixas e o meio-fio são cortados."""
+    onde as faixas e o meio-fio são cortados. A via que chega a um viaduto
+    termina exatamente na ponta do tabuleiro (`pontas_deck`: nó → coluna,
+    linha e altura da ponta), para não sobrar vão entre os dois."""
     ys, xs, _, _ = grafo
     nomes = list(LARGURA_VIA)
+    pontas_deck = pontas_deck or {}
+    protegidos = frozenset(pontas_deck)
     tipo_no = tipo_dos_nos(malha_vias, grafo, h.shape, de_baixo)
     adj = adjacencia_eixo(grafo)
-    podar_galhos(adj, GALHO_MAX_PX)
-    tirar_pedacos_soltos(adj, PEDACO_SOLTO_MAX_PX)
-    lista = cadeias(adj)
+    podar_galhos(adj, GALHO_MAX_PX, protegidos)
+    # Rodovia e alça não têm toco sem saída: os galhos delas podem ser maiores.
+    de_cima = np.isin(tipo_no, [nomes.index("rodovia"), nomes.index("ligacao")])
+    podar_galhos(adj, GALHO_RODOVIA_MAX_PX, protegidos, de_cima)
+    tirar_pedacos_soltos(adj, PEDACO_SOLTO_MAX_PX, protegidos)
+    lista, grupo = _juntar_cruzamentos(adj, cadeias(adj))
 
-    # Tipo de cada cadeia, trecho a trecho: filtro de maioria e trechos curtos absorvidos.
+    # Ponto e altura de cada cruzamento.
+    chegam, postos = {}, {}
+    for c in lista:
+        for ponta in (0, -1):
+            u = c[ponta]
+            if u in grupo:
+                pts = np.stack([xs[c], ys[c]], axis=1).astype(float)
+                ordem = c if ponta == 0 else c[::-1]
+                perto = tipo_no[ordem[: int(CHEGADA_PX[1]) + 1]]
+                perto = perto[perto >= 0]
+                tipo = int(np.bincount(perto).argmax()) if len(perto) else nomes.index("rua")
+                chegam.setdefault(grupo[u], []).append(pts if ponta == 0 else pts[::-1])
+                postos.setdefault(grupo[u], []).append(HIERARQUIA[nomes[tipo]])
+    membros = {}
+    for u, g in grupo.items():
+        membros.setdefault(g, []).append(u)
+    ponto, altura = {}, {}
+    for g, lst in chegam.items():
+        nos = np.array(membros[g])
+        centro = np.array([xs[nos].mean(), ys[nos].mean()], float)
+        raio_nos = float(np.hypot(xs[nos] - centro[0], ys[nos] - centro[1]).max())
+        ponto[g] = _ponto_do_cruzamento(lst, centro, postos[g], raio_nos)
+        altura[g] = float(h[ys[nos], xs[nos]].mean())
+
+    def refazer_ponta(xy, alt, tp, g):
+        """Troca o trecho da via dentro do cruzamento g (o começo de xy) por
+        uma reta até o ponto dele."""
+        p = ponto[g]
+        nos = np.array(membros[g])
+        alcance = max(np.hypot(xs[nos] - p[0], ys[nos] - p[1]).max(), 0.0) + APARAR_CRUZAMENTO_PX
+        dentro = np.hypot(xy[:, 0] - p[0], xy[:, 1] - p[1]) < alcance
+        k = 0
+        while k < len(xy) - 1 and dentro[k]:
+            k += 1
+        return (np.vstack([p, xy[k:]]), np.concatenate([[altura[g]], alt[k:]]),
+                np.concatenate([[tp[k]], tp[k:]]))
+
+    # Cada cadeia como pontos (com altura e tipo), com as pontas refeitas nos cruzamentos.
     pedacos = []
     for c in lista:
-        t = tipo_no[c].astype(int)
+        xy = np.stack([xs[c], ys[c]], axis=1).astype(float)
+        alt = h[ys[c], xs[c]].astype(float)
+        tp = tipo_no[c].astype(int)
+        g_ini = grupo.get(c[0]) if c[0] != c[-1] else None
+        g_fim = grupo.get(c[-1]) if c[0] != c[-1] else None
+        if g_ini is not None and len(xy) > 2:
+            xy, alt, tp = refazer_ponta(xy, alt, tp, g_ini)
+        if g_fim is not None and len(xy) > 2:
+            xy, alt, tp = (v[::-1] for v in refazer_ponta(xy[::-1], alt[::-1], tp[::-1], g_fim))
+        elif g_fim is not None:
+            xy = np.vstack([xy[:-1], ponto[g_fim]])
+
+        # Tipo da cadeia, trecho a trecho: filtro de maioria e trechos curtos absorvidos.
+        t = tp
         if len(t) >= TROCA_TIPO_MIN_PX:
             votos = np.stack([ndimage.uniform_filter1d((t == k).astype(float), TROCA_TIPO_MIN_PX, mode="nearest")
                               for k in range(len(nomes))])
@@ -927,33 +1609,49 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None):
                 k = 0
                 continue
             k += 1
+        fechada = c[0] == c[-1] and len(c) > 3
         for k, (a, b, tipo) in enumerate(trechos):
-            # Os trechos dividem o pixel da troca, para ficarem emendados.
+            # Os trechos dividem o ponto da troca, para ficarem emendados.
             ini, fim = (a - 1 if k > 0 else a), b
-            pedacos.append((c[ini:fim], tipo, k == 0, k == len(trechos) - 1))
+            gi = g_ini if k == 0 and not fechada else None
+            gf = g_fim if k == len(trechos) - 1 and not fechada else None
+            ni = c[0] if k == 0 and not fechada else None
+            nf = c[-1] if k == len(trechos) - 1 and not fechada else None
+            pedacos.append((xy[ini:fim].copy(), alt[ini:fim].copy(), tipo, gi, gf, ni, nf))
 
     # Raio de cada cruzamento: meia largura da via mais larga que chega a ele, mais uma sobra.
-    raio_no = {}
-    for c, tipo, _, _ in pedacos:
-        for u in (c[0], c[-1]):
-            if len(adj[u]) >= 3:
-                raio_no[u] = max(raio_no.get(u, 0.0), LARGURA_VIA[nomes[tipo]] / 2.0 + SOBRA_CRUZAMENTO_M)
+    raio = {}
+    for _, _, tipo, gi, gf, _, _ in pedacos:
+        for g in (gi, gf):
+            if g is not None:
+                raio[g] = max(raio.get(g, 0.0), LARGURA_VIA[nomes[tipo]] / 2.0 + SOBRA_CRUZAMENTO_M)
+    # Só é cruzamento onde chegam três vias ou mais (dois pedaços são a mesma via seguindo).
+    vias_no = {}
+    for _, _, _, gi, gf, _, _ in pedacos:
+        for g in (gi, gf):
+            if g is not None:
+                vias_no[g] = vias_no.get(g, 0) + 1
 
     vias_json = []
-    for c, tipo, ponta_ini, ponta_fim in pedacos:
-        if len(c) < 2:
+    for xy0, alt0, tipo, gi, gf, ni, nf in pedacos:
+        if len(xy0) < 2:
             continue
+        # Encaixa na ponta do viaduto.
+        for n, i, g in ((ni, 0, gi), (nf, -1, gf)):
+            if n is not None and g is None and n in pontas_deck:
+                x, y, z = pontas_deck[n]
+                xy0[i] = (x, y)
+                alt0[i] = z
         nome = nomes[tipo]
         sigma = ALISAR_TRACADO_PX.get(nome, 2.0)
-        xy = alisar_cadeia(np.stack([xs[c], ys[c]], axis=1).astype(float), sigma)
-        alt = alisar_cadeia(h[ys[c], xs[c]], ALISAR_ALTURA_PX)
+        xy = alisar_cadeia(xy0, sigma)
+        alt = alisar_cadeia(alt0, ALISAR_ALTURA_PX)
         p_m = np.column_stack([xy * mpp, alt])
         manter = simplificar(p_m, TOL_TRACADO_M)
         pts = [[round(float(x), 2), round(float(y), 2), round(float(z), 2)]
                for (x, y), z, m in zip(xy, alt, manter) if m]
-        fechada = c[0] == c[-1] and len(c) > 3
-        r_ini = raio_no.get(c[0], 0.0) if ponta_ini and not fechada else 0.0
-        r_fim = raio_no.get(c[-1], 0.0) if ponta_fim and not fechada else 0.0
+        r_ini = raio[gi] if gi is not None and vias_no[gi] >= 3 else 0.0
+        r_fim = raio[gf] if gf is not None and vias_no[gf] >= 3 else 0.0
         comp = float(np.sum(np.linalg.norm(np.diff(p_m[:, :2], axis=0), axis=1)))
         if comp < 1.0:
             continue
@@ -961,28 +1659,72 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None):
     return vias_json
 
 
-def faixa_das_vias(malha_vias, grafo, forma, mpp, de_baixo=None):
-    """Distância (m) de cada pixel ao eixo mais próximo e a meia largura da via
-    desse eixo."""
-    ys, xs, _, _ = grafo
+def faixa_das_vias(lista_vias, forma, mpp):
+    """Distância (m) de cada pixel ao eixo mais próximo, a meia largura da via
+    desse eixo, o tipo dela e a altura da pista nele. O eixo é o das polilinhas
+    de vias.json (o mesmo das malhas na Godot), riscado nas imagens do relevo;
+    nos cruzamentos vale a via mais larga."""
+    nomes = list(LARGURA_VIA)
     eixo = -np.ones(forma, np.int8)
-    eixo[ys, xs] = tipo_dos_nos(malha_vias, grafo, forma, de_baixo)
+    alt = np.zeros(forma)
+    for v in sorted(lista_vias, key=lambda v: LARGURA_VIA[v["tipo"]]):
+        p = np.array(v["pontos"], float)
+        acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))])
+        tt = np.linspace(0.0, acum[-1], max(int(acum[-1] * 3), 2))
+        x = np.round(np.interp(tt, acum, p[:, 0])).astype(int)
+        y = np.round(np.interp(tt, acum, p[:, 1])).astype(int)
+        z = np.interp(tt, acum, p[:, 2])
+        ok = (x >= 0) & (x < forma[1]) & (y >= 0) & (y < forma[0])
+        eixo[y[ok], x[ok]] = nomes.index(v["tipo"])
+        alt[y[ok], x[ok]] = z[ok]
     dist, (ey, ex) = ndimage.distance_transform_edt(eixo < 0, return_indices=True)
     meia = np.array([LARGURA_VIA[n] / 2.0 for n in LARGURA_VIA])[eixo[ey, ex]]
-    return dist * mpp, meia, eixo[ey, ex]
+    return dist * mpp, meia, eixo[ey, ex], alt[ey, ex]
 
 
 def rebaixar_sob_vias(h, faixa, terra):
     """Abaixa o terreno sob as vias (que são malhas na Godot), para o relevo,
     que só tem um vértice a cada 4,5 m, não furar a pista entre um vértice e
     outro. A borda da pista fica um pouco acima do terreno, como um acostamento."""
-    dist, meia, _ = faixa
+    dist, meia, _, alt = faixa
     peso = 1.0 - suave((dist - meia) / ABAIXO_DAS_VIAS_TRANSICAO_M)
     # Sob a via o relevo é uma escada (cada pixel tem a altura do ponto do eixo
     # mais próximo, e na rampa ela muda de um pixel para o outro), e a pista
-    # passa entre os degraus: cada pixel desce até o menor vizinho.
-    baixo = ndimage.minimum_filter(h, size=3) - ABAIXO_DAS_VIAS_M
+    # passa entre os degraus: cada pixel desce até o menor vizinho. E nunca
+    # fica acima da própria pista (nos cruzamentos ela foi endireitada e pode
+    # passar fora do esqueleto de onde o relevo saiu).
+    baixo = np.minimum(ndimage.minimum_filter(h, size=3), ndimage.minimum_filter(alt, size=3)) - ABAIXO_DAS_VIAS_M
     return np.where(terra, h * (1 - peso) + np.minimum(h, baixo) * peso, h)
+
+
+def assentar_sob_tabuleiros(h, lista_tabuleiros, mpp, faixa):
+    """Abaixa o terreno sob os viadutos: onde o tabuleiro passa num morro, o
+    terreno não pode ficar acima dele. Sob o tabuleiro (meia largura mais o
+    acostamento) o terreno fica até ABAIXO_DAS_VIAS_M abaixo do topo, e além
+    disso sobe em talude (corte). O chão das outras vias (`faixa`) não muda,
+    para nenhuma pista ficar no ar, salvo sob a pista do próprio tabuleiro."""
+    meia = LARGURA_VIA["rodovia"] / 2.0 + ACOSTAMENTO_M
+    dist_via, meia_via, _, _ = faixa
+    livre = dist_via > meia_via + ACOSTAMENTO_M
+    h = h.copy()
+    for t in lista_tabuleiros:
+        a = np.array(t["de"], float)
+        b = np.array(t["ate"], float)
+        alcance = (meia + 40.0) / mpp
+        x0, x1 = int(max(min(a[0], b[0]) - alcance, 0)), int(min(max(a[0], b[0]) + alcance, h.shape[1] - 1)) + 1
+        y0, y1 = int(max(min(a[1], b[1]) - alcance, 0)), int(min(max(a[1], b[1]) + alcance, h.shape[0] - 1)) + 1
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        seg = b[:2] - a[:2]
+        u = np.clip(((gx - a[0]) * seg[0] + (gy - a[1]) * seg[1]) / max(seg @ seg, 1e-9), 0.0, 1.0)
+        dist = np.hypot(gx - (a[0] + u * seg[0]), gy - (a[1] + u * seg[1])) * mpp
+        topo = a[2] + u * (b[2] - a[2])
+        teto = topo - ABAIXO_DAS_VIAS_M + np.maximum(dist - meia, 0.0) * TALUDE
+        janela = h[y0:y1, x0:x1]
+        # Sob a própria pista do tabuleiro o terreno sempre desce: uma alça
+        # que chega encostada nele não pode deixar o chão acima do viaduto.
+        pode = livre[y0:y1, x0:x1] | (dist <= LARGURA_VIA["rodovia"] / 2.0)
+        h[y0:y1, x0:x1] = np.where(pode, np.minimum(janela, teto), janela)
+    return h
 
 
 def declividade(h, mpp):
@@ -1059,12 +1801,25 @@ def main() -> None:
     h = calcular_alturas(img, terra, reg, mpp, rng)
     h = alisar_vias(h, malha_vias, mpp)
     zonas = zonas_viaduto(h.shape)
-    h, grafo, corte_aterro, lista_tabuleiros, folgas, de_baixo = ajustar_vias(h, malha_vias, mpp, terra, zonas)
+    # Um atalho sob o viaduto que não ganha folga (a via de baixo não consegue
+    # descer o bastante) é desfeito, e o perfil é refeito sem ele.
+    sem_atalho = set()
+    while True:
+        h_ajustado, grafo, corte_aterro, lista_tabuleiros, folgas, de_baixo, atalhos, pontas_deck = ajustar_vias(
+            h, malha_vias, mpp, terra, zonas, frozenset(sem_atalho))
+        sem_folga = atalhos_sem_folga(folgas, atalhos, mpp)
+        if not sem_folga:
+            break
+        for y, x in sorted(sem_folga):
+            print(f"  atalho sob viaduto desfeito (sem folga): ponta no pixel ({x / FATOR:.0f}, {y / FATOR:.0f}) do desenho")
+        sem_atalho |= sem_folga
+    h = h_ajustado
     h = relevo_longe_das_vias(h, reg, malha_vias, terra, mpp, rng)
-    lista_vias = tracado_vias(h, malha_vias, grafo, mpp, de_baixo)
-    faixa = faixa_das_vias(malha_vias, grafo, h.shape, mpp, de_baixo)
+    lista_vias = tracado_vias(h, malha_vias, grafo, mpp, de_baixo, pontas_deck)
+    faixa = faixa_das_vias(lista_vias, h.shape, mpp)
     h_previa = h
     h = rebaixar_sob_vias(h, faixa, terra)
+    h = assentar_sob_tabuleiros(h, lista_tabuleiros, mpp, faixa)
 
     SAIDA_DADOS.mkdir(parents=True, exist_ok=True)
     h_min, h_max = float(np.floor(h.min())), float(np.ceil(h.max()))
@@ -1109,14 +1864,16 @@ def main() -> None:
     # Conferência: altura por região, rampa ao longo das vias e corte ou aterro.
     print(f"{h.shape[1]}×{h.shape[0]} px, {mpp:.2f} m/px, altura {h_min:.0f} a {h_max:.0f} m")
     _, qtd_z = ndimage.label(zonas)
-    sem_folga = [(f, a, b) for f, a, b in folgas if f < ALTURA_LIVRE_M - 0.5]
-    folgas = np.array([f for f, _, _ in folgas])
-    print(f"  {qtd_z} viadutos, {len(lista_tabuleiros)} tabuleiros, {len(folgas)} sobre outra via; "
+    sem_folga = [(f, ln) for f, ln in folgas if f < ALTURA_LIVRE_M - 0.5]
+    folgas = np.array([f for f, _ in folgas])
+    print(f"  {qtd_z} viadutos, {len(lista_tabuleiros)} tabuleiros, {len(folgas)} viadutos sobre outra via; "
           f"folga: mín {folgas.min():.1f} m, mediana {np.median(folgas):.1f} m, "
           f"{(folgas >= ALTURA_LIVRE_M - 0.5).sum()} com {ALTURA_LIVRE_M:.0f} m ou mais")
-    for f, a, b in sem_folga:
-        meio = (a + b) / 2 / FATOR
+    for f, ln in sem_folga:
+        meio = ln.mean(axis=0) / FATOR
         print(f"    sem folga: {f:5.1f} m no pixel ({meio[0]:.0f}, {meio[1]:.0f}) do desenho")
+    for c in SEM_PAR:
+        print(f"    pista sem tabuleiro: ponta no pixel ({c[0] / FATOR:.0f}, {c[1] / FATOR:.0f}) do desenho")
     for n, m in reg.items():
         print(f"  {n:10s} altura média {h[m].mean():5.0f} m  (p5 {np.percentile(h[m], 5):4.0f}, p95 {np.percentile(h[m], 95):4.0f})")
     comp_tipo = {}

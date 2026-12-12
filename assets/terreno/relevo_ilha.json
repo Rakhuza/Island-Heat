@@ -3,7 +3,7 @@
   "altura_px": 2048,
   "metros_por_pixel": 4.4914,
   "altura_min_m": -25.0,
-  "altura_max_m": 368.0,
+  "altura_max_m": 382.0,
   "conversao": "altura_m = altura_min_m + valor / 65535 * (altura_max_m - altura_min_m)",
   "origem": "docs/imagens/mapa-ilha-desenho.png, gerado por ferramentas/mapa/gerar_relevo.py",
   "pisos": "pisos_ilha.png: 0 grama, 1 asfalto, 2 terra, 3 paralelepipedo",
