@@ -24,7 +24,7 @@ Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a f
 O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem) girando num palco ao fundo:
 
 - **Iniciar** leva ao trecho, na garagem.
-- **Showroom** mostra os 28 carros como saem de fábrica, um de cada vez, com marca, massa, alimentação, pneu de fábrica, potencial de preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Showroom** mostra os 28 carros como saem de fábrica, um de cada vez e agrupados por marca (dentro de cada marca, do mais antigo ao mais novo; os caminhões no fim), com marca, massa, alimentação, pneu de fábrica, potencial de preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam para o primeiro carro da marca anterior ou seguinte, o painel diz qual carro da marca e qual marca está à vista, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
 - **Ilha (prévia)** é um passeio livre pela ilha inteira, com o seu carro (veja abaixo).
 - **Engate: realista / assistido** escolhe como a carreta engata (veja **Carreta** abaixo). Fica salvo.
 - **Sair** fecha o jogo.

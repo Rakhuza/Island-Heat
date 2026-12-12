@@ -266,7 +266,7 @@ Já adiantado: **menu da garagem** (M), com troca entre os carros, pintura numa 
 
   A pane elétrica da Ashcombe e a pouca robustez dos Ricci dependem do dano e do potencial de preparação; até lá, as marcas se distinguem só pela ficha.
 - **Câmeras** frontal, de capô e livre, além da de perseguição e da interna, e comando de faróis (L), que também abre e fecha os escamoteáveis.
-- **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica, a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
+- **Menu inicial** (cena de abertura) com Iniciar, Showroom e Sair, e o carro do jogador num palco ao fundo. **Showroom** com os carros de fábrica agrupados por marca (as marcas na ordem da garagem, os carros de cada uma por ano; `Showroom.agrupar_por_marca()`), a ficha de cada um e dia e noite para ver os faróis escamoteáveis. O palco (`PalcoVitrine`) para o `Relogio` enquanto existe e devolve a hora ao sair.
 
 Falta:
 

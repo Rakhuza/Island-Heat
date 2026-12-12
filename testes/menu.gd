@@ -41,6 +41,17 @@ func _rodar() -> void:
 	var total := sala.modelos.size()
 	var esperado := ModeloCarro.carregar_todos().size()
 	_conferir(total == esperado and total >= 24, "todos os %d carros no showroom (%d)" % [esperado, total])
+	var marcas_vistas := {}
+	var agrupado := true
+	for i in total:
+		var marca := sala.modelos[i].marca
+		if i > 0 and marca != sala.modelos[i - 1].marca and marcas_vistas.has(marca):
+			agrupado = false
+		marcas_vistas[marca] = true
+		if i > 0 and marca == sala.modelos[i - 1].marca and sala.modelos[i].ano < sala.modelos[i - 1].ano:
+			agrupado = false
+	_conferir(agrupado, "showroom agrupado por marca, do mais antigo ao mais novo")
+	_conferir(sala.marcas.size() == marcas_vistas.size(), "%d marcas no showroom" % marcas_vistas.size())
 	var vistos := {}
 	for i in total:
 		var carro := sala.palco.carro
@@ -58,8 +69,12 @@ func _rodar() -> void:
 	_conferir(carro.rodas_no_chao == 4 and carro.linear_velocity.length() < 0.3, "carro assentado na plataforma")
 
 	await _tecla("ui_down")
-	_conferir(sala.modelos[sala.indice].marca != sala.modelos[0].marca, "↓ pula para outra marca")
+	_conferir(sala.modelos[sala.indice].marca == sala.marcas[1] and sala.indice == sala._inicio_marca[1], "↓ pula para o primeiro carro da marca seguinte")
 	await _tecla("ui_up")
+	_conferir(sala.indice == 0, "↑ volta à primeira marca")
+	await _tecla("ui_up")
+	_conferir(sala.indice == sala._inicio_marca[sala.marcas.size() - 1], "↑ na primeira marca vai para a última")
+	await _tecla("ui_down")
 	_conferir(sala.indice == 0, "↑ volta à primeira marca")
 
 	for i in total:
