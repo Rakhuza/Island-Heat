@@ -90,15 +90,15 @@ Hatches leves e baratos, fáceis de preparar. Marca do carro inicial.
 
 ![Vetra Sabiá](imagens/carros/vetra-sabia.png)
 
-**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90.
+**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90. Faróis retangulares de lente prismática em aro cromado, juntas de porta, capô e tampa marcadas na lataria, borracha nos vidros, repetidor de seta no paralama e pneus Asfaltec.
 
 ![Vetra Carcará](imagens/carros/vetra-carcara.png)
 
-**Vetra Carcará**, o sedã esportivo da Vetra: irmão do Sabiá, no espírito dos sedãs esportivos de duas portas do começo dos anos 90, derivados de hatches. Mesma frente e mesmas portas do hatch, com três volumes e porta-malas saliente. Mais baixo e mais leve que o Sabiá, com para-choques na cor do carro e defletor preto, faróis duplos, faróis de neblina, tomadas de ar no capô, paralamas alargados, saias laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e rodas de liga de seis furos.
+**Vetra Carcará**, o sedã esportivo da Vetra: irmão do Sabiá, no espírito dos sedãs esportivos de duas portas do começo dos anos 90, derivados de hatches. Mesma frente e mesmas portas do hatch, com três volumes e porta-malas saliente. Mais baixo e mais leve que o Sabiá, com para-choques na cor do carro e defletor preto, faróis duplos, faróis de neblina, tomadas de ar no capô, paralamas alargados, saias laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e rodas de liga de seis furos. As tomadas do capô têm moldura saliente e grelha de aletas no fundo, e os pneus são Asfaltec Sport.
 
 ![Vetra Seriema](imagens/carros/vetra-seriema.png)
 
-**Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela.
+**Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela. Tem a junta entre a cabine e a caçamba, ganchos de amarração cromados por dentro da caçamba e pneus mistos Caiçara.
 
 ## Montana Motores (Brasil)
 
@@ -316,6 +316,7 @@ Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o C
 
 - Os caminhões usam também `ferramentas/blender/carros/caminhao.py` (rodas com rodado duplo atrás, só visual, e texturas de roda de aço, madeira, zebrado e lanterna). A prévia de um veículo alto mira mais para cima com `executar(..., alvo_z=…)`.
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
+- Detalhes refinados (a Vetra foi a primeira marca refeita assim, em dezembro de 2026, e passou a uns 5 a 7 mil triângulos): `Superficie(lataria)` lança raios contra a carroceria pronta e cola nela juntas de porta, capô e tampa (`friso_lateral`, `friso_topo`, `friso_traseiro`), tampas e repetidores (`placa_lateral`) e peças pequenas como maçanetas (`peca_lateral`), acompanhando chanfros e flancos inclinados em vez de ficarem soltos como caixas retas. `cabine_moldura_lateral` e `cabine_moldura_inclinada` põem a borracha em volta dos vidros, `aro_retangular` faz o aro de faróis, lanternas e grade (por dentro da máscara das peças personalizadas) e `roda(..., mat_flanco=…)` dá ao pneu o ombro arredondado e o flanco com letras (`tex_flanco`).
 - As rodas seguem a geometria do `ModeloCarro` (grupo Rodas: `eixo_dianteiro`, `eixo_traseiro`, `meia_bitola` e `raio_roda`). O padrão, usado pelos 24 primeiros carros, é entre-eixos de 2,55 m (1,30 m à frente do centro e 1,25 m atrás), meia bitola de 0,82 m e roda de 0,33 m, os mesmos de `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`. Um carro fora do padrão chama `comum.geometria(eixo_diant=…, eixo_tras=…, raio_roda=…)` antes do `from comum import *` e repete os valores no `.tres`. Os aros personalizados crescem na proporção do raio.
 - O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear. Os nós opcionais `escamoteavel_e` e `escamoteavel_d` (faróis escamoteáveis, com a origem na dobradiça) giram 80° em X à noite.
 - A cor do carro é aplicada ao material `pintura`, a partir da cor do `ModeloCarro` ou do `Piloto`.
