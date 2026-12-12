@@ -1,7 +1,8 @@
 class_name Showroom
 extends Node
-## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco, com
-## marca, ano, ficha (potência, massa, velocidade máxima, tração), barras que
+## Showroom: todos os carros do jogo, de fábrica, um de cada vez no palco,
+## agrupados por marca (as marcas na ordem da garagem, pelo primeiro carro de
+## cada uma; dentro da marca, do mais antigo ao mais novo), com marca, ano, ficha (potência, massa, velocidade máxima, tração), barras que
 ## comparam o carro com os outros, alimentação, pneu de fábrica e descrição.
 ##
 ## Controles: ←→ troca de carro, ↑↓ pula de marca, N alterna dia e noite (abre
@@ -30,6 +31,10 @@ const GIRO_POR_PIXEL := 0.008
 var palco: PalcoVitrine
 var modelos: Array[ModeloCarro] = []
 var indice := 0
+## Nomes das marcas, na ordem em que aparecem, e o índice do primeiro carro de
+## cada uma em modelos.
+var marcas: Array[String] = []
+var _inicio_marca: Array[int] = []
 
 var _marca: Label
 var _nome: Label
@@ -46,7 +51,11 @@ var _arrastando := false
 
 
 func _ready() -> void:
-	modelos = ModeloCarro.carregar_todos()
+	modelos = agrupar_por_marca(ModeloCarro.carregar_todos())
+	for i in modelos.size():
+		if i == 0 or modelos[i].marca != modelos[i - 1].marca:
+			marcas.append(modelos[i].marca)
+			_inicio_marca.append(i)
 	palco = PalcoVitrine.new()
 	palco.name = "Palco"
 	# Mira à direita do carro: ele fica à esquerda, longe do painel.
@@ -101,7 +110,11 @@ func mostrar(novo_indice: int) -> void:
 	palco.mostrar(m)
 	_marca.text = m.marca.to_upper() if m.ano <= 0 else "%s · %d" % [m.marca.to_upper(), m.ano]
 	_nome.text = m.nome
-	_contador.text = "%d de %d" % [indice + 1, modelos.size()]
+	var n_marca := indice_marca(indice)
+	var inicio := _inicio_marca[n_marca]
+	var fim := _inicio_marca[n_marca + 1] if n_marca + 1 < marcas.size() else modelos.size()
+	_contador.text = "Carro %d de %d da marca   ·   marca %d de %d" % [
+		indice - inicio + 1, fim - inicio, n_marca + 1, marcas.size()]
 	_ficha.text = "Potência: %d cv     Massa: %d kg\nVelocidade máxima: %d km/h\nTração: %s     Alimentação: %s\nPneu de fábrica: %s     Potencial: %d\nCor de fábrica:" % [
 		roundi(m.potencia), roundi(m.massa), roundi(m.velocidade_maxima), m.nome_tracao(),
 		m.nome_alimentacao(), m.nome_pneu(), m.potencial]
@@ -146,18 +159,37 @@ func mudar(passo: int) -> void:
 
 ## Vai para o primeiro carro da marca seguinte (ou anterior).
 func mudar_marca(passo: int) -> void:
-	var marca := modelos[indice].marca
-	var i := indice
-	for _n in modelos.size():
-		i = posmod(i + passo, modelos.size())
-		if modelos[i].marca != marca:
-			break
-	if passo < 0:
-		# Para trás, cai no primeiro carro daquela marca.
-		var alvo := modelos[i].marca
-		while modelos[posmod(i - 1, modelos.size())].marca == alvo and posmod(i - 1, modelos.size()) != indice:
-			i = posmod(i - 1, modelos.size())
-	mostrar(i)
+	mostrar(_inicio_marca[posmod(indice_marca(indice) + passo, marcas.size())])
+
+
+## Posição em marcas da marca do carro no índice i de modelos.
+func indice_marca(i: int) -> int:
+	var n := 0
+	while n + 1 < _inicio_marca.size() and _inicio_marca[n + 1] <= i:
+		n += 1
+	return n
+
+
+## Reordena a lista para que cada marca fique junta. As marcas seguem a ordem
+## do primeiro carro de cada uma na lista recebida (a da garagem, por
+## ModeloCarro.ordem); dentro da marca, do mais antigo ao mais novo e, no mesmo
+## ano, na ordem recebida.
+static func agrupar_por_marca(lista: Array[ModeloCarro]) -> Array[ModeloCarro]:
+	var por_marca := {}
+	for m in lista:
+		if not por_marca.has(m.marca):
+			por_marca[m.marca] = [] as Array[ModeloCarro]
+		(por_marca[m.marca] as Array[ModeloCarro]).append(m)
+	var saida: Array[ModeloCarro] = []
+	for marca: String in por_marca:
+		var grupo: Array[ModeloCarro] = por_marca[marca]
+		var posicao := {}
+		for i in grupo.size():
+			posicao[grupo[i]] = i
+		grupo.sort_custom(func(a: ModeloCarro, b: ModeloCarro) -> bool:
+			return a.ano < b.ano if a.ano != b.ano else int(posicao[a]) < int(posicao[b]))
+		saida.append_array(grupo)
+	return saida
 
 
 func alternar_noite() -> void:
