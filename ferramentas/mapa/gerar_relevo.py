@@ -1,6 +1,8 @@
 """Gera o relevo da ilha a partir do desenho do mapa.
 
-Lê docs/imagens/mapa-ilha-desenho.png (regiões por cor e vias) e produz:
+Lê docs/imagens/mapa-ilha-vias.png (o mapa entregue, de onde saem as vias)
+e docs/imagens/mapa-ilha-desenho.png (regiões por cor, mar, lugares e
+viadutos; e as vias sob os viadutos e sob os nomes escritos no mapa) e produz:
 
   assets/terreno/relevo_ilha.png    mapa de alturas em 16 bits (tons de cinza)
   assets/terreno/relevo_ilha.r16    as mesmas alturas em bruto (uint16, little-endian)
@@ -45,6 +47,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
@@ -52,6 +55,9 @@ from skimage.morphology import skeletonize
 
 RAIZ = Path(__file__).resolve().parents[2]
 DESENHO = RAIZ / "docs/imagens/mapa-ilha-desenho.png"
+# Mapa das vias entregue (estilo GPS, as cores de gerar_gps.py): é dele que
+# saem as vias. Cobre o mesmo retângulo do desenho, em qualquer resolução.
+MAPA_VIAS = RAIZ / "docs/imagens/mapa-ilha-vias.png"
 SAIDA_DADOS = RAIZ / "assets/terreno"
 SAIDA_PREVIA = RAIZ / "docs/imagens/relevo-ilha.png"
 FONTE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -141,8 +147,8 @@ ALISAR_TRACADO_PX = {"rodovia": 4.0, "ligacao": 3.0, "avenida": 2.5, "estrada_an
 ALISAR_ALTURA_PX = 2.0
 TOL_TRACADO_M = 0.12         # quanto a polilinha simplificada pode se afastar da alisada
 SOBRA_CRUZAMENTO_M = 1.5     # além da meia largura da via mais larga do cruzamento
-JUNTAR_CRUZAMENTO_PX = 12     # nós de cruzamento ligados por até isso viram um só
-OLHO_MAX_PX = 16             # laço que volta ao mesmo cruzamento com até isso some
+JUNTAR_CRUZAMENTO_PX = 5      # nós de cruzamento ligados por até isso viram um só (linhas finas do mapa)
+OLHO_MAX_PX = 8              # laço que volta ao mesmo cruzamento com até isso some
 CHEGADA_PX = (4.0, 16.0)     # trecho de cada via usado para a reta de chegada ao cruzamento
 DESVIO_CRUZAMENTO_MAX_PX = 6.0  # o ponto do cruzamento não se afasta mais que isso dos nós
 APARAR_CRUZAMENTO_PX = 3.0   # além do nó mais distante, a via chega reta ao cruzamento
@@ -249,8 +255,70 @@ def zonas_viaduto(forma) -> np.ndarray:
     return zonas[: forma[0], : forma[1]]
 
 
+# Cor de cada tipo de via no mapa entregue (as de gerar_gps.py; o roxo é uma
+# ligação desenhada com a cor das ligações do desenho).
+CORES_MAPA = {
+    "rodovia": [(244, 128, 48)],
+    "ligacao": [(240, 150, 70), (163, 73, 164)],
+    "avenida": [(240, 208, 96)],
+    "rua": [(196, 198, 204)],
+    "estrada_antiga": [(226, 196, 130)],
+    "paralelepipedo": [(150, 140, 138)],
+    "terra": [(138, 112, 76)],
+}
+TOL_COR_MAPA = 70            # distância (soma dos canais) até a cor do tipo
+COBERTURA_MAPA = 0.3         # fração do pixel da saída coberta pela via para contar
+COR_ROTULO = (255, 220, 140)  # nomes e pontos dos lugares no mapa entregue
+ROTULO_MARGEM_PX = 10        # em volta de um rótulo, no mapa entregue
+
+
+def vias_do_mapa(forma, terra: np.ndarray, malha_desenho: dict) -> dict:
+    """As vias de cada tipo, lidas do mapa entregue (MAPA_VIAS), na
+    resolução da saída. Cada pixel do mapa vai para o tipo da cor mais
+    próxima; as bordas suavizadas das linhas, que imitam outras cores, saem
+    com uma abertura e, nas vias de terra, paralelepípedo e Estrada antiga,
+    longe das vias principais. Sob os nomes e pontos dos lugares (texto
+    claro ou amarelo) e nos viadutos marcados no desenho (onde o mapa corta
+    a rodovia para mostrar a via de baixo) valem as vias do desenho."""
+    mapa = np.array(Image.open(MAPA_VIAS).convert("RGB")).astype(np.int16)
+    nomes = list(CORES_MAPA)
+    melhor = np.full(mapa.shape[:2], 10 ** 4, np.int16)
+    tipo = np.full(mapa.shape[:2], -1, np.int8)
+    for i, n in enumerate(nomes):
+        for cor in CORES_MAPA[n]:
+            d = np.abs(mapa - np.array(cor, np.int16)).sum(axis=2, dtype=np.int16)
+            m = d < melhor
+            melhor[m] = d[m]
+            tipo[m] = i
+    tipo[melhor > TOL_COR_MAPA] = -1
+    rotulo = (mapa.min(axis=2) >= 225) | (np.abs(mapa - np.array(COR_ROTULO, np.int16)).sum(axis=2) <= 45)
+    rotulo = ndimage.binary_dilation(rotulo, iterations=ROTULO_MARGEM_PX)
+    del mapa, melhor
+
+    mascaras = {}
+    for i, n in enumerate(nomes):
+        mascaras[n] = ndimage.binary_opening(tipo == i, structure=np.ones((3, 3))) & ~rotulo
+    principais = ndimage.binary_dilation(mascaras["rodovia"] | mascaras["avenida"] | mascaras["rua"], iterations=4)
+    for n in ("estrada_antiga", "paralelepipedo", "terra"):
+        mascaras[n] &= ~principais
+
+    def reduzir(m):
+        return cv2.resize(m.astype(np.float32), (forma[1], forma[0]), interpolation=cv2.INTER_AREA)
+
+    sob_rotulo = reduzir(rotulo) > 0.0
+    sob_rotulo |= ndimage.binary_dilation(zonas_viaduto(forma), iterations=3 * FATOR)
+    malha = {}
+    for n in CORES_VIA:
+        m = reduzir(mascaras[n]) >= COBERTURA_MAPA
+        m |= sob_rotulo & malha_desenho[n]
+        malha[n] = m & terra
+    return malha
+
+
 def vias(img: np.ndarray, terra: np.ndarray):
     malha = {n: mascara_cor(img, c, 20) & terra for n, c in CORES_VIA.items()}
+    if MAPA_VIAS.exists():
+        malha = vias_do_mapa(img.shape[:2], terra, malha)
     # O círculo do porto tem a cor das ligações; ligação de verdade encosta na rodovia.
     rot, qtd = ndimage.label(malha["ligacao"], structure=np.ones((3, 3)))
     perto = ndimage.binary_dilation(malha["rodovia"], iterations=6 * FATOR)
@@ -1634,7 +1702,7 @@ def assentar_sob_tabuleiros(h, lista_tabuleiros, mpp, faixa):
     terreno não pode ficar acima dele. Sob o tabuleiro (meia largura mais o
     acostamento) o terreno fica até ABAIXO_DAS_VIAS_M abaixo do topo, e além
     disso sobe em talude (corte). O chão das outras vias (`faixa`) não muda,
-    para nenhuma pista ficar no ar."""
+    para nenhuma pista ficar no ar, salvo sob a pista do próprio tabuleiro."""
     meia = LARGURA_VIA["rodovia"] / 2.0 + ACOSTAMENTO_M
     dist_via, meia_via, _, _ = faixa
     livre = dist_via > meia_via + ACOSTAMENTO_M
@@ -1652,7 +1720,10 @@ def assentar_sob_tabuleiros(h, lista_tabuleiros, mpp, faixa):
         topo = a[2] + u * (b[2] - a[2])
         teto = topo - ABAIXO_DAS_VIAS_M + np.maximum(dist - meia, 0.0) * TALUDE
         janela = h[y0:y1, x0:x1]
-        h[y0:y1, x0:x1] = np.where(livre[y0:y1, x0:x1], np.minimum(janela, teto), janela)
+        # Sob a própria pista do tabuleiro o terreno sempre desce: uma alça
+        # que chega encostada nele não pode deixar o chão acima do viaduto.
+        pode = livre[y0:y1, x0:x1] | (dist <= LARGURA_VIA["rodovia"] / 2.0)
+        h[y0:y1, x0:x1] = np.where(pode, np.minimum(janela, teto), janela)
     return h
 
 

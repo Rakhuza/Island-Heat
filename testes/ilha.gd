@@ -6,7 +6,7 @@ extends Node
 ## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 271.1 # topo da pista no pixel (1242, 900) do relevo
+const ALTURA_LARGADA_M := 267.2 # topo da pista no pixel (1240, 900) do relevo
 const PISO_DO_TIPO := {
 	"rodovia": Pisos.ASFALTO, "ligacao": Pisos.ASFALTO, "avenida": Pisos.ASFALTO, "rua": Pisos.ASFALTO,
 	"estrada_antiga": Pisos.ASFALTO, "paralelepipedo": Pisos.PARALELEPIPEDO, "terra": Pisos.TERRA,
@@ -313,6 +313,13 @@ func _conferir_calcada(ilha: Ilha) -> void:
 
 ## Postes, luzes de verdade e janelas: acesos às 21h, apagados ao meio-dia.
 func _conferir_noite(ilha: Ilha) -> void:
+	# As luzes de verdade vão para os postes perto da câmera: o carro volta
+	# para a largada, numa avenida, antes de anoitecer.
+	passeio.carro.teleportar(ilha.transform_largada())
+	var espera := 0.0
+	while espera < 0.6:
+		await get_tree().physics_frame
+		espera += get_physics_process_delta_time()
 	var postes := ilha.postes
 	print("%d postes" % postes.quantidade)
 	_conferir(postes.quantidade > 5000, "postes nas ruas e avenidas")
@@ -330,6 +337,11 @@ func _conferir_noite(ilha: Ilha) -> void:
 ## Põe o carro no meio da estrada de terra mais longa e anda um pouco.
 func _andar_na_terra(ilha: Ilha, carro: Carro) -> void:
 	var t := ilha.vias.meio_da_via("terra")
+	# O meio da estrada de terra mais longa pode cair numa subida: o carro sai
+	# no sentido da descida (o teste é de andar na terra, não de subir).
+	var frente := -t.basis.z * 15.0
+	if ilha.terreno.altura_em(t.origin + frente) > ilha.terreno.altura_em(t.origin - frente):
+		t.basis = t.basis.rotated(Vector3.UP, PI)
 	carro.teleportar(Transform3D(t.basis, t.origin + Vector3.UP * 1.0))
 	for i in 3:
 		await get_tree().physics_frame
