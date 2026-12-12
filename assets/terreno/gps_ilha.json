@@ -5,32 +5,32 @@
    "nome": "Capital",
    "tipo": "regiao",
    "uv": [
-    0.2428,
-    0.4023
+    0.2227,
+    0.4204
    ]
   },
   {
    "nome": "Distrito industrial",
    "tipo": "regiao",
    "uv": [
-    0.4997,
-    0.2168
+    0.4922,
+    0.2178
    ]
   },
   {
    "nome": "Serra",
    "tipo": "regiao",
    "uv": [
-    0.6481,
-    0.3315
+    0.6484,
+    0.332
    ]
   },
   {
    "nome": "Zona rural",
    "tipo": "regiao",
    "uv": [
-    0.2337,
-    0.7568
+    0.2331,
+    0.7603
    ]
   },
   {
