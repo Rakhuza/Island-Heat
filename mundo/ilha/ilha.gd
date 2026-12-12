@@ -12,7 +12,7 @@ extends Node3D
 
 ## Largada do passeio: pixel das imagens do relevo (numa rua da capital,
 ## perto da serra) e o rumo do carro no mapa (x para leste, y para o sul).
-const LARGADA_PX := Vector2(1244, 905)
+const LARGADA_PX := Vector2(1242, 900)
 const LARGADA_RUMO := Vector2(0.07, 1.0)
 ## Nível do mar e tamanho do plano de água, em metros.
 const NIVEL_MAR := 0.0
