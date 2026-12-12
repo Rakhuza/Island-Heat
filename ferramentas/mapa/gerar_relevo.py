@@ -146,6 +146,11 @@ OLHO_MAX_PX = 16             # laço que volta ao mesmo cruzamento com até isso
 CHEGADA_PX = (4.0, 16.0)     # trecho de cada via usado para a reta de chegada ao cruzamento
 DESVIO_CRUZAMENTO_MAX_PX = 6.0  # o ponto do cruzamento não se afasta mais que isso dos nós
 APARAR_CRUZAMENTO_PX = 3.0   # além do nó mais distante, a via chega reta ao cruzamento
+# Hierarquia das vias nos cruzamentos (menor = mais importante): a mais
+# importante segue reta e as outras é que se dobram para chegar a ela.
+HIERARQUIA = {"rodovia": 0, "ligacao": 1, "avenida": 2, "estrada_antiga": 3, "rua": 4,
+              "paralelepipedo": 5, "terra": 6}
+RETA_CONTINUA_MAX_GRAUS = 35.0  # duas chegadas da via principal com até isso de desvio são a mesma reta
 ABAIXO_DAS_VIAS_M = 0.4      # o terreno fica esse tanto abaixo da pista
 ABAIXO_DAS_VIAS_TRANSICAO_M = 5.0  # e volta ao normal nessa distância além da borda
 
@@ -1360,27 +1365,83 @@ def _juntar_cruzamentos(adj, lista):
     return ficam, grupo
 
 
-def _ponto_do_cruzamento(pontas, centro):
-    """Ponto de encontro das vias que chegam a um cruzamento: o mais perto das
-    retas de chegada de todas (mínimos quadrados), puxado de leve para o
-    centro dos nós; se cair longe dele, fica o centro."""
-    A = np.eye(2) * 0.15 * max(len(pontas), 1)
-    b = A @ centro
-    for pts in pontas:
-        acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
-        r1 = min(CHEGADA_PX[1], acum[-1] * 0.6)
-        sel = (acum >= CHEGADA_PX[0]) & (acum <= r1)
-        if sel.sum() < 3:
-            continue
-        q = pts[sel]
-        m = q.mean(axis=0)
-        _, _, vt = np.linalg.svd(q - m)
-        d = vt[0]
-        M = np.eye(2) - np.outer(d, d)
-        A += M
-        b += M @ m
-    p = np.linalg.solve(A, b)
-    return p if np.hypot(*(p - centro)) <= DESVIO_CRUZAMENTO_MAX_PX else centro
+def _reta_de_chegada(pts, centro=None, raio=0.0):
+    """Ponto médio e direção (para longe do cruzamento) do trecho de chegada
+    de uma via, ou None se ela for curta demais. O trecho começa fora da
+    mancha do cruzamento (raio em volta do centro dos nós), onde o esqueleto
+    do traço grosso já não entorta para as outras vias."""
+    acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+    r1 = min(CHEGADA_PX[1] + raio, acum[-1] * 0.6)
+    sel = (acum >= CHEGADA_PX[0]) & (acum <= r1)
+    if centro is not None:
+        longe = np.hypot(*(pts - centro).T) >= raio + CHEGADA_PX[0]
+        if (sel & longe).sum() >= 3:
+            sel &= longe
+    if sel.sum() < 3:
+        return None
+    q = pts[sel]
+    m = q.mean(axis=0)
+    _, _, vt = np.linalg.svd(q - m)
+    d = vt[0]
+    if np.dot(q[-1] - q[0], d) < 0:
+        d = -d
+    return q, m, d
+
+
+def _ponto_do_cruzamento(pontas, centro, postos=None, raio=0.0):
+    """Ponto de encontro das vias que chegam a um cruzamento.
+
+    Só a via mais importante que chega a ele (menor posto em HIERARQUIA)
+    decide o ponto: se ela atravessa o cruzamento (duas chegadas quase em
+    linha), o ponto fica sobre a reta dela, onde as outras vias a cruzam, e
+    ela segue sem dobra; senão, é o mais perto das retas de chegada dela
+    (mínimos quadrados). As vias menores se dobram para chegar ao ponto.
+    Tudo puxado de leve para o centro dos nós; se cair longe dele, fica o
+    centro."""
+    retas = [_reta_de_chegada(p, centro, raio) for p in pontas]
+    postos = postos if postos is not None else [0] * len(pontas)
+    validas = [(r, k) for r, k in zip(retas, postos) if r is not None]
+    if not validas:
+        return centro
+
+    def minimos_quadrados(lst, peso_centro=0.15):
+        A = np.eye(2) * peso_centro * max(len(lst), 1)
+        b = A @ centro
+        for _, m, d in lst:
+            M = np.eye(2) - np.outer(d, d)
+            A += M
+            b += M @ m
+        return np.linalg.solve(A, b)
+
+    topo = min(k for _, k in validas)
+    principais = [r for r, k in validas if k == topo]
+    p = minimos_quadrados([r for r, _ in validas])
+    reta = None  # reta da via principal que atravessa o cruzamento
+    if len(principais) == 2:
+        (q1, _, d1), (q2, _, d2) = principais
+        # Chegadas opostas (direções para longe do cruzamento quase contrárias).
+        if np.degrees(np.arccos(np.clip(-np.dot(d1, d2), -1.0, 1.0))) <= RETA_CONTINUA_MAX_GRAUS:
+            q = np.vstack([q1, q2])
+            m = q.mean(axis=0)
+            _, _, vt = np.linalg.svd(q - m)
+            d = vt[0]
+            reta = (m, d)
+            p = m + d * np.dot(p - m, d)
+        else:
+            p = minimos_quadrados(principais)
+    elif len(principais) >= 3:
+        p = minimos_quadrados(principais)
+    limite = DESVIO_CRUZAMENTO_MAX_PX + raio
+    if np.hypot(*(p - centro)) <= limite:
+        return p
+    if reta is not None:
+        # Longe demais: o ponto da reta principal mais perto do centro, para
+        # ela continuar sem dobra.
+        m, d = reta
+        q = m + d * np.dot(centro - m, d)
+        if np.hypot(*(q - centro)) <= limite:
+            return q
+    return centro
 
 
 def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
@@ -1410,13 +1471,18 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
     lista, grupo = _juntar_cruzamentos(adj, cadeias(adj))
 
     # Ponto e altura de cada cruzamento.
-    chegam = {}
+    chegam, postos = {}, {}
     for c in lista:
         for ponta in (0, -1):
             u = c[ponta]
             if u in grupo:
                 pts = np.stack([xs[c], ys[c]], axis=1).astype(float)
+                ordem = c if ponta == 0 else c[::-1]
+                perto = tipo_no[ordem[: int(CHEGADA_PX[1]) + 1]]
+                perto = perto[perto >= 0]
+                tipo = int(np.bincount(perto).argmax()) if len(perto) else nomes.index("rua")
                 chegam.setdefault(grupo[u], []).append(pts if ponta == 0 else pts[::-1])
+                postos.setdefault(grupo[u], []).append(HIERARQUIA[nomes[tipo]])
     membros = {}
     for u, g in grupo.items():
         membros.setdefault(g, []).append(u)
@@ -1424,7 +1490,8 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
     for g, lst in chegam.items():
         nos = np.array(membros[g])
         centro = np.array([xs[nos].mean(), ys[nos].mean()], float)
-        ponto[g] = _ponto_do_cruzamento(lst, centro)
+        raio_nos = float(np.hypot(xs[nos] - centro[0], ys[nos] - centro[1]).max())
+        ponto[g] = _ponto_do_cruzamento(lst, centro, postos[g], raio_nos)
         altura[g] = float(h[ys[nos], xs[nos]].mean())
 
     def refazer_ponta(xy, alt, tp, g):

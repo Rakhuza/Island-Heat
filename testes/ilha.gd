@@ -6,7 +6,7 @@ extends Node
 ## segura o carro e ele anda pela rua da largada e por uma estrada de terra.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/ilha.tscn
 
-const ALTURA_LARGADA_M := 273.5 # topo da pista no pixel (1242, 900) do relevo
+const ALTURA_LARGADA_M := 271.1 # topo da pista no pixel (1242, 900) do relevo
 const PISO_DO_TIPO := {
 	"rodovia": Pisos.ASFALTO, "ligacao": Pisos.ASFALTO, "avenida": Pisos.ASFALTO, "rua": Pisos.ASFALTO,
 	"estrada_antiga": Pisos.ASFALTO, "paralelepipedo": Pisos.PARALELEPIPEDO, "terra": Pisos.TERRA,
