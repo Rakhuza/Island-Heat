@@ -435,13 +435,279 @@ class Cabine:
         malha.face(pts, m)
 
 
+class Superficie:
+    """Cola detalhes na lataria já construída: lança raios contra os objetos
+    dados e devolve o ponto (e a normal) da superfície. Serve para frisos,
+    juntas de porta e peças pequenas acompanharem chanfros e flancos
+    inclinados, em vez de ficarem soltos como caixas retas."""
+
+    def __init__(self, *objetos):
+        from mathutils.bvhtree import BVHTree
+        verts, polys = [], []
+        for ob in objetos:
+            base = len(verts)
+            mw = ob.matrix_world
+            verts += [mw @ v.co for v in ob.data.vertices]
+            polys += [[base + i for i in p.vertices] for p in ob.data.polygons]
+        self.arvore = BVHTree.FromPolygons(verts, polys)
+
+    def lateral(self, lado, y, z):
+        """Ponto e normal do flanco do lado `lado` (+1 direita, -1 esquerda)."""
+        loc, nor, _, _ = self.arvore.ray_cast(Vector((lado * 3.0, y, z)), Vector((-lado, 0, 0)))
+        if loc is None:
+            raise ValueError(f"sem lataria em y={y:.3f}, z={z:.3f}")
+        return loc, nor
+
+    def topo(self, x, y):
+        loc, nor, _, _ = self.arvore.ray_cast(Vector((x, y, 3.0)), Vector((0, 0, -1)))
+        if loc is None:
+            raise ValueError(f"sem lataria em x={x:.3f}, y={y:.3f}")
+        return loc, nor
+
+    def traseira(self, x, z):
+        loc, nor, _, _ = self.arvore.ray_cast(Vector((x, -6.0, z)), Vector((0, 1, 0)))
+        if loc is None:
+            raise ValueError(f"sem lataria em x={x:.3f}, z={z:.3f}")
+        return loc, nor
+
+    def _faixa(self, malha, pontos, largura, desloc, m):
+        """Faixa de `largura` ao longo de pontos já projetados (ponto, normal)."""
+        n = len(pontos)
+        bordas = []
+        for i, (p, nor) in enumerate(pontos):
+            a = pontos[max(i - 1, 0)][0]
+            b = pontos[min(i + 1, n - 1)][0]
+            t = (b - a).normalized()
+            lado = nor.cross(t).normalized() * (largura / 2)
+            c = p + nor * desloc
+            bordas.append((c - lado, c + lado))
+        for i in range(n - 1):
+            (a0, a1), (b0, b1) = bordas[i], bordas[i + 1]
+            f = malha.face([a0, b0, b1, a1], m)
+            pts = [a0, b0, b1, a1]
+            if (pts[1] - pts[0]).cross(pts[3] - pts[0]).dot(pontos[i][1]) < 0:
+                f.normal_flip()
+
+    def friso_lateral(self, malha, pts_yz, largura, m, desloc=0.0015, passos=6):
+        """Linha (junta de porta, vinco) colada nos dois flancos, ao longo da
+        polilinha (y, z), subdividida em `passos` por trecho."""
+        for lado in (1, -1):
+            pontos = []
+            for k in range(len(pts_yz) - 1):
+                (y0, z0), (y1, z1) = pts_yz[k], pts_yz[k + 1]
+                for s in range(passos + (1 if k == len(pts_yz) - 2 else 0)):
+                    t = s / passos
+                    pontos.append(self.lateral(lado, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t))
+            self._faixa(malha, pontos, largura, desloc, m)
+
+    def friso_topo(self, malha, pts_xy, largura, m, desloc=0.0015, passos=6):
+        """Linha colada por cima (junta do capô), ao longo da polilinha (x, y)."""
+        pontos = []
+        for k in range(len(pts_xy) - 1):
+            (x0, y0), (x1, y1) = pts_xy[k], pts_xy[k + 1]
+            for s in range(passos + (1 if k == len(pts_xy) - 2 else 0)):
+                t = s / passos
+                pontos.append(self.topo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+        self._faixa(malha, pontos, largura, desloc, m)
+
+    def friso_traseiro(self, malha, pts_xz, largura, m, desloc=0.0015, passos=6):
+        """Linha colada na traseira (junta da tampa), ao longo da polilinha (x, z)."""
+        pontos = []
+        for k in range(len(pts_xz) - 1):
+            (x0, z0), (x1, z1) = pts_xz[k], pts_xz[k + 1]
+            for s in range(passos + (1 if k == len(pts_xz) - 2 else 0)):
+                t = s / passos
+                pontos.append(self.traseira(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
+        self._faixa(malha, pontos, largura, desloc, m)
+
+    def placa_lateral(self, malha, y0, y1, z0, z1, m, desloc=0.002, uv=True, lados=(1, -1),
+                      divisoes=(4, 12)):
+        """Retângulo colado nos flancos (tampa, repetidor de seta), dividido
+        em `divisoes` (ao longo de Y, de Z) para acompanhar vincos."""
+        ny, nz = divisoes
+        for lado in lados:
+            def p(i, k):
+                y = y0 + (y1 - y0) * i / ny
+                z = z0 + (z1 - z0) * k / nz
+                loc, nor = self.lateral(lado, y, z)
+                return loc + nor * desloc
+            for i in range(ny):
+                for k in range(nz):
+                    q = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)]
+                    uvs = ([(i / ny, k / nz), ((i + 1) / ny, k / nz), ((i + 1) / ny, (k + 1) / nz),
+                            (i / ny, (k + 1) / nz)] if uv else None)
+                    if lado < 0:
+                        q, uvs = q[::-1], (uvs[::-1] if uvs else None)
+                    malha.face(q, m, uvs)
+
+    def peca_lateral(self, nome, y0, y1, z0, z1, saliencia, m, chanfro=0.006):
+        """Caixa dos dois lados, com a face de dentro embutida na lataria e a de
+        fora `saliencia` além do ponto mais saliente do flanco nesse trecho."""
+        pecas = []
+        for lado in (1, -1):
+            xs = [abs(self.lateral(lado, y, z)[0].x) for y in (y0, y1) for z in (z0, z1)]
+            dentro, fora = min(xs) - 0.01, max(xs) + saliencia
+            a, b = sorted((lado * dentro, lado * fora))
+            pecas.append(caixa(nome, (a, y0, z0), (b, y1, z1), m, chanfro))
+        return pecas
+
+
+def poligono_recuado(pts, recuo):
+    """Polígono convexo (y, z) com cada lado recuado `recuo` para dentro."""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    s = 1 if area > 0 else -1
+    linhas = []
+    for i in range(n):
+        (ya, za), (yb, zb) = pts[i], pts[(i + 1) % n]
+        dy, dz = yb - ya, zb - za
+        c = math.hypot(dy, dz)
+        ny, nz = -dz / c * s, dy / c * s           # normal para dentro
+        linhas.append(((ya + ny * recuo, za + nz * recuo), (dy, dz)))
+    novo = []
+    for i in range(n):
+        (p1, d1), (p2, d2) = linhas[i - 1], linhas[i]
+        det = d1[0] * (-d2[1]) - d1[1] * (-d2[0])
+        if abs(det) < 1e-9:
+            novo.append(p2)
+            continue
+        t = ((p2[0] - p1[0]) * (-d2[1]) - (p2[1] - p1[1]) * (-d2[0])) / det
+        novo.append((p1[0] + d1[0] * t, p1[1] + d1[1] * t))
+    return novo
+
+
+def moldura_anel(malha, externo, interno, m, normal_fora):
+    """Anel entre dois polígonos 3D de mesmo número de pontos, com as faces
+    viradas para `normal_fora` (borracha de vidro, aro de farol)."""
+    n = len(externo)
+    for i in range(n):
+        j = (i + 1) % n
+        q = [externo[i], externo[j], interno[j], interno[i]]
+        f = malha.face(q, m)
+        if (Vector(q[1]) - Vector(q[0])).cross(Vector(q[3]) - Vector(q[0])).dot(normal_fora) < 0:
+            f.normal_flip()
+
+
+def cabine_moldura_lateral(cab, malha, pts_yz, largura, m, desloc_fora=0.012, desloc_dentro=0.007):
+    """Borracha em volta de uma janela lateral da Cabine: um anel que sai do
+    flanco (sem fresta), sobe `desloc_fora` e desce até `desloc_dentro`, onde
+    fica o vidro. Dos dois lados."""
+    interno = pts_yz
+    externo = [p for p in poligono_recuado(pts_yz, -largura)]
+    for lado in (1, -1):
+        def p3(y, z, d):
+            return Vector((lado * (cab.meia(z) + d), y, z))
+        fora = Vector((lado, 0, 0))
+        base = [p3(y, z, 0.0) for y, z in externo]
+        topo_e = [p3(y, z, desloc_fora) for y, z in externo]
+        topo_i = [p3(y, z, desloc_fora) for y, z in poligono_recuado(externo, largura * 0.45)]
+        borda = [p3(y, z, desloc_dentro) for y, z in interno]
+        moldura_anel(malha, topo_e, topo_i, m, fora)
+        moldura_anel(malha, topo_i, borda, m, fora)
+        # parede de fora, do flanco até o topo da borracha
+        n = len(base)
+        for i in range(n):
+            j = (i + 1) % n
+            q = [base[i], base[j], topo_e[j], topo_e[i]]
+            f = malha.face(q, m)
+            centro = sum(base, Vector()) / n
+            meio = (q[0] + q[1]) / 2
+            sai = (meio - centro)
+            sai.x = 0
+            if (q[1] - q[0]).cross(q[3] - q[0]).dot(sai) < 0:
+                f.normal_flip()
+
+
+def cabine_moldura_inclinada(cab, malha, baixo, cima, margem_t, margem_s, largura, m, frente,
+                             desloc_fora=0.012, desloc_dentro=0.007):
+    """Borracha do para-brisa ou do vidro traseiro, em volta do vidro que
+    `Cabine.vidro_inclinado` faz com as mesmas margens."""
+    b = Vector((0, *baixo))
+    c = Vector((0, *cima))
+    sobe = c - b
+    normal = Vector((0, sobe.z, -sobe.y)).normalized()
+    if normal.y * (1 if frente else -1) < 0:
+        normal = -normal
+    comp = sobe.length
+
+    def ponto(t, s, d):
+        p = b.lerp(c, t)
+        return Vector((s * cab.meia(p.z), p.y, p.z)) + normal * d
+
+    def contorno(mt, ms, d):
+        t0, t1 = mt, 1 - mt
+        s0 = 1 - ms
+        return [ponto(t0, -s0, d), ponto(t0, s0, d), ponto(t1, s0 * 0.98, d), ponto(t1, -s0 * 0.98, d)]
+
+    dt = largura / comp
+    ds = largura / cab.meia_base
+    externo = contorno(margem_t - dt, margem_s - ds, desloc_fora)
+    meio = contorno(margem_t - dt * 0.55, margem_s - ds * 0.55, desloc_fora)
+    interno = contorno(margem_t, margem_s, desloc_dentro)
+    base = contorno(margem_t - dt, margem_s - ds, 0.0)
+    moldura_anel(malha, externo, meio, m, normal)
+    moldura_anel(malha, meio, interno, m, normal)
+    centro = sum(base, Vector()) / 4
+    for i in range(4):
+        j = (i + 1) % 4
+        q = [base[i], base[j], externo[j], externo[i]]
+        f = malha.face(q, m)
+        sai = (q[0] + q[1]) / 2 - centro
+        if (q[1] - q[0]).cross(q[3] - q[0]).dot(sai) < 0:
+            f.normal_flip()
+
+
+def aro_retangular(malha, x0, x1, z0, z1, y_face, prof, borda, m, frente=True):
+    """Aro saliente em volta de um retângulo da frente (+Y) ou da traseira
+    (-Y): a face de cima a `prof` da superfície `y_face`, com `borda` de
+    largura, e as paredes de dentro e de fora. A lente fica no fundo."""
+    s = 1 if frente else -1
+    yf, yb = y_face + s * prof, y_face
+    fora = [(x0 - borda, z0 - borda), (x1 + borda, z0 - borda), (x1 + borda, z1 + borda), (x0 - borda, z1 + borda)]
+    dentro = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    nf = Vector((0, s, 0))
+    moldura_anel(malha, [Vector((x, yf, z)) for x, z in fora],
+                 [Vector((x, yf, z)) for x, z in dentro], m, nf)
+    for poli, sentido in ((fora, 1), (dentro, -1)):
+        cx = sum(p[0] for p in poli) / 4
+        cz = sum(p[1] for p in poli) / 4
+        for i in range(4):
+            j = (i + 1) % 4
+            q = [Vector((poli[i][0], yb, poli[i][1])), Vector((poli[j][0], yb, poli[j][1])),
+                 Vector((poli[j][0], yf, poli[j][1])), Vector((poli[i][0], yf, poli[i][1]))]
+            f = malha.face(q, m)
+            sai = Vector(((poli[i][0] + poli[j][0]) / 2 - cx, 0, (poli[i][1] + poli[j][1]) / 2 - cz)) * sentido
+            if (q[1] - q[0]).cross(q[3] - q[0]).dot(sai) < 0:
+                f.normal_flip()
+
+
+def tex_flanco(texto_flanco="", n=512, h=32):
+    """Flanco do pneu (U = volta, V = do aro para fora): borracha com um friso
+    e as letras em relevo, um pouco mais claras."""
+    img = nova_img(n, h, (0.045, 0.045, 0.047))
+    ret(img, 0, h - 7, n, h - 5, (0.075, 0.075, 0.078))
+    ret(img, 0, 3, n, 4, (0.07, 0.07, 0.072))
+    if texto_flanco:
+        for x0 in (40, 40 + n // 2):
+            texto(img, texto_flanco, x0, 9, 2, (0.11, 0.11, 0.115))
+    return img
+
+
 def roda(nome, centro, lado, mat_roda, mat_pneu, mat_borracha, mat_interno,
-         largura=0.19, raio_aro=0.225, lados=18):
-    """Pneu por revolução (eixo X) com a face da roda texturizada para fora."""
+         largura=0.19, raio_aro=0.225, lados=18, mat_flanco=None):
+    """Pneu por revolução (eixo X) com a face da roda texturizada para fora.
+    Com `mat_flanco`, o flanco de fora leva essa textura (tex_flanco) e o
+    pneu ganha um ombro arredondado."""
     w = largura / 2
     r = RAIO_RODA - 0.005
-    perfil = [(-w * 0.95, raio_aro), (-w, r - 0.035), (-w * 0.80, r), (w * 0.80, r),
-              (w, r - 0.035), (w * 0.95, raio_aro)]
+    if mat_flanco is None:
+        perfil = [(-w * 0.95, raio_aro), (-w, r - 0.035), (-w * 0.80, r), (w * 0.80, r),
+                  (w, r - 0.035), (w * 0.95, raio_aro)]
+    else:
+        perfil = [(-w * 0.95, raio_aro), (-w, r - 0.042), (-w * 0.94, r - 0.013), (-w * 0.80, r),
+                  (w * 0.80, r), (w * 0.94, r - 0.013), (w, r - 0.042), (w * 0.95, raio_aro)]
+    banda = next(k for k in range(len(perfil) - 1) if perfil[k][1] == r and perfil[k + 1][1] == r)
+    flanco = len(perfil) - 2
     m = Malha(nome)
     for i in range(lados):
         a0 = 2 * math.pi * i / lados
@@ -450,9 +716,14 @@ def roda(nome, centro, lado, mat_roda, mat_pneu, mat_borracha, mat_interno,
             (xa, ra), (xb, rb) = perfil[k], perfil[k + 1]
             p = [(xa, ra, a0), (xa, ra, a1), (xb, rb, a1), (xb, rb, a0)]
             pts = [(x, math.cos(a) * rr, math.sin(a) * rr) for x, rr, a in p]
-            if k == 2:
+            if k == banda:
                 u0, u1 = i / lados * 3, (i + 1) / lados * 3
                 m.face(pts, mat_pneu, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+            elif k == flanco and mat_flanco is not None:
+                u0, u1 = i / lados * 2, (i + 1) / lados * 2
+                if lado < 0:
+                    u0, u1 = -u0, -u1
+                m.face(pts, mat_flanco, [(u0, 1), (u1, 1), (u1, 0), (u0, 0)])
             else:
                 m.face(pts, mat_borracha)
     for externa in (True, False):
