@@ -51,6 +51,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
+from scipy.spatial import cKDTree
 from skimage.morphology import skeletonize
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -151,11 +152,15 @@ JUNTAR_CRUZAMENTO_PX = 5      # nós de cruzamento ligados por até isso viram u
 OLHO_MAX_PX = 8              # laço que volta ao mesmo cruzamento com até isso some
 CHEGADA_PX = (4.0, 16.0)     # trecho de cada via usado para a reta de chegada ao cruzamento
 DESVIO_CRUZAMENTO_MAX_PX = 6.0  # o ponto do cruzamento não se afasta mais que isso dos nós
+MESMO_CRUZAMENTO_PX = 4.0   # pontos de cruzamento mais perto que isso (18 m) viram um só
 APARAR_CRUZAMENTO_PX = 3.0   # além do nó mais distante, a via chega reta ao cruzamento
 # Hierarquia das vias nos cruzamentos (menor = mais importante): a mais
 # importante segue reta e as outras é que se dobram para chegar a ela.
 HIERARQUIA = {"rodovia": 0, "ligacao": 1, "avenida": 2, "estrada_antiga": 3, "rua": 4,
               "paralelepipedo": 5, "terra": 6}
+PLANO_AMOSTRA_M = 25.0       # até onde, além do raio, a via principal dá a rampa do plano do cruzamento
+PLANO_TRANSICAO_M = 8.0      # além do raio, as vias que chegam passam do plano para o próprio perfil
+PLANO_RAMPA_MAX = 0.15       # rampa máxima do plano de um cruzamento
 RETA_CONTINUA_MAX_GRAUS = 35.0  # duas chegadas da via principal com até isso de desvio são a mesma reta
 ABAIXO_DAS_VIAS_M = 0.4      # o terreno fica esse tanto abaixo da pista
 ABAIXO_DAS_VIAS_TRANSICAO_M = 5.0  # e volta ao normal nessa distância além da borda
@@ -1364,6 +1369,18 @@ def cadeias(adj):
     return lista
 
 
+def _adensar(xy, alt, passo):
+    """A polilinha com pontos a cada `passo` pixels, no máximo (altura interpolada)."""
+    if len(xy) < 2:
+        return xy, alt
+    acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
+    if np.max(np.diff(acum)) <= passo:
+        return xy, alt
+    novos = np.unique(np.concatenate([acum, np.arange(0.0, acum[-1], passo)]))
+    return (np.column_stack([np.interp(novos, acum, xy[:, 0]), np.interp(novos, acum, xy[:, 1])]),
+            np.interp(novos, acum, alt))
+
+
 def alisar_cadeia(v, sigma):
     """Média gaussiana ao longo da cadeia, com as pontas presas (é ali que as
     cadeias se encontram)."""
@@ -1562,12 +1579,51 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
         ponto[g] = _ponto_do_cruzamento(lst, centro, postos[g], raio_nos)
         altura[g] = float(h[ys[nos], xs[nos]].mean())
 
+    # Cruzamentos que caem no mesmo lugar (dois Ts, um de cada lado da via
+    # principal, vão para o mesmo ponto da reta dela) viram um só, com uma
+    # altura só: cada um tinha a sua, e as vias chegavam com um degrau entre si.
+    ids = list(ponto)
+    pai_g = {g: g for g in ids}
+
+    def raiz_g(g):
+        while pai_g[g] != g:
+            pai_g[g] = pai_g[pai_g[g]]
+            g = pai_g[g]
+        return g
+
+    if ids:
+        pts_g = np.array([ponto[g] for g in ids])
+        arvore = cKDTree(pts_g)
+        for i, j in arvore.query_pairs(MESMO_CRUZAMENTO_PX):
+            pai_g[raiz_g(ids[i])] = raiz_g(ids[j])
+        juntos = {}
+        for g in ids:
+            juntos.setdefault(raiz_g(g), []).append(g)
+        for lst_g in juntos.values():
+            if len(lst_g) < 2:
+                continue
+            peso = np.array([len(membros[g]) for g in lst_g], float)
+            p_m = (np.array([ponto[g] for g in lst_g]) * peso[:, None]).sum(axis=0) / peso.sum()
+            a_m = float((np.array([altura[g] for g in lst_g]) * peso).sum() / peso.sum())
+            for g in lst_g:
+                ponto[g], altura[g] = p_m, a_m
+        # As cadeias passam a apontar para o grupo que ficou.
+        for u in list(grupo):
+            grupo[u] = raiz_g(grupo[u])
+        for g in ids:
+            if raiz_g(g) != g:
+                ponto.pop(g, None)
+                altura.pop(g, None)
+
     def refazer_ponta(xy, alt, tp, g):
         """Troca o trecho da via dentro do cruzamento g (o começo de xy) por
         uma reta até o ponto dele."""
         p = ponto[g]
-        nos = np.array(membros[g])
-        alcance = max(np.hypot(xs[nos] - p[0], ys[nos] - p[1]).max(), 0.0) + APARAR_CRUZAMENTO_PX
+        nos = np.array(membros.get(g, []), int)
+        # O nó da própria cadeia pode ser de um cruzamento que foi juntado a g.
+        longe = max(np.hypot(xs[nos] - p[0], ys[nos] - p[1]).max() if len(nos) else 0.0,
+                    float(np.hypot(*(xy[0] - p))))
+        alcance = longe + APARAR_CRUZAMENTO_PX
         dentro = np.hypot(xy[:, 0] - p[0], xy[:, 1] - p[1]) < alcance
         k = 0
         while k < len(xy) - 1 and dentro[k]:
@@ -1632,6 +1688,93 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
             if g is not None:
                 vias_no[g] = vias_no.get(g, 0) + 1
 
+    # Plano de cada cruzamento: a altura do ponto e a rampa da via principal
+    # (a de menor posto em HIERARQUIA), sem inclinação para os lados dela. A
+    # placa do cruzamento e o trecho das vias dentro dele ficam nesse plano,
+    # para não haver degrau entre uma via e outra.
+    planos = {}
+    for g in raio:
+        if vias_no.get(g, 0) < 3:
+            continue
+        chegadas = [(xy0, alt0, tipo, ponta) for xy0, alt0, tipo, gi, gf, _, _ in pedacos
+                    for ponta, gg in ((0, gi), (-1, gf)) if gg == g and len(xy0) >= 2]
+        if not chegadas:
+            continue
+        topo = min(HIERARQUIA[nomes[t]] for _, _, t, _ in chegadas)
+        c = np.asarray(ponto[g], float)
+        A, b = [], []
+        for xy0, alt0, tipo, ponta in chegadas:
+            if HIERARQUIA[nomes[tipo]] != topo:
+                continue
+            q, z = (xy0, alt0) if ponta == 0 else (xy0[::-1], alt0[::-1])
+            # Amostras a cada 3 m ao longo da via, da borda do cruzamento até
+            # PLANO_AMOSTRA_M além (o trecho junto ao ponto é uma reta só).
+            acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]) * mpp
+            for sm in np.arange(raio[g] + 2.0, raio[g] + PLANO_AMOSTRA_M, 3.0):
+                if sm > acum[-1]:
+                    break
+                x, y = np.interp(sm, acum, q[:, 0]), np.interp(sm, acum, q[:, 1])
+                A.append([(x - c[0]) * mpp, (y - c[1]) * mpp])
+                b.append(float(np.interp(sm, acum, z)) - altura[g])
+        grad = np.zeros(2)
+        if len(A) >= 1:
+            A, b = np.array(A), np.array(b)
+            _, sv, vt = np.linalg.svd(A, full_matrices=False)
+            if len(sv) < 2 or sv[1] < 0.3 * sv[0]:
+                # A via principal passa reta (ou chega por um lado só): a
+                # rampa fica só ao longo dela, sem inclinar para os lados.
+                d = vt[0]
+                s_ = A @ d
+                grad = d * float(s_ @ b / max(s_ @ s_, 1e-6))
+            else:
+                grad = np.linalg.lstsq(A, b, rcond=None)[0]
+            n = np.hypot(*grad)
+            if n > PLANO_RAMPA_MAX:
+                grad *= PLANO_RAMPA_MAX / n
+        planos[g] = (c, altura[g], grad)
+
+    def no_plano(xy, alt, gs):
+        """Põe o eixo no plano do cruzamento de cada ponta (gs) dentro do raio
+        dele e passa aos poucos para o perfil próprio até PLANO_TRANSICAO_M
+        além. Numa via curta entre dois cruzamentos, dentro do raio de um vale
+        só o plano dele, e entre os dois os pesos são divididos."""
+        alvos, pesos, dentro = [], [], []
+        for g in gs:
+            c, z0, grad = planos[g]
+            rel = (xy - c) * mpp
+            d = np.hypot(rel[:, 0], rel[:, 1])
+            alvos.append(z0 + rel @ grad)
+            pesos.append(1.0 - suave((d - raio[g]) / PLANO_TRANSICAO_M))
+            dentro.append(d - raio[g])
+        alvos, pesos, dentro = np.array(alvos), np.array(pesos), np.array(dentro)
+        soma = pesos.sum(axis=0)
+        escala = np.maximum(soma, 1.0)
+        z = alt * (1 - np.minimum(soma, 1.0)) + (pesos * alvos).sum(axis=0) / escala
+        # Dentro do raio de um cruzamento, só o plano dele (o mais fundo, se dois).
+        mais = np.argmin(dentro, axis=0)
+        no_raio = dentro[mais, np.arange(len(alt))] <= 0.0
+        z[no_raio] = alvos[mais, np.arange(len(alt))][no_raio]
+        return z
+
+    def limitar_rampa_no_plano(xy, alt, gs, rampa):
+        """Na saída dos cruzamentos, a via não sobe nem desce mais que a rampa
+        máxima do tipo a partir do trecho que ficou no plano (dentro do raio);
+        sem isso, a passagem do plano para o perfil ficava íngreme. Onde não
+        dá (dois cruzamentos perto, com muito desnível), fica como estava."""
+        acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]) * mpp
+        fixo = np.zeros(len(alt), bool)
+        for g in gs:
+            c = planos[g][0]
+            fixo |= np.hypot(xy[:, 0] - c[0], xy[:, 1] - c[1]) * mpp <= raio[g]
+        if not fixo.any():
+            return alt
+        sf, zf = acum[fixo], alt[fixo]
+        dist = np.abs(acum[:, None] - sf[None, :])
+        teto = (zf[None, :] + rampa * dist).min(axis=1)
+        piso = (zf[None, :] - rampa * dist).max(axis=1)
+        ok = piso <= teto
+        return np.where(ok, np.clip(alt, piso, teto), alt)
+
     vias_json = []
     for xy0, alt0, tipo, gi, gf, ni, nf in pedacos:
         if len(xy0) < 2:
@@ -1643,9 +1786,17 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
                 xy0[i] = (x, y)
                 alt0[i] = z
         nome = nomes[tipo]
+        # Pontos a cada pixel, no máximo: perto do cruzamento a via é uma reta
+        # só até o ponto dele, e sem pontos no meio não daria para pô-la no
+        # plano do cruzamento e depois voltar ao perfil.
+        xy0, alt0 = _adensar(xy0, alt0, 1.0)
         sigma = ALISAR_TRACADO_PX.get(nome, 2.0)
         xy = alisar_cadeia(xy0, sigma)
         alt = alisar_cadeia(alt0, ALISAR_ALTURA_PX)
+        gs = [g for g in dict.fromkeys((gi, gf)) if g in planos]
+        if gs:
+            alt = no_plano(xy, alt, gs)
+            alt = limitar_rampa_no_plano(xy, alt, gs, RAMPA_MAX[nome])
         p_m = np.column_stack([xy * mpp, alt])
         manter = simplificar(p_m, TOL_TRACADO_M)
         pts = [[round(float(x), 2), round(float(y), 2), round(float(z), 2)]
@@ -1655,7 +1806,14 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
         comp = float(np.sum(np.linalg.norm(np.diff(p_m[:, :2], axis=0), axis=1)))
         if comp < 1.0:
             continue
-        vias_json.append({"tipo": nome, "cruzamento": [round(r_ini, 1), round(r_fim, 1)], "pontos": pts})
+        def plano_json(g):
+            if g not in planos or (raio.get(g, 0.0) <= 0.0) or vias_no.get(g, 0) < 3:
+                return None
+            c, z0, grad = planos[g]
+            return [round(float(c[0]), 2), round(float(c[1]), 2), round(float(z0), 3),
+                    round(float(grad[0]), 5), round(float(grad[1]), 5)]
+        vias_json.append({"tipo": nome, "cruzamento": [round(r_ini, 1), round(r_fim, 1)],
+                          "planos": [plano_json(gi), plano_json(gf)], "pontos": pts})
     return vias_json
 
 
@@ -1849,7 +2007,10 @@ def main() -> None:
     vias_info = {
         "descricao": "Eixo de cada via, de cruzamento a cruzamento. pontos: [coluna, linha, altura_m] da pista "
                      "no eixo, em pixels das imagens do relevo. cruzamento: raio (m) do cruzamento em cada "
-                     "ponta (0 numa ponta solta), onde as faixas e o meio-fio param. O terreno fica "
+                     "ponta (0 numa ponta solta), onde as faixas e o meio-fio param. planos: em cada ponta que dá "
+                     "num cruzamento, [coluna, linha, altura_m, rampa_x, rampa_y] do plano dele (rampa em m por m, "
+                     "x para leste e y para o sul); a pista fica nele dentro do raio e passa aos poucos para o "
+                     f"próprio perfil até {PLANO_TRANSICAO_M} m além. O terreno fica "
                      f"{ABAIXO_DAS_VIAS_M} m abaixo da pista.",
         "tipos": {n: {"largura_m": LARGURA_VIA[n], "piso": ["grama", "asfalto", "terra", "paralelepipedo"][PISO_VIA[n]]}
                   for n in LARGURA_VIA},

@@ -41,6 +41,9 @@ const CORTE_MAX_M := 25.0
 ## Placa dos cruzamentos: lados do polígono e quanto fica abaixo da pista.
 const LADOS_PLACA := 16
 const PLACA_ABAIXO_M := 0.01
+## Além do raio do cruzamento, a distância em que a pista passa do plano dele
+## para a própria seção (igual a PLANO_TRANSICAO_M do gerar_relevo.py).
+const PLANO_TRANSICAO_M := 8.0
 ## Ângulo máximo de uma emenda antes de o canto ser limitado (1/cos).
 const QUINA_MAX := 2.0
 
@@ -113,6 +116,7 @@ func montar(terreno: TerrenoIlha) -> void:
 		if via.is_empty():
 			continue
 		via["cruzamento"] = [float(v["cruzamento"][0]), float(v["cruzamento"][1])]
+		via["planos"] = _ler_planos(terreno, v.get("planos", [null, null]))
 		_vias.append(via)
 		comprimento_total_m += float(via["comprimento"])
 	_calcular_cortes()
@@ -181,6 +185,53 @@ func _ler_via(terreno: TerrenoIlha, v: Dictionary, tipo: String, info: Dictionar
 	return {"tipo": tipo, "largura": float(info["largura_m"]), "piso": str(info["piso"]),
 			"pontos": pontos, "distancias": distancias, "comprimento": distancias[-1],
 			"laterais": _laterais(pontos)}
+
+
+## Plano de cada ponta da via que dá num cruzamento (ou null): centro no
+## mundo (altura no y) e a rampa em x e z (m por m).
+func _ler_planos(terreno: TerrenoIlha, planos: Array) -> Array:
+	var lista := []
+	for p: Variant in planos:
+		if p is Array and (p as Array).size() == 5:
+			var c := terreno.pixel_para_mundo(Vector2(float(p[0]), float(p[1])))
+			lista.append({"centro": Vector3(c.x, float(p[2]), c.z), "rampa": Vector2(float(p[3]), float(p[4]))})
+		else:
+			lista.append(null)
+	return lista
+
+
+## Quanto subir o vértice v (feito a partir do ponto do eixo e) para a pista
+## ficar no plano do cruzamento perto de cada ponta: dentro do raio, a seção
+## acompanha a rampa do plano em vez de ficar horizontal, e passa aos poucos
+## para a horizontal até PLANO_TRANSICAO_M além dele. O eixo já vem no plano.
+func _ajuste_plano(via: Dictionary, e: Vector3, v: Vector3) -> float:
+	# Como no gerar_relevo.py: dentro do raio de um cruzamento vale só o plano
+	# dele; fora, os pesos das duas pontas são divididos.
+	var planos: Array = via["planos"]
+	var soma_peso := 0.0
+	var soma := 0.0
+	var mais_fundo := INF
+	var no_raio := 0.0
+	for k in planos.size():
+		if planos[k] == null:
+			continue
+		var plano: Dictionary = planos[k]
+		var c: Vector3 = plano["centro"]
+		var r := float((via["cruzamento"] as Array)[k])
+		var d := Vector2(v.x - c.x, v.z - c.z).length()
+		var rampa: Vector2 = plano["rampa"]
+		var ajuste := (v.x - e.x) * rampa.x + (v.z - e.z) * rampa.y
+		if d - r < mais_fundo:
+			mais_fundo = d - r
+			no_raio = ajuste
+		if d >= r + PLANO_TRANSICAO_M:
+			continue
+		var w := 1.0 - smoothstep(0.0, 1.0, (d - r) / PLANO_TRANSICAO_M)
+		soma_peso += w
+		soma += w * ajuste
+	if mais_fundo <= 0.0:
+		return no_raio
+	return soma / maxf(soma_peso, 1.0)
 
 
 ## Vetor para a direita de cada ponto, já esticado na emenda (quina) para a
@@ -294,9 +345,9 @@ func _construir(via: Dictionary, cruzamento: Array) -> void:
 	_tira(via, 0.0, comp, [Vector2(-meia, 0.0), Vector2(meia, 0.0)], [cor], piso)
 	# Placa redonda nas pontas que dão num cruzamento, para fechar os cantos entre as vias.
 	if r_ini > 0.0:
-		_placa((via["pontos"] as PackedVector3Array)[0], r_ini, cor, piso)
+		_placa((via["pontos"] as PackedVector3Array)[0], r_ini, cor, piso, via["planos"][0])
 	if r_fim > 0.0:
-		_placa((via["pontos"] as PackedVector3Array)[-1], r_fim, cor, piso)
+		_placa((via["pontos"] as PackedVector3Array)[-1], r_fim, cor, piso, via["planos"][1])
 	var saia_cor := cor if piso == Pisos.TERRA else COR_SAIA
 	var cortes: Array = via.get("cortes", [[r_ini, r_ini], [r_fim, r_fim]])
 	for lado in [-1.0, 1.0]:
@@ -374,6 +425,10 @@ func _tira(via: Dictionary, s0: float, s1: float, perfil: Array, cor: Array, pis
 			var a1 := centros[k] + lados[k] * p1.x + Vector3.UP * p1.y
 			var b0 := centros[k + 1] + lados[k + 1] * p0.x + Vector3.UP * p0.y
 			var b1 := centros[k + 1] + lados[k + 1] * p1.x + Vector3.UP * p1.y
+			a0.y += _ajuste_plano(via, centros[k], a0)
+			a1.y += _ajuste_plano(via, centros[k], a1)
+			b0.y += _ajuste_plano(via, centros[k + 1], b0)
+			b1.y += _ajuste_plano(via, centros[k + 1], b1)
 			var normal := (b0 - a0).cross(a1 - a0).normalized()
 			if normal.y < 0.0:
 				normal = -normal
@@ -388,9 +443,11 @@ func _tira(via: Dictionary, s0: float, s1: float, perfil: Array, cor: Array, pis
 				faces.lista.append_array(tri)
 
 
-## Disco plano de raio r no ponto, um pouco abaixo da pista (as vias que
-## chegam ao cruzamento ficam por cima dele), com colisão.
-func _placa(centro: Vector3, r: float, cor: Color, piso: String) -> void:
+## Disco de raio r no ponto, um pouco abaixo da pista (as vias que chegam ao
+## cruzamento ficam por cima dele), com colisão. Com o plano do cruzamento,
+## o disco acompanha a rampa dele em vez de ficar horizontal (horizontal, a
+## borda do lado da descida ficava acima da pista, como um degrau).
+func _placa(centro: Vector3, r: float, cor: Color, piso: String, plano: Variant = null) -> void:
 	var bloco := _bloco(centro)
 	if not bloco.faces.has(piso):
 		bloco.faces[piso] = Faces.new()
@@ -399,10 +456,18 @@ func _placa(centro: Vector3, r: float, cor: Color, piso: String) -> void:
 	for k in LADOS_PLACA:
 		var a0 := TAU * k / LADOS_PLACA
 		var a1 := TAU * (k + 1) / LADOS_PLACA
-		var tri := PackedVector3Array([c, c + Vector3(cos(a0), 0.0, sin(a0)) * r, c + Vector3(cos(a1), 0.0, sin(a1)) * r])
+		var p0 := c + Vector3(cos(a0), 0.0, sin(a0)) * r
+		var p1 := c + Vector3(cos(a1), 0.0, sin(a1)) * r
+		var normal := Vector3.UP
+		if plano is Dictionary:
+			var rampa: Vector2 = (plano as Dictionary)["rampa"]
+			p0.y += (p0.x - c.x) * rampa.x + (p0.z - c.z) * rampa.y
+			p1.y += (p1.x - c.x) * rampa.x + (p1.z - c.z) * rampa.y
+			normal = Vector3(-rampa.x, 1.0, -rampa.y).normalized()
+		var tri := PackedVector3Array([c, p0, p1])
 		bloco.vertices.append_array(tri)
 		for t in 3:
-			bloco.normais.append(Vector3.UP)
+			bloco.normais.append(normal)
 			bloco.cores.append(cor)
 		faces.lista.append_array(tri)
 
