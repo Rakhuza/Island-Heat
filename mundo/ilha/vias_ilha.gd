@@ -43,7 +43,7 @@ const LADOS_PLACA := 16
 const PLACA_ABAIXO_M := 0.01
 ## Além do raio do cruzamento, a distância em que a pista passa do plano dele
 ## para a própria seção (igual a PLANO_TRANSICAO_M do gerar_relevo.py).
-const PLANO_TRANSICAO_M := 8.0
+const PLANO_TRANSICAO_M := 14.0
 ## Ângulo máximo de uma emenda antes de o canto ser limitado (1/cos).
 const QUINA_MAX := 2.0
 
@@ -306,7 +306,15 @@ func _calcular_cortes() -> void:
 					if not segue_reto:
 						boca += float(estilo_outra.get("calcada", 0.0))
 				var seno := sqrt(maxf(1.0 - cosseno * cosseno, 0.0))
-				var corte := minf(boca / maxf(seno, 0.35) + 0.2, CORTE_MAX_M)
+				# A calçada vai do meio-fio (meia largura) até a borda de fora;
+				# num ângulo agudo, é a borda de fora que encosta antes na outra
+				# via (num obtuso, a de dentro). O corte é onde nenhum ponto da
+				# largura dela fica dentro da boca da outra via.
+				var estilo: Dictionary = ESTILOS[via["tipo"]]
+				var dentro := float(via["largura"]) / 2.0
+				var fora := dentro + MEIO_FIO_LARGURA_M + float(estilo.get("calcada", 0.0)) + MEIO_FIO_LARGURA_M
+				var y := fora if cosseno > 0.0 else dentro
+				var corte := clampf((boca + y * cosseno) / maxf(seno, 0.35) + 0.2, 0.0, CORTE_MAX_M)
 				var lado := 1 if d.dot(direita) > 0.0 else 0
 				var cortes: Array = via["cortes"]
 				cortes[ponta][lado] = maxf(float(cortes[ponta][lado]), corte)

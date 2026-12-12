@@ -147,6 +147,7 @@ TROCA_TIPO_MIN_PX = 7        # trecho mínimo de um tipo de via dentro de uma ca
 ALISAR_TRACADO_PX = {"rodovia": 4.0, "ligacao": 3.0, "avenida": 2.5, "estrada_antiga": 2.0}  # padrão 2
 ALISAR_ALTURA_PX = 2.0
 TOL_TRACADO_M = 0.12         # quanto a polilinha simplificada pode se afastar da alisada
+TOL_ALTURA_M = 0.04          # o mesmo, na altura
 SOBRA_CRUZAMENTO_M = 1.5     # além da meia largura da via mais larga do cruzamento
 JUNTAR_CRUZAMENTO_PX = 5      # nós de cruzamento ligados por até isso viram um só (linhas finas do mapa)
 OLHO_MAX_PX = 8              # laço que volta ao mesmo cruzamento com até isso some
@@ -159,8 +160,10 @@ APARAR_CRUZAMENTO_PX = 3.0   # além do nó mais distante, a via chega reta ao c
 HIERARQUIA = {"rodovia": 0, "ligacao": 1, "avenida": 2, "estrada_antiga": 3, "rua": 4,
               "paralelepipedo": 5, "terra": 6}
 PLANO_AMOSTRA_M = 25.0       # até onde, além do raio, a via principal dá a rampa do plano do cruzamento
-PLANO_TRANSICAO_M = 8.0      # além do raio, as vias que chegam passam do plano para o próprio perfil
-PLANO_RAMPA_MAX = 0.15       # rampa máxima do plano de um cruzamento
+PLANO_TRANSICAO_M = 14.0     # além do raio, as vias que chegam passam do plano para o próprio perfil
+PLANO_RAMPA_MAX = 0.15       # rampa máxima do plano de um cruzamento (e a da via principal)
+NIVELAR_RAIO_M = 8.0         # raio típico de um cruzamento, ao nivelar dois vizinhos
+NIVELAR_FOLGA = 0.85         # entre dois cruzamentos, a rampa fica em até isso da rampa máxima da via
 RETA_CONTINUA_MAX_GRAUS = 35.0  # duas chegadas da via principal com até isso de desvio são a mesma reta
 ABAIXO_DAS_VIAS_M = 0.4      # o terreno fica esse tanto abaixo da pista
 ABAIXO_DAS_VIAS_TRANSICAO_M = 5.0  # e volta ao normal nessa distância além da borda
@@ -1615,6 +1618,35 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
                 ponto.pop(g, None)
                 altura.pop(g, None)
 
+    # Dois cruzamentos ligados por uma via curta não podem ter mais desnível
+    # do que a rampa da via permite no trecho entre eles (fora dos dois
+    # raios e das transições): as alturas se aproximam, metade para cada lado,
+    # até caber. Sem isso, a via entre os dois virava uma rampa íngreme.
+    ligacoes = []
+    for c in lista:
+        ga, gb = grupo.get(c[0]), grupo.get(c[-1])
+        if ga is None or gb is None or ga == gb or ga not in altura or gb not in altura:
+            continue
+        comp = len(c) * mpp
+        livre = comp - 2 * NIVELAR_RAIO_M
+        if livre > 2 * PLANO_TRANSICAO_M + 40.0:
+            continue
+        t = tipo_no[c]
+        t = t[t >= 0]
+        nome_t = nomes[int(np.bincount(t).argmax())] if len(t) else "rua"
+        ligacoes.append((ga, gb, max(livre, 2.0) * RAMPA_MAX[nome_t] * NIVELAR_FOLGA))
+    for _ in range(60):
+        mexeu = False
+        for ga, gb, limite in ligacoes:
+            dz = altura[ga] - altura[gb]
+            if abs(dz) > limite + 0.01:
+                corr = (abs(dz) - limite) / 2.0 * np.sign(dz)
+                altura[ga] -= corr
+                altura[gb] += corr
+                mexeu = True
+        if not mexeu:
+            break
+
     def refazer_ponta(xy, alt, tp, g):
         """Troca o trecho da via dentro do cruzamento g (o começo de xy) por
         uma reta até o ponto dele."""
@@ -1729,8 +1761,10 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
             else:
                 grad = np.linalg.lstsq(A, b, rcond=None)[0]
             n = np.hypot(*grad)
-            if n > PLANO_RAMPA_MAX:
-                grad *= PLANO_RAMPA_MAX / n
+            nome_topo = next(n_ for n_, k_ in HIERARQUIA.items() if k_ == topo)
+            teto_rampa = min(PLANO_RAMPA_MAX, RAMPA_MAX[nome_topo])
+            if n > teto_rampa:
+                grad *= teto_rampa / n
         planos[g] = (c, altura[g], grad)
 
     def no_plano(xy, alt, gs):
@@ -1758,22 +1792,40 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
 
     def limitar_rampa_no_plano(xy, alt, gs, rampa):
         """Na saída dos cruzamentos, a via não sobe nem desce mais que a rampa
-        máxima do tipo a partir do trecho que ficou no plano (dentro do raio);
-        sem isso, a passagem do plano para o perfil ficava íngreme. Onde não
-        dá (dois cruzamentos perto, com muito desnível), fica como estava."""
+        máxima do tipo: a partir do trecho que ficou no plano (dentro do raio),
+        cada ponto fica a no máximo `rampa` × distância do anterior, numa
+        varredura para fora de cada ponta. Sem isso, a passagem do plano para o
+        perfil ficava íngreme. Entre dois cruzamentos perto, com muito
+        desnível, a segunda varredura prevalece."""
         acum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]) * mpp
-        fixo = np.zeros(len(alt), bool)
+        z = alt.copy()
+        fixos = {}
         for g in gs:
             c = planos[g][0]
-            fixo |= np.hypot(xy[:, 0] - c[0], xy[:, 1] - c[1]) * mpp <= raio[g]
-        if not fixo.any():
-            return alt
-        sf, zf = acum[fixo], alt[fixo]
-        dist = np.abs(acum[:, None] - sf[None, :])
-        teto = (zf[None, :] + rampa * dist).min(axis=1)
-        piso = (zf[None, :] - rampa * dist).max(axis=1)
-        ok = piso <= teto
-        return np.where(ok, np.clip(alt, piso, teto), alt)
+            fixos[g] = np.hypot(xy[:, 0] - c[0], xy[:, 1] - c[1]) * mpp <= raio[g]
+        qualquer_fixo = np.any(list(fixos.values()), axis=0)
+        for g in gs:
+            fixo = fixos[g]
+            if not fixo.any():
+                continue
+            idx = np.nonzero(fixo)[0]
+            # Varre do trecho fixo para o lado de fora (o cruzamento está numa ponta).
+            if idx[0] == 0:
+                ordem = range(idx[-1] + 1, len(z))
+                passo = -1
+            else:
+                ordem = range(idx[0] - 1, -1, -1)
+                passo = 1
+            for i in ordem:
+                if qualquer_fixo[i]:
+                    break  # chegou ao trecho fixo do outro cruzamento
+                j = i + passo
+                lim = rampa * abs(acum[i] - acum[j])
+                novo = np.clip(z[i], z[j] - lim, z[j] + lim)
+                if novo == z[i] and abs(acum[i] - acum[idx[-1] if passo == -1 else idx[0]]) > PLANO_TRANSICAO_M:
+                    break  # já está dentro da rampa, longe do cruzamento
+                z[i] = novo
+        return z
 
     vias_json = []
     for xy0, alt0, tipo, gi, gf, ni, nf in pedacos:
@@ -1798,7 +1850,10 @@ def tracado_vias(h, malha_vias, grafo, mpp, de_baixo=None, pontas_deck=None):
             alt = no_plano(xy, alt, gs)
             alt = limitar_rampa_no_plano(xy, alt, gs, RAMPA_MAX[nome])
         p_m = np.column_stack([xy * mpp, alt])
-        manter = simplificar(p_m, TOL_TRACADO_M)
+        # Na altura a tolerância é menor: 12 cm de erro numa janela de poucos
+        # metros viram vários por cento de rampa (a pista de um cruzamento
+        # passa do plano para o perfil em poucos metros).
+        manter = simplificar(p_m * np.array([1.0, 1.0, TOL_TRACADO_M / TOL_ALTURA_M]), TOL_TRACADO_M)
         pts = [[round(float(x), 2), round(float(y), 2), round(float(z), 2)]
                for (x, y), z, m in zip(xy, alt, manter) if m]
         r_ini = raio[gi] if gi is not None and vias_no[gi] >= 3 else 0.0
