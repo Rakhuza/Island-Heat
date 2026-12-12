@@ -521,9 +521,11 @@ class Superficie:
         self._faixa(malha, pontos, largura, desloc, m)
 
     def placa_lateral(self, malha, y0, y1, z0, z1, m, desloc=0.002, uv=True, lados=(1, -1),
-                      divisoes=(4, 12)):
+                      divisoes=(4, 12), legivel=False):
         """Retângulo colado nos flancos (tampa, repetidor de seta), dividido
-        em `divisoes` (ao longo de Y, de Z) para acompanhar vincos."""
+        em `divisoes` (ao longo de Y, de Z) para acompanhar vincos. Com
+        `legivel`, a textura (um letreiro) se lê da frente para trás nos dois
+        lados; sem ele, o lado esquerdo sai espelhado."""
         ny, nz = divisoes
         for lado in lados:
             def p(i, k):
@@ -536,15 +538,17 @@ class Superficie:
                     q = [p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)]
                     uvs = ([(i / ny, k / nz), ((i + 1) / ny, k / nz), ((i + 1) / ny, (k + 1) / nz),
                             (i / ny, (k + 1) / nz)] if uv else None)
+                    if uvs and legivel and lado < 0:
+                        uvs = [(1 - u, v) for u, v in uvs]
                     if lado < 0:
                         q, uvs = q[::-1], (uvs[::-1] if uvs else None)
                     malha.face(q, m, uvs)
 
-    def peca_lateral(self, nome, y0, y1, z0, z1, saliencia, m, chanfro=0.006):
-        """Caixa dos dois lados, com a face de dentro embutida na lataria e a de
+    def peca_lateral(self, nome, y0, y1, z0, z1, saliencia, m, chanfro=0.006, lados=(1, -1)):
+        """Caixa nos flancos, com a face de dentro embutida na lataria e a de
         fora `saliencia` além do ponto mais saliente do flanco nesse trecho."""
         pecas = []
-        for lado in (1, -1):
+        for lado in lados:
             xs = [abs(self.lateral(lado, y, z)[0].x) for y in (y0, y1) for z in (z0, z1)]
             dentro, fora = min(xs) - 0.01, max(xs) + saliencia
             a, b = sorted((lado * dentro, lado * fora))
@@ -681,15 +685,43 @@ def aro_retangular(malha, x0, x1, z0, z1, y_face, prof, borda, m, frente=True):
                 f.normal_flip()
 
 
-def tex_flanco(texto_flanco="", n=512, h=32):
+def anel_redondo(malha, centro, raio_fora, raio_dentro, prof, m, eixo_y=1, lados=24):
+    """Aro redondo saliente (farol redondo, tampa de tanque) virado para +Y
+    (eixo_y=1) ou -Y: a coroa a `prof` à frente de `centro` e as paredes."""
+    cx, cy, cz = centro
+    s = eixo_y
+
+    def circ(r, y):
+        return [Vector((cx + r * math.cos(2 * math.pi * i / lados), y,
+                        cz + r * math.sin(2 * math.pi * i / lados))) for i in range(lados)]
+
+    nf = Vector((0, s, 0))
+    yf = cy + s * prof
+    moldura_anel(malha, circ(raio_fora, yf), circ(raio_dentro, yf), m, nf)
+    for r, sentido in ((raio_fora, 1), (raio_dentro, -1)):
+        a, b = circ(r, cy), circ(r, yf)
+        for i in range(lados):
+            j = (i + 1) % lados
+            q = [a[i], a[j], b[j], b[i]]
+            f = malha.face(q, m)
+            sai = ((q[0] + q[1]) / 2 - Vector((cx, (q[0].y + q[1].y) / 2, cz))) * sentido
+            if (q[1] - q[0]).cross(q[3] - q[0]).dot(sai) < 0:
+                f.normal_flip()
+
+
+def tex_flanco(texto_flanco="", n=1024, h=32, cor_letras=(0.11, 0.11, 0.115)):
     """Flanco do pneu (U = volta, V = do aro para fora): borracha com um friso
-    e as letras em relevo, um pouco mais claras."""
+    e as letras em relevo, um pouco mais claras (ou brancas, com `cor_letras`)."""
+    # As letras se repetem duas vezes na volta; a textura cresce para as duas
+    # cópias não se encostarem.
+    while texto_flanco and largura_texto(texto_flanco, 2) + 60 > n // 2:
+        n *= 2
     img = nova_img(n, h, (0.045, 0.045, 0.047))
     ret(img, 0, h - 7, n, h - 5, (0.075, 0.075, 0.078))
     ret(img, 0, 3, n, 4, (0.07, 0.07, 0.072))
     if texto_flanco:
         for x0 in (40, 40 + n // 2):
-            texto(img, texto_flanco, x0, 9, 2, (0.11, 0.11, 0.115))
+            texto(img, texto_flanco, x0, 9, 2, cor_letras)
     return img
 
 
@@ -720,8 +752,9 @@ def roda(nome, centro, lado, mat_roda, mat_pneu, mat_borracha, mat_interno,
                 u0, u1 = i / lados * 3, (i + 1) / lados * 3
                 m.face(pts, mat_pneu, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
             elif k == flanco and mat_flanco is not None:
-                u0, u1 = i / lados * 2, (i + 1) / lados * 2
-                if lado < 0:
+                # uma volta = a textura inteira (que já traz o texto duas vezes)
+                u0, u1 = i / lados, (i + 1) / lados
+                if lado > 0:
                     u0, u1 = -u0, -u1
                 m.face(pts, mat_flanco, [(u0, 1), (u1, 1), (u1, 0), (u0, 0)])
             else:
