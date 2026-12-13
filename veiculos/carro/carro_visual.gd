@@ -239,6 +239,14 @@ func _instalar_pecas(modelo_3d: Node3D, m: ModeloCarro) -> void:
 					original.free()
 				modelo_3d.add_child(peca.cena.instantiate())
 			"farois":
+				# Faróis fixos: a peça cobre os de fábrica, que saem (como as
+				# lanternas), para a lente de fábrica poder acompanhar a lataria
+				# sem aparecer na frente da peça. Os escamoteáveis não têm a
+				# malha "farois": a lente de fábrica fica na tampa.
+				var de_fabrica := modelo_3d.find_child("farois", true, false)
+				if de_fabrica != null:
+					de_fabrica.get_parent().remove_child(de_fabrica)
+					de_fabrica.free()
 				var conjunto := peca.cena.instantiate() as Node3D
 				modelo_3d.add_child(conjunto)
 				# Com faróis escamoteáveis, cada lente vai para dentro da sua tampa.
