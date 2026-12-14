@@ -234,11 +234,14 @@ def regioes(img: np.ndarray):
 
 
 def zonas_viaduto(forma) -> np.ndarray:
-    """Áreas dos viadutos e pontes, na resolução da saída.
+    """Áreas dos viadutos e pontes, na resolução da saída. Com o mapa
+    entregue, são as que `viadutos_do_mapa` achou nele.
 
     No desenho, um viaduto são traços pretos curtos encostados na rodovia (as
     muretas). Ficam de fora o contorno da ilha e as divisas das regiões, que
     são linhas pretas compridas."""
+    if ZONAS_MAPA is not None:
+        return ZONAS_MAPA[: forma[0], : forma[1]]
     img = np.array(Image.open(DESENHO).convert("RGB")).astype(int)
     preto = img.sum(axis=2) < 120
     rodovia = mascara_cor(img, CORES_VIA["rodovia"], 20)
@@ -314,13 +317,85 @@ def vias_do_mapa(forma, terra: np.ndarray, malha_desenho: dict) -> dict:
         return cv2.resize(m.astype(np.float32), (forma[1], forma[0]), interpolation=cv2.INTER_AREA)
 
     sob_rotulo = reduzir(rotulo) > 0.0
-    sob_rotulo |= ndimage.binary_dilation(zonas_viaduto(forma), iterations=3 * FATOR)
     malha = {}
     for n in CORES_VIA:
         m = reduzir(mascaras[n]) >= COBERTURA_MAPA
         m |= sob_rotulo & malha_desenho[n]
         malha[n] = m & terra
+    global ZONAS_MAPA
+    ZONAS_MAPA = viadutos_do_mapa(malha)
     return malha
+
+
+ZONAS_MAPA = None             # viadutos achados no mapa entregue (vias_do_mapa)
+VIADUTO_RAIO_PX = 9           # raio da área de um viaduto em volta do cruzamento, na saída
+VIADUTO_CORTE_PX = 2          # sob a rodovia, a via de baixo some nessa folga em volta dela
+VIADUTO_CONTATO_PX = 5        # a via de baixo para até isso antes da rodovia (o contorno dela a esconde)
+VIADUTO_PAR_MAX_PX = 30       # distância máxima entre as duas pontas da via que passa por baixo
+
+
+def viadutos_do_mapa(malha: dict) -> np.ndarray:
+    """Áreas dos viadutos no mapa entregue, que não os marca: cada lugar em
+    que a rodovia cruza uma via que não é alça (a regra: sem ligação, é ponte
+    ou viaduto, com a rodovia por cima). O mapa desenha a rodovia por cima,
+    então a outra via chega a ela dos dois lados e some sob ela (as duas
+    pontas soltas, de frente uma para a outra, com a rodovia no meio); onde
+    a outra via foi desenhada por cima, ela atravessa a faixa da rodovia.
+    Dentro dessas áreas a via de baixo é cortada junto da rodovia, para
+    ficar com as pontas soltas que `vias_de_baixo` liga por baixo do
+    tabuleiro. Muda `malha` no lugar."""
+    from skimage.morphology import skeletonize
+    rodovia = malha["rodovia"]
+    outras = np.zeros_like(rodovia)
+    for n in CORES_VIA:
+        if n not in ("rodovia", "ligacao"):
+            outras |= malha[n]
+    perto = ndimage.binary_dilation(rodovia, iterations=VIADUTO_CORTE_PX)
+    encosta = ndimage.binary_dilation(rodovia, iterations=VIADUTO_CONTATO_PX)
+
+    def atravessa(a, b):
+        n = int(np.hypot(*(a - b))) + 2
+        yy = np.linspace(a[0], b[0], n).round().astype(int)
+        xx = np.linspace(a[1], b[1], n).round().astype(int)
+        return rodovia[yy, xx].any()
+
+    centros = []
+    # Outra via desenhada por cima: um pedaço dela atravessa a faixa da rodovia.
+    rot, _ = ndimage.label(outras & perto, structure=np.ones((3, 3)))
+    for k, fatia in enumerate(ndimage.find_objects(rot), start=1):
+        m = VIADUTO_CONTATO_PX + 6
+        f = (slice(max(fatia[0].start - m, 0), fatia[0].stop + m), slice(max(fatia[1].start - m, 0), fatia[1].stop + m))
+        c = rot[f] == k
+        lados, q = ndimage.label(ndimage.binary_dilation(c, iterations=m) & outras[f] & ~encosta[f], structure=np.ones((3, 3)))
+        pts = [np.argwhere(lados == i).mean(axis=0) for i in range(1, q + 1)]
+        if any(atravessa(pts[a], pts[b]) for a in range(q) for b in range(a + 1, q)):
+            yx = np.argwhere(c).mean(axis=0)
+            centros.append((int(yx[0]) + f[0].start, int(yx[1]) + f[1].start))
+    # Outra via escondida sob a rodovia: pontas soltas de frente, com ela no meio.
+    esq = skeletonize(outras)
+    viz = ndimage.convolve(esq.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant") - esq
+    pontas = np.argwhere(esq & (viz == 1) & ndimage.binary_dilation(encosta, iterations=2)).astype(float)
+    if len(pontas):
+        arvore = cKDTree(pontas)
+        pares = sorted((float(np.hypot(*(pontas[a] - pontas[b]))), a, b)
+                       for a, b in arvore.query_pairs(VIADUTO_PAR_MAX_PX))
+        usadas = set()
+        for dist, a, b in pares:
+            if a in usadas or b in usadas or not atravessa(pontas[a], pontas[b]):
+                continue
+            usadas.update((a, b))
+            meio = (pontas[a] + pontas[b]) / 2.0
+            centros.append((int(meio[0]), int(meio[1])))
+    zonas = np.zeros_like(rodovia)
+    for y, x in centros:
+        zonas[y, x] = True
+    zonas = ndimage.binary_dilation(zonas, structure=np.hypot(*np.mgrid[-VIADUTO_RAIO_PX:VIADUTO_RAIO_PX + 1,
+                                                                        -VIADUTO_RAIO_PX:VIADUTO_RAIO_PX + 1]) <= VIADUTO_RAIO_PX)
+    # A via de baixo some sob a rodovia dentro dos viadutos.
+    for n in CORES_VIA:
+        if n not in ("rodovia", "ligacao"):
+            malha[n] &= ~(zonas & perto)
+    return zonas
 
 
 def vias(img: np.ndarray, terra: np.ndarray):
