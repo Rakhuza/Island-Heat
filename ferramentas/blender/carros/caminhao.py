@@ -21,9 +21,11 @@ from comum import nova_img, ret
 def rodas(M, roda_x, dupla, largura, raio_aro, lados=20):
     """Quatro objetos de roda: roda_de, roda_dd e, atrás com rodado duplo,
     roda_te e roda_td (o pneu de dentro, a `dupla` metros para dentro, vai
-    junto com o de fora). M precisa de roda, pneu, borracha e chassi."""
+    junto com o de fora). M precisa de roda, pneu, borracha e chassi; com
+    M["flanco"], o pneu ganha ombro e letras no flanco."""
     kw = dict(mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-              mat_interno=M["chassi"], largura=largura, raio_aro=raio_aro, lados=lados)
+              mat_interno=M["chassi"], largura=largura, raio_aro=raio_aro, lados=lados,
+              mat_flanco=M.get("flanco"))
     r = comum.RAIO_RODA
     for nome, lado in (("roda_de", -1), ("roda_dd", 1)):
         comum.roda(nome, Vector((lado * roda_x, comum.EIXO_DIANT, r)), lado, **kw)
