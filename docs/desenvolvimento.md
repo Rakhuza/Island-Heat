@@ -131,13 +131,13 @@ res://
 
   assets/
     terreno/               gerados por ferramentas/mapa/gerar_relevo.py: relevo_ilha.r16 (alturas
-                           que o jogo lê), relevo_ilha.png (as mesmas, para ver), relevo_ilha.json
+                           que o jogo lê; a prévia é docs/imagens/relevo-ilha.png), relevo_ilha.json
                            (escala), pisos_ilha.png (piso por pixel), cores_ilha.png (cores do graybox),
                            viadutos.json (tabuleiros dos viadutos) e vias.json (eixo de cada via, com altura);
                            predios.json (construções) sai de ferramentas/mapa/gerar_predios.py e
                            gps_ilha.png (mapa do mini mapa e do mapa grande) e gps_ilha.json (nomes
                            das regiões e dos lugares, legenda), de ferramentas/mapa/gerar_gps.py
-    modelos/carros/        um .glb por carro (e as texturas extraídas na importação)
+    modelos/carros/        um .glb por carro (as texturas que a Godot extrai na importação ficam fora do Git)
     modelos/personalizacao/  aerofolio/, aros/, farois/, lanternas/ (um .glb por peça)
                            depois: texturas/, sons/, fontes/
   ferramentas/blender/     geradores dos modelos (fora do projeto Godot, .gdignore)

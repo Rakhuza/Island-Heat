@@ -11,3 +11,8 @@ mono_crash.*.json
 ferramentas/blender/previa/
 __pycache__/
 
+
+# Texturas que a Godot extrai dos .glb ao importar (já estão dentro dos .glb;
+# a Godot as recria sozinha)
+assets/modelos/**/*.png
+assets/modelos/**/*.png.import
