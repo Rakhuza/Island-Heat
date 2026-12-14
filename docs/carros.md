@@ -1,10 +1,10 @@
 # Os carros do Island Heat
 
-São 28 carros de 12 marcas, todos com modelo 3D (as quatro marcas mais novas, Bridger, Ashcombe, Ricci e Vernay, têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
+São 31 carros de 13 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. O grupo De fábrica é o acerto de série: alimentação do motor (carburador ou injeção), pneu (`veiculos/dados/pneus/`: rua ou misto), altura, mola, amortecimento e relação do câmbio. O carro parte desse acerto (`Preparacao.de_fabrica()`), a `Montagem` do dono vai somar peças e ajustes ([tunagem.md](tunagem.md)) e a ficha é aplicada por `Preparacao.ajustada_para()`; é essa versão que a física usa (`Carro.preparacao_final`).
 
-Quase todos saem de fábrica com pneu de rua e suspensão baixa e firme. Os três carros do interior, a Vetra Seriema, o Brava Maracajá e o Bridger Mesa, saem com pneu misto e suspensão alta e macia: vencem no Atalho de terra, perdem no asfalto e freiam mais longe. Os carros de injeção são os importados a partir de 1985 e os nacionais a partir de 1990 (Hayate, Izoard, Sidewinder, Granit, Rocca, Arashi, Carcará, Basalt, Kumo e Velours); os outros são de carburador.
+Quase todos saem de fábrica com pneu de rua e suspensão baixa e firme. Os três carros do interior, a Vetra Seriema, o Brava Maracajá e o Bridger Mesa, e o jipe Hongxing Kunlun saem com pneu misto e suspensão alta e macia: vencem no Atalho de terra, perdem no asfalto e freiam mais longe. Os carros de injeção são os importados a partir de 1985 e os nacionais a partir de 1990 (Hayate, Izoard, Sidewinder, Granit, Rocca, Arashi, Carcará, Basalt, Kumo e Velours); os outros são de carburador.
 
 Como cada número age na pilotagem:
 
@@ -44,6 +44,9 @@ Como cada número age na pilotagem:
 | Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 | 8 |
 | Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 | 14 |
 | Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 | 20 |
+| Hongxing | Huashan | 1983 | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 | 12 |
+| Hongxing | Kunlun | 1979 | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 | 10 |
+| Hongxing | Taishan | 1972 | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 | 12 |
 
 Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do piloto automático no sprint do trecho, pela Estrada antiga e pelo Atalho de terra (`testes/autopiloto.tscn -- rota=<rota> modelo=<id>`), sempre com o carro como sai de fábrica. O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde. "—" = o piloto automático não termina: com pneu de rua, ele sai da pista na grama do atalho e encalha; um jogador cuidadoso passa, mas devagar.
 
@@ -77,10 +80,13 @@ Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do p
 | Ricci Grillo | 18,6 s | — | 18,7 s | 104 km/h | 26,3 m | 58,02 s | 65,17 s |
 | Ashcombe Wren | 4,1 s | 3,4 s | 12,9 s | 170 km/h | 22,4 m | 47,27 s | 61,56 s |
 | Vernay Izoard | 4,8 s | 4,0 s | 13,4 s | 189 km/h | 24,9 m | 49,14 s | — |
+| Hongxing Huashan | 7,1 s | 8,1 s | 15,5 s | 153 km/h | 27,5 m | 52,67 s | 58,92 s |
+| Hongxing Kunlun | 12,2 s | — | 17,6 s | 113 km/h | 35,6 m | 62,08 s | 52,24 s |
+| Hongxing Taishan | 5,9 s | 5,2 s | 14,5 s | 178 km/h | 32,3 m | 53,58 s | 71,96 s |
 
-No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas.
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 113 km/h nem chega aos 120 km/h da retomada (—), e o Taishan, de pneu de rua e 2050 kg, sofre no atalho.
 
-O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Halvorsen Kingsnake (1820 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
+O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Hongxing Taishan (2050 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
 
 No Atalho de terra, de fábrica, mandam os carros de pneu misto (Maracajá, Mesa e Seriema, na casa dos 46 a 48 s); entre os de pneu de rua, os que andam melhor ficam na casa dos 55 a 58 s (Steiner Basalt, os Lucienne, de tração dianteira, o Brava Jaguatirica e o Montana Boiadeiro). Uma roda na grama muda o tempo em vários segundos, então nesse trecho os tempos variam mais de um carro para outro. Os esportivos de pneu de rua perdem muito, e alguns nem terminam com o piloto automático. É a diferença que os pneus de loja vão desfazer.
 
@@ -244,6 +250,22 @@ Esportivos de rali, leves e de traseira nervosa, fortes na terra e no paralelep�
 
 **Vernay Izoard**, o primeiro carro da Vernay: hot hatch francês de três portas e tração dianteira do meio dos anos 80. Linhas retas, faróis retangulares finos com a grade estreita e o losango da marca, para-choques pretos com filete vermelho, saias e bordas de paralama pretas, aba no fim do teto, tampa traseira inclinada, lanternas largas e rodas de chapa furada. Sai de fábrica branco. Entre-eixos de 2,40 m e roda de 0,30 m. Na linha Aerofólio, ganha o **teto solar** basculado ou os **adesivos de rali** (faixas tricolores, número 12 nas portas e VERNAY no para-brisa).
 
+## Hongxing (China)
+
+"Estrela Vermelha": fábrica estatal de projetos antigos. Carros pesados, lentos e simples, duros de quebrar e de conserto barato. Os modelos têm nomes de montanhas chinesas.
+
+![Hongxing Huashan](imagens/carros/hongxing-huashan.png)
+
+**Hongxing Huashan**, o sedã popular da Hongxing: quatro portas e tração traseira dos anos 80, feito sobre um projeto europeu antigo. Três volumes quadrados, estreito e alto, com muito vidro e quebra-ventos nas portas da frente, dois faróis redondos de cada lado em moldura cromada, grade de barras com a estrela vermelha no meio, para-choques cromados finos com garras de borracha, piscas âmbar no para-choque, lanternas verticais nas quinas, frisos cromados, para-barros e calotas cromadas com a estrela. Sai de fábrica creme. Na linha Aerofólio, ganha o **kit de rali** (barra com quatro faróis no teto e o número 83 nas portas) ou o **bagageiro de feira** (caixa de papelão, galão e fardo de lona).
+
+![Hongxing Kunlun](imagens/carros/hongxing-kunlun.png)
+
+**Hongxing Kunlun**, o jipe 4x4 da Hongxing: militar, de quatro portas e tração integral, dos anos 70 e 80. Caixa alta e reta, capô plano, para-brisa quase em pé de duas folhas, capota de lona com janelas de plástico, grade de fendas com a estrela entre dois faróis redondos, abas largas nos para-lamas, para-choque de barra preta com ganchos vermelhos, estribos, estepe na tampa traseira, antena de rádio alta, chassi e eixos à mostra e pneus de cravos. Sai de fábrica verde-oliva. Na linha Aerofólio, ganha o **quebra-mato com guincho** ou o **kit de expedição** (snorkel, dois galões atrás e uma pá no capô).
+
+![Hongxing Taishan](imagens/carros/hongxing-taishan.png)
+
+**Hongxing Taishan**, a limusine oficial da Hongxing: quatro portas, anos 70, V8 e tração traseira. Enorme, alta e solene, com balanços longos, grade grande em leque com a estrela no alto, dois faróis redondos de cada lado, mascote com bandeirinha vermelha no capô, retrovisores nos para-lamas, para-choques cromados maciços com garras, friso cromado de ponta a ponta, cortinas creme nas janelas de trás, pequenas barbatanas com lanternas verticais "de palácio", escape duplo e calotas cromadas com pneus de faixa branca. Sai de fábrica preto. Na linha Aerofólio, ganha as **bandeirinhas** nos para-lamas ou os **alto-falantes de comitiva** com giroflex no teto.
+
 ## Caminhões
 
 Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg tem quinta roda e puxa a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote comum, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; os carros são todos comuns por enquanto.
@@ -262,7 +284,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 
-Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 91,02 s com quatro carros.
+Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 95,02 s com quatro carros (sorteados entre todos os carros, então o tempo muda quando entram carros novos).
 
 O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
@@ -312,7 +334,7 @@ blender --background --python ferramentas/blender/carros/gerar_kaizen_hayate.py 
 for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python "$s"; done
 ```
 
-Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
+Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
 - Os caminhões usam também `ferramentas/blender/carros/caminhao.py` (rodas com rodado duplo atrás, só visual, e texturas de roda de aço, madeira, zebrado e lanterna). A prévia de um veículo alto mira mais para cima com `executar(..., alvo_z=…)`.
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.

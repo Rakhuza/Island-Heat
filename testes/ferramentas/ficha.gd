@@ -37,17 +37,19 @@ func _ready() -> void:
 		if a.begins_with("piso="):
 			piso = a.substr(5)
 
+	var modelos := ModeloCarro.carregar_todos()
+
+	# O chão cresce com o número de carros (um a cada 12 m, lado a lado).
 	var chao := StaticBody3D.new()
 	chao.set_meta("piso", piso)
 	var forma := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(400, 1, 12000)
+	caixa.size = Vector3(maxf(400.0, modelos.size() * 12.0 + 40.0), 1, 12000)
 	forma.shape = caixa
 	chao.add_child(forma)
 	chao.position = Vector3(0, -0.5, -5900)
 	add_child(chao)
 
-	var modelos := ModeloCarro.carregar_todos()
 	for i in modelos.size():
 		var c: Carro = CENA_CARRO.instantiate()
 		c.modelo = modelos[i]
