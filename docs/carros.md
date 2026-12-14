@@ -1,10 +1,10 @@
 # Os carros do Island Heat
 
-São 31 carros de 13 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
+São 34 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. O grupo De fábrica é o acerto de série: alimentação do motor (carburador ou injeção), pneu (`veiculos/dados/pneus/`: rua ou misto), altura, mola, amortecimento e relação do câmbio. O carro parte desse acerto (`Preparacao.de_fabrica()`), a `Montagem` do dono vai somar peças e ajustes ([tunagem.md](tunagem.md)) e a ficha é aplicada por `Preparacao.ajustada_para()`; é essa versão que a física usa (`Carro.preparacao_final`).
 
-Quase todos saem de fábrica com pneu de rua e suspensão baixa e firme. Os três carros do interior, a Vetra Seriema, o Brava Maracajá e o Bridger Mesa, e o jipe Hongxing Kunlun saem com pneu misto e suspensão alta e macia: vencem no Atalho de terra, perdem no asfalto e freiam mais longe. Os carros de injeção são os importados a partir de 1985 e os nacionais a partir de 1990 (Hayate, Izoard, Sidewinder, Granit, Rocca, Arashi, Carcará, Basalt, Kumo e Velours); os outros são de carburador.
+Quase todos saem de fábrica com pneu de rua e suspensão baixa e firme. Os três carros do interior, a Vetra Seriema, o Brava Maracajá e o Bridger Mesa, e o jipe Hongxing Kunlun saem com pneu misto e suspensão alta e macia: vencem no Atalho de terra, perdem no asfalto e freiam mais longe. Os carros de injeção são os importados a partir de 1985 e os nacionais a partir de 1990 (Hayate, Izoard, Sidewinder, Granit, Rocca, Arashi, Carcará, Basalt, Kumo, Velours, Kitsune, Taka e Ookami); os outros são de carburador. O Morikawa Ookami é o único carro com turbo de série.
 
 Como cada número age na pilotagem:
 
@@ -47,6 +47,9 @@ Como cada número age na pilotagem:
 | Hongxing | Huashan | 1983 | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 | 12 |
 | Hongxing | Kunlun | 1979 | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 | 10 |
 | Hongxing | Taishan | 1972 | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 | 12 |
+| Morikawa | Kitsune | 1988 | 900 kg | 115 cv | 195 km/h | dianteira | 1,10 | 0,95 | 1,15 | 1,05 | 24 |
+| Morikawa | Ookami | 1992 | 1250 kg | 230 cv | 225 km/h | integral | 1,10 | 1,15 | 1,05 | 1,10 | 22 |
+| Morikawa | Taka | 1989 | 1050 kg | 145 cv | 210 km/h | traseira | 1,10 | 0,85 | 1,15 | 1,10 | 22 |
 
 Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do piloto automático no sprint do trecho, pela Estrada antiga e pelo Atalho de terra (`testes/autopiloto.tscn -- rota=<rota> modelo=<id>`), sempre com o carro como sai de fábrica. O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde. "—" = o piloto automático não termina: com pneu de rua, ele sai da pista na grama do atalho e encalha; um jogador cuidadoso passa, mas devagar.
 
@@ -83,8 +86,11 @@ Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do p
 | Hongxing Huashan | 7,1 s | 8,1 s | 15,5 s | 153 km/h | 27,5 m | 52,67 s | 58,92 s |
 | Hongxing Kunlun | 12,2 s | — | 17,6 s | 113 km/h | 35,6 m | 62,08 s | 52,24 s |
 | Hongxing Taishan | 5,9 s | 5,2 s | 14,5 s | 178 km/h | 32,3 m | 53,58 s | 71,96 s |
+| Morikawa Kitsune | 4,7 s | 3,8 s | 13,3 s | 194 km/h | 23,4 m | 48,54 s | 60,36 s |
+| Morikawa Ookami | 2,7 s | 2,5 s | 11,0 s | 224 km/h | 23,3 m | 46,14 s | — |
+| Morikawa Taka | 4,2 s | 3,4 s | 12,7 s | 208 km/h | 23,2 m | 47,42 s | 62,32 s |
 
-No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 113 km/h nem chega aos 120 km/h da retomada (—), e o Taishan, de pneu de rua e 2050 kg, sofre no atalho.
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. O Morikawa Ookami, de turbo e tração integral, faz o 0–100 mais rápido do jogo e anda na Estrada antiga junto com o Granit e o Rocca; no atalho, com pneu de rua, o piloto automático encalha (—). Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 113 km/h nem chega aos 120 km/h da retomada (—), e o Taishan, de pneu de rua e 2050 kg, sofre no atalho.
 
 O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Hongxing Taishan (2050 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
 
@@ -266,6 +272,22 @@ Esportivos de rali, leves e de traseira nervosa, fortes na terra e no paralelep�
 
 **Hongxing Taishan**, a limusine oficial da Hongxing: quatro portas, anos 70, V8 e tração traseira. Enorme, alta e solene, com balanços longos, grade grande em leque com a estrela no alto, dois faróis redondos de cada lado, mascote com bandeirinha vermelha no capô, retrovisores nos para-lamas, para-choques cromados maciços com garras, friso cromado de ponta a ponta, cortinas creme nas janelas de trás, pequenas barbatanas com lanternas verticais "de palácio", escape duplo e calotas cromadas com pneus de faixa branca. Sai de fábrica preto. Na linha Aerofólio, ganha as **bandeirinhas** nos para-lamas ou os **alto-falantes de comitiva** com giroflex no teto.
 
+## Morikawa (Japão)
+
+O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor girando alto. Forte no rali e na terra. Os modelos têm nomes de animais em japonês; o emblema é um M de três picos.
+
+![Morikawa Kitsune](imagens/carros/morikawa-kitsune.png)
+
+**Morikawa Kitsune**, o hatch esportivo da Morikawa: três portas e tração dianteira, fim dos anos 80, baixo e de giro alto. Capô curto e baixo, faróis finos e largos rentes à carroceria, fenda de grade com o emblema, cintura em cunha, teto longo que desce num vidro traseiro bem deitado até a aba integrada, a janelinha vertical na traseira entre a aba e as lanternas, para-choques e saias cinza-grafite, DOHC 16V nas portas e rodas de liga tipo turbina. Sai de fábrica vermelho. Na linha Aerofólio, ganha a **aba de teto** ou o **kit de pista** (splitter, gancho de reboque vermelho e MORIKAWA no para-brisa).
+
+![Morikawa Ookami](imagens/carros/morikawa-ookami.png)
+
+**Morikawa Ookami**, o sedã de rali da Morikawa: quatro portas, começo dos anos 90, na versão de homologação, com turbo e tração integral. Capô com a tomada do intercooler e duas saídas de ar, faróis retangulares largos, para-choque com a boca grande do intercooler e faróis de neblina, abas alargadas nos para-lamas, saias, asa alta de dois pés, para-barros de rali, escape grosso, TURBO 4WD na traseira e rodas douradas de cinco raios. O turbo é de série: a potência da ficha é com a pressão cheia, e ele leva 1 s para encher. Sai de fábrica azul-escuro. Na linha Aerofólio, ganha o **kit de rali** (quatro faróis na ponta do capô e tomada de ar no teto) ou a **pintura de equipe** (faixas brancas e vermelhas, o número 5 nas portas e MORIKAWA no para-brisa).
+
+![Morikawa Taka](imagens/carros/morikawa-taka.png)
+
+**Morikawa Taka**, o cupê de motor central da Morikawa: dois lugares, fim dos anos 80, pequeno, baixo e em cunha. Faróis escamoteáveis que sobem à noite (como os do Hayate), fenda com piscas e neblinas no para-choque, para-brisa deitado, tomada de ar preta no flanco atrás da porta, janelinha lateral traseira, tampa do motor com venezianas, aba integrada, painel traseiro preto de ponta a ponta com as lanternas, pintura em dois tons (prata em cima, grafite embaixo, com filete vermelho) e rodas de liga em malha. Sai de fábrica prata. Na linha Aerofólio, ganha o **teto T** (dois painéis de vidro fumê) ou a **asa de pista**.
+
 ## Caminhões
 
 Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg tem quinta roda e puxa a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote comum, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; os carros são todos comuns por enquanto.
@@ -284,7 +306,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 
-Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 95,02 s com quatro carros (sorteados entre todos os carros, então o tempo muda quando entram carros novos).
+Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 94,48 s com quatro carros (sorteados entre todos os carros, então o tempo muda quando entram carros novos).
 
 O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
@@ -334,7 +356,7 @@ blender --background --python ferramentas/blender/carros/gerar_kaizen_hayate.py 
 for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python "$s"; done
 ```
 
-Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca e o Onça usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan. As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
+Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca, o Onça e o Taka usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan, e o Ookami e o Taka, o emblema da Morikawa do gerador do Kitsune (o Ookami também usa as abas de para-lama do Kunlun). As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
 - Os caminhões usam também `ferramentas/blender/carros/caminhao.py` (rodas com rodado duplo atrás, só visual, e texturas de roda de aço, madeira, zebrado e lanterna). A prévia de um veículo alto mira mais para cima com `executar(..., alvo_z=…)`.
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
