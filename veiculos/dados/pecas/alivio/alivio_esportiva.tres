@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Alívio esportivo"
+descricao = "Bancos concha, sem forração e sem som, capô de fibra."
+categoria = "alivio"
+nivel = 2
+preco_base = 4500
+potencial = 2
+alimentacao = 0
+efeitos = {
+"fator_massa": 0.93
+}
+somas = {}

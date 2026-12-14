@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Turbo de competição"
+descricao = "Turbina grande e pressão alta. Na saída de curva, espera; quando enche, o carro vira outro."
+categoria = "sobrealimentacao"
+nivel = 3
+preco_base = 24000
+potencial = 5
+alimentacao = 0
+efeitos = {}
+somas = {
+"ganho_turbo": 0.4
+}
+atraso_turbo = 2.0

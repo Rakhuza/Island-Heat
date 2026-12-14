@@ -30,6 +30,7 @@ import comum  # noqa: E402
 comum.geometria(eixo_diant=1.15, eixo_tras=-1.10, raio_roda=0.30)
 from comum import *  # noqa: E402,F403
 from comum import np  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 NOME = "ashcombe_wren"
 COR_PINTURA = (0.05, 0.24, 0.13)    # verde inglês de corrida
@@ -140,6 +141,7 @@ def construir():
         "placa": salvar_png("wren_placa", tex_placa("IHA-1963"), pasta),
         "roda": salvar_png("wren_roda", tex_roda(), pasta),
         "pneu": salvar_png("wren_pneu", tex_pneu(), pasta),
+        "flanco": salvar_png("wren_flanco", tex_flanco("VALCORSA 165-80 R15"), pasta),
     }
     M = materiais_basicos(COR_PINTURA, metal_pintura=0.4, aspereza_pintura=0.28)
     M.update({
@@ -154,6 +156,8 @@ def construir():
         "banco": material("banco", (0.30, 0.14, 0.06), 0.0, 0.6),
         "tubo": material("tubo", (0.05, 0.05, 0.055), 0.4, 0.4),
         "madeira": material("madeira", (0.35, 0.18, 0.07), 0.0, 0.4),
+        "flanco": material("flanco", (1, 1, 1), 0.0, 0.8, T["flanco"]),
+        "junta": material("junta", (0.012, 0.05, 0.025), 0.0, 0.9),
     })
 
     partes = []
@@ -170,13 +174,17 @@ def construir():
     # ---------------------------------------------- corpo estreito
     perfil = [(YT + 0.05, 0.20), (YT, 0.28), (YT, 0.58), (YT + 0.10, 0.66), (-0.95, 0.68),
               (0.32, 0.70), (1.20, 0.64), (YF - 0.06, 0.52), (YF, 0.46), (YF, 0.30), (YF - 0.06, 0.20)]
-    partes.append(solido_extrudado("corpo", perfil, -W, W, M["pintura"],
-                                   chanfro=0.05, segmentos=3, ajuste=afinar))
+    corpo = solido_extrudado("corpo", perfil, -W, W, M["pintura"],
+                             chanfro=0.05, segmentos=3, ajuste=afinar)
+    partes.append(corpo)
+    lataria = Superficie(corpo)
     # Nariz de alumínio sem pintura.
-    partes.append(solido_extrudado("nariz", [(0.90, 0.205), (YF - 0.055, 0.205), (YF + 0.005, 0.30),
-                                             (YF + 0.005, 0.465), (YF - 0.055, 0.525), (1.20, 0.645),
-                                             (0.90, 0.665)], -W - 0.006, W + 0.006, M["aluminio"],
-                                   chanfro=0.05, segmentos=3, ajuste=afinar))
+    nariz = solido_extrudado("nariz", [(0.90, 0.205), (YF - 0.055, 0.205), (YF + 0.005, 0.30),
+                                       (YF + 0.005, 0.465), (YF - 0.055, 0.525), (1.20, 0.645),
+                                       (0.90, 0.665)], -W - 0.006, W + 0.006, M["aluminio"],
+                             chanfro=0.05, segmentos=3, ajuste=afinar)
+    partes.append(nariz)
+    frente_nariz = Superficie(nariz)
 
     # ---------------------------------------------- cockpit aberto
     partes.append(caixa("cockpit", (-0.29, -0.80, 0.40), (0.29, 0.28, 0.705), M["chassi"], 0.0))
@@ -197,6 +205,16 @@ def construir():
     vid.face([(0.35, 0.305, 0.70), (-0.35, 0.305, 0.70), (-0.35, 0.285, 0.905), (0.35, 0.285, 0.905)], M["vidro"])
     partes.append(vid.objeto())
     partes.append(cilindro("retrovisor", (-0.36, 0.28, 0.95), 0.05, 0.02, "Y", M["cromo"], 12))
+    # espelho redondo virado para o motorista
+    espelho = Malha("espelho")
+    espelho.face([(-0.36 + 0.042 * math.cos(2 * math.pi * i / 12), 0.268,
+                   0.95 + 0.042 * math.sin(2 * math.pi * i / 12)) for i in range(12)], M["vidro"])
+    partes.append(espelho.objeto())
+    # debrum de couro em volta do cockpit
+    borda = [(-0.305, -0.80), (0.305, -0.80), (0.305, 0.27), (-0.305, 0.27), (-0.305, -0.80)]
+    debrum = Malha("debrum")
+    lataria.friso_topo(debrum, borda, 0.03, M["banco"], desloc=0.009, passos=10)
+    partes.append(debrum.objeto())
     # Santantônio baixo atrás dos bancos.
     for x in (-0.30, 0.30):
         partes.append(cilindro("santantonio", (x, -0.86, 0.80), 0.022, 0.30, "Z", M["tubo"], 8))
@@ -220,8 +238,26 @@ def construir():
 
     # ---------------------------------------------- frente
     det = Malha("detalhes")
-    det.quad_frontal(-0.15, 0.15, 0.28, 0.44, YF + 0.008, M["grade"])
-    det.quad_frontal(-0.04, 0.04, 0.47, 0.55, YF - 0.03, M["emblema"])
+    # Grade e emblema acompanham o nariz de alumínio (o emblema ficava meio
+    # enterrado embaixo e solto em cima, na parte inclinada).
+    def na_frente(x0, x1, z0, z1, m, desloc, nx=2, nz=4):
+        xs = [x0 + (x1 - x0) * i / nx for i in range(nx + 1)]
+        zs = [z0 + (z1 - z0) * j / nz for j in range(nz + 1)]
+        for i in range(nx):
+            for j in range(nz):
+                cantos = [(xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1])]
+                pts = []
+                for x, z in cantos:
+                    loc, nor, _, _ = frente_nariz.arvore.ray_cast(Vector((x, 6.0, z)), Vector((0, -1, 0)))
+                    pts.append(tuple(loc + nor * desloc))
+                uvs = [((x1 - x) / (x1 - x0), (z - z0) / (z1 - z0)) for x, z in cantos]
+                det.face(pts[::-1], m, uvs[::-1])
+    na_frente(-0.15, 0.15, 0.30, 0.44, M["grade"], 0.003, nx=2, nz=2)
+    na_frente(-0.04, 0.04, 0.47, 0.55, M["emblema"], 0.003, nx=1, nz=4)
+    # juntas do capô pintado, atrás do nariz de alumínio
+    for x in (0.22, -0.22):
+        lataria.friso_topo(det, [(x, 0.36), (x, 1.00)], 0.006, M["junta"], desloc=0.002, passos=20)
+    lataria.friso_topo(det, [(-0.22, 0.36), (0.22, 0.36)], 0.006, M["junta"], desloc=0.002, passos=6)
     far = Malha("farois")
     for lado in (1, -1):
         x = lado * 0.42
@@ -230,6 +266,9 @@ def construir():
                             M["cromo"], 0.006))
         x0, x1 = sorted((x - 0.075, x + 0.075))
         far.quad_frontal(x0, x1, 0.625, 0.775, 1.482, M["farol"], espelhar_uv=(lado < 0))
+        # aro cromado em relevo na boca da cuia, por dentro da máscara dos
+        # faróis personalizados (x ±0,078, até y 1,488)
+        anel_redondo(det, (x, 1.479, 0.70), 0.077, 0.066, 0.006, M["cromo"])
     partes.append(caixa("suporte_placa", (-0.17, YF - 0.05, 0.12), (0.17, YF + 0.02, 0.21), M["plastico"], 0.003))
     det.quad_frontal(-0.16, 0.16, 0.125, 0.205, YF + 0.022, M["placa"])
 
@@ -238,8 +277,12 @@ def construir():
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.24, lado * 0.33))
         lan.quad_traseiro(x0, x1, 0.40, 0.49, YT - 0.004, M["lanterna"], espelhar_uv=(lado < 0))
-    partes.append(cilindro("estepe", (0.0, YT - 0.10, 0.52), 0.29, LARGURA_PNEU, "Y", M["borracha"], 18))
-    partes.append(cilindro("estepe_roda", (0.0, YT - 0.19, 0.52), 0.18, 0.02, "Y", M["roda"], 16))
+        # aro cromado em relevo, por dentro da máscara das lanternas
+        # personalizadas (até y -1,530)
+        anel_redondo(det, (lado * 0.285, YT, 0.445), 0.046, 0.038, 0.005, M["cromo"], eixo_y=-1)
+    # estepe 4 cm mais alto, para não tapar o alto da placa
+    partes.append(cilindro("estepe", (0.0, YT - 0.10, 0.56), 0.29, LARGURA_PNEU, "Y", M["borracha"], 18))
+    partes.append(cilindro("estepe_roda", (0.0, YT - 0.19, 0.56), 0.18, 0.02, "Y", M["roda"], 16))
     partes.append(caixa("suporte_placa_t", (-0.17, YT - 0.04, 0.16), (0.17, YT, 0.25), M["plastico"], 0.003))
     det.quad_traseiro(-0.16, 0.16, 0.165, 0.245, YT - 0.042, M["placa"])
 
@@ -250,6 +293,9 @@ def construir():
     partes.append(cilindro("eixo_tras", (0.0, EIXO_TRAS, RAIO_RODA), 0.05, 2 * RODA_X - 0.14, "X", M["chassi"], 8))
     for x in (-0.20, 0.20):
         partes.append(caixa("trava_capo", (x - 0.03, 1.02, 0.66), (x + 0.03, 1.06, 0.69), M["cromo"], 0.004))
+    # bocal do tanque cromado na tampa traseira
+    loc, _ = lataria.topo(0.20, -1.25)
+    partes.append(cilindro("tampa_tanque", (0.20, -1.25, loc.z + 0.004), 0.045, 0.014, "Z", M["cromo"], 20))
 
     partes.append(det.objeto())
     unir("carroceria", partes)
@@ -257,7 +303,8 @@ def construir():
     lan.objeto().name = "lanternas"
 
     quatro_rodas(RODA_X, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.19, lados=16)
+                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.19, lados=24,
+                 mat_flanco=M["flanco"])
 
 
 if __name__ == "__main__":

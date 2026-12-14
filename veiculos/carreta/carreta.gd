@@ -1,0 +1,683 @@
+class_name Carreta
+extends RigidBody3D
+## Semirreboque (docs/caminhoes.md): um veículo próprio, sem motor, que fica
+## onde foi deixado e engata na quinta roda de um cavalo mecânico. A física é a
+## mesma das rodas do carro (RodaVeiculo), sem tração. Desengatada, a frente
+## fica sobre os pés de apoio e as rodas ficam freadas; engatada, uma
+## articulação liga o pino-rei à quinta roda (gira livre para os lados, pouco
+## para cima e para baixo) e a carreta freia junto com o cavalo, com a força
+## fixa da ficha (carregada, freia mais longe). O chão da carreta é cenário
+## (camada 1): os carros sobem pelas rampas e andam nos dois andares, e o peso
+## deles pesa sobre ela (RodaVeiculo devolve as forças ao chão que se move).
+## Travado (carregar()), o carro vira carga: fica congelado, preso à carreta
+## (o que está na seção basculante sobe e desce com ela), e soma a massa dele à
+## dela. Descarregado, volta a ser um carro normal.
+##
+## Contrato:
+##   recebe   um ModeloCarreta (antes de entrar na cena)
+##   oferece  engatar(cavalo, assistido), desengatar(), trator, rampas,
+##            proximas_rampas() (devolve o motivo de não poder, ou ""),
+##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
+##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
+##            carga, carregar(carro, local), descarregar(carro),
+##            andar_aberto(), vaga_livre(modelo, andar, altura),
+##            carro_mais_atras(andar), para_dicionario() e restaurar(dados)
+##            (o save, seção "carretas"; a carga é salva por quem a põe)
+##   emite    estado_mudou (engatou, desengatou, mudou as rampas ou a carga)
+
+signal estado_mudou
+
+const GRUPO := "carretas"
+## Engate realista: o pino-rei a até esta distância da quinta roda (no plano),
+## com o cavalo e a carreta alinhados até este ângulo e o cavalo quase parado.
+const DISTANCIA_ENGATE := 0.5
+const ANGULO_ENGATE := 30.0
+## Engate assistido: basta parar perto; o jogo alinha a carreta.
+const DISTANCIA_ASSISTIDO := 3.0
+const ANGULO_ASSISTIDO := 45.0
+## Diferença de altura que o engate aceita entre o pino-rei e a quinta roda.
+const ALTURA_ENGATE := 0.4
+## Até onde (m, da quinta roda ao pino-rei) o engate enxerga a carreta para
+## orientar o jogador.
+const RAIO_PROCURA := 8.0
+## Altura do pino-rei sobre o chão de uma carreta parada nos pés (m).
+const ALTURA_PINO := 1.32
+## Velocidade máxima do cavalo para engatar, desengatar e mexer nas rampas, em km/h.
+const VELOCIDADE_MANOBRA := 3.0
+## Andando acima disto (km/h), as rampas recolhem sozinhas.
+const VELOCIDADE_RECOLHE := 5.0
+## Segundos para uma rampa ir de uma posição à outra.
+const DURACAO_RAMPA := 1.5
+## Folga da articulação para cima e para baixo e de lado (graus).
+const FOLGA_ARFAGEM := 10.0
+const FOLGA_ROLAGEM := 5.0
+## Pés de apoio: rodinhas duras que seguram a frente parada.
+const RAIO_PE := 0.08
+const RIGIDEZ_PES := 600000.0
+const AMORTECIMENTO_PES := 60000.0
+const PIVOS := ["rampa_traseira", "secao_superior"]
+## Até onde (m) o carro alcança as rampas de uma carreta parada, e até onde o
+## cavalo ganha a dica de engate.
+const RAIO_RAMPAS := 20.0
+const RAIO_DICA := 10.0
+## Espaço entre os carros travados num andar, em metros.
+const FOLGA_CARGA := 0.2
+## Seção basculante do andar de cima (pivô onde a carga pode ficar).
+const PIVO_SECAO := "secao_superior"
+## Máscara de colisão de um carro solto (cenário e outros carros, como no Carro).
+const MASCARA_CARRO := 1 | 2
+
+## Engate assistido (opção do jogador, em Salvamento "opcoes").
+static var engate_assistido := false
+
+@export var modelo: ModeloCarreta
+
+## Cavalo engatado (null = desengatada).
+var trator: Carro
+var rampas: ModeloCarreta.Rampas = ModeloCarreta.Rampas.RECOLHIDAS
+var rodas: Array[RodaVeiculo] = []
+var pes: Array[RodaVeiculo] = []
+## Ângulo atual de cada pivô (graus), que anda até o da posição das rampas.
+var angulos: Dictionary = {}
+var rodas_no_chao := 0
+## Carros travados: [{"carro": Carro, "pivo": nome do pivô ("" = parte fixa),
+## "local": Transform3D no corpo, ou no pivô}].
+var carga: Array[Dictionary] = []
+
+var _junta: Generic6DOFJoint3D
+var _prep_rodas := Preparacao.new()
+var _prep_pes := Preparacao.new()
+var _quadro := RodaVeiculo.Quadro.new()
+## nome do pivô → {"base": Transform3D, "formas": [CollisionShape3D], "locais": [Transform3D]}
+var _pivos_colisao: Dictionary = {}
+## nome do pivô → [Node3D do modelo, Transform3D de repouso]
+var _pivos_visuais: Dictionary = {}
+var _rodas_visuais: Array[Node3D] = []
+var _bases_rodas: Array[Vector3] = []
+var _no_pes: Node3D
+var _teleporte_pendente := false
+var _teleporte_destino := Transform3D()
+
+
+func _ready() -> void:
+	add_to_group(GRUPO)
+	mass = modelo.massa
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = modelo.centro_massa
+	can_sleep = false
+	angular_damp = 0.6
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.0
+	# O chão da carreta é cenário: as rodas dos carros o enxergam. Os carros
+	# batem nela pela máscara deles; a dela não inclui os carros, e assim os
+	# travados (sem máscara) não a empurram.
+	collision_layer = 1
+	collision_mask = 1
+	set_meta("piso", Pisos.ASFALTO)
+	var mat := PhysicsMaterial.new()
+	mat.friction = 0.6
+	physics_material_override = mat
+
+	_prep_rodas.curso_suspensao = modelo.curso
+	_prep_rodas.rigidez_mola = modelo.rigidez_mola
+	_prep_rodas.amortecimento = modelo.amortecimento
+	_prep_pes.curso_suspensao = modelo.pes_curso
+	_prep_pes.rigidez_mola = RIGIDEZ_PES
+	_prep_pes.amortecimento = AMORTECIMENTO_PES
+	for posicao in modelo.posicoes_rodas():
+		rodas.append(RodaVeiculo.new(posicao, modelo.raio_roda, false))
+	for lado in [-1.0, 1.0]:
+		pes.append(RodaVeiculo.new(Vector3(lado * modelo.pes_x, modelo.pes_altura, modelo.pes_z), RAIO_PE, false))
+	_montar_colisao()
+	_montar_visual()
+	for nome: String in PIVOS:
+		angulos[nome] = _angulo_alvo(nome)
+	_aplicar_pivos()
+
+
+## Cria uma carreta do modelo, pronta para pôr na cena.
+static func criar(novo: ModeloCarreta) -> Carreta:
+	var c := Carreta.new()
+	c.modelo = novo
+	c.name = "Carreta"
+	return c
+
+
+func engatada() -> bool:
+	return trator != null and is_instance_valid(trator)
+
+
+func velocidade_kmh() -> float:
+	return linear_velocity.length() * 3.6
+
+
+## Fator de estabilidade da carreta (meia bitola ÷ braço do tombamento, com a
+## carga; ver Carro.estabilidade()). Carregada no andar de cima, fica bem menor.
+func estabilidade() -> float:
+	var h := altura_sobre_chao(self, global_transform * center_of_mass)
+	return modelo.meia_bitola / maxf(h - modelo.altura_forca_lateral, 0.1)
+
+
+## Ângulo (graus, no plano) entre a carreta e o cavalo: 0 = alinhados. Perto
+## de 90 é o "L" (efeito canivete).
+func angulo_articulacao() -> float:
+	if trator == null:
+		return 0.0
+	var a := -global_basis.z
+	var b := -trator.global_basis.z
+	a.y = 0.0
+	b.y = 0.0
+	if a.is_zero_approx() or b.is_zero_approx():
+		return 0.0
+	return rad_to_deg(a.angle_to(b))
+
+
+## Altura de um ponto sobre o cenário logo abaixo (sem o próprio corpo nem a
+## carreta dele).
+static func altura_sobre_chao(corpo: RigidBody3D, ponto: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(ponto, ponto + Vector3.DOWN * 8.0, 1)
+	var excluir: Array[RID] = [corpo.get_rid()]
+	if corpo is Carro and (corpo as Carro).carreta != null:
+		excluir.append((corpo as Carro).carreta.get_rid())
+	elif corpo is Carreta and (corpo as Carreta).trator != null:
+		excluir.append((corpo as Carreta).trator.get_rid())
+	q.exclude = excluir
+	var r := corpo.get_world_3d().direct_space_state.intersect_ray(q)
+	return ponto.y - (r["position"] as Vector3).y if not r.is_empty() else 1.0
+
+
+## Posição do pino-rei no mundo.
+func pino_rei() -> Vector3:
+	return global_position
+
+
+## Põe a carreta num lugar, parada (use desengatada).
+func teleportar(destino: Transform3D) -> void:
+	_teleporte_pendente = true
+	_teleporte_destino = destino
+	global_transform = destino
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _teleporte_pendente:
+		state.transform = _teleporte_destino
+		state.linear_velocity = Vector3.ZERO
+		state.angular_velocity = Vector3.ZERO
+		_teleporte_pendente = false
+
+
+## Onde está e como estão as rampas, para o save.
+func para_dicionario() -> Dictionary:
+	var p := global_position
+	var frente := -global_basis.z
+	return {
+		"modelo": modelo.id(),
+		"posicao": [p.x, p.y, p.z],
+		"angulo": atan2(-frente.x, -frente.z),
+		"rampas": int(rampas),
+	}
+
+
+## Volta ao lugar salvo por para_dicionario() (use depois de pôr na cena).
+func restaurar(dados: Dictionary) -> void:
+	var p: Array = dados.get("posicao", [0.0, 0.0, 0.0])
+	var base := Basis(Vector3.UP, float(dados.get("angulo", 0.0)))
+	teleportar(Transform3D(base, Vector3(float(p[0]), float(p[1]), float(p[2]))))
+	definir_rampas(clampi(int(dados.get("rampas", 0)), 0, ModeloCarreta.Rampas.size() - 1) as ModeloCarreta.Rampas, true)
+
+
+# ------------------------------------------------------------------ engate
+
+## Procura a carreta que o cavalo pode engatar agora. Devolve
+## {"carreta": Carreta ou null, "motivo": texto para o jogador (vazio = pode)}.
+static func procurar_engate(cavalo: Carro, assistido := engate_assistido) -> Dictionary:
+	var resposta := {"carreta": null, "motivo": "Nenhuma carreta atrás do caminhão."}
+	if cavalo.modelo == null or not cavalo.modelo.tem_quinta_roda():
+		resposta["motivo"] = "Este caminhão não tem quinta roda."
+		return resposta
+	var quinta := cavalo.global_transform * cavalo.modelo.quinta_roda
+	var limite := DISTANCIA_ASSISTIDO if assistido else DISTANCIA_ENGATE
+	var limite_angulo := ANGULO_ASSISTIDO if assistido else ANGULO_ENGATE
+	var melhor := INF
+	for no in cavalo.get_tree().get_nodes_in_group(GRUPO):
+		var c := no as Carreta
+		if c == null or c.engatada():
+			continue
+		var d := quinta - c.pino_rei()
+		var plano := Vector2(d.x, d.z).length()
+		if plano > RAIO_PROCURA or plano >= melhor:
+			continue
+		melhor = plano
+		resposta["carreta"] = c
+		var angulo := rad_to_deg(_yaw(cavalo.global_basis).angle_to(_yaw(c.global_basis)))
+		if plano > limite:
+			resposta["motivo"] = "Dê ré até o pino-rei da carreta ficar sobre a quinta roda (falta %.1f m)." % plano
+		elif absf(angulo) > limite_angulo:
+			resposta["motivo"] = "Alinhe o caminhão com a carreta para engatar."
+		elif absf(d.y) > ALTURA_ENGATE:
+			resposta["motivo"] = "A quinta roda não está na altura do pino-rei."
+		elif absf(cavalo.velocidade_kmh()) > VELOCIDADE_MANOBRA:
+			resposta["motivo"] = "Pare para engatar a carreta."
+		else:
+			resposta["motivo"] = ""
+	return resposta
+
+
+## A carreta mais perto da posição (pelo pino-rei), até o raio; null se não há.
+static func mais_proxima(posicao: Vector3, raio: float) -> Carreta:
+	var arvore := Engine.get_main_loop() as SceneTree
+	var melhor: Carreta = null
+	var menor := raio
+	for no in arvore.get_nodes_in_group(GRUPO):
+		var c := no as Carreta
+		if c == null:
+			continue
+		var d := c.pino_rei().distance_to(posicao)
+		# Mede também até a traseira, onde ficam as rampas.
+		d = minf(d, (c.global_transform * Vector3(0, 0, c.modelo.traseira)).distance_to(posicao))
+		if d < menor:
+			menor = d
+			melhor = c
+	return melhor
+
+
+static func _yaw(base: Basis) -> Vector2:
+	var frente := -base.z
+	return Vector2(frente.x, frente.z).normalized()
+
+
+## Engata no cavalo: o pino-rei vai para a quinta roda e a articulação fecha.
+## No assistido, a carreta também se alinha com o cavalo.
+func engatar(cavalo: Carro, assistido := engate_assistido) -> void:
+	if engatada():
+		return
+	var quinta := cavalo.global_transform * cavalo.modelo.quinta_roda
+	var base := global_basis
+	if assistido:
+		var frente := -cavalo.global_basis.z
+		frente.y = 0.0
+		base = Basis.looking_at(frente.normalized(), Vector3.UP)
+	global_transform = Transform3D(base.orthonormalized(), quinta)
+	linear_velocity = cavalo.linear_velocity
+	angular_velocity = Vector3.ZERO
+	_junta = Generic6DOFJoint3D.new()
+	_junta.name = "Engate"
+	get_parent().add_child(_junta)
+	_junta.global_transform = Transform3D(cavalo.global_basis.orthonormalized(), quinta)
+	for eixo in ["x", "y", "z"]:
+		_junta.set("linear_limit_%s/enabled" % eixo, true)
+		_junta.set("linear_limit_%s/upper_distance" % eixo, 0.0)
+		_junta.set("linear_limit_%s/lower_distance" % eixo, 0.0)
+	_junta.set("angular_limit_x/enabled", true)
+	_junta.set("angular_limit_x/upper_angle", deg_to_rad(FOLGA_ARFAGEM))
+	_junta.set("angular_limit_x/lower_angle", -deg_to_rad(FOLGA_ARFAGEM))
+	_junta.set("angular_limit_y/enabled", false)
+	_junta.set("angular_limit_z/enabled", true)
+	_junta.set("angular_limit_z/upper_angle", deg_to_rad(FOLGA_ROLAGEM))
+	_junta.set("angular_limit_z/lower_angle", -deg_to_rad(FOLGA_ROLAGEM))
+	_junta.node_a = _junta.get_path_to(cavalo)
+	_junta.node_b = _junta.get_path_to(self)
+	trator = cavalo
+	cavalo.carreta = self
+	estado_mudou.emit()
+
+
+## Solta do cavalo: os pés de apoio descem e as rodas ficam freadas.
+func desengatar() -> void:
+	if _junta != null:
+		# Já, não no fim do quadro: quem troca de veículo engata de novo no
+		# mesmo quadro, e a articulação velha puxaria a carreta.
+		_junta.free()
+		_junta = null
+	if trator != null and is_instance_valid(trator) and trator.carreta == self:
+		trator.carreta = null
+	trator = null
+	estado_mudou.emit()
+
+
+# ------------------------------------------------------------------ rampas
+
+## Passa para a próxima posição das rampas (recolhidas → andar de cima →
+## andar de baixo → recolhidas). Só parada, e a seção do andar de cima só
+## desce se não houver carro travado embaixo dela. Devolve o motivo de não
+## poder (vazio = mudou).
+func proximas_rampas() -> String:
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para mexer nas rampas da carreta."
+	var proxima := ((rampas + 1) % ModeloCarreta.Rampas.size()) as ModeloCarreta.Rampas
+	if proxima == ModeloCarreta.Rampas.CIMA and _carga_sob_a_secao():
+		return "Há um carro no andar de baixo, sob a seção: tire-o antes de abrir o andar de cima."
+	definir_rampas(proxima)
+	return ""
+
+
+func _carga_sob_a_secao() -> bool:
+	for item in carga:
+		if _andar_da_carga(item) == ModeloCarreta.Andar.BAIXO and _trecho_da_carga(item).y > modelo.inicio_secao + FOLGA_CARGA:
+			return true
+	return false
+
+
+func definir_rampas(estado: ModeloCarreta.Rampas, imediato := false) -> void:
+	rampas = estado
+	if imediato:
+		for nome: String in PIVOS:
+			angulos[nome] = _angulo_alvo(nome)
+		_aplicar_pivos()
+	estado_mudou.emit()
+
+
+func _angulo_alvo(nome: String) -> float:
+	var lista := modelo.angulos_rampa_traseira if nome == "rampa_traseira" else modelo.angulos_secao_superior
+	return lista[rampas] if rampas < lista.size() else 0.0
+
+
+func _aplicar_pivos() -> void:
+	for nome: String in _pivos_colisao:
+		var info: Dictionary = _pivos_colisao[nome]
+		var giro := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(angulos.get(nome, 0.0)))), Vector3.ZERO)
+		var pivo: Transform3D = (info["base"] as Transform3D) * giro
+		var formas: Array = info["formas"]
+		var locais: Array = info["locais"]
+		for i in formas.size():
+			(formas[i] as CollisionShape3D).transform = pivo * (locais[i] as Transform3D)
+	for nome: String in _pivos_visuais:
+		var par: Array = _pivos_visuais[nome]
+		var no := par[0] as Node3D
+		var repouso := par[1] as Transform3D
+		no.transform = repouso * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(angulos.get(nome, 0.0)))), Vector3.ZERO)
+
+
+# ------------------------------------------------------------------ física
+
+func _physics_process(delta: float) -> void:
+	if modelo == null:
+		return
+	var preso := engatada()
+	if trator != null and not preso:
+		desengatar()
+	var q := _quadro
+	q.corpo = self
+	q.espaco = get_world_3d().direct_space_state
+	q.delta = delta
+	q.up = global_basis.y
+	q.frente = -global_basis.z
+	q.preparacao = _prep_rodas
+	q.massa = mass
+	q.massa_roda = mass / rodas.size()
+	q.angulo_direcao = 0.0
+	q.altura_forca_lateral = modelo.altura_forca_lateral
+	q.freio_de_mao = false
+	q.largando = false
+	q.freio_motor = 0.0
+	# Engatada, freia junto com o cavalo; solta, fica freada (estacionamento).
+	var intensidade := trator.freio_pedido if preso else 1.0
+	var freio_roda := modelo.freio * intensidade / rodas.size()
+	rodas_no_chao = 0
+	for roda in rodas:
+		roda.simular(q, 0.0, freio_roda, 0.0)
+		rodas_no_chao += 1 if roda.no_chao else 0
+	if not preso:
+		q.preparacao = _prep_pes
+		for pe in pes:
+			pe.simular(q, 0.0, mass * RodaVeiculo.GRAVIDADE, 0.0)
+	var v := linear_velocity
+	apply_central_force(-v * v.length() * modelo.arrasto)
+
+	# Andando, as rampas recolhem; e cada pivô anda até a posição pedida.
+	if rampas != ModeloCarreta.Rampas.RECOLHIDAS and velocidade_kmh() > VELOCIDADE_RECOLHE:
+		definir_rampas(ModeloCarreta.Rampas.RECOLHIDAS)
+		Eventos.aviso.emit("As rampas da carreta recolheram.")
+	var mudou := false
+	_atualizar_carga(delta)
+	for nome: String in PIVOS:
+		var alvo := _angulo_alvo(nome)
+		var atual := float(angulos.get(nome, alvo))
+		if not is_equal_approx(atual, alvo):
+			var passo := absf(_angulo_extremo(nome)) / DURACAO_RAMPA * delta
+			angulos[nome] = move_toward(atual, alvo, maxf(passo, 1.0 * delta))
+			mudou = true
+	if mudou:
+		_aplicar_pivos()
+
+
+func _angulo_extremo(nome: String) -> float:
+	var lista := modelo.angulos_rampa_traseira if nome == "rampa_traseira" else modelo.angulos_secao_superior
+	var maior := 0.0
+	for a in lista:
+		maior = maxf(maior, absf(a))
+	return maior
+
+
+func _process(_delta: float) -> void:
+	for i in mini(_rodas_visuais.size(), rodas.size()):
+		var roda := rodas[i]
+		var no := _rodas_visuais[i]
+		var base := _bases_rodas[i]
+		no.position = Vector3(base.x, roda.posicao.y - (roda.distancia - roda.raio), base.z)
+		no.rotation.x = -roda.giro
+	if _no_pes != null:
+		_no_pes.visible = not engatada()
+
+
+# ------------------------------------------------------------------ carga
+
+## Carreta sob o carro (o carro em cima de um dos andares ou das rampas), ou null.
+static func embaixo_de(carro: Carro) -> Carreta:
+	var q := PhysicsRayQueryParameters3D.create(carro.global_position, carro.global_position + Vector3.DOWN * 3.0)
+	q.exclude = [carro.get_rid()]
+	var r := carro.get_world_3d().direct_space_state.intersect_ray(q)
+	return r.get("collider") as Carreta
+
+
+## Trava o carro na carreta, na posição local (no corpo da carreta): ele vira
+## carga, congelado e preso a ela, e a massa dele passa a contar na carreta.
+func carregar(carro: Carro, local: Transform3D) -> void:
+	descarregar(carro)
+	var item := {"carro": carro, "pivo": "", "local": local}
+	if _pivos_colisao.has(PIVO_SECAO):
+		# Em cima da seção basculante: anda com ela.
+		var quadro := _quadro_pivo(PIVO_SECAO)
+		var p := quadro.affine_inverse() * local.origin
+		if p.z > -FOLGA_CARGA and p.z < modelo.andar_cima.z - modelo.inicio_secao and p.y > -0.3 and p.y < 1.5:
+			item["pivo"] = PIVO_SECAO
+			item["local"] = quadro.affine_inverse() * local
+	# Travado, o carro não esbarra em nada (nem na carreta); os outros carros
+	# ainda batem nele. Ele vai para o lugar agora e congela no próximo quadro
+	# de física: congelado, cada mudança de lugar vira um movimento, e um
+	# salto daqui até lá empurraria quem estivesse no caminho.
+	carro.collision_mask = 0
+	carro.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	item["congelar"] = true
+	carga.append(item)
+	carro.global_transform = global_transform * _local_da_carga(item)
+	carro.teleportar(carro.global_transform)
+	_atualizar_massa()
+	estado_mudou.emit()
+
+
+## Solta o carro: volta a ser um carro normal, onde está.
+func descarregar(carro: Carro) -> void:
+	for i in carga.size():
+		if carga[i]["carro"] == carro:
+			carga.remove_at(i)
+			if is_instance_valid(carro):
+				carro.freeze = false
+				carro.collision_mask = MASCARA_CARRO
+				carro.linear_velocity = linear_velocity
+			_atualizar_massa()
+			estado_mudou.emit()
+			return
+
+
+## Posição de cada carro travado no corpo da carreta.
+func local_da_carga(carro: Carro) -> Transform3D:
+	for item in carga:
+		if item["carro"] == carro:
+			return _local_da_carga(item)
+	return Transform3D()
+
+
+## Andar que as rampas abrem agora (-1 = recolhidas).
+func andar_aberto() -> int:
+	match rampas:
+		ModeloCarreta.Rampas.CIMA:
+			return ModeloCarreta.Andar.CIMA
+		ModeloCarreta.Rampas.BAIXO:
+			return ModeloCarreta.Andar.BAIXO
+	return -1
+
+
+## O carro travado mais para trás no andar (o primeiro a descer), ou null.
+func carro_mais_atras(andar: int) -> Carro:
+	var melhor: Carro = null
+	var maior := -INF
+	for item in carga:
+		if _andar_da_carga(item) != andar:
+			continue
+		var z := _local_da_carga(item).origin.z
+		if z > maior:
+			maior = z
+			melhor = item["carro"]
+	return melhor
+
+
+## Onde (no corpo) um carro do modelo cabe no andar, o mais à frente
+## possível, com o carro a `altura` m do piso; null se não cabe. No andar de
+## cima com a seção abaixada, um carro não fica com metade na parte fixa e
+## metade na seção: vai para a seção, inclinado com ela.
+func vaga_livre(modelo_carro: ModeloCarro, andar: int, altura: float) -> Variant:
+	var piso := modelo.piso_do_andar(andar as ModeloCarreta.Andar)
+	var fim := piso.z
+	var inclinada := andar == ModeloCarreta.Andar.CIMA and _pivos_colisao.has(PIVO_SECAO) \
+		and not is_zero_approx(float(angulos.get(PIVO_SECAO, 0.0)))
+	var ocupados: Array[Vector2] = []
+	for item in carga:
+		if _andar_da_carga(item) == andar:
+			ocupados.append(_trecho_da_carga(item))
+	ocupados.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var corpo := corpo_do_modelo(modelo_carro)
+	var comprimento := corpo.y - corpo.x
+	var z := piso.y + FOLGA_CARGA
+	var i := 0
+	while true:
+		if inclinada and z < modelo.inicio_secao and z + comprimento > modelo.inicio_secao:
+			z = modelo.inicio_secao + FOLGA_CARGA
+		if i >= ocupados.size() or z + comprimento + FOLGA_CARGA <= ocupados[i].x:
+			break
+		z = maxf(z, ocupados[i].y + FOLGA_CARGA)
+		i += 1
+	if z + comprimento > fim:
+		return null
+	if inclinada and z >= modelo.inicio_secao:
+		# Na seção: a posição vale ao longo dela, a partir da dobradiça.
+		return _quadro_pivo(PIVO_SECAO) * Transform3D(Basis.IDENTITY, Vector3(0, altura, z - corpo.x - modelo.inicio_secao))
+	return Transform3D(Basis.IDENTITY, Vector3(0, piso.x + altura, z - corpo.x))
+
+
+## Frente e traseira da carroceria (com a cabine) no corpo do carro, em Z.
+static func corpo_do_modelo(m: ModeloCarro) -> Vector2:
+	return Vector2(
+		minf(m.posicao_carroceria.z - m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z - m.tamanho_cabine.z * 0.5),
+		maxf(m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z + m.tamanho_cabine.z * 0.5))
+
+
+func _local_da_carga(item: Dictionary) -> Transform3D:
+	var local := item["local"] as Transform3D
+	var pivo := str(item["pivo"])
+	return local if pivo == "" else _quadro_pivo(pivo) * local
+
+
+func _andar_da_carga(item: Dictionary) -> int:
+	if str(item["pivo"]) == PIVO_SECAO:
+		return ModeloCarreta.Andar.CIMA
+	var meio := (modelo.andar_baixo.x + modelo.andar_cima.x) * 0.5
+	return ModeloCarreta.Andar.CIMA if _local_da_carga(item).origin.y > meio else ModeloCarreta.Andar.BAIXO
+
+
+## Trecho em Z (frente, traseira) que o carro ocupa no andar; na seção, ao
+## longo dela (a partir da dobradiça), como se estivesse no lugar.
+func _trecho_da_carga(item: Dictionary) -> Vector2:
+	var carro := item["carro"] as Carro
+	var z := _local_da_carga(item).origin.z
+	if str(item["pivo"]) == PIVO_SECAO:
+		z = (item["local"] as Transform3D).origin.z + modelo.inicio_secao
+	var corpo := corpo_do_modelo(carro.modelo)
+	return Vector2(z + corpo.x, z + corpo.y)
+
+
+func _quadro_pivo(nome: String) -> Transform3D:
+	var info: Dictionary = _pivos_colisao[nome]
+	return (info["base"] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(angulos.get(nome, 0.0)))), Vector3.ZERO)
+
+
+## A massa e o centro de massa somam os carros travados.
+func _atualizar_massa() -> void:
+	var total := modelo.massa
+	var momento := modelo.centro_massa * modelo.massa
+	for item in carga:
+		var carro := item["carro"] as Carro
+		if not is_instance_valid(carro):
+			continue
+		total += carro.mass
+		momento += _local_da_carga(item).origin * carro.mass
+	mass = total
+	center_of_mass = momento / total
+
+
+## Leva os carros travados junto, já onde a carreta vai estar no fim do
+## quadro de física (assim não ficam para trás).
+func _atualizar_carga(delta: float) -> void:
+	if carga.is_empty():
+		return
+	var w := angular_velocity
+	var giro := Basis.IDENTITY if w.is_zero_approx() else Basis(w.normalized(), w.length() * delta)
+	var adiante := Transform3D(giro * global_basis, global_position + linear_velocity * delta)
+	for item in carga:
+		var carro := item["carro"] as Carro
+		if not is_instance_valid(carro):
+			continue
+		if item.get("congelar", false):
+			carro.freeze = true
+			item.erase("congelar")
+		carro.global_transform = adiante * _local_da_carga(item)
+
+
+# ------------------------------------------------------------------ montagem
+
+func _montar_colisao() -> void:
+	if modelo.cena_colisao == null:
+		return
+	var cena := modelo.cena_colisao.instantiate()
+	for filho in cena.get_children():
+		if filho is CollisionShape3D:
+			add_child((filho as CollisionShape3D).duplicate())
+		elif filho is Node3D and String(filho.name) in PIVOS:
+			var info := {"base": (filho as Node3D).transform, "formas": [], "locais": []}
+			for f in filho.get_children():
+				if f is CollisionShape3D:
+					var copia := (f as CollisionShape3D).duplicate() as CollisionShape3D
+					add_child(copia)
+					(info["formas"] as Array).append(copia)
+					(info["locais"] as Array).append((f as CollisionShape3D).transform)
+			_pivos_colisao[String(filho.name)] = info
+	cena.free()
+
+
+func _montar_visual() -> void:
+	if modelo.cena_modelo == null:
+		return
+	var visual := modelo.cena_modelo.instantiate() as Node3D
+	visual.name = "Visual"
+	add_child(visual)
+	for nome: String in PIVOS:
+		var no := visual.find_child(nome, true, false) as Node3D
+		if no != null:
+			_pivos_visuais[nome] = [no, no.transform]
+	for i in modelo.eixos.size():
+		for lado in ["e", "d"]:
+			var no := visual.find_child("roda_%d%s" % [i + 1, lado], true, false) as Node3D
+			if no != null:
+				_rodas_visuais.append(no)
+				_bases_rodas.append(no.position)
+	_no_pes = visual.find_child("pes", true, false) as Node3D

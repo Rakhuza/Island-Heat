@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Barras esportivas"
+descricao = "Barras grossas: curva plana e resposta rápida. Destravam o equilíbrio entre frente e trás."
+categoria = "barras"
+nivel = 2
+preco_base = 2500
+potencial = 1
+alimentacao = 0
+efeitos = {
+"aderencia": 1.02,
+"aderencia_fora_de_estrada": 0.96
+}

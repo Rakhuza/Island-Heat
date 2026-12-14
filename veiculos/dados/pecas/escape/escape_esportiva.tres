@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Coletor 4×1"
+descricao = "Coletor dimensionado: o motor respira melhor em cima."
+categoria = "escape"
+nivel = 2
+preco_base = 2000
+potencial = 2
+alimentacao = 0
+efeitos = {
+"forca_motor": 1.04
+}

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Embreagem multidisco de competição"
+descricao = "Multidisco e volante mínimo de competição. Engates secos, motor que sobe de giro na hora."
+categoria = "embreagem"
+nivel = 3
+preco_base = 8000
+potencial = 2
+alimentacao = 0
+efeitos = {
+"massa_rotativa_motor": 0.55
+}

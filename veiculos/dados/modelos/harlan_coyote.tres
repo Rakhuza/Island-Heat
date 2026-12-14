@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/harlan_coyote.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Coyote"
+marca = "Harlan"
+tipo = 1
+frequencia = 2
+ano = 1978
+ordem = 101
+deslocamento_aro = 0.11
+descricao = "Caminhão leve americano montado no Brasil, de frente larga e carroceria de madeira. O mais ágil dos caminhões: faz as entregas no interior e na zona rural."
+massa = 3600.0
+potencia = 120.0
+velocidade_maxima = 110.0
+tracao = 0
+aderencia = 0.88
+aderencia_terra = 1.05
+agilidade = 0.95
+freios = 0.55
+potencial = 24
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.26
+rigidez_mola = 120000.0
+amortecimento = 10000.0
+marchas = 5
+centro_massa = Vector3(0, 0.28, -0.23)
+freio_motor = 0.18
+cena_modelo = ExtResource("3")
+altura_modelo = -0.66
+cor = Color(0.25, 0.42, 0.3, 1)
+eixo_dianteiro = 1.85
+eixo_traseiro = 1.75
+altura_forca_lateral = 0.25
+meia_bitola = 0.86
+raio_roda = 0.42
+tamanho_carroceria = Vector3(2.2, 1.12, 6.2)
+posicao_carroceria = Vector3(0, 0.3, 0.16)
+tamanho_cabine = Vector3(1.92, 0.75, 1.4)
+posicao_cabine = Vector3(0, 1.02, -0.4)

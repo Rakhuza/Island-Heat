@@ -24,8 +24,9 @@ Feito para a **Godot 4.7** (testado na 4.7.1), com o renderizador Forward+ e a f
 O jogo abre no **menu inicial**, com o seu carro (o último escolhido na garagem) girando num palco ao fundo:
 
 - **Iniciar** leva ao trecho, na garagem.
-- **Showroom** mostra os 34 carros como saem de fábrica, um de cada vez, com marca, massa, preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam de marca, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
+- **Showroom** mostra os 34 carros como saem de fábrica, um de cada vez e agrupados por marca (dentro de cada marca, do mais antigo ao mais novo; os caminhões no fim), com marca, massa, alimentação, pneu de fábrica, potencial de preparação, cor e descrição. Setas para os lados trocam de carro, para cima e para baixo pulam para o primeiro carro da marca anterior ou seguinte, o painel diz qual carro da marca e qual marca está à vista, N alterna dia e noite (à noite os faróis escamoteáveis abrem), arrastar com o mouse gira a câmera, a roda aproxima e Esc volta ao menu. Os botões na tela fazem o mesmo.
 - **Ilha (prévia)** é um passeio livre pela ilha inteira, com o seu carro (veja abaixo).
+- **Engate: realista / assistido** escolhe como a carreta engata (veja **Carreta** abaixo). Fica salvo.
 - **Sair** fecha o jogo.
 
 Teclado, controle (direcional e A) e mouse funcionam no menu.
@@ -38,23 +39,25 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Rodovia da serra** em viaduto. As ruas passam por baixo, sem acesso a ela.
 - **Trevo**: a avenida ao norte da garagem segue para leste até uma alça que sobe para a rodovia. Pelas regras da ilha, só avenidas têm acesso às rodovias. A rodovia ainda termina em barreiras nas duas pontas.
 - **Posto do trevo**, ao lado da alça: cobertura, bombas e loja. À noite é o ponto de encontro.
+- **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
+- **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
 
-O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo registra o melhor tempo de cada combinação de rota e preparação.
+O **sprint** começa quando o carro sai da garagem e termina no mirante. O jogo registra o melhor tempo de cada carro em cada rota.
 
 **Relógio:** a hora anda sozinha (um dia do jogo dura 24 minutos) e muda o céu, o sol, a lua e os postes. A sessão começa às 18h30. Parado na garagem, H passa uma hora.
 
-**Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Montana Tropeiro azul. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 60 s; para ganhar dele é preciso escolher bem a rota e a preparação. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
+**Encontro e rival:** entre 19h e 2h, o pessoal se encontra no posto do trevo. Lá está o Dimas, encostado num Montana Tropeiro azul. Pare perto dele e aperte E: ele desafia você e passa a esperar na sua garagem. Daí em diante ele larga ao seu lado e vai sempre pela Estrada antiga, chegando ao mirante em cerca de 60 s; para ganhar dele é preciso escolher bem a rota e o carro. O desafio fica salvo. O painel de chegada mostra a colocação. Os carros batem uns nos outros.
 
 ### A ilha (prévia)
 
-A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox: as vias estão pintadas no terreno, sem prédios nem sinalização, e servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas.
+A ilha inteira, 14 × 9 km, com o relevo gerado a partir do mapa (`ferramentas/mapa/gerar_relevo.py`) e montada no plugin **Terrain3D** (incluído em `addons/terrain_3d/`, para Windows e Linux). É graybox, sem placas: as vias são malhas com a largura do seu tipo, faixas pintadas e meio-fio nas ruas e avenidas, calçadas e postes nas ruas e avenidas (a luz acende à noite, com janelas acesas nos prédios), e as construções são caixas (prédios na capital, mais altos no centro e nas avenidas, galpões no distrito e no porto, casas na vila da serra e no litoral, sítios na zona rural). Servem para sentir as distâncias, as rampas e a serra. O carro sai de uma rua da capital, perto da serra. O piso muda de verdade: asfalto nas rodovias, avenidas, ruas e Estrada antiga, paralelepípedo e terra nas vias da serra, grama fora delas. Nos viadutos e pontes marcados no mapa, a rodovia passa num tabuleiro com mureta, uns 7 m acima da via de baixo.
 
-Não há corrida nem encontros. T troca a preparação (parado), R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
+Não há corrida nem encontros. R reposiciona, G volta à largada, H passa uma hora e Esc volta ao menu. Cair no mar devolve o carro à última via por onde passou.
 
-Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow). O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
+Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `gerar_relevo.py` e rode `python3 ferramentas/mapa/gerar_relevo.py` (precisa de numpy, scipy, scikit-image e Pillow); depois, rode `python3 ferramentas/mapa/gerar_predios.py`, que espalha as construções ao longo das vias novas (as regras de cada região ficam nas constantes dele), e `python3 ferramentas/mapa/gerar_gps.py`, que desenha o mapa do mini mapa e do mapa grande (Tab) e grava os nomes dos lugares. O jogo lê os arquivos novos de `assets/terreno/` na próxima vez que abrir a ilha.
 
 ![Relevo da ilha](docs/imagens/relevo-ilha.png)
 
@@ -65,39 +68,43 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Acelerar / frear e ré | W / S ou setas | RT / LT |
 | Direção | A / D ou setas | Analógico esquerdo |
 | Freio de mão | Espaço | A |
-| Garagem: carro, pintura, peças e preparação (parado na garagem) | M | Start |
-| Trocar preparação (parado na garagem) | T | X |
+| Nitro (com o kit instalado) | Shift | X |
+| Garagem: carro, pintura e peças (parado na garagem) | M | Start |
 | Reposicionar na estrada | R | Y |
 | Voltar à garagem | G | Back |
 | Trocar câmera | C | RB |
 | Acender / apagar faróis | L | Direcional para cima |
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
+| Engatar / desengatar a carreta (caminhão com quinta roda) | T | Analógico direito (apertar, R3) |
+| Rampas da carreta (parado perto dela) | K | Direcional para a direita |
+| Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
 
 **Câmeras:** C / RB alterna entre perseguição, interna, frontal (olhando a dianteira), capô junto ao para-brisa e livre. Na livre, W/S/A/D ou setas / analógico esquerdo movem a câmera; Espaço e Shift / RT e LT sobem e descem. Arraste com o botão direito do mouse / use o analógico direito para olhar. O carro fica sem comandos de direção e aceleração até sair da câmera livre; a simulação continua.
 
-**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas, Preparação), e setas para os lados mudam o valor na hora, com a câmera girando em volta do carro. Enter ou Esc saem. Os 34 carros estão livres por enquanto. Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica) e as suas peças, e o carro escolhido fica salvo.
+**Garagem:** parado na vaga, aperte M para abrir o menu. Setas para cima e para baixo escolhem a linha (Carro, Pintura, Aerofólio, Aros, Faróis, Lanternas e, em azul, as 24 categorias de peças de desempenho; a lista rola), e setas para os lados mudam o valor, com a câmera girando em volta do carro. Carro, pintura e peças de estilo mudam na hora. Nas peças de desempenho, as setas escolhem o nível (ou o composto, nos pneus) e a marca, o detalhe mostra a peça, o rendimento da marca, o preço e o potencial que ela consome (cada carro aguenta um tanto; acima disso fica instável e perde aderência), e Enter instala; a peça que sai vai para o estoque da garagem e pode voltar a qualquer carro em que sirva. No fim, em verde, os ajustes (altura, firmeza, equilíbrio das barras, relação final, balanço de freio, travamento do autoblocante, ângulo da asa, vazão do nitro, giro de largada e, nos integrais, tração): as setas mudam na hora, até onde a peça que os destrava deixa. O detalhe mostra a ficha do carro antes e depois de cada peça ou ajuste. Esc sai. Os 34 carros e todas as peças estão livres por enquanto (os preços aparecem, mas ninguém cobra). Cada carro guarda a sua pintura (paleta de 15 cores de época ou a de fábrica), as suas peças de estilo e de desempenho, e o carro escolhido e o estoque ficam salvos.
 
-**Peças de estilo** (só aparência): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
+**Peças de estilo** (só aparência, menos a linha Aerofólio, em que asas e kits dão pressão aerodinâmica e o que fica para fora do carro dá arrasto, e os aros, que pesam mais ou menos que a roda de série): dois aerofólios, dois conjuntos de faróis e dois de lanternas para cada carro (a Seriema usa os faróis do Sabiá), e quatro aros que servem em todos. Uma peça nova é só um `.tres` em `veiculos/dados/pecas_visuais/<categoria>/` e o seu `.glb`; os detalhes estão em [docs/personalizacao.md](docs/personalizacao.md).
+
+**Carreta:** a cegonha Transilha fica estacionada no pátio a oeste da garagem, sobre os pés de apoio. Com o Norrvik Älg (o cavalo mecânico), dê ré até o pino-rei da carreta ficar sobre a quinta roda (no engate realista, a menos de meio metro e alinhado; no assistido, basta parar a uns 3 m) e aperte T. Engatada, a carreta segue o caminhão e freia junto. Parado, T desengata: os pés descem e ela fica onde foi deixada. Com qualquer carro parado perto da cegonha, K passa pelas posições das rampas (recolhidas, para o andar de cima, para o andar de baixo); com as rampas abertas, os carros sobem dirigindo e andam nos dois andares. Andando, as rampas recolhem sozinhas. Onde ficou a carreta e as rampas ficam salvos.
+
+**Trocar de veículo e levar carros na cegonha:** parado, F passa para o veículo seu mais perto (até uns 10 m), e o que você deixa fica estacionado ali, com o freio de mão (um cavalo fica com a carreta engatada). Para levar um carro: estacione o Älg engatado na cegonha, pegue o carro na garagem, abra as rampas (K), suba dirigindo, pare e aperte F. O carro fica travado na cegonha (a massa dele soma na carreta) e você vai para o caminhão. Para tirar: parado, abra as rampas e aperte F no caminhão; você entra no carro travado mais atrás do andar aberto e desce de ré. No engate assistido, basta parar atrás da cegonha com as rampas abertas e apertar F: o carro vai para a primeira vaga livre do andar aberto; e, ao tirar, ele aparece no chão atrás da carreta. Quantos carros cabem depende do comprimento deles. Cada carro é um só: escolher na garagem um que ficou no mundo o traz de volta. Trocar de veículo no meio do sprint cancela a prova. Os veículos estacionados e os carros na cegonha ficam salvos; ao abrir o jogo, você está na garagem com o último veículo que dirigiu.
+
+![Cegonha Transilha](docs/imagens/carretas/cegonha.png)
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
-### Preparações
+### Acerto de fábrica e tunagem
 
-| | Asfalto | Terra |
-|---|---|---|
-| Suspensão | Baixa e firme | Alta e macia |
-| Pneu | De rua | Misto |
-| Marchas | Longas, 195 km/h | Curtas, 165 km/h |
-| Tração | Traseira | 65% traseira / 35% dianteira |
+Cada carro sai de fábrica com o seu acerto (grupo De fábrica do `ModeloCarro`): alimentação (carburador ou injeção), pneu, altura, mola, amortecimento e relação do câmbio. Quase todos vêm com pneu de rua e suspensão baixa e firme; a Vetra Seriema, o Brava Maracajá e o Bridger Mesa vêm com pneu misto e suspensão alta e macia, e são os mais rápidos no Atalho de terra. Os pneus ficam em `veiculos/dados/pneus/*.tres`.
 
-Elas ficam em `veiculos/dados/preparacoes/*.tres`. Dá para editar no Inspetor da Godot ou criar novas, como uma para drift ou uma do Halvorsen: basta salvar um novo `.tres` nessa pasta, e ele entra no ciclo da tecla T em ordem alfabética.
+As preparações prontas (Asfalto e Terra) saíram. O jogador vai adaptar o carro com peças de desempenho e ajustes: o plano está em [docs/tunagem.md](docs/tunagem.md) e é desenvolvido na branch `fase2/tunagem`. As peças são dados (47 peças em 14 categorias e três níveis, e 25 marcas fictícias, em `veiculos/dados/pecas/`), e os ajustes ficam na classe `Ajustes`; a `Montagem` aplica os dois, e a garagem mostra tudo (veja abaixo).
 
 ### Os carros
 
-São 34 carros de 14 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava, Hongxing e Morikawa, três de cada, e as novas Bridger, Ashcombe, Ricci e Vernay, com um carro cada por enquanto. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), que ajusta a preparação escolhida. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md).
+São 34 carros de 14 marcas, todos com modelo 3D e livres na garagem: Vetra, Montana, Kaizen, Lucienne, Steiner, Halvorsen, Castellani, Brava, Hongxing e Morikawa, três de cada, e as novas Bridger, Ashcombe, Ricci e Vernay, com um carro cada por enquanto. O Vetra Sabiá é o carro do jogador e o Montana Tropeiro, o do Dimas. Cada um tem a sua ficha de desempenho (potência, velocidade máxima, tração, aderência, agilidade e freios), e o seu acerto de fábrica. O catálogo com fotos, as fichas, as medidas de cada carro e como os modelos são gerados no Blender estão em [docs/carros.md](docs/carros.md). Também estão na garagem e no showroom os quatro primeiros caminhões, um de cada marca de caminhão: a Imbuia Peroba (médio bicudo de carroceria de madeira), o Harlan Coyote (leve bicudo), o Norrvik Älg (cavalo mecânico V8) e o Tetsuyama Kame (cara-chata de guincho); os caminhões e as carretas estão planejados em [docs/caminhoes.md](docs/caminhoes.md).
 
 ![Vetra Sabiá](docs/imagens/carros/vetra-sabia.png)
 
@@ -109,10 +116,12 @@ O código é dividido por sistema. Cada pasta tem um dono e conversa com as outr
 main.tscn / main.gd           monta a sessão e liga os sistemas
 core/                         autoloads: Controles, Eventos (sinais globais), Salvamento, Relogio
 veiculos/carro/               física do carro, visual, comando do piloto, resgate
+veiculos/roda/                RodaVeiculo: uma roda (suspensão e pneu), do carro e da carreta
+veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e rampas
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
-veiculos/dados/               ModeloCarro, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
-garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas)
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código) e ilha/ (Terrain3D)
+veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
+garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D), VeiculosMundo (veículos dos outros) e Trafego
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
@@ -120,11 +129,11 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
-assets/terreno/               relevo, pisos e cores da ilha (gerados por ferramentas/mapa/gerar_relevo.py)
+assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
-docs/                         planejamento, desenvolvimento, carros, personalização e imagens/
+docs/                         planejamento, desenvolvimento, carros, personalização, tunagem e imagens/
 ```
 
 **Como ajustar o trecho:** as rotas são listas de pontos `Vector3(x, altura, z)` em `mundo/trechos/sudeste_capital/gerador.gd` (`ROTA_ASFALTO` e `ROTA_TERRA`). Mude os pontos e rode de novo. O terreno se adapta sozinho às estradas.
@@ -139,24 +148,26 @@ docs/                         planejamento, desenvolvimento, carros, personaliza
 
 ### Carros e pilotos
 
-Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o modelo 3D. A física usa a preparação escolhida ajustada à ficha (`Preparacao.ajustada_para()`): o motor entrega a potência do carro (força = potência ÷ velocidade, até o limite dos pneus), e o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha. Um carro novo é um `.tres` novo e o seu `.glb`; as fichas estão em [docs/carros.md](docs/carros.md), e `testes/ferramentas/ficha.tscn` mede todos os carros numa reta.
+Os carros são dados (`veiculos/dados/modelos/*.tres`, recurso `ModeloCarro`): nome, marca, massa, ficha de desempenho (com o potencial de preparação), acerto de fábrica, cor, colisão e o modelo 3D. A física parte do acerto de fábrica (`Preparacao.de_fabrica()`), passa pela `Montagem` do dono (peças e ajustes, nas próximas etapas) e aplica a ficha (`Preparacao.ajustada_para()`): o motor entrega a potência do carro (força = potência ÷ velocidade, até o limite dos pneus), e o arrasto de cada carro é calculado para ele chegar à velocidade máxima da ficha. Um carro novo é um `.tres` novo e o seu `.glb`; as fichas estão em [docs/carros.md](docs/carros.md), e `testes/ferramentas/ficha.tscn` mede todos os carros numa reta.
 
-Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, preparação, cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,8 é o do Dimas. A IA mede o raio das curvas e das lombadas da linha de corrida e freia antes delas conforme a aderência do carro, então serve para qualquer carro.
+Os rivais ficam em `pilotos/elenco/*.tres` (recurso `Piloto`): carro, montagem (vazia = de fábrica), cor, rota preferida e `ritmo`. O ritmo deixa a IA mais lenta: 1,0 é o piloto automático dos testes e 0,8 é o do Dimas. A IA mede o raio das curvas e das lombadas da linha de corrida e freia antes delas conforme a aderência do carro, então serve para qualquer carro.
 
 ### Tempos medidos pelo piloto automático
 
-| Rota | Prep. asfalto | Prep. terra |
+| Rota | Vetra Sabiá (pneu de rua) | Vetra Seriema (pneu misto) |
 |---|---|---|
-| Estrada antiga | **51,79 s** | 56,67 s |
-| Atalho de terra | 58,67 s | **47,44 s** |
+| Estrada antiga | **51,95 s** | 58,01 s |
+| Atalho de terra | 58,77 s | **48,01 s** |
 
-Medidos com o Jolt e o Vetra Sabiá. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,14 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
+Medidos com o Jolt e os carros como saem de fábrica. O Kaizen Hayate com a Asa GT e a aerodinâmica de competição faz 47,07 s na Estrada antiga (47,64 s de fábrica). Com peças (montagens de teste em `testes/dados/`), o Sabiá faz 51,57 s na Estrada antiga só com rodas de magnésio e embreagem de competição, 51,10 s só com autoblocante e barras de competição, 51,27 s só com o nitro esportivo, 51,91 s só com o controle de largada, 50,86 s só com o turbo esportivo (e a ignição que o destrava), 51,34 s só com o alívio de competição, 48,15 s no Atalho de terra só com pneus mistos, 47,45 s na Estrada antiga com tudo de competição e 47,17 s com essas peças e ajustes (baixo, firme, freio para trás). Os caminhões, de fábrica, fazem na Estrada antiga e no Atalho de terra: Imbuia Peroba, 68,80 s e 74,38 s (65,03 s preparada na Estrada antiga); Harlan Coyote, 63,02 s e 67,97 s; Norrvik Älg, 60,80 s e 69,24 s; Tetsuyama Kame, 65,73 s e 71,43 s. O Dimas, com o Montana Tropeiro e ritmo 0,8, faz 61,40 s. Os tempos dos outros carros estão em [docs/carros.md](docs/carros.md); para medir um, passe `modelo=<id>` ao `testes/autopiloto.tscn`.
 
-Cada preparação vence na sua rota, e a melhor rota depende da preparação, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
+Os caminhões (tabela em [docs/carros.md](docs/carros.md#caminhões)) vão de 63,30 s (Norrvik Älg) a 70,52 s (Imbuia Peroba) na Estrada antiga; o Älg puxando a cegonha faz 87,09 s vazia e 94,48 s com quatro carros, sem tombar nem dobrar em L.
+
+Cada acerto vence na sua rota, e a melhor rota depende do carro, que é o que o protótipo quer testar. Um jogador humano deve levar entre 1 e 1,5 minuto.
 
 ### Testes
 
-Para rodar todos os testes (piloto automático nas quatro combinações, corrida com o rival, garagem, menu e showroom, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
+Para rodar todos os testes (piloto automático com o Sabiá e a Seriema nas duas rotas e com o Sabiá montado, peças de desempenho, corrida com o rival, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida com o encontro, freio e ré, e a ilha) e comparar com os tempos de referência:
 
 ```
 GODOT=/caminho/para/godot testes/rodar_todos.sh
@@ -167,12 +178,13 @@ Os testes não gravam nada no save do jogo.
 No Windows, pelo Git Bash, use o executável `_console.exe` da Godot. Para um teste só:
 
 ```
-godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=terra prep=1
+godot --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- rota=terra modelo=vetra_seriema
 ```
 
 ### Próximos passos sugeridos
 
-- Testar com jogadores de fora: eles percebem a mudança de aderência e querem experimentar a outra rota?
-- Trocar os blocos do cenário por modelos; na ilha, trocar as vias pintadas por malhas com meio-fio e pontes.
+- Testar com jogadores de fora: eles percebem a diferença entre os carros e querem experimentar a outra rota?
+- Planejar o dano e o dinheiro, que destravam o que falta da tunagem ([docs/tunagem.md](docs/tunagem.md)).
+- Trocar os blocos do cenário por modelos; na ilha, trocar os tabuleiros retos dos viadutos por pontes de verdade e pôr calçadas na capital.
 - Experimentar os carros com jogadores e ajustar as fichas (`veiculos/dados/modelos/*.tres`) pelo que eles sentirem.
 - Tela de pausa com "Voltar ao menu".

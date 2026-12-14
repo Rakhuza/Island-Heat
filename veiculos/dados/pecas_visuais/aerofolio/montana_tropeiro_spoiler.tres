@@ -9,3 +9,5 @@ nome = "Rabo de pato"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("montana_tropeiro")
+pressao_traseira_kg = 25.0
+arrasto = 0.015

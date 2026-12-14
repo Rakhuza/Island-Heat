@@ -50,7 +50,7 @@ def ponto(d: ImageDraw.ImageDraw, x: int, y: int, cor, r: int = 6) -> None:
 
 
 def legenda(d: ImageDraw.ImageDraw) -> None:
-    x0, y0, x1, y1 = 1300, 428, 1530, 1010
+    x0, y0, x1, y1 = 1300, 400, 1530, 1010
     d.rounded_rectangle((x0, y0, x1, y1), radius=10, fill=(255, 255, 255),
                         outline=(40, 40, 40), width=2)
     f = fonte(13)
@@ -66,9 +66,21 @@ def legenda(d: ImageDraw.ImageDraw) -> None:
         (TERRA, "Estrada de terra"),
     ]
     for cor, nome in linhas:
-        d.line((x0 + 14, y, x0 + 54, y), fill=cor, width=6)
+        if cor == RODOVIA:
+            # Uma pista para cada sentido.
+            d.line((x0 + 14, y - 4, x0 + 54, y - 4), fill=cor, width=4)
+            d.line((x0 + 14, y + 4, x0 + 54, y + 4), fill=cor, width=4)
+        else:
+            d.line((x0 + 14, y, x0 + 54, y), fill=cor, width=6)
         d.text((x0 + 58, y), nome, font=f, fill=TEXTO, anchor="lm")
         y += 31
+
+    # Viaduto ou ponte: a rodovia por cima, com a via de baixo à mostra.
+    d.line((x0 + 14, y - 4, x0 + 54, y - 4), fill=RODOVIA, width=4)
+    d.line((x0 + 14, y + 4, x0 + 54, y + 4), fill=RODOVIA, width=4)
+    d.rectangle((x0 + 26, y - 6, x0 + 42, y + 6), fill=AVENIDA, outline=(0, 0, 0), width=2)
+    d.text((x0 + 58, y), "Viaduto ou ponte", font=f, fill=TEXTO, anchor="lm")
+    y += 31
 
     # Ligação com a rodovia: a elipse do desenho.
     d.line((x0 + 14, y, x0 + 54, y), fill=RODOVIA, width=5)

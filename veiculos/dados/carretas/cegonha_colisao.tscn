@@ -1,0 +1,156 @@
+[gd_scene load_steps=22 format=3]
+
+[sub_resource type="BoxShape3D" id="forma_0"]
+size = Vector3(2.5000, 0.5000, 1.6000)
+
+[sub_resource type="BoxShape3D" id="forma_1"]
+size = Vector3(2.5000, 0.7500, 0.4000)
+
+[sub_resource type="BoxShape3D" id="forma_2"]
+size = Vector3(2.5000, 0.1500, 11.8000)
+
+[sub_resource type="BoxShape3D" id="forma_3"]
+size = Vector3(0.0800, 0.1200, 11.8000)
+
+[sub_resource type="BoxShape3D" id="forma_4"]
+size = Vector3(0.0800, 0.1200, 11.8000)
+
+[sub_resource type="BoxShape3D" id="forma_5"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_6"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_7"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_8"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_9"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_10"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_11"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_12"]
+size = Vector3(0.1200, 1.5000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="forma_13"]
+size = Vector3(2.5000, 0.1000, 7.7000)
+
+[sub_resource type="BoxShape3D" id="forma_14"]
+size = Vector3(0.0800, 0.1200, 7.7000)
+
+[sub_resource type="BoxShape3D" id="forma_15"]
+size = Vector3(0.0800, 0.1200, 7.7000)
+
+[sub_resource type="BoxShape3D" id="forma_16"]
+size = Vector3(2.5000, 0.1600, 0.1000)
+
+[sub_resource type="BoxShape3D" id="forma_17"]
+size = Vector3(2.5000, 0.1000, 5.0000)
+
+[sub_resource type="BoxShape3D" id="forma_18"]
+size = Vector3(0.0800, 0.1200, 5.0000)
+
+[sub_resource type="BoxShape3D" id="forma_19"]
+size = Vector3(0.0800, 0.1200, 5.0000)
+
+[sub_resource type="BoxShape3D" id="forma_20"]
+size = Vector3(2.3000, 0.0800, 3.0000)
+
+[node name="ColisaoCegonha" type="Node3D"]
+
+[node name="pescoco_0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.2500, 0.2000)
+shape = SubResource("forma_0")
+
+[node name="degrau_pescoco_1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.1250, 1.2000)
+shape = SubResource("forma_1")
+
+[node name="andar_baixo_2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.3250, 7.3000)
+shape = SubResource("forma_2")
+
+[node name="borda_baixo_3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2100, -0.1900, 7.3000)
+shape = SubResource("forma_3")
+
+[node name="borda_baixo_4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2100, -0.1900, 7.3000)
+shape = SubResource("forma_4")
+
+[node name="coluna_5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1900, 0.5000, 1.6000)
+shape = SubResource("forma_5")
+
+[node name="coluna_6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1900, 0.5000, 4.0000)
+shape = SubResource("forma_6")
+
+[node name="coluna_7" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1900, 0.5000, 6.4000)
+shape = SubResource("forma_7")
+
+[node name="coluna_8" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1900, 0.5000, 8.0500)
+shape = SubResource("forma_8")
+
+[node name="coluna_9" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1900, 0.5000, 1.6000)
+shape = SubResource("forma_9")
+
+[node name="coluna_10" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1900, 0.5000, 4.0000)
+shape = SubResource("forma_10")
+
+[node name="coluna_11" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1900, 0.5000, 6.4000)
+shape = SubResource("forma_11")
+
+[node name="coluna_12" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1900, 0.5000, 8.0500)
+shape = SubResource("forma_12")
+
+[node name="andar_cima_13" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 1.3000, 4.3500)
+shape = SubResource("forma_13")
+
+[node name="borda_cima_14" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2100, 1.4100, 4.3500)
+shape = SubResource("forma_14")
+
+[node name="borda_cima_15" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2100, 1.4100, 4.3500)
+shape = SubResource("forma_15")
+
+[node name="batente_cima_16" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 1.4300, 0.5500)
+shape = SubResource("forma_16")
+
+[node name="secao_superior" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 1.3500, 8.2000)
+
+[node name="secao_17" type="CollisionShape3D" parent="secao_superior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.0500, 2.5000)
+shape = SubResource("forma_17")
+
+[node name="borda_secao_18" type="CollisionShape3D" parent="secao_superior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2100, 0.0600, 2.5000)
+shape = SubResource("forma_18")
+
+[node name="borda_secao_19" type="CollisionShape3D" parent="secao_superior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2100, 0.0600, 2.5000)
+shape = SubResource("forma_19")
+
+[node name="rampa_traseira" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.2500, 13.2000)
+
+[node name="rampa_20" type="CollisionShape3D" parent="rampa_traseira"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.0400, 1.5000)
+shape = SubResource("forma_20")

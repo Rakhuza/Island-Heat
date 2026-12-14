@@ -9,3 +9,4 @@ nome = "Ponte de rali"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("vetra_sabia")
+arrasto = 0.03

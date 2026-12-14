@@ -6,7 +6,8 @@ extends Node3D
 ## Tudo é gerado em código para ser fácil de ajustar: mude os pontos das rotas abaixo.
 ##
 ## Contrato: oferece estradas com piso, transform_largada() e marcadores nomeados
-## (marcador("mirante")). Não sabe nada de corrida: largada, chegada e
+## (marcador("mirante")), transform_patio_carreta(), vagas_parada() (a parada
+## de caminhões ao lado do posto) e faixas_rodovia() (o tráfego). Não sabe nada de corrida: largada, chegada e
 ## checkpoints são montados pelo GerenciadorCorrida a partir desses marcadores.
 
 const GARAGEM := Vector3(0, 0, 0)
@@ -16,6 +17,13 @@ const RODOVIA_ALTURA := 8.0
 const RODOVIA_COMPRIMENTO := 900.0
 ## Posto ao lado do trevo, onde acontece o encontro.
 const POSTO := Vector3(100, 0, -121)
+## Onde a cegonha fica estacionada: na ponta oeste da rua ao norte da
+## garagem, virada para leste (fora das rotas das corridas).
+const PATIO_CARRETA := Vector3(-85, 0, -60)
+## Parada de caminhões a oeste do posto, ao sul da avenida do trevo.
+const PARADA_CAMINHOES := Vector3(60, 0, -124)
+## Afastamento (m) das faixas do tráfego do eixo da rodovia.
+const FAIXA_RODOVIA := 4.0
 
 ## Alça do trevo: sai do fim da avenida, sobe ao lado da rodovia (longe o bastante
 ## para não bater no tabuleiro) e entra na pista oeste já na altura dela.
@@ -89,6 +97,7 @@ func _ready() -> void:
 	pontos_terra = _estrada(ROTA_TERRA, 8.0, Pisos.TERRA, COR_TERRA, 0.04)
 	_trevo()
 	_posto()
+	_parada()
 	_viaduto()
 	_mirante()
 	_terreno()
@@ -348,13 +357,6 @@ func _viaduto() -> void:
 			for lado2 in [-5.0, 5.0]:
 				_caixa(Vector3(RODOVIA_X + lado2, RODOVIA_ALTURA / 2 - 0.6, z), Vector3(2.2, RODOVIA_ALTURA - 0.6, 2.2), Color(0.5, 0.5, 0.52))
 		z += 30.0
-	# Carros passando na rodovia (só para dar vida)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for i in 10:
-		var cor := Color.from_hsv(rng.randf(), 0.5, 0.7)
-		var faixa := -4.0 if i % 2 == 0 else 4.0
-		_caixa(Vector3(RODOVIA_X + faixa, RODOVIA_ALTURA + 1.35, rng.randf_range(-400, 400)), Vector3(1.8, 1.4, 4.2), cor, Pisos.ASFALTO, false)
 
 
 func _guarda_corpo(x: float, z_ini: float, z_fim: float, cor: Color) -> void:
@@ -392,6 +394,15 @@ func _posto() -> void:
 	# Loja de conveniência no fundo
 	_caixa(p + Vector3(0, 3.0, -18.5), Vector3(24, 6, 8), Color(0.75, 0.7, 0.6))
 	_caixa(p + Vector3(0, 6.3, -14.3), Vector3(24, 0.6, 0.4), Color(0.85, 0.2, 0.15), Pisos.ASFALTO, false)
+
+
+## Parada de caminhões: um pátio de asfalto a oeste do posto, onde ficam uma
+## carreta e caminhões estacionados (postos pelo VeiculosMundo).
+func _parada() -> void:
+	var p := PARADA_CAMINHOES
+	_caixa(p + Vector3(0, -0.425, 0), Vector3(44, 1.0, 30), Color(0.29, 0.29, 0.3))
+	for x in [-14.0, 0.0, 14.0]:
+		_caixa(p + Vector3(x, 0.08, -1.0), Vector3(0.15, 0.02, 26.0), Color(0.86, 0.86, 0.83), Pisos.ASFALTO, false)
 
 
 # ------------------------------------------------------------ mirante
@@ -565,6 +576,8 @@ func _marcadores() -> void:
 		"meio_estrada_antiga": pontos_asfalto[int(pontos_asfalto.size() * 0.5)],
 		"meio_atalho_terra": pontos_terra[int(pontos_terra.size() * 0.5)],
 		"posto_trevo": POSTO,
+		"patio_carreta": PATIO_CARRETA,
+		"parada_caminhoes": PARADA_CAMINHOES,
 		"trevo": ALCA_TREVO[1],
 	}
 
@@ -582,6 +595,38 @@ func marcador(nome: String) -> Vector3:
 func transform_largada(vaga := 0) -> Transform3D:
 	var t := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), GARAGEM + Vector3(-4, 1.2, 4.0 * vaga))
 	return t
+
+
+## Transform da carreta estacionada no pátio: o pino-rei à altura da quinta
+## roda (1,30 m), a frente para leste.
+func transform_patio_carreta() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), PATIO_CARRETA + Vector3(0, 1.32, 0))
+
+
+## Vagas da parada de caminhões, viradas para leste: "carreta" (o pino-rei
+## à altura da quinta roda) e "caminhoes" (dois).
+func vagas_parada() -> Dictionary:
+	var base := Basis(Vector3.UP, deg_to_rad(-90.0))
+	var p := PARADA_CAMINHOES
+	return {
+		"carreta": Transform3D(base, p + Vector3(13.0, 1.32, 7.0)),
+		"caminhoes": [Transform3D(base, p + Vector3(-12.0, 1.2, -7.0)), Transform3D(base, p + Vector3(6.0, 1.2, -7.0))],
+	}
+
+
+## As duas faixas do tráfego na rodovia, de barreira a barreira: a oeste,
+## para o norte (-Z, a mão da alça do trevo); a leste, para o sul.
+func faixas_rodovia() -> Array[PackedVector3Array]:
+	var topo := RODOVIA_ALTURA + 0.6
+	var ponta := RODOVIA_COMPRIMENTO / 2 - 12.0
+	var norte := PackedVector3Array()
+	var sul := PackedVector3Array()
+	var z := ponta
+	while z >= -ponta:
+		norte.append(Vector3(RODOVIA_X - FAIXA_RODOVIA, topo, z))
+		sul.append(Vector3(RODOVIA_X + FAIXA_RODOVIA, topo, -z))
+		z -= 20.0
+	return [norte, sul]
 
 
 ## Linha de corrida da garagem até o mirante pela rota indicada ("asfalto" ou

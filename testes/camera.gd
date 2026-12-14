@@ -8,6 +8,7 @@ func _ready() -> void:
 	Salvamento.modo_teste()
 	main = load("res://main.tscn").instantiate()
 	main.com_rival = false
+	main.com_veiculos_mundo = false
 	add_child(main)
 	_rodar.call_deferred()
 

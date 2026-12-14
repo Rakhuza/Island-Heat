@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CompostoPneu" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/composto_pneu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Esportivo"
+descricao = "Pneu esportivo de rua, de borracha mais macia. Agarra mais no asfalto e escorrega mais fora dele."
+aderencia = 1.55
+aderencia_por_piso = {
+"asfalto": 1.0,
+"grama": 0.3,
+"paralelepipedo": 0.6,
+"terra": 0.4
+}
+aderencia_freio_de_mao = 0.3

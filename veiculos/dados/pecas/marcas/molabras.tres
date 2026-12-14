@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Molabrás"
+origem = "Brasil"
+perfil = "Molas e peças de direção baratas. O carro fica mais áspero."
+faixa = 1
+rendimento = 0.87
+preco = 0.7
+durabilidade = 0.9
+categorias = PackedStringArray("suspensao", "barras", "direcao")

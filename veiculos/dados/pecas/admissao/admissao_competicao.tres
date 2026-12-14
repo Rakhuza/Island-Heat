@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Admissão de competição"
+descricao = "Admissão inteira de competição. Sem ignição ou módulo de competição, rende só parte."
+categoria = "admissao"
+nivel = 3
+preco_base = 8000
+potencial = 4
+alimentacao = 0
+efeitos = {
+"forca_motor": 1.07
+}

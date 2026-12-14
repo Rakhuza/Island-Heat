@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CompostoPneu" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/composto_pneu.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Rua"
+descricao = "Pneu de rua comum. Firme no asfalto, escorrega na terra e na grama."
+aderencia = 1.45
+aderencia_por_piso = {
+"asfalto": 1.0,
+"grama": 0.35,
+"paralelepipedo": 0.65,
+"terra": 0.45
+}
+aderencia_freio_de_mao = 0.3

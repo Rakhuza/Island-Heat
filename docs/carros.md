@@ -1,95 +1,100 @@
 # Os carros do Island Heat
 
-São 34 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, preparação de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial.
+São 34 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
 
-Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. A preparação escolhida na garagem (asfalto ou terra) é ajustada a essa ficha por `Preparacao.ajustada_para()`, e é essa versão que a física usa (`Carro.preparacao_final`).
+Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. O grupo De fábrica é o acerto de série: alimentação do motor (carburador ou injeção), pneu (`veiculos/dados/pneus/`: rua ou misto), altura, mola, amortecimento e relação do câmbio. O carro parte desse acerto (`Preparacao.de_fabrica()`), a `Montagem` do dono vai somar peças e ajustes ([tunagem.md](tunagem.md)) e a ficha é aplicada por `Preparacao.ajustada_para()`; é essa versão que a física usa (`Carro.preparacao_final`).
+
+Quase todos saem de fábrica com pneu de rua e suspensão baixa e firme. Os três carros do interior, a Vetra Seriema, o Brava Maracajá e o Bridger Mesa, e o jipe Hongxing Kunlun saem com pneu misto e suspensão alta e macia: vencem no Atalho de terra, perdem no asfalto e freiam mais longe. Os carros de injeção são os importados a partir de 1985 e os nacionais a partir de 1990 (Hayate, Izoard, Sidewinder, Granit, Rocca, Arashi, Carcará, Basalt, Kumo, Velours, Kitsune, Taka e Ookami); os outros são de carburador. O Morikawa Ookami é o único carro com turbo de série.
 
 Como cada número age na pilotagem:
 
 - **Potência:** o motor entrega potência, então a força nas rodas é potência ÷ velocidade. Abaixo de uma certa velocidade, quem limita são os pneus; acima, a potência. Um carro forte patina mais e por mais tempo na arrancada, e puxa muito mais na retomada.
-- **Velocidade máxima:** é a que o carro alcança numa reta longa com a preparação de asfalto (em 45 s, chega a uns 97% dela). O arrasto do ar de cada carro é calculado para isso: com pouca potência e velocidade alta, o carro é aerodinâmico; com muita potência e velocidade baixa (o Kingsnake), é um tijolo. A preparação de terra, de marchas curtas, acelera um pouco mais e chega menos longe.
-- **Tração:** traseira, dianteira ou integral. A integral usa as quatro rodas e sai melhor de todas na arrancada. Acelerar e frear não passam peso de um eixo para o outro (a força dos pneus é aplicada na altura do centro de massa): no chão, como num carro de verdade, os carros potentes ficavam instáveis. A preparação de terra aproxima qualquer carro da integral.
-- **Aderência, terra, agilidade e freios** multiplicam os números da preparação.
+- **Velocidade máxima:** é a que o carro alcança numa reta longa com o câmbio de referência, relação 1,0 (em 45 s, chega a uns 97% dela). O arrasto do ar de cada carro é calculado para isso: com pouca potência e velocidade alta, o carro é aerodinâmico; com muita potência e velocidade baixa (o Kingsnake), é um tijolo. Um câmbio mais curto acelera um pouco mais e chega menos longe.
+- **Tração:** traseira, dianteira ou integral. A integral usa as quatro rodas e sai melhor de todas na arrancada. Acelerar e frear não passam peso de um eixo para o outro (a força dos pneus é aplicada na altura do centro de massa): no chão, como num carro de verdade, os carros potentes ficavam instáveis.
+- **Aderência, terra, agilidade e freios** multiplicam os números do acerto (o do pneu, o da direção e o do freio).
+- **Potencial:** quantos pontos de peças de desempenho o carro aguenta ([tunagem.md](tunagem.md)). Acima dele, o carro fica instável e perde 2% de aderência por ponto a mais (até 30%). A Vetra e a Montana aceitam muito; a Lucienne, o Ricci e os Castellani, que já saem fortes de fábrica, pouco.
 
-| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Vetra | Sabiá | 1986 | 1150 kg | 80 cv | 160 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 |
-| Vetra | Carcará | 1991 | 1110 kg | 105 cv | 180 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 |
-| Vetra | Seriema | 1988 | 1080 kg | 75 cv | 150 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 |
-| Montana | Tropeiro | 1972 | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 |
-| Montana | Boiadeiro | 1979 | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 |
-| Montana | Capataz | 1984 | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 |
-| Kaizen | Hayate | 1985 | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 |
-| Kaizen | Arashi | 1990 | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 |
-| Kaizen | Kumo | 1993 | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 |
-| Lucienne | Brise | 1974 | 850 kg | 55 cv | 140 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 |
-| Lucienne | Velours | 1994 | 1250 kg | 110 cv | 185 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 |
-| Lucienne | Escapade | 1983 | 1220 kg | 95 cv | 175 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 |
-| Steiner | Granit | 1988 | 1300 kg | 195 cv | 225 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 |
-| Steiner | Marmor | 1978 | 1480 kg | 200 cv | 220 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 |
-| Steiner | Basalt | 1992 | 1560 kg | 190 cv | 235 km/h | integral | 1,10 | 1,00 | 0,95 | 1,10 |
-| Halvorsen | Rattler | 1969 | 1520 kg | 320 cv | 235 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 |
-| Halvorsen | Kingsnake | 1975 | 1820 kg | 280 cv | 200 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 |
-| Halvorsen | Sidewinder | 1987 | 1440 kg | 290 cv | 245 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 |
-| Castellani | Torre | 1962 | 1150 kg | 240 cv | 240 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 |
-| Castellani | Bastione | 1975 | 1290 kg | 330 cv | 270 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 |
-| Castellani | Rocca | 1988 | 1420 kg | 360 cv | 290 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 |
-| Brava | Jaguatirica | 1971 | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 |
-| Brava | Onça | 1985 | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 |
-| Brava | Maracajá | 1978 | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 |
-| Bridger | Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 |
-| Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 |
-| Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 |
-| Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 |
-| Hongxing | Huashan | 1983 | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 |
-| Hongxing | Kunlun | 1979 | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 |
-| Hongxing | Taishan | 1972 | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 |
-| Morikawa | Kitsune | 1988 | 900 kg | 115 cv | 195 km/h | dianteira | 1,10 | 0,95 | 1,15 | 1,05 |
-| Morikawa | Ookami | 1992 | 1250 kg | 230 cv | 225 km/h | integral | 1,10 | 1,15 | 1,05 | 1,10 |
-| Morikawa | Taka | 1989 | 1050 kg | 145 cv | 210 km/h | traseira | 1,10 | 0,85 | 1,15 | 1,10 |
+| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vetra | Sabiá | 1986 | 1150 kg | 80 cv | 160 km/h | traseira | 1,00 | 1,00 | 1,00 | 1,00 | 30 |
+| Vetra | Carcará | 1991 | 1110 kg | 105 cv | 180 km/h | traseira | 1,05 | 0,95 | 1,05 | 1,05 | 26 |
+| Vetra | Seriema | 1988 | 1080 kg | 75 cv | 150 km/h | traseira | 0,95 | 1,10 | 0,95 | 0,95 | 28 |
+| Montana | Tropeiro | 1972 | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 | 28 |
+| Montana | Boiadeiro | 1979 | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 | 28 |
+| Montana | Capataz | 1984 | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 | 26 |
+| Kaizen | Hayate | 1985 | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 | 26 |
+| Kaizen | Arashi | 1990 | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 | 24 |
+| Kaizen | Kumo | 1993 | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 | 18 |
+| Lucienne | Brise | 1974 | 850 kg | 55 cv | 140 km/h | dianteira | 1,10 | 1,05 | 1,05 | 1,00 | 12 |
+| Lucienne | Velours | 1994 | 1250 kg | 110 cv | 185 km/h | dianteira | 1,10 | 1,00 | 1,00 | 1,00 | 10 |
+| Lucienne | Escapade | 1983 | 1220 kg | 95 cv | 175 km/h | dianteira | 1,05 | 1,05 | 0,95 | 1,00 | 14 |
+| Steiner | Granit | 1988 | 1300 kg | 195 cv | 225 km/h | traseira | 1,15 | 0,90 | 1,05 | 1,15 | 20 |
+| Steiner | Marmor | 1978 | 1480 kg | 200 cv | 220 km/h | traseira | 1,05 | 0,90 | 0,95 | 1,10 | 22 |
+| Steiner | Basalt | 1992 | 1560 kg | 190 cv | 235 km/h | integral | 1,10 | 1,00 | 0,95 | 1,10 | 20 |
+| Halvorsen | Rattler | 1969 | 1520 kg | 320 cv | 235 km/h | traseira | 0,90 | 0,90 | 0,85 | 0,85 | 24 |
+| Halvorsen | Kingsnake | 1975 | 1820 kg | 280 cv | 200 km/h | traseira | 0,85 | 0,90 | 0,75 | 0,80 | 20 |
+| Halvorsen | Sidewinder | 1987 | 1440 kg | 290 cv | 245 km/h | traseira | 0,95 | 0,90 | 0,90 | 0,90 | 22 |
+| Castellani | Torre | 1962 | 1150 kg | 240 cv | 240 km/h | traseira | 1,00 | 0,85 | 1,00 | 1,00 | 16 |
+| Castellani | Bastione | 1975 | 1290 kg | 330 cv | 270 km/h | traseira | 1,05 | 0,80 | 1,00 | 1,10 | 14 |
+| Castellani | Rocca | 1988 | 1420 kg | 360 cv | 290 km/h | traseira | 1,10 | 0,85 | 1,00 | 1,15 | 12 |
+| Brava | Jaguatirica | 1971 | 780 kg | 85 cv | 165 km/h | traseira | 1,00 | 1,05 | 1,10 | 0,95 | 20 |
+| Brava | Onça | 1985 | 1250 kg | 170 cv | 215 km/h | traseira | 1,00 | 0,95 | 1,00 | 1,00 | 18 |
+| Brava | Maracajá | 1978 | 650 kg | 60 cv | 130 km/h | traseira | 0,95 | 1,30 | 1,15 | 0,90 | 20 |
+| Bridger | Mesa | 1972 | 1450 kg | 135 cv | 145 km/h | integral | 0,85 | 1,30 | 0,95 | 0,85 | 22 |
+| Ricci | Grillo | 1965 | 540 kg | 25 cv | 105 km/h | traseira | 0,95 | 0,95 | 1,25 | 0,95 | 8 |
+| Ashcombe | Wren | 1963 | 600 kg | 95 cv | 170 km/h | traseira | 1,10 | 0,85 | 1,20 | 1,15 | 14 |
+| Vernay | Izoard | 1985 | 880 kg | 110 cv | 190 km/h | dianteira | 1,05 | 1,00 | 1,10 | 1,00 | 20 |
+| Hongxing | Huashan | 1983 | 1180 kg | 85 cv | 155 km/h | traseira | 0,95 | 1,05 | 0,95 | 0,90 | 12 |
+| Hongxing | Kunlun | 1979 | 1450 kg | 75 cv | 115 km/h | integral | 0,90 | 1,35 | 0,90 | 0,90 | 10 |
+| Hongxing | Taishan | 1972 | 2050 kg | 200 cv | 180 km/h | traseira | 0,85 | 0,85 | 0,70 | 0,75 | 12 |
+| Morikawa | Kitsune | 1988 | 900 kg | 115 cv | 195 km/h | dianteira | 1,10 | 0,95 | 1,15 | 1,05 | 24 |
+| Morikawa | Ookami | 1992 | 1250 kg | 230 cv | 225 km/h | integral | 1,10 | 1,15 | 1,05 | 1,10 | 22 |
+| Morikawa | Taka | 1989 | 1050 kg | 145 cv | 210 km/h | traseira | 1,10 | 0,85 | 1,15 | 1,10 | 22 |
 
-Medidas na reta plana de asfalto, com a preparação de asfalto (`testes/ferramentas/ficha.tscn`), e tempos do piloto automático no sprint do trecho, pela Estrada antiga com a preparação de asfalto e pelo Atalho de terra com a de terra (`testes/autopiloto.tscn -- modelo=<id>`). O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde.
+Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do piloto automático no sprint do trecho, pela Estrada antiga e pelo Atalho de terra (`testes/autopiloto.tscn -- rota=<rota> modelo=<id>`), sempre com o carro como sai de fábrica. O piloto automático não tira tudo de cada carro, então os tempos servem para comparar, não como recorde. "—" = o piloto automático não termina: com pneu de rua, ele sai da pista na grama do atalho e encalha; um jogador cuidadoso passa, mas devagar.
 
 | Carro | 0–100 km/h | 60–120 km/h | 400 m | Vel. alcançada | 100–0 km/h | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|---|
-| Vetra Sabiá | 6,9 s | 7,8 s | 15,2 s | 155 km/h | 25,7 m | 51,79 s | 47,44 s |
-| Vetra Carcará | 5,2 s | 5,2 s | 13,8 s | 174 km/h | 24,4 m | 49,40 s | 44,82 s |
-| Vetra Seriema | 7,1 s | 8,2 s | 15,4 s | 145 km/h | 26,7 m | 52,78 s | 47,34 s |
-| Montana Tropeiro | 4,9 s | 4,4 s | 13,5 s | 184 km/h | 27,9 m | 50,83 s | 44,54 s |
-| Montana Boiadeiro | 5,4 s | 5,2 s | 14,1 s | 160 km/h | 29,2 m | 52,07 s | 44,43 s |
-| Montana Capataz | 5,5 s | 5,5 s | 14,1 s | 169 km/h | 27,1 m | 51,35 s | 45,71 s |
-| Kaizen Hayate | 4,2 s | 3,8 s | 12,7 s | 194 km/h | 23,8 m | 47,51 s | 42,36 s |
-| Kaizen Arashi | 4,3 s | 3,9 s | 12,9 s | 184 km/h | 23,7 m | 47,72 s | 43,41 s |
-| Kaizen Kumo | 8,6 s | 11,9 s | 16,3 s | 126 km/h | 28,1 m | 55,16 s | 50,85 s |
-| Lucienne Brise | 7,7 s | 9,7 s | 15,8 s | 136 km/h | 24,1 m | 52,27 s | 47,69 s |
-| Lucienne Velours | 5,5 s | 5,6 s | 14,1 s | 179 km/h | 24,5 m | 49,57 s | 44,22 s |
-| Lucienne Escapade | 6,2 s | 6,5 s | 14,7 s | 169 km/h | 25,1 m | 51,04 s | 45,32 s |
-| Steiner Granit | 3,7 s | 3,0 s | 12,0 s | 218 km/h | 22,5 m | 45,88 s | 41,57 s |
-| Steiner Marmor | 4,1 s | 3,4 s | 12,5 s | 213 km/h | 24,5 m | 48,51 s | 43,33 s |
-| Steiner Basalt | 3,5 s | 3,7 s | 12,0 s | 228 km/h | 23,7 m | 47,16 s | 41,72 s |
-| Halvorsen Rattler | 4,2 s | 2,6 s | 11,9 s | 228 km/h | 29,5 m | 51,47 s | 44,82 s |
-| Halvorsen Kingsnake | 4,6 s | 3,2 s | 12,9 s | 194 km/h | 31,2 m | 52,52 s | 46,86 s |
-| Halvorsen Sidewinder | 4,0 s | 2,5 s | 11,8 s | 237 km/h | 27,8 m | 50,11 s | 43,78 s |
-| Castellani Torre | 3,7 s | 2,4 s | 11,6 s | 232 km/h | 25,6 m | 48,71 s | 43,74 s |
-| Castellani Bastione | 3,6 s | 2,2 s | 11,0 s | 262 km/h | 24,6 m | 47,53 s | 43,42 s |
-| Castellani Rocca | 3,4 s | 2,1 s | 10,8 s | 281 km/h | 23,5 m | 46,35 s | 41,54 s |
-| Brava Jaguatirica | 4,9 s | 4,8 s | 13,6 s | 160 km/h | 25,7 m | 49,97 s | 43,75 s |
-| Brava Onça | 4,2 s | 3,4 s | 12,6 s | 208 km/h | 25,6 m | 49,10 s | 43,21 s |
-| Brava Maracajá | 6,0 s | 7,7 s | 15,0 s | 126 km/h | 26,3 m | 52,17 s | 46,67 s |
-| Bridger Mesa | 5,2 s | 6,3 s | 14,1 s | 140 km/h | 29,8 m | 53,97 s | 45,62 s |
-| Ricci Grillo | 14,8 s | — | 18,3 s | 102 km/h | 26,5 m | 57,56 s | 57,82 s |
-| Ashcombe Wren | 3,8 s | 3,2 s | 12,5 s | 165 km/h | 22,5 m | 47,00 s | 43,47 s |
-| Vernay Izoard | 4,5 s | 3,9 s | 13,1 s | 184 km/h | 25,0 m | 48,95 s | 42,77 s |
-| Hongxing Huashan | 6,8 s | 7,7 s | 15,2 s | 150 km/h | 27,7 m | 52,47 s | 47,33 s |
-| Hongxing Kunlun | 10,6 s | — | 17,0 s | 111 km/h | 28,0 m | 56,82 s | 52,22 s |
-| Hongxing Taishan | 5,5 s | 5,1 s | 14,1 s | 174 km/h | 32,3 m | 53,34 s | 49,32 s |
-| Morikawa Kitsune | 4,4 s | 3,7 s | 13,0 s | 189 km/h | 23,6 m | 48,37 s | 42,61 s |
-| Morikawa Ookami | 2,6 s | 2,5 s | 10,8 s | 218 km/h | 23,3 m | 45,87 s | 38,22 s |
-| Morikawa Taka | 4,0 s | 3,4 s | 12,4 s | 203 km/h | 23,3 m | 47,22 s | 43,35 s |
+| Vetra Sabiá | 7,1 s | 8,2 s | 15,4 s | 158 km/h | 25,5 m | 51,95 s | 58,77 s |
+| Vetra Carcará | 5,4 s | 5,4 s | 14,1 s | 178 km/h | 24,2 m | 49,56 s | 66,84 s |
+| Vetra Seriema | 7,9 s | 9,0 s | 16,1 s | 148 km/h | 34,6 m | 58,01 s | 48,01 s |
+| Montana Tropeiro | 5,2 s | 4,5 s | 13,8 s | 188 km/h | 27,8 m | 50,73 s | 60,56 s |
+| Montana Boiadeiro | 5,7 s | 5,4 s | 14,5 s | 164 km/h | 29,0 m | 52,26 s | 57,52 s |
+| Montana Capataz | 5,8 s | 5,7 s | 14,4 s | 173 km/h | 26,9 m | 51,43 s | 68,90 s |
+| Kaizen Hayate | 4,5 s | 3,9 s | 13,0 s | 198 km/h | 23,8 m | 47,64 s | 57,57 s |
+| Kaizen Arashi | 4,5 s | 4,0 s | 13,2 s | 189 km/h | 23,6 m | 47,96 s | 59,51 s |
+| Kaizen Kumo | 9,1 s | 14,3 s | 16,7 s | 129 km/h | 28,0 m | 55,42 s | 61,56 s |
+| Lucienne Brise | 8,1 s | 10,8 s | 16,1 s | 139 km/h | 23,9 m | 52,61 s | 56,77 s |
+| Lucienne Velours | 5,8 s | 5,7 s | 14,4 s | 182 km/h | 24,4 m | 49,72 s | 58,06 s |
+| Lucienne Escapade | 6,5 s | 6,7 s | 14,9 s | 172 km/h | 25,0 m | 51,22 s | 57,67 s |
+| Steiner Granit | 3,9 s | 3,1 s | 12,3 s | 223 km/h | 22,4 m | 45,96 s | 58,57 s |
+| Steiner Marmor | 4,4 s | 3,4 s | 12,8 s | 217 km/h | 24,5 m | 48,08 s | 61,48 s |
+| Steiner Basalt | 3,6 s | 3,8 s | 12,2 s | 229 km/h | 23,7 m | 47,23 s | 54,61 s |
+| Halvorsen Rattler | 4,5 s | 2,7 s | 12,3 s | 234 km/h | 29,2 m | 51,37 s | 67,62 s |
+| Halvorsen Kingsnake | 4,9 s | 3,3 s | 13,2 s | 199 km/h | 31,1 m | 52,64 s | 69,42 s |
+| Halvorsen Sidewinder | 4,3 s | 2,6 s | 12,1 s | 243 km/h | 27,8 m | 50,08 s | 65,75 s |
+| Castellani Torre | 4,0 s | 2,4 s | 11,9 s | 239 km/h | 25,7 m | 49,10 s | — |
+| Castellani Bastione | 3,8 s | 2,2 s | 11,3 s | 268 km/h | 24,4 m | 47,19 s | 71,61 s |
+| Castellani Rocca | 3,6 s | 2,1 s | 11,1 s | 287 km/h | 23,4 m | 46,32 s | 66,22 s |
+| Brava Jaguatirica | 5,2 s | 5,0 s | 14,0 s | 164 km/h | 25,6 m | 50,13 s | 57,07 s |
+| Brava Onça | 4,5 s | 3,5 s | 12,9 s | 213 km/h | 25,6 m | 49,17 s | 60,85 s |
+| Brava Maracajá | 7,1 s | 9,4 s | 15,9 s | 129 km/h | 33,1 m | 57,43 s | 46,33 s |
+| Bridger Mesa | 5,8 s | 7,2 s | 14,7 s | 143 km/h | 38,3 m | 59,63 s | 46,15 s |
+| Ricci Grillo | 18,6 s | — | 18,7 s | 104 km/h | 26,3 m | 58,02 s | 65,17 s |
+| Ashcombe Wren | 4,1 s | 3,4 s | 12,9 s | 170 km/h | 22,4 m | 47,27 s | 61,56 s |
+| Vernay Izoard | 4,8 s | 4,0 s | 13,4 s | 189 km/h | 24,9 m | 49,14 s | — |
+| Hongxing Huashan | 7,1 s | 8,1 s | 15,5 s | 153 km/h | 27,5 m | 52,67 s | 58,92 s |
+| Hongxing Kunlun | 12,2 s | — | 17,6 s | 113 km/h | 35,6 m | 62,08 s | 52,24 s |
+| Hongxing Taishan | 5,9 s | 5,2 s | 14,5 s | 178 km/h | 32,3 m | 53,58 s | 71,96 s |
+| Morikawa Kitsune | 4,7 s | 3,8 s | 13,3 s | 194 km/h | 23,4 m | 48,54 s | 60,36 s |
+| Morikawa Ookami | 2,7 s | 2,5 s | 11,0 s | 224 km/h | 23,3 m | 46,14 s | — |
+| Morikawa Taka | 4,2 s | 3,4 s | 12,7 s | 208 km/h | 23,2 m | 47,42 s | 62,32 s |
 
-No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. O Morikawa Ookami, de turbo e tração integral, empata com o Granit no asfalto e é o mais rápido de todos na terra. Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 111 km/h e não chega aos 120 km/h da retomada (—).
+No trecho, que é cheio de curvas, os carros ágeis e de boa aderência (Steiner Granit, Castellani, Kaizen) andam na frente; os Halvorsen, mais rápidos na reta, perdem nas curvas e nas freadas. O Morikawa Ookami, de turbo e tração integral, faz o 0–100 mais rápido do jogo e anda na Estrada antiga junto com o Granit e o Rocca; no atalho, com pneu de rua, o piloto automático encalha (—). Os Hongxing ficam entre os mais lentos: o Kunlun tem a melhor aderência na terra do jogo, mas com 75 cv não passa de 113 km/h nem chega aos 120 km/h da retomada (—), e o Taishan, de pneu de rua e 2050 kg, sofre no atalho.
 
 O mais leve é o Ricci Grillo (540 kg), que também é o mais lento (o Grillo não chega a 120 km/h, por isso não tem retomada de 60 a 120); o mais pesado, o Hongxing Taishan (2050 kg). O Ashcombe Wren, com 95 cv e 600 kg, anda na Estrada antiga junto com o Kaizen Hayate.
+
+No Atalho de terra, de fábrica, mandam os carros de pneu misto (Maracajá, Mesa e Seriema, na casa dos 46 a 48 s); entre os de pneu de rua, os que andam melhor ficam na casa dos 55 a 58 s (Steiner Basalt, os Lucienne, de tração dianteira, o Brava Jaguatirica e o Montana Boiadeiro). Uma roda na grama muda o tempo em vários segundos, então nesse trecho os tempos variam mais de um carro para outro. Os esportivos de pneu de rua perdem muito, e alguns nem terminam com o piloto automático. É a diferença que os pneus de loja vão desfazer.
 
 ## Vetra (Brasil)
 
@@ -97,15 +102,15 @@ Hatches leves e baratos, fáceis de preparar. Marca do carro inicial.
 
 ![Vetra Sabiá](imagens/carros/vetra-sabia.png)
 
-**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90.
+**Vetra Sabiá**, o carro do jogador: hatch de duas portas inspirado nos populares brasileiros dos anos 80 e 90. Faróis retangulares de lente prismática em aro cromado, juntas de porta, capô e tampa marcadas na lataria, borracha nos vidros, repetidor de seta no paralama e pneus Asfaltec.
 
 ![Vetra Carcará](imagens/carros/vetra-carcara.png)
 
-**Vetra Carcará**, o sedã esportivo da Vetra: irmão do Sabiá, no espírito dos sedãs esportivos de duas portas do começo dos anos 90, derivados de hatches. Mesma frente e mesmas portas do hatch, com três volumes e porta-malas saliente. Mais baixo e mais leve que o Sabiá, com para-choques na cor do carro e defletor preto, faróis duplos, faróis de neblina, tomadas de ar no capô, paralamas alargados, saias laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e rodas de liga de seis furos.
+**Vetra Carcará**, o sedã esportivo da Vetra: irmão do Sabiá, no espírito dos sedãs esportivos de duas portas do começo dos anos 90, derivados de hatches. Mesma frente e mesmas portas do hatch, com três volumes e porta-malas saliente. Mais baixo e mais leve que o Sabiá, com para-choques na cor do carro e defletor preto, faróis duplos, faróis de neblina, tomadas de ar no capô, paralamas alargados, saias laterais, friso com filete vermelho, painel traseiro fumê, escape duplo e rodas de liga de seis furos. As tomadas do capô têm moldura saliente e grelha de aletas no fundo, e os pneus são Asfaltec Sport.
 
 ![Vetra Seriema](imagens/carros/vetra-seriema.png)
 
-**Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela.
+**Vetra Seriema**, a picape compacta da Vetra: derivada do Sabiá, com a mesma frente, cabine simples, caçamba com VETRA estampado na tampa, santantônio preto, protetores de caçamba, para-barros e rodas de aço pretas. Os faróis personalizados do Sabiá servem nela. Tem a junta entre a cabine e a caçamba, ganchos de amarração cromados por dentro da caçamba e pneus mistos Caiçara.
 
 ## Montana Motores (Brasil)
 
@@ -113,15 +118,15 @@ Sedãs e cupês de tração traseira e motor grande, fortes na arrancada.
 
 ![Montana Tropeiro](imagens/carros/montana-tropeiro.png)
 
-**Montana Tropeiro**, o carro do Dimas: cupê sem coluna dos anos 70, com capô longo de bossa e faixas pretas, teto de vinil, quatro faróis redondos na grade e para-choques cromados.
+**Montana Tropeiro**, o carro do Dimas: cupê sem coluna dos anos 70, com capô longo de bossa e faixas pretas, teto de vinil, quatro faróis redondos com aro cromado na grade, para-choques cromados com garras, contorno cromado nas janelas, tampa do tanque redonda e pneus de letras brancas Asfaltec GT.
 
 ![Montana Boiadeiro](imagens/carros/montana-boiadeiro.png)
 
-**Montana Boiadeiro**, a picape grande da Montana: tração traseira e V8, no espírito das picapes brasileiras do fim dos anos 70 e dos anos 80. Frente alta com grade cromada larga e um farol redondo de cada lado, capô comprido com nervura, cabine simples de para-brisa em pé, caçamba funda com MONTANA estampado na tampa, lanternas verticais nas colunas, para-choques cromados, retrovisores grandes e rodas de aço brancas com calota.
+**Montana Boiadeiro**, a picape grande da Montana: tração traseira e V8, no espírito das picapes brasileiras do fim dos anos 70 e dos anos 80. Frente alta com grade cromada larga e um farol redondo de cada lado, capô comprido com nervura, cabine simples de para-brisa em pé, caçamba funda com MONTANA estampado na tampa, lanternas verticais nas colunas, para-choques cromados, retrovisores grandes, ganchos de amarração na caçamba e rodas de aço brancas com calota, com pneus Asfaltec Carga.
 
 ![Montana Capataz](imagens/carros/montana-capataz.png)
 
-**Montana Capataz**, o sedã de frota da Montana: quatro portas e tração traseira dos anos 80, na versão simples que a polícia e os taxistas compram. Três volumes, faróis retangulares largos com a grade entre eles, para-choques cromados com faixa de borracha, lanternas que atravessam a traseira, antena no para-lama e rodas de aço com calotinha. Na garagem, a linha Aerofólio tem o **giroflex de polícia** (com POLÍCIA e faixa azul nas portas) e o **luminoso de táxi** (com faixa xadrez nas portas).
+**Montana Capataz**, o sedã de frota da Montana: quatro portas e tração traseira dos anos 80, na versão simples que a polícia e os taxistas compram. Três volumes, faróis retangulares largos com a grade entre eles, para-choques cromados com faixa de borracha, lanternas que atravessam a traseira, antena no para-lama e rodas de aço com calotinha, com pneus Caiçara. Na garagem, a linha Aerofólio tem o **giroflex de polícia** (com POLÍCIA e faixa azul nas portas) e o **luminoso de táxi** (com faixa xadrez nas portas).
 
 ## Kaizen (Japão)
 
@@ -177,7 +182,7 @@ Muscle cars de V8 grande, imbatíveis na reta e pesados nas curvas.
 
 ![Halvorsen Rattler](imagens/carros/halvorsen-rattler.png)
 
-**Halvorsen Rattler**, o primeiro carro da Halvorsen: muscle car fastback de duas portas do fim dos anos 60, de V8 grande. Capô comprido com tomada de ar, grade preta de ponta a ponta com um farol redondo em cada canto, para-choques cromados finos, teto que desce inteiro até a traseira curta com aba integrada, tomada falsa no paralama traseiro, painel traseiro com três lanternas de cada lado, escape quádruplo e rodas de cinco raios com pneus largos de letras brancas. Sai de fábrica laranja queimado. Na linha Aerofólio, ganha as **faixas de corrida** ou o **kit de arrancada** (blower saindo do capô).
+**Halvorsen Rattler**, o primeiro carro da Halvorsen: muscle car fastback de duas portas do fim dos anos 60, de V8 grande. Capô comprido com tomada de ar, grade preta de ponta a ponta com um farol redondo em cada canto, para-choques cromados finos, teto que desce inteiro até a traseira curta com aba integrada, tomada falsa no paralama traseiro, painel traseiro com três lanternas de cada lado, escape quádruplo e rodas de cinco raios com pneus largos de friso vermelho. Sai de fábrica laranja queimado. Na linha Aerofólio, ganha as **faixas de corrida** ou o **kit de arrancada** (blower saindo do capô).
 
 ![Halvorsen Kingsnake](imagens/carros/halvorsen-kingsnake.png)
 
@@ -277,11 +282,67 @@ O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor
 
 ![Morikawa Ookami](imagens/carros/morikawa-ookami.png)
 
-**Morikawa Ookami**, o sedã de rali da Morikawa: quatro portas, começo dos anos 90, na versão de homologação, com turbo e tração integral. Capô com a tomada do intercooler e duas saídas de ar, faróis retangulares largos, para-choque com a boca grande do intercooler e faróis de neblina, abas alargadas nos para-lamas, saias, asa alta de dois pés, para-barros de rali, escape grosso, TURBO 4WD na traseira e rodas douradas de cinco raios. Sai de fábrica azul-escuro. Na linha Aerofólio, ganha o **kit de rali** (quatro faróis na ponta do capô e tomada de ar no teto) ou a **pintura de equipe** (faixas brancas e vermelhas, o número 5 nas portas e MORIKAWA no para-brisa).
+**Morikawa Ookami**, o sedã de rali da Morikawa: quatro portas, começo dos anos 90, na versão de homologação, com turbo e tração integral. Capô com a tomada do intercooler e duas saídas de ar, faróis retangulares largos, para-choque com a boca grande do intercooler e faróis de neblina, abas alargadas nos para-lamas, saias, asa alta de dois pés, para-barros de rali, escape grosso, TURBO 4WD na traseira e rodas douradas de cinco raios. O turbo é de série: a potência da ficha é com a pressão cheia, e ele leva 1 s para encher. Sai de fábrica azul-escuro. Na linha Aerofólio, ganha o **kit de rali** (quatro faróis na ponta do capô e tomada de ar no teto) ou a **pintura de equipe** (faixas brancas e vermelhas, o número 5 nas portas e MORIKAWA no para-brisa).
 
 ![Morikawa Taka](imagens/carros/morikawa-taka.png)
 
 **Morikawa Taka**, o cupê de motor central da Morikawa: dois lugares, fim dos anos 80, pequeno, baixo e em cunha. Faróis escamoteáveis que sobem à noite (como os do Hayate), fenda com piscas e neblinas no para-choque, para-brisa deitado, tomada de ar preta no flanco atrás da porta, janelinha lateral traseira, tampa do motor com venezianas, aba integrada, painel traseiro preto de ponta a ponta com as lanternas, pintura em dois tons (prata em cima, grafite embaixo, com filete vermelho) e rodas de liga em malha. Sai de fábrica prata. Na linha Aerofólio, ganha o **teto T** (dois painéis de vidro fumê) ou a **asa de pista**.
+
+## Caminhões
+
+Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg tem quinta roda e puxa a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote comum, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; os carros são todos comuns por enquanto.
+
+| Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Imbuia Diesel | Peroba | 1976 | 5400 kg | 145 cv | 90 km/h | traseira | 0,85 | 1,05 | 0,90 | 0,45 | 28 |
+| Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
+| Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
+| Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
+
+| Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
+|---|---|---|---|---|---|---|
+| Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 70,52 s | 74,59 s |
+| Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
+| Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
+| Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
+
+Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 94,48 s com quatro carros (sorteados entre todos os carros, então o tempo muda quando entram carros novos).
+
+O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
+
+Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 66,55 s na Estrada antiga.
+
+## Imbuia Diesel (Brasil)
+
+Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e barata, o caminhão das frotas. Os modelos têm nomes de árvores.
+
+![Imbuia Peroba](imagens/carros/imbuia-peroba.png)
+
+**Imbuia Peroba**, o primeiro caminhão: médio bicudo de dois eixos ("toco") dos anos 70, diesel de seis cilindros e dez marchas. Capô comprido com grade de barras verticais e IMBUIA no alto, para-lamas redondos separados do capô com um farol em cada, cabine alta de para-brisa dividido com três luzes de teto, retrovisores de braço, tanque ao lado do chassi, rodas de aço vermelhas com rodado duplo atrás (só visual: a física usa dois eixos), carroceria de madeira com fueiros e taipal alto, para-choque traseiro zebrado e para-barros. Sai de fábrica azul de frota. Entre-eixos de 4,40 m (2,40 m à frente do centro e 2,00 m atrás), meia bitola de 0,96 m e roda de 0,50 m. Na linha Aerofólio, ganha o **defletor de teto** (−4% de arrasto) ou a **lona amarrada** sobre a carroceria (−2%); nos faróis, **milha** ou **grade protetora**; nas lanternas, **redondas** ou **tripla**.
+
+## Harlan (EUA)
+
+Americana montada no Brasil, de bicudos com motores grandes a gasolina e diesel. Comum na ilha. Os modelos têm nomes de bichos americanos.
+
+![Harlan Coyote](imagens/carros/harlan-coyote.png)
+
+**Harlan Coyote**, o caminhão leve ("três-quartos") da Harlan, do fim dos anos 70: frente larga e quadrada, inteiriça com os para-lamas, grade horizontal com HARLAN no meio e um farol redondo em cada ponta, capô baixo e chato, cabine simples de para-brisa largo, retrovisores altos de braço, para-choque cromado, rodas de aço brancas com rodado duplo atrás e carroceria de madeira. Sai de fábrica verde-garrafa. Entre-eixos de 3,60 m e roda de 0,42 m. Na linha Aerofólio, ganha o **defletor de teto** (−3% de arrasto) ou o **toldo de lona** alto em arcos (+3%).
+
+## Norrvik (Suécia)
+
+A "rainha da estrada": cavalos mecânicos V8 de cabine confortável. Cara e pouco comum na ilha. Os modelos têm nomes de bichos nórdicos.
+
+![Norrvik Älg](imagens/carros/norrvik-alg.png)
+
+**Norrvik Älg** (*älg* é alce em sueco), o cavalo mecânico 4x2 do começo dos anos 80: capô comprido e quadrado com grade cromada alta e NORRVIK no alto, para-lamas largos, faróis retangulares no para-choque, cabine leito com pala de sol, luzes e buzinas a ar no teto, chaminé de escape cromada, filtro de ar, tanques dos dois lados, quinta roda sobre o eixo de trás, para-lamas de quarto e a barra de luzes no fim do chassi. V8 turbodiesel de 375 cv com turbo de série e dez marchas. Sai de fábrica vermelho. Entre-eixos de 3,90 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor alto** (−5% de arrasto) ou o **kit do campeonato** (lábio, saias, aba no teto e o número 7 nas portas: 40 kg de pressão na frente e 20 atrás, +3% de arrasto). A colisão cobre o capô, a cabine e a frente do chassi; a traseira fica livre para a carreta encaixar na quinta roda.
+
+## Tetsuyama (Japão)
+
+Cara-chatas econômicos e confiáveis, importados e raros na ilha. Os modelos têm nomes de bichos japoneses.
+
+![Tetsuyama Kame](imagens/carros/tetsuyama-kame.png)
+
+**Tetsuyama Kame** (*kame* é tartaruga em japonês, que leva a casa nas costas), o caminhão leve de cabine avançada do fim dos anos 80, na versão de guincho de plataforma: cabine quadrada e alta sobre o eixo da frente, para-brisa grande e reto, faróis quadrados embaixo, painel com TETSUYAMA, para-choque preto e a plataforma amarela de chapa xadrez, com a ponta rebaixada, a cabeceira com o guincho, caixas de ferramentas e a asa de reboque embaixo. Sai de fábrica branco. Entre-eixos de 3,30 m e roda de 0,38 m. Na linha Aerofólio, ganha o **giroflex âmbar** (+2% de arrasto) ou o **defletor de teto** (−3%).
 
 ## Como os modelos são feitos
 
@@ -297,7 +358,9 @@ for s in ferramentas/blender/carros/gerar_*.py; do blender --background --python
 
 Alguns scripts reaproveitam outros: a Seriema parte do Sabiá, o Boiadeiro e o Capataz do Tropeiro, e o Bastione, o Rocca, o Onça e o Taka usam o farol escamoteável do Hayate. O Kunlun e o Taishan usam a estrela desenhada no gerador do Huashan, e o Ookami e o Taka, o emblema da Morikawa do gerador do Kitsune (o Ookami também usa as abas de para-lama do Kunlun). As peças de estilo têm os seus geradores em `ferramentas/blender/pecas/` (ver [personalizacao.md](personalizacao.md)).
 
+- Os caminhões usam também `ferramentas/blender/carros/caminhao.py` (rodas com rodado duplo atrás, só visual, e texturas de roda de aço, madeira, zebrado e lanterna). A prévia de um veículo alto mira mais para cima com `executar(..., alvo_z=…)`.
 - `ferramentas/blender/comum.py` tem as peças comuns (texturas, carroceria extrudada, cabine e vidros, rodas, exportação). Um carro novo é um script novo que usa essas peças.
+- Detalhes refinados (todos os carros e caminhões, refeitos assim em dezembro de 2026, passaram a uns 5 a 7 mil triângulos): `Superficie(lataria)` lança raios contra a carroceria pronta e cola nela juntas de porta, capô e tampa (`friso_lateral`, `friso_topo`, `friso_traseiro`), tampas e repetidores (`placa_lateral`) e peças pequenas como maçanetas (`peca_lateral`), acompanhando chanfros e flancos inclinados em vez de ficarem soltos como caixas retas. `cabine_moldura_lateral` e `cabine_moldura_inclinada` põem a borracha em volta dos vidros, `aro_retangular` e `anel_redondo` fazem o aro de faróis, lanternas e grade (por dentro da máscara das peças personalizadas), `placa_lateral(..., legivel=True)` cola um letreiro que se lê dos dois lados e `roda(..., mat_flanco=…)` dá ao pneu o ombro arredondado e o flanco com letras (`tex_flanco`, brancas com `cor_letras`).
 - As rodas seguem a geometria do `ModeloCarro` (grupo Rodas: `eixo_dianteiro`, `eixo_traseiro`, `meia_bitola` e `raio_roda`). O padrão, usado pelos 24 primeiros carros, é entre-eixos de 2,55 m (1,30 m à frente do centro e 1,25 m atrás), meia bitola de 0,82 m e roda de 0,33 m, os mesmos de `EIXO_DIANT`, `EIXO_TRAS` e `RAIO_RODA` em `comum.py`. Um carro fora do padrão chama `comum.geometria(eixo_diant=…, eixo_tras=…, raio_roda=…)` antes do `from comum import *` e repete os valores no `.tres`. Os aros personalizados crescem na proporção do raio.
 - O jogo procura no modelo os nós `roda_de`, `roda_dd`, `roda_te` e `roda_td` (dianteira/traseira, esquerda/direita) e os põe na suspensão. O nó `lanternas` acende ao frear. Os nós opcionais `escamoteavel_e` e `escamoteavel_d` (faróis escamoteáveis, com a origem na dobradiça) giram 80° em X à noite.
 - A cor do carro é aplicada ao material `pintura`, a partir da cor do `ModeloCarro` ou do `Piloto`.

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Montagem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/montagem.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pecas = {
+"admissao": {
+"marca": "rovere",
+"peca": "admissao_competicao"
+},
+"cabecote": {
+"marca": "rovere",
+"peca": "cabecote_competicao"
+},
+"direcao": {
+"marca": "arceau",
+"peca": "direcao_competicao"
+},
+"escape": {
+"marca": "rovere",
+"peca": "escape_competicao"
+},
+"forjado": {
+"marca": "rovere",
+"peca": "forjado_competicao"
+},
+"freios": {
+"marca": "waldner",
+"peca": "freios_competicao"
+},
+"ignicao": {
+"marca": "ohmberg",
+"peca": "ignicao_competicao"
+},
+"limitador": {
+"marca": "ohmberg",
+"peca": "limitador_competicao"
+},
+"pneus": {
+"marca": "valcorsa",
+"peca": "pneu_semi_slick"
+},
+"suspensao": {
+"marca": "arceau",
+"peca": "suspensao_competicao"
+}
+}
+ajustes = {
+"altura": -1.0,
+"balanco_freio": -1.0,
+"firmeza": 0.5,
+"relacao": 0.5
+}

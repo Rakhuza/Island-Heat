@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Asfaltec"
+origem = "Brasil"
+perfil = "Pneus de rua equilibrados, a escolha de quem roda todo dia."
+faixa = 2
+rendimento = 0.97
+preco = 1.0
+durabilidade = 1.1
+categorias = PackedStringArray("pneus")

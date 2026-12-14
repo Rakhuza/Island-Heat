@@ -91,12 +91,12 @@ func _atualizar_carros() -> void:
 		var vaga := 0
 		if quer_desafiante:
 			var p := encontro.desafiante
-			_carro_desafiante = _estacionar(p.modelo_efetivo(), p.preparacao_efetiva(), p.nome, vaga)
+			_carro_desafiante = _estacionar(p.modelo_efetivo(), p.montagem, p.nome, vaga)
 			vaga += 1
 		for m in encontro.figurantes:
 			if vaga >= VAGAS.size():
 				break
-			_estacionar(m, m.preparacao_padrao, "", vaga)
+			_estacionar(m, null, "", vaga)
 			vaga += 1
 	if not quer_desafiante and _carro_desafiante != null:
 		_carros.erase(_carro_desafiante)
@@ -104,11 +104,12 @@ func _atualizar_carros() -> void:
 		_carro_desafiante = null
 
 
-func _estacionar(modelo: ModeloCarro, preparacao: Preparacao, nome: String, vaga: int) -> Carro:
+## Montagem null = o carro como sai de fábrica.
+func _estacionar(modelo: ModeloCarro, montagem: Montagem, nome: String, vaga: int) -> Carro:
 	var c: Carro = CENA_CARRO.instantiate()
 	c.modelo = modelo
 	c.nome_piloto = nome
-	c.aplicar_preparacao(preparacao)
+	c.montagem = montagem
 	c.name = "Estacionado_%d" % vaga
 	add_child(c)
 	c.global_transform = Transform3D(Basis(Vector3.UP, PI), _centro + VAGAS[vaga])

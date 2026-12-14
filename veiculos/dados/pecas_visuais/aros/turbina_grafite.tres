@@ -9,3 +9,4 @@ nome = "Turbina Grafite"
 categoria = "aros"
 cena = ExtResource("2")
 carros = PackedStringArray()
+peso_roda = 0.96
