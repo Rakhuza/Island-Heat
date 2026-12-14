@@ -66,8 +66,9 @@ rodovia que cruza o norte da serra.
 
 **Baixada e litoral.** Todo o sudeste, com três núcleos: a cidade
 litorânea do sul, com o encontro da orla; o bairro portuário em volta do
-porto, onde ficam o pátio da polícia e os leilões; e a península do
-nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
+porto, onde ficam o pátio da polícia e os leilões e por onde os
+caminhões chegam ao cais por uma rua própria, saída da avenida do
+bairro; e a península do nordeste, que leva ao autódromo da ponta. Esse autódromo é veloz e à
 beira-mar, com retas longas, e também recebe a arrancada oficial.
 
 **Zona rural.** O sudoeste, abaixo da capital. Plantações e uma rede de
@@ -84,15 +85,19 @@ cruza a serra até o entroncamento da baixada, de onde um ramo sobe a
 península até o autódromo da ponta e outro segue pela costa até a
 cidade litorânea. Do canto sudeste da capital, a rodovia da serra desce
 pelo meio da mata até a mesma cidade litorânea. Com isso, as rodovias
-formam uma grande volta pela ilha. Os entroncamentos entre rodovias,
-no canto sudeste da capital e no nordeste do distrito, têm alças e não
-cruzam em nível. Servem ao deslocamento rápido e à velocidade máxima, e
+formam uma grande volta pela ilha. Cada sentido tem a sua pista,
+separada da outra por um canteiro. Os entroncamentos entre rodovias,
+no canto sudeste da capital, no nordeste do distrito, no entroncamento
+da baixada e na chegada à cidade litorânea, têm alças e não cruzam em
+nível. Servem ao deslocamento rápido e à velocidade máxima, e
 a polícia rodoviária é mais presente.
 
 **Ligações com a rodovia.** Só se entra ou sai da rodovia pelas
-ligações, os trevos e alças marcados no mapa. Em qualquer outro
-cruzamento a rodovia passa por cima, em uma ponte, ou a rua passa por
-baixo, em uma trincheira.
+ligações, os trevos e alças desenhados no mapa. Em qualquer outro
+cruzamento a rodovia passa por cima, em um viaduto ou ponte, ou a rua
+passa por baixo, em uma trincheira. Os viadutos e pontes estão marcados
+no mapa com a via de baixo à mostra; neles a rodovia sobe em aterro e
+passa a pelo menos 7 m da via de baixo.
 
 **Avenidas.** As ruas principais da capital, do distrito e dos núcleos
 do litoral, onde ficam a maior parte das ligações com a rodovia.
@@ -183,9 +188,12 @@ A proposta de abertura é começar com um carro usado. Prêmios de corrida
 financiam peças, e o jogador pode repetir um percurso conhecido para
 sentir o que mudou.
 
-**Desempenho.** Pneus, câmbio e motor são os primeiros itens propostos.
+**Desempenho.** Cada carro sai de fábrica com o seu acerto, e o jogador
+o adapta com peças e ajustes; não há preparação pronta para escolher.
 Uma relação de marchas curta pode melhorar a saída das curvas de bairro,
-mas fazer o carro atingir seu limite cedo na reta industrial.
+mas fazer o carro atingir seu limite cedo na reta industrial. As peças
+(motor, eletrônica, transmissão, chassi, pneus e freios, aerodinâmica e
+nitro), os níveis, as marcas e os ajustes estão em `docs/tunagem.md`.
 
 **Identidade visual.** Rodas, altura, pintura, adesivos e peças de
 carroceria permitem reconhecer os carros nos encontros. Uma equipe pode
@@ -566,6 +574,32 @@ vermelho nos para-choques, saias pretas e rodas de liga. A porta de
 entrada da Vernay, barato e bom em tudo, de traseira solta quando se tira
 o pé na curva. O teto solar e os adesivos de rali são peças de estilo.
 
+# Caminhões e carretas
+
+Todo veículo é jogável e pode aparecer no mundo, os caminhões também.
+Eles são realistas, e os carros continuam com pegada arcade: o caminhão
+acelera conforme o peso, freia mais longe carregado e pode tombar numa
+curva rápida demais. O plano completo está em [caminhoes.md](caminhoes.md).
+
+São quatro marcas fictícias, só de caminhões, uma de cada origem e com
+frequências diferentes na ilha: **Imbuia Diesel** (Brasil, estatal do
+Paraná, a mais comum), **Harlan** (EUA, montada no Brasil, comum),
+**Norrvik** (Suécia, pouco comum e cara) e **Tetsuyama** (Japão, rara,
+importada). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
+de carroceria de madeira; o **Harlan Coyote**, leve bicudo; o **Norrvik
+Älg**, cavalo mecânico V8; e o **Tetsuyama Kame**, leve cara-chata com
+plataforma de guincho.
+
+A carreta é um veículo próprio: o cavalo engata e desengata, e ela fica
+onde foi deixada. A primeira é a **cegonha**, que leva os carros do
+jogador e outros, entre garagens, da concessionária e do leilão. O
+engate e a subida dos carros na cegonha podem ser realistas ou
+assistidos, à escolha do jogador.
+
+Os caminhões usam a mesma tunagem dos carros, com o que serve num
+diesel: no lugar da ignição e do módulo entra a bomba injetora, os
+turbos servem e o nitro não.
+
 # Carreira, reputação e prestígio
 
 **1. Corredor independente.** O jogador começa solo. Resultados em
@@ -646,9 +680,9 @@ controle, e a passagem por baixo da Rodovia da serra por uma trincheira.
 da serra, um rival e um sprint de 1 a 2 minutos por rota, da garagem até
 um mirante na Estrada antiga. Uma rota segue pelo asfalto sinuoso da
 Estrada antiga; a outra sai pela avenida até o Atalho de terra e sobe
-por uma ligação curta de terra até o mesmo mirante. As duas preparações
-são uma para asfalto, com suspensão baixa e pneu de rua, e outra para
-terra, com suspensão alta e pneu misto. Verificar se o jogador percebe a
+por uma ligação curta de terra até o mesmo mirante. Os carros de pneu de
+rua e suspensão baixa vencem no asfalto, e os de pneu misto e suspensão
+alta, como a picape Seriema, na terra. Verificar se o jogador percebe a
 mudança de aderência e quer experimentar a outra rota.
 
 **Equipe.** Adicionar um piloto recrutável e uma disputa em dupla para

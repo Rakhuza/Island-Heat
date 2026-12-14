@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Defletor e carenagens"
+descricao = "Para caminhões. Defletor de teto regulado e carenagens entre a cabine e a carroceria."
+categoria = "aerodinamica"
+nivel = 2
+preco_base = 2800
+potencial = 1
+alimentacao = 0
+veiculo = 2
+efeitos = {}
+arrasto = -0.09

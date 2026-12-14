@@ -9,3 +9,4 @@ nome = "Kit de arrancada"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("halvorsen_rattler")
+arrasto = 0.04

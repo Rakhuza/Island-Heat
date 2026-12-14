@@ -5,7 +5,7 @@ extends Node3D
 ##
 ## O relevo leva um instante para importar (menos de 1 s); enquanto isso a tela mostra
 ## "Carregando a ilha". O sinal pronto sai quando o carro já está na largada.
-## Esc volta ao menu inicial.
+## Tab abre o mapa grande (MapaIlha); Esc volta ao menu inicial.
 
 signal pronto
 
@@ -16,10 +16,8 @@ const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
-const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão\nT: preparação (parado)   H: esperar 1 h   R: reposicionar   G: voltar à largada\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
+const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
-var preparacoes: Array[Preparacao] = []
-var indice_prep := 0
 var garagem := GaragemJogador.new()
 
 var ilha: Ilha
@@ -28,6 +26,7 @@ var camera: CameraPerseguicao
 var resgate: Resgate
 var hud: Hud
 var ciclo: CicloDiaNoite
+var mapa: MapaIlha
 var esta_pronto := false
 
 
@@ -46,7 +45,6 @@ func _ready() -> void:
 
 
 func _montar() -> void:
-	preparacoes = Preparacao.carregar_todas()
 	garagem.carregar()
 
 	ilha = CENA_ILHA.instantiate()
@@ -61,8 +59,8 @@ func _montar() -> void:
 	carro.name = "Carro"
 	carro.modelo = garagem.modelo_atual()
 	carro.personalizacao = garagem.personalizacao_atual()
+	carro.montagem = garagem.montagem_atual()
 	carro.nome_piloto = "Você"
-	carro.aplicar_preparacao(preparacoes[indice_prep])
 	add_child(carro)
 	carro.global_transform = ilha.transform_largada()
 	carro.definir_controlador(ControladorJogador.new())
@@ -87,27 +85,30 @@ func _montar() -> void:
 	hud.carro = carro
 	hud.texto_ajuda = AJUDA
 	add_child(hud)
+	var gps := ilha.mapa_gps()
+	hud.mostrar_mapa(gps["textura"], gps["retangulo"])
+	mapa = MapaIlha.new()
+	mapa.name = "Mapa"
+	mapa.carro = carro
+	add_child(mapa)
+	mapa.configurar(gps["textura"], gps["retangulo"], gps["nomes"])
 	Eventos.aviso.emit("Passeio pela ilha (prévia em graybox). As vias seguem o mapa; fora delas é grama.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not esta_pronto:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("mapa"):
+		get_viewport().set_input_as_handled()
+		mapa.abrir()
+	elif event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(CENA_MENU)
-	elif event.is_action_pressed("trocar_preparacao"):
-		if absf(carro.velocidade_kmh()) < 5.0:
-			indice_prep = (indice_prep + 1) % preparacoes.size()
-			carro.aplicar_preparacao(preparacoes[indice_prep])
-			var p := preparacoes[indice_prep]
-			Eventos.aviso.emit("Preparação: %s. %s" % [p.nome, p.descricao])
-		else:
-			Eventos.aviso.emit("Pare o carro para trocar a preparação.")
 	elif event.is_action_pressed("reposicionar"):
 		resgate.reposicionar()
 	elif event.is_action_pressed("voltar_garagem"):
 		carro.teleportar(ilha.transform_largada())
 		resgate.definir_ponto_seguro(ilha.transform_largada())
+		carro.encher_nitro()
 	elif event.is_action_pressed("farois"):
 		var visual := carro.get_node("Visual") as CarroVisual
 		Eventos.aviso.emit("Faróis acesos" if visual.alternar_farois() else "Faróis apagados")

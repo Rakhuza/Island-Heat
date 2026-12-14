@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MarcaPeca" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/marca_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Paralela"
+origem = ""
+perfil = "Peça sem marca, vendida em qualquer loja de autopeças. Barata, rende menos e gasta rápido."
+faixa = 0
+rendimento = 0.75
+preco = 0.5
+durabilidade = 0.7
+categorias = PackedStringArray()

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Limitador de competição"
+descricao = "Corte de competição. Acima disso, quem segura o carro é o ar."
+categoria = "limitador"
+nivel = 3
+preco_base = 5000
+potencial = 1
+alimentacao = 0
+efeitos = {
+"corte_giro": 1.045
+}

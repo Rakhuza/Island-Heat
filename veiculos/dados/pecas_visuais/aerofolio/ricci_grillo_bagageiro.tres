@@ -9,3 +9,4 @@ nome = "Bagageiro com mala"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("ricci_grillo")
+arrasto = 0.03

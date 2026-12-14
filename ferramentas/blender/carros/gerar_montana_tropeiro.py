@@ -135,6 +135,8 @@ def construir():
         "modelo": salvar_png("montana_letreiro_tropeiro", tex_letreiro_tropeiro(), pasta),
         "roda": salvar_png("montana_roda", tex_roda(), pasta),
         "pneu": salvar_png("montana_pneu", tex_pneu(), pasta),
+        "flanco": salvar_png("montana_flanco", tex_flanco("ASFALTEC GT 215-70 R14",
+                                                          cor_letras=(0.80, 0.80, 0.77)), pasta),
     }
     M = materiais_basicos(COR_PINTURA, 0.3, 0.28)
     M.update({
@@ -149,6 +151,8 @@ def construir():
         "modelo": material("letreiro_tropeiro", (1, 1, 1), 1.0, 0.2, T["modelo"], recorte=True),
         "roda": material("roda", (1, 1, 1), 0.6, 0.3, T["roda"]),
         "pneu": material("pneu", (1, 1, 1), 0.0, 0.9, T["pneu"]),
+        "flanco": material("flanco", (1, 1, 1), 0.0, 0.85, T["flanco"]),
+        "junta": material("junta", (0.012, 0.010, 0.010), 0.0, 0.9),
     })
 
     partes = []
@@ -162,9 +166,9 @@ def construir():
         (0.42, z_cint),                                       # cintura até o para-brisa
         (1.40, 0.822), (2.08, 0.792), (2.15, 0.772),          # capô longo
         (2.175, 0.56), (2.165, 0.36), (2.11, 0.29),           # frente
-    ] + arco_caixa(EIXO_DIANT, 0.43, 0.29, expoente=2.5)
+    ] + arco_caixa(EIXO_DIANT, 0.43, 0.29, pontos=15, expoente=2.5)
         + [(0.83, 0.22), (-0.82, 0.22)]
-        + arco_caixa(EIXO_TRAS, 0.43, 0.29, expoente=2.5))
+        + arco_caixa(EIXO_TRAS, 0.43, 0.29, pontos=15, expoente=2.5))
 
     def ajuste_inferior(co):
         if co.y > 1.95:                       # nariz um pouco afinado em planta
@@ -182,8 +186,10 @@ def construir():
             co.x *= 1.0 - 0.03 * (co.z - 0.64) / 0.2
         return co
 
-    partes.append(solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                   chanfro=0.04, segmentos=2, ajuste=ajuste_inferior))
+    inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
+                                chanfro=0.04, segmentos=2, ajuste=ajuste_inferior)
+    partes.append(inferior)
+    lataria = Superficie(inferior)
 
     # bossa do capô
     partes.append(solido_extrudado(
@@ -197,17 +203,23 @@ def construir():
     partes.append(cab.solido([(0.42, z_cint), teto_ini, teto_fim, quebra, base_vidro_t],
                              M["pintura"], chanfro=0.035))
 
+    # Vidros: hardtop sem coluna, com o contorno cromado saliente; o fundo
+    # cromado aparece só no fino montante entre os vidros. Para-brisa e vigia
+    # com friso cromado.
     vid = Malha("vidros")
-    cab.janela_lateral(vid, [(0.33, 0.865), (-0.20, 1.265), (-0.80, 1.265), (-1.07, 1.19),
-                             (-1.50, 0.865)], M["cromo"], 0.004)
+    dlo = [(0.33, 0.865), (-0.20, 1.265), (-0.80, 1.265), (-1.07, 1.19), (-1.50, 0.865)]
+    cab.janela_lateral(vid, dlo, M["cromo"], 0.004)
+    cabine_moldura_lateral(cab, vid, dlo, 0.014, M["cromo"], 0.011, 0.004)
     cab.janela_lateral(vid, [(0.25, 0.885), (-0.225, 1.245), (-0.56, 1.245), (-0.56, 0.885)],
-                       M["vidro"], 0.008)
+                       M["vidro"], 0.007)
     cab.janela_lateral(vid, [(-0.61, 0.885), (-0.61, 1.245), (-0.80, 1.245), (-1.04, 1.175),
-                             (-1.40, 0.885)], M["vidro"], 0.008)
-    cab.vidro_inclinado(vid, (0.42, z_cint), teto_ini, 0.03, 0.05, M["cromo"], 0.004, True)
-    cab.vidro_inclinado(vid, (0.42, z_cint), teto_ini, 0.07, 0.10, M["vidro"], 0.008, True)
-    cab.vidro_inclinado(vid, base_vidro_t, quebra, 0.05, 0.08, M["cromo"], 0.004, False)
-    cab.vidro_inclinado(vid, base_vidro_t, quebra, 0.11, 0.15, M["vidro"], 0.008, False)
+                             (-1.40, 0.885)], M["vidro"], 0.007)
+    para_brisa = ((0.42, z_cint), teto_ini)
+    vigia = (base_vidro_t, quebra)
+    cab.vidro_inclinado(vid, *para_brisa, 0.045, 0.07, M["vidro"], 0.007, True)
+    cabine_moldura_inclinada(cab, vid, *para_brisa, 0.045, 0.07, 0.024, M["cromo"], True)
+    cab.vidro_inclinado(vid, *vigia, 0.07, 0.10, M["vidro"], 0.007, False)
+    cabine_moldura_inclinada(cab, vid, *vigia, 0.07, 0.10, 0.024, M["cromo"], False)
     # teto de vinil
     vid.quad_topo(-0.60, 0.60, -0.76, -0.24, lambda y: 1.30, M["vinil"], 0.003)
     partes.append(vid.objeto())
@@ -218,10 +230,17 @@ def construir():
     yf = 2.182
     partes.append(caixa("painel_frontal", (-0.85, 2.13, 0.46), (0.85, 2.178, 0.705), M["plastico"], 0.01))
     det.quad_frontal(-0.43, 0.43, 0.48, 0.685, yf - 0.002, M["grade"])
+    aro_retangular(det, -0.43, 0.43, 0.48, 0.685, 2.178, 0.008, 0.006, M["cromo"])
+    # Faróis redondos duplos: as lentes na textura e um aro cromado de verdade
+    # em cada uma, por dentro da máscara dos personalizados (x 0,4365-0,8335,
+    # z 0,4825-0,6825, até y 2,192).
     far = Malha("farois")
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.44, lado * 0.83))
         far.quad_frontal(x0, x1, 0.485, 0.68, yf, M["farol"])
+        for f in (0.25, 0.75):
+            cx = lado * (0.44 + 0.39 * f)
+            anel_redondo(det, (cx, 2.178, 0.5825), 0.090, 0.077, 0.012, M["cromo"])
 
     partes.append(caixa("parachoque_d", (-0.90, 2.15, 0.33), (0.90, 2.245, 0.43), M["cromo"], 0.03))
     partes += caixa_lados("parachoque_d_lat", 0.84, 0.905, 1.93, 2.20, 0.34, 0.42, M["cromo"], 0.02)
@@ -249,34 +268,46 @@ def construir():
     partes += caixa_lados("parachoque_t_lat", 0.84, 0.905, -2.34, -2.05, 0.34, 0.43, M["cromo"], 0.02)
     for x in (-0.55, 0.55):
         partes.append(cilindro("escapamento", (x, -2.27, 0.24), 0.035, 0.16, "Y", M["cromo"], 10))
+    # garras dos para-choques, com a borracha na frente
+    for x in (-0.33, 0.33):
+        partes.append(caixa("garra_d", (x - 0.025, 2.20, 0.30), (x + 0.025, 2.275, 0.465), M["cromo"], 0.012))
+        partes.append(caixa("garra_d_borracha", (x - 0.018, 2.27, 0.34), (x + 0.018, 2.282, 0.43), M["borracha"], 0.004))
+        partes.append(caixa("garra_t", (x - 0.025, -2.415, 0.30), (x + 0.025, -2.34, 0.465), M["cromo"], 0.012))
+        partes.append(caixa("garra_t_borracha", (x - 0.018, -2.427, 0.34), (x + 0.018, -2.41, 0.43), M["borracha"], 0.004))
 
     # ---------------------------------------------- laterais
+    # juntas das portas, do capô e do porta-malas, coladas na lataria
     for y in (0.80, -0.62):
-        partes += caixa_lados("vinco", W - 0.03, W + 0.008, y - 0.006, y + 0.006, 0.27, 0.82, M["chassi"], 0.0)
-    partes += caixa_lados("macaneta", W - 0.02, W + 0.012, -0.52, -0.40, 0.735, 0.76, M["cromo"], 0.006)
+        lataria.friso_lateral(det, [(y, 0.29), (y, 0.815)], 0.008, M["junta"], desloc=0.002, passos=80)
+    for x in (0.77, -0.77):
+        lataria.friso_topo(det, [(x, 0.48), (x, 2.10)], 0.008, M["junta"], passos=12)
+        lataria.friso_topo(det, [(x, -1.66), (x, -2.24)], 0.008, M["junta"], passos=6)
+    for y in (0.48, -1.66):
+        lataria.friso_topo(det, [(-0.77, y), (0.77, y)], 0.008, M["junta"], passos=4)
+    # maçaneta cromada num rebaixo
+    lataria.placa_lateral(det, -0.535, -0.385, 0.722, 0.773, M["junta"], 0.0015, uv=False)
+    partes += lataria.peca_lateral("macaneta", -0.52, -0.40, 0.735, 0.76, 0.012, M["cromo"])
+    # tampa do tanque cromada, redonda, no lado direito
+    loc, nor = lataria.lateral(1, -1.95, 0.70)
+    tampa = cilindro("tampa_tanque", (loc.x + 0.004, -1.95, 0.70), 0.055, 0.012, "X", M["cromo"], 20)
+    partes.append(tampa)
     partes += caixa_lados("friso_soleira", W - 0.02, W + 0.01, -0.80, 0.85, 0.235, 0.265, M["cromo"], 0.006)
     partes += caixa_lados("calha", cab.meia_teto - 0.005, cab.meia_teto + 0.018, -0.80, -0.16,
                           1.27, 1.29, M["cromo"], 0.004)
     # retrovisor só do lado do motorista, como nos anos 70
     partes.append(caixa("retrovisor_haste", (-0.90, 0.30, 0.86), (-0.84, 0.34, 0.90), M["cromo"], 0.005))
-    partes.append(caixa("retrovisor", (-0.97, 0.26, 0.89), (-0.87, 0.36, 0.96), M["cromo"], 0.02))
+    partes.append(caixa("retrovisor", (-0.97, 0.26, 0.89), (-0.87, 0.36, 0.96), M["cromo"], 0.03))
+    det.quad_traseiro(-0.96, -0.88, 0.90, 0.95, 0.256, M["vidro"])
     for yc in (EIXO_DIANT, EIXO_TRAS):
-        partes += caixa_lados("paralama_int", 0.60, 0.62, yc - 0.46, yc + 0.46, 0.18, 0.80, M["chassi"], 0.0)
+        partes += caixa_lados("paralama_int", 0.60, 0.62, yc - 0.46, yc + 0.46, 0.18, 0.76, M["chassi"], 0.0)
         partes += caixa_lados("paralama_teto", 0.60, 0.82, yc - 0.46, yc + 0.46, 0.71, 0.74, M["chassi"], 0.0)
     for x in (-0.36, 0.12):
         partes.append(caixa("limpador", (x, 0.36, 0.845), (x + 0.44, 0.39, 0.865), M["plastico"], 0.004))
     partes.append(caixa("assoalho", (-0.72, -1.95, 0.20), (0.72, 1.90, 0.235), M["chassi"], 0.0))
 
-    # letreiro "TROPEIRO 4.1" no para-lama dianteiro, legível dos dois lados
-    for lado in (1, -1):
-        x = lado * (W * 0.982 + 0.006)
-        y0, y1, z0, z1 = 1.70, 2.06, 0.64, 0.685
-        if lado == 1:
-            det.face([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], M["modelo"],
-                     [(0, 0), (1, 0), (1, 1), (0, 1)])
-        else:
-            det.face([(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], M["modelo"],
-                     [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # letreiro "TROPEIRO 4.1" no para-lama dianteiro, colado e legível dos dois lados
+    lataria.placa_lateral(det, 1.70, 2.06, 0.64, 0.685, M["modelo"], 0.003, divisoes=(6, 2),
+                          legivel=True)
 
     partes.append(det.objeto())
     unir("carroceria", partes)
@@ -284,7 +315,8 @@ def construir():
     lan.objeto().name = "lanternas"
 
     quatro_rodas(RODA_X, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.21)
+                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.21,
+                 mat_flanco=M["flanco"], lados=24)
 
 
 if __name__ == "__main__":

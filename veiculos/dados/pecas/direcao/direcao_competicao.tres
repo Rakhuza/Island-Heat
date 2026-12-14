@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Direção de competição"
+descricao = "Quase sem folga: rápida e nervosa."
+categoria = "direcao"
+nivel = 3
+preco_base = 7000
+potencial = 2
+alimentacao = 0
+efeitos = {
+"direcao_maxima": 1.1,
+"direcao_em_alta": 1.15
+}

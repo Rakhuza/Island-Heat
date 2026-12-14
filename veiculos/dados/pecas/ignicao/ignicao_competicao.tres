@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Ignição de competição"
+descricao = "Para carros de carburador. Destrava as peças de motor de competição."
+categoria = "ignicao"
+nivel = 3
+preco_base = 6000
+potencial = 2
+alimentacao = 1
+efeitos = {
+"forca_motor": 1.03
+}

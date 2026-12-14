@@ -9,3 +9,4 @@ nome = "Rack com faróis de milha"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("vetra_seriema")
+arrasto = 0.03

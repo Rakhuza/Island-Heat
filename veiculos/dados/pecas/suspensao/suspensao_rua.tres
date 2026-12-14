@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Molas esportivas"
+descricao = "Carro um pouco mais baixo e firme. Ganha no asfalto, perde um pouco na terra."
+categoria = "suspensao"
+nivel = 1
+preco_base = 700
+potencial = 1
+alimentacao = 0
+efeitos = {
+"curso_suspensao": 0.93,
+"rigidez_mola": 1.1,
+"amortecimento": 1.08,
+"aderencia": 1.01,
+"aderencia_fora_de_estrada": 0.97
+}

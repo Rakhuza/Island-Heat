@@ -9,3 +9,4 @@ nome = "Prancha e estepe"
 categoria = "aerofolio"
 cena = ExtResource("2")
 carros = PackedStringArray("brava_maracaja")
+arrasto = 0.04

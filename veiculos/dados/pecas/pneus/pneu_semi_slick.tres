@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PecaDesempenho" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/peca_desempenho.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/semi_slick.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pneus semi-slick"
+descricao = "Jogo de pneus semi-slick, quase lisos. O máximo no asfalto e um sabão na terra."
+categoria = "pneus"
+nivel = 3
+preco_base = 3500
+potencial = 2
+efeitos = {}
+composto = ExtResource("2")
