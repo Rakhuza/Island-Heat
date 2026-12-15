@@ -207,7 +207,8 @@ def construir():
         "pneu": salvar_png("kaizen_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("kaizen_flanco", tex_flanco("ASFALTEC 185-70 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, 0.25, 0.3)
+    # branco sólido com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, 0.06, 0.3)
     M.update({
         "inferior": material("pintura_inferior", (0.025, 0.025, 0.028), 0.3, 0.35),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.5),
@@ -254,11 +255,11 @@ def construir():
         return co
 
     cima, baixo = dividir_perfil(perfil, Z_DIVISA)
-    lataria_obj = [solido_extrudado("superior", cima, -W, W, M["pintura"], chanfro=0.03,
-                                    segmentos=2, ajuste=ajuste)]
+    lataria_obj = [solido_extrudado("superior", cima, -W, W, M["pintura"], chanfro=0.035,
+                                    segmentos=3, ajuste=ajuste, tampas_retas=True)]
     for peca in baixo:
-        lataria_obj.append(solido_extrudado("inferior", peca, -W, W, M["inferior"], chanfro=0.03,
-                                            segmentos=2, ajuste=ajuste))
+        lataria_obj.append(solido_extrudado("inferior", peca, -W, W, M["inferior"], chanfro=0.035,
+                                            segmentos=3, ajuste=ajuste, tampas_retas=True))
     partes += lataria_obj
     lataria = Superficie(*lataria_obj)
 
@@ -267,7 +268,7 @@ def construir():
     para_brisa = ((0.62, z_cint), (-0.05, 1.28))
     tampa = ((-1.80, 0.885), (-0.95, 1.28))
     partes.append(cab.solido([para_brisa[0], para_brisa[1], tampa[1], tampa[0]],
-                             M["pintura"], chanfro=0.03))
+                             M["pintura"], chanfro=0.04))
 
     # Vidros com borracha; a tampa traseira é toda de vidro.
     vid = Malha("vidros")
@@ -288,7 +289,7 @@ def construir():
 
     # ---------------------------------------------- frente
     det.quad_frontal(-0.74, 0.74, 0.545, 0.635, 2.114, M["nariz"])
-    partes.append(caixa("parachoque_d", (-0.85, 2.03, 0.25), (0.85, 2.17, 0.45), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.85, 2.03, 0.25), (0.85, 2.17, 0.45), M["plastico"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.80, 0.855, 1.76, 2.10, 0.26, 0.44, M["plastico"], 0.015)
     partes.append(caixa("entrada_ar", (-0.45, 2.165, 0.29), (0.45, 2.175, 0.33), M["chassi"], 0.003))
     det.quad_frontal(-0.20, 0.20, 0.335, 0.445, 2.177, M["placa"])
@@ -308,7 +309,7 @@ def construir():
         lan.quad_traseiro(x0, x1, 0.585, 0.77, yt, M["lanterna"], espelhar_uv=(lado < 0))
     det.quad_traseiro(-0.30, 0.30, 0.60, 0.755, yt + 0.002, M["garnish"])
     det.quad_traseiro(0.40, 0.75, 0.79, 0.835, yt - 0.002, M["modelo"])
-    partes.append(caixa("parachoque_t", (-0.85, -2.04, 0.25), (0.85, -1.92, 0.45), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.85, -2.04, 0.25), (0.85, -1.92, 0.45), M["plastico"], 0.04))
     partes += caixa_lados("parachoque_t_lat", 0.80, 0.855, -2.00, -1.70, 0.26, 0.44, M["plastico"], 0.015)
     det.quad_traseiro(-0.20, 0.20, 0.30, 0.43, -2.042, M["placa"])
     partes.append(caixa("aerofolio", (-0.70, -1.985, 0.888), (0.70, -1.86, 0.93), M["plastico"], 0.012))

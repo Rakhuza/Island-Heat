@@ -133,7 +133,8 @@ def construir():
         "pneu": salvar_png("arashi_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("arashi_flanco", tex_flanco("ASFALTEC SPORT 185-60 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # amarelo sólido com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.3)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "boca": material("boca", (1, 1, 1), 0.1, 0.7, T["boca"], recorte=True),
@@ -171,7 +172,7 @@ def construir():
         (1.995, 0.38), (1.95, 0.27),
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.27, pontos=15) + [(0.84, 0.22)])
     frente = solido_extrudado("frente", perfil_frente, -W, W, M["pintura"],
-                              chanfro=0.05, segmentos=3, ajuste=afinar)
+                              chanfro=0.05, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(frente)
 
     # ---------------------------------------------- traseira maciça (deck)
@@ -181,7 +182,7 @@ def construir():
         (Y_COCKPIT_T, 0.22), (-0.80, 0.22),
     ] + arco_caixa(EIXO_TRAS, 0.41, 0.29, pontos=15))
     traseira = solido_extrudado("traseira", perfil_tras, -W, W, M["pintura"],
-                                chanfro=0.05, segmentos=3, ajuste=afinar)
+                                chanfro=0.05, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(traseira)
     lataria_obj = [frente, traseira]
 
@@ -193,7 +194,7 @@ def construir():
     for lado in (1, -1):
         a, b = sorted((lado * (W - PAREDE), lado * W))
         porta = solido_extrudado("porta", perfil_porta, a, b, M["pintura"],
-                                 chanfro=0.015, segmentos=1, ajuste=afinar)
+                                 chanfro=0.018, segmentos=2, ajuste=afinar, tampas_retas=True)
         partes.append(porta)
         lataria_obj.append(porta)
         a, b = sorted((lado * (W - PAREDE - 0.01), lado * (W - PAREDE)))
@@ -220,7 +221,7 @@ def construir():
     # Capota de lona recolhida atrás dos bancos.
     partes.append(solido_extrudado("capota_recolhida", [(Y_COCKPIT_T + 0.02, Z_CINT - 0.02),
                   (Y_COCKPIT_T + 0.02, 0.86), (-0.86, 0.89), (-1.02, 0.86), (-1.04, Z_CINT)],
-                  -0.70, 0.70, M["lona"], chanfro=0.03, segmentos=2))
+                  -0.70, 0.70, M["lona"], chanfro=0.035, segmentos=3, tampas_retas=True))
 
     # ---------------------------------------------- para-brisa
     base_pb, topo_pb = (Y_PAINEL + 0.02, Z_CINT), (0.08, 1.13)

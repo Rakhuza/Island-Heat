@@ -116,7 +116,8 @@ def construir():
         "pneu": salvar_png("kumo_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("kumo_flanco", tex_flanco("CAICARA 155-80 R13"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # azul-claro sólido com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.3)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.3, 0.5, T["grade"]),
@@ -150,7 +151,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.30, pontos=15) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.40, 0.30, pontos=15))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.04, segmentos=2, ajuste=afinar)
+                                chanfro=0.045, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -193,7 +194,7 @@ def construir():
         aro_retangular(det, x0, x1, 0.7025, 0.8375, YF + 0.006, 0.014, 0.0045, M["plastico"])
     det.quad_frontal(-0.36, 0.36, 0.72, 0.82, yf, M["grade"])
     det.quad_frontal(-0.22, 0.22, 0.88, 0.935, yf - 0.006, M["nome"])
-    partes.append(caixa("parachoque_d", (-0.76, YF - 0.06, 0.30), (0.76, YF + 0.08, 0.48), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.76, YF - 0.06, 0.30), (0.76, YF + 0.08, 0.48), M["plastico"], 0.04))
     partes.append(caixa("suporte_placa", (-0.215, YF + 0.075, 0.32), (0.215, YF + 0.085, 0.46), M["plastico"], 0.004))
     det.quad_frontal(-0.20, 0.20, 0.33, 0.45, YF + 0.087, M["placa"])
     for lado in (1, -1):
@@ -213,7 +214,7 @@ def construir():
     partes.append(caixa("macaneta_tampa", (-0.10, YT - 0.02, 0.76), (0.10, YT + 0.01, 0.80), M["plastico"], 0.006))
     partes.append(caixa("suporte_placa_t", (-0.215, YT - 0.015, 0.58), (0.215, YT + 0.01, 0.72), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.59, 0.71, YT - 0.017, M["placa"])
-    partes.append(caixa("parachoque_t", (-0.76, YT - 0.08, 0.30), (0.76, YT + 0.06, 0.48), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.76, YT - 0.08, 0.30), (0.76, YT + 0.06, 0.48), M["plastico"], 0.04))
     partes.append(cilindro("escapamento", (0.45, YT + 0.02, 0.26), 0.026, 0.12, "Y", M["chassi"], 8))
     # juntas da tampa traseira, coladas
     for x in (-0.56, 0.56):
