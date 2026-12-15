@@ -120,7 +120,8 @@ def construir():
         "pneu": salvar_png("brise_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("brise_flanco", tex_flanco("CAICARA 145-80 R13"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # verde-menta sólido de época (quase sem metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.05, aspereza_pintura=0.35)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.3, 0.15, T["farol"], emissao=0.4, recorte=True),
         "grade": material("grade", (1, 1, 1), 0.6, 0.3, T["grade"]),
@@ -160,7 +161,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.30, pontos=15) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.40, 0.30, pontos=15))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.07, segmentos=3, ajuste=arredondar)
+                                chanfro=0.07, segmentos=3, ajuste=arredondar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
