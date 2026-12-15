@@ -4,8 +4,7 @@ Lê docs/imagens/mapa-ilha-vias.png (o mapa entregue, de onde saem as vias)
 e docs/imagens/mapa-ilha-desenho.png (regiões por cor, mar, lugares e
 viadutos; e as vias sob os viadutos e sob os nomes escritos no mapa) e produz:
 
-  assets/terreno/relevo_ilha.png    mapa de alturas em 16 bits (tons de cinza)
-  assets/terreno/relevo_ilha.r16    as mesmas alturas em bruto (uint16, little-endian)
+  assets/terreno/relevo_ilha.r16    mapa de alturas em 16 bits, em bruto (uint16, little-endian)
   assets/terreno/relevo_ilha.json   escala: metros por pixel e altura mínima e máxima
   assets/terreno/pisos_ilha.png     piso de cada pixel (0 grama, 1 asfalto, 2 terra,
                                     3 paralelepípedo), com a largura de cada via
@@ -2112,7 +2111,6 @@ def main() -> None:
     SAIDA_DADOS.mkdir(parents=True, exist_ok=True)
     h_min, h_max = float(np.floor(h.min())), float(np.ceil(h.max()))
     u16 = np.round((h - h_min) / (h_max - h_min) * 65535).astype(np.uint16)
-    Image.fromarray(u16).save(SAIDA_DADOS / "relevo_ilha.png")
     u16.astype("<u2").tofile(SAIDA_DADOS / "relevo_ilha.r16")
     info = {
         "largura_px": int(h.shape[1]), "altura_px": int(h.shape[0]),
