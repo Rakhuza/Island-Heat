@@ -145,7 +145,7 @@ def construir():
         "pneu": salvar_png("bastione_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("bastione_flanco", tex_flanco("VALCORSA GT 225-50 R15"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.30, aspereza_pintura=0.22)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.22)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "frente": material("frente", (1, 1, 1), 0.2, 0.3, T["frente"], emissao=0.15),
@@ -184,7 +184,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.28, pontos=15, expoente=2.0) + [(0.84, 0.23), (-0.80, 0.23)]
         + arco_caixa(EIXO_TRAS, 0.42, 0.28, pontos=15, expoente=2.0))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.03, segmentos=2, ajuste=cunha)
+                                chanfro=0.035, segmentos=3, ajuste=cunha, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -192,7 +192,7 @@ def construir():
     cab = Cabine(0.77, Z_TETO, W * 0.93, W * 0.70)
     pb = [(0.70, 0.77), (-0.26, Z_TETO)]
     vt = [(-1.50, 0.90), (-0.72, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.025))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
 
     vid = Malha("vidros")
     # Contorno preto da janela com borracha em volta e no vidro; borracha
@@ -278,7 +278,7 @@ def construir():
     for lado in (1, -1):
         a, b = sorted((lado * 0.56, lado * 0.84))
         partes.append(solido_extrudado("tomada_ombro", [(-0.76, 0.875), (-1.20, 0.90), (-1.20, 1.00), (-0.76, 0.98)],
-                                       a, b, M["pintura"], 0.015))
+                                       a, b, M["pintura"], 0.015, segmentos=2, tampas_retas=True))
         det.face([(a, -0.755, 0.89), (b, -0.755, 0.89), (b, -0.755, 0.97), (a, -0.755, 0.97)]
                  if lado < 0 else
                  [(b, -0.755, 0.89), (a, -0.755, 0.89), (a, -0.755, 0.97), (b, -0.755, 0.97)], M["chassi"])

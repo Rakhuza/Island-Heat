@@ -126,7 +126,7 @@ def construir():
         "pneu": salvar_png("torre_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("torre_flanco", tex_flanco("VALCORSA GT 185-70 R15"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.25, aspereza_pintura=0.22)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.22)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.3, 0.1, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.7, 0.2, T["grade"], recorte=True),
@@ -161,7 +161,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.43, 0.30, pontos=15, expoente=2.2) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.43, 0.30, pontos=15, expoente=2.2))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.05, segmentos=3, ajuste=curvas)
+                                chanfro=0.05, segmentos=3, ajuste=curvas, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -239,7 +239,7 @@ def construir():
     na_frente(det, -0.17, 0.17, 0.32, 0.38, M["placa"], 0.002, nx=2, nz=4)
     # Tomada de ar no capô.
     partes.append(solido_extrudado("tomada", [(1.10, 0.795), (1.70, 0.765), (1.70, 0.79), (1.20, 0.815)],
-                                   -0.14, 0.14, M["pintura"], 0.015))
+                                   -0.14, 0.14, M["pintura"], 0.015, segmentos=2, tampas_retas=True))
     det.quad_frontal(-0.11, 0.11, 0.768, 0.786, 1.702, M["chassi"])
 
     # ---------------------------------------------- traseira (cortada)
@@ -251,7 +251,8 @@ def construir():
         partes.append(caixa("parachoquinho_t", (x0, YT - 0.06, 0.44), (x1, YT + 0.02, 0.48), M["cromo"], 0.012))
     det.quad_traseiro(-0.30, 0.30, 0.79, 0.83, yl, M["marca"])
     partes.append(solido_extrudado("aba", [(-1.95, 0.866), (YT + 0.01, 0.875), (YT - 0.01, 0.915),
-                                           (YT + 0.06, 0.91), (-1.95, 0.88)], -0.70, 0.70, M["pintura"], 0.01))
+                                           (YT + 0.06, 0.91), (-1.95, 0.88)], -0.70, 0.70, M["pintura"], 0.01,
+                                   segmentos=2, tampas_retas=True))
     partes.append(caixa("recesso_placa", (-0.22, YT - 0.003, 0.50), (0.22, YT + 0.02, 0.63), M["chassi"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.51, 0.62, YT - 0.006, M["placa"])
     for x in (-0.44, -0.34, 0.34, 0.44):
