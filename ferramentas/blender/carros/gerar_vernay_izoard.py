@@ -122,7 +122,7 @@ def materiais(cor, pasta, modelo="IZOARD GTI"):
         "pneu": salvar_png("vernay_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("vernay_flanco", tex_flanco("VALCORSA SPORT 185-55 R15"), pasta),
     }
-    M = materiais_basicos(cor, metal_pintura=0.15, aspereza_pintura=0.3)
+    M = materiais_basicos(cor, metal_pintura=0.06, aspereza_pintura=0.3)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.3, 0.5, T["grade"]),
@@ -161,13 +161,13 @@ def carroceria(M, partes, det, w=W, alargar_tras=0.0, sem_traseira=False):
     ] + arco_caixa(EIXO_DIANT, 0.38, 0.27, pontos=15, expoente=2.6) + [(0.84, 0.22), (-0.80, 0.22)]
         + arco_caixa(EIXO_TRAS, 0.38, 0.27, pontos=15, expoente=2.6))
     inferior = solido_extrudado("inferior", perfil, -w, w, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=ajuste)
+                                chanfro=0.045, segmentos=3, ajuste=ajuste, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
     cab = Cabine(Z_CINTURA, 1.35, w - 0.04, w - 0.18)
     partes.append(cab.solido([(0.75, Z_CINTURA), (0.12, 1.33), (-1.22, 1.35), (YT + 0.07, 0.90)],
-                             M["pintura"]))
+                             M["pintura"], chanfro=0.045))
     vid = Malha("vidros")
     # contorno preto das janelas com borracha em volta e nos vidros; borracha
     # saliente no para-brisa e no vidro da tampa
@@ -194,7 +194,7 @@ def carroceria(M, partes, det, w=W, alargar_tras=0.0, sem_traseira=False):
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.32, lado * 0.74))
         far.quad_frontal(x0, x1, 0.565, 0.68, YF + 0.004, M["farol"], espelhar_uv=(lado > 0))
-    partes.append(caixa("parachoque_d", (-0.84, YF - 0.06, 0.24), (0.84, YF + 0.07, 0.53), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.84, YF - 0.06, 0.24), (0.84, YF + 0.07, 0.53), M["plastico"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.80, 0.86, 1.62, 1.92, 0.25, 0.52, M["plastico"], 0.015)
     partes.append(caixa("filete_d", (-0.845, YF + 0.065, 0.46), (0.845, YF + 0.075, 0.475), M["filete"], 0.0))
     partes.append(caixa("tomada", (-0.40, YF + 0.06, 0.28), (0.40, YF + 0.075, 0.36), M["chassi"], 0.004))
@@ -237,7 +237,7 @@ def carroceria(M, partes, det, w=W, alargar_tras=0.0, sem_traseira=False):
                                0.008, M["junta"], desloc=0.002, passos=10)
         det.quad_traseiro(-0.19, 0.19, 0.66, 0.74, yt, M["placa"])
         det.quad_traseiro(-0.20, 0.20, 0.76, 0.81, yt, M["nome"])
-        partes.append(caixa("parachoque_t", (-0.84, YT - 0.07, 0.24), (0.84, YT + 0.06, 0.56), M["plastico"], 0.03))
+        partes.append(caixa("parachoque_t", (-0.84, YT - 0.07, 0.24), (0.84, YT + 0.06, 0.56), M["plastico"], 0.04))
         partes += caixa_lados("parachoque_t_lat", 0.80, 0.86, -1.88, -1.55, 0.25, 0.55, M["plastico"], 0.015)
         partes.append(caixa("filete_t", (-0.845, YT - 0.075, 0.48), (0.845, YT - 0.065, 0.495), M["filete"], 0.0))
         partes.append(cilindro("escapamento", (-0.50, YT - 0.06, 0.22), 0.035, 0.22, "Y", M["cromo"], 8))
@@ -253,7 +253,7 @@ def carroceria(M, partes, det, w=W, alargar_tras=0.0, sem_traseira=False):
             partes.append(solido_extrudado("borda_paralama", [
                 (yc + 0.44, 0.27), (yc + 0.40, 0.68), (yc - 0.40, 0.68), (yc - 0.44, 0.27),
                 (yc - 0.39, 0.27), (yc - 0.36, 0.64), (yc + 0.36, 0.64), (yc + 0.39, 0.27)],
-                a, b, M["plastico"], 0.01))
+                a, b, M["plastico"], 0.01, segmentos=2, tampas_retas=True))
         partes += caixa_lados("paralama_int", 0.56, 0.58, yc - 0.40, yc + 0.40, 0.18, 0.68, M["chassi"], 0.0)
     # juntas da porta (o flanco fecha no alto: os vincos retos saíam quase
     # 3 cm) e do capô, coladas na lataria
