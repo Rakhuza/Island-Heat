@@ -137,7 +137,7 @@ def construir():
         "pneu": salvar_png("jaguatirica_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("jaguatirica_flanco", tex_flanco("ASFALTEC SPORT 175-70 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.35, aspereza_pintura=0.22)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.22)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.3, 0.1, T["farol"], emissao=0.4, recorte=True),
         "lanterna": material("lanterna", (1, 1, 1), 0.3, 0.15, T["lanterna"], emissao=0.25),
@@ -172,7 +172,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.38, 0.30, pontos=15, expoente=2.0) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.40, 0.30, pontos=15, expoente=2.0))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.05, segmentos=3, ajuste=curvas)
+                                chanfro=0.05, segmentos=3, ajuste=curvas, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -225,7 +225,7 @@ def construir():
         # faróis personalizados (até y 2,026)
         anel_redondo(det, (lado * 0.605, 2.002, 0.54), 0.068, 0.058, 0.016, M["cromo"])
     na_frente(det, -0.06, 0.06, 0.50, 0.58, M["emblema"], 0.003, nx=1, nz=4)
-    partes.append(caixa("parachoque_d", (-0.78, YF - 0.04, 0.36), (0.78, YF + 0.06, 0.41), M["cromo"], 0.015))
+    partes.append(caixa("parachoque_d", (-0.78, YF - 0.04, 0.36), (0.78, YF + 0.06, 0.41), M["cromo"], 0.02))
     partes.append(caixa("entrada_ar", (-0.36, YF - 0.06, 0.30), (0.36, YF + 0.005, 0.35), M["chassi"], 0.008))
     partes.append(caixa("suporte_placa", (-0.215, YF + 0.03, 0.235), (0.215, YF + 0.04, 0.35), M["plastico"], 0.003))
     det.quad_frontal(-0.20, 0.20, 0.24, 0.345, YF + 0.042, M["placa"])
@@ -242,7 +242,7 @@ def construir():
                        M["cromo"], frente=False)
     det.quad_traseiro(-0.36, 0.36, 0.55, 0.69, yl, M["grade_t"])
     det.quad_topo(-0.40, 0.40, -1.88, -1.50, lambda y: 0.84 + (y + 1.46) * 0.05, M["grade_t"], 0.004)
-    partes.append(caixa("parachoque_t", (-0.78, YT - 0.06, 0.40), (0.78, YT + 0.04, 0.45), M["cromo"], 0.015))
+    partes.append(caixa("parachoque_t", (-0.78, YT - 0.06, 0.40), (0.78, YT + 0.04, 0.45), M["cromo"], 0.02))
     partes.append(caixa("recesso_placa", (-0.22, YT - 0.003, 0.46), (0.22, YT + 0.02, 0.545), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.462, 0.54, YT - 0.006, M["placa"])
     for x in (-0.08, 0.08):
