@@ -143,7 +143,7 @@ def construir():
         "pneu": salvar_png("wren_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("wren_flanco", tex_flanco("VALCORSA 165-80 R15"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.4, aspereza_pintura=0.28)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.28)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.3, 0.1, T["farol"], emissao=0.4, recorte=True),
         "grade": material("grade", (1, 1, 1), 0.4, 0.4, T["grade"]),
@@ -175,14 +175,14 @@ def construir():
     perfil = [(YT + 0.05, 0.20), (YT, 0.28), (YT, 0.58), (YT + 0.10, 0.66), (-0.95, 0.68),
               (0.32, 0.70), (1.20, 0.64), (YF - 0.06, 0.52), (YF, 0.46), (YF, 0.30), (YF - 0.06, 0.20)]
     corpo = solido_extrudado("corpo", perfil, -W, W, M["pintura"],
-                             chanfro=0.05, segmentos=3, ajuste=afinar)
+                             chanfro=0.05, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(corpo)
     lataria = Superficie(corpo)
     # Nariz de alumínio sem pintura.
     nariz = solido_extrudado("nariz", [(0.90, 0.205), (YF - 0.055, 0.205), (YF + 0.005, 0.30),
                                        (YF + 0.005, 0.465), (YF - 0.055, 0.525), (1.20, 0.645),
                                        (0.90, 0.665)], -W - 0.006, W + 0.006, M["aluminio"],
-                             chanfro=0.05, segmentos=3, ajuste=afinar)
+                             chanfro=0.05, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(nariz)
     frente_nariz = Superficie(nariz)
 
