@@ -91,9 +91,9 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 | Potencial | 24 | 26 |
 | Frequência | comum | comum |
 | Peculiaridade | o mais pesado da ilha; vai bem na terra | pega e larga a carga sozinho |
-| Estado | modelo, ficha e caçamba móvel prontos, prévia em aprovação | a fazer |
+| Estado | modelo aprovado; carrega e despeja no pátio de obras; faltam as peças de estilo | a fazer |
 
-**Jatobá.** Para no ponto de carga e a caçamba enche aos poucos; o material aparece dentro dela e cada um tem o seu peso. Parado, K ergue a caçamba, a tampa abre e o material escorre num monte no chão. Erguida num terreno torto, o caminhão tomba.
+**Jatobá.** Para no ponto de carga e a caçamba enche aos poucos; o material aparece dentro dela e cada um tem o seu peso. Parado, K ergue a caçamba, a tampa abre e o material escorre num monte no chão. Subir a caçamba cheia num terreno torto tomba o caminhão.
 
 **Angico.** A caçamba de entulho é um objeto próprio, que fica onde foi deixado e entra no save, como a cegonha. O jogador dá ré até ela e aperta K: os braços giram para trás, prendem as correntes e a põem em cima do caminhão; K de novo a larga. O alinhamento segue a opção Engate (realista ou assistido).
 
@@ -101,12 +101,17 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 
 **Ordem:**
 1. ✅ **Base comum** (17 de dezembro de 2026): `ModeloCarro.implemento` (um `ModeloImplemento`: dados) e `Carro.implemento` (um `Implemento`: estado e regras, em `veiculos/implemento/`). K, num caminhão com implemento, mexe nele. A carga soma na massa, no centro de massa e na inércia, mas não no freio, no freio motor nem no motor. O primeiro tipo é o `Basculante` (`ModeloBasculante`): ângulo, dobradiça, caixa de colisão que gira junto. O `CarroVisual` move os nós `cacamba`, `tampa`, `carga`, `pistao` e `pistao_topo` do `.glb`.
-2. **Modelo do Jatobá**, com prévia para Thomas aprovar (em aprovação).
-3. Carregar e despejar: pontos de carga, materiais, o monte no chão e o save da carga.
+2. ✅ **Modelo do Jatobá**, com a prévia aprovada por Thomas em 17 de dezembro de 2026.
+3. ✅ **Carregar e despejar** (17 de dezembro de 2026):
+   - **Pátio de obras** (`mundo/obras/patio_obras.gd`), no fim das ruas a oeste da garagem: chão de terra e três silos (terra, areia e pedra). Parado com o meio da caçamba embaixo da bica (até 1,5 m ao longo e 1,2 m de lado) e ela deitada, o material cai e enche em 9 s; dá para sair antes. Não mistura materiais.
+   - **Materiais** (`MaterialCarga`, `veiculos/dados/materiais/`): peso por metro cúbico e textura. A caçamba tem 8,3 m³: cheia, leva 10,8 t de terra, 12,5 t de areia ou 13,0 t de pedra. Um material novo é só um `.tres`; as texturas saem de `ferramentas/materiais/gerar_materiais.py`.
+   - **Despejo:** a partir de 24° o material escorre e, com a caçamba no alto, acaba em uns 3 s (uns 10 s ao todo). `Carro.despejou` leva cada punhado ao `MontesMundo`, que faz crescer um `MonteCarga` com o volume do que caiu (12,5 t de areia dão um monte de 2,4 m de raio). O monte fica sólido quando o caminhão sai de perto, e dá para subir nele; ficam até 14, e o mais antigo some. Funciona em qualquer lugar do mundo, não só no pátio. Com algo logo em cima, a caçamba não sobe.
+   - **Save:** a carga e a posição da caçamba de cada caminhão (seção `frota`, `implementos`) e os montes (seção `obras`). A carga segue o caminhão ao trocar de veículo, na garagem e ao reabrir o jogo. Versão 5 do save.
+   - O painel mostra a carga ("Carga: 12,5 t de areia"). Teste: `testes/obras.tscn`.
 4. Caçamba de entulho e modelo do Angico, com prévia.
 5. Peças de estilo e os dois no tráfego.
 
-**Jatobá, medido:** vazio, faz a Estrada antiga em 75,83 s e o Atalho de terra em 71,50 s (o único caminhão mais rápido na terra), 400 m em 23,4 s. Com 13 t, pesa 21,9 t, chega a 47 km/h em 12 s (vazio, 70) e de 60 km/h para em 30 m (vazio, 22). O fator de estabilidade cheio cai de 0,85 para 0,49 com a caçamba erguida: num terreno inclinado 20° de lado, fica de pé com ela deitada e tomba com ela erguida (`testes/basculante.tscn`).
+**Jatobá, medido:** vazio, faz a Estrada antiga em 75,83 s e o Atalho de terra em 71,50 s (o único caminhão mais rápido na terra), 400 m em 23,4 s. Cheio de pedra (13 t), pesa 21,9 t, chega a 47 km/h em 12 s (vazio, 70) e de 60 km/h para em 30 m (vazio, 22). O fator de estabilidade cheio cai de 0,85 para 0,54 no pior momento da subida da caçamba, antes de a carga escorrer: num terreno inclinado 24° de lado, fica de pé com ela deitada e tomba ao erguê-la (`testes/basculante.tscn`).
 
 ## Carretas
 

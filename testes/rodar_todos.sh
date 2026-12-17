@@ -171,9 +171,18 @@ fi
 
 saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/basculante.tscn 2>&1)
 if grep -q "BASCULANTE OK" <<<"$saida"; then
-	echo "ok     basculante: carga, erguer e descer a caçamba, frear cheio e tombar no terreno torto"
+	echo "ok     basculante: carga, erguer, despejar e descer a caçamba, frear cheio e tombar no terreno torto"
 else
 	echo "FALHA  basculante"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/obras.tscn 2>&1)
+if grep -q "OBRAS OK" <<<"$saida"; then
+	echo "ok     pátio de obras: carregar, despejar num monte, trocar de veículo e reabrir com a carga"
+else
+	echo "FALHA  pátio de obras"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialCarga" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/material_carga.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materiais/pedra.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "pedra"
+densidade = 1570.0
+cor = Color(0.6, 0.6, 0.62, 1)
+textura = ExtResource("2")

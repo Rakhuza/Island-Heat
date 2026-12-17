@@ -52,6 +52,9 @@ var _pecas_montadas: Dictionary = {}
 ## posição de repouso dos que giram.
 var _nos_implemento: Dictionary = {}
 var _pistao_base := Transform3D.IDENTITY
+## O material do monte agora, e o que cai da caçamba erguida.
+var _material_monte := ""
+var _caindo: CPUParticles3D
 ## Chama do nitro, atrás do carro (aparece com o nitro ligado).
 var _chama: Node3D
 
@@ -225,6 +228,14 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 			_nos_implemento[nome] = no
 	if _nos_implemento.has("pistao"):
 		_pistao_base = (_nos_implemento["pistao"] as Node3D).transform
+	_material_monte = ""
+	_caindo = null
+	var b := _carro.implemento as Basculante
+	if b != null:
+		_caindo = MaterialCaindo.criar(Vector3(0.85, 0.05, 0.15), 0.55)
+		_caindo.position = (b.dados as ModeloBasculante).ponto_despejo + Vector3(0, 0.35, -0.35)
+		_caindo.direction = Vector3(0, -1, 0.6)
+		add_child(_caindo)
 
 
 ## A caçamba no ângulo dela, a tampa pendurada (fica em pé enquanto a caçamba
@@ -240,7 +251,16 @@ func _mover_implemento() -> void:
 	if _nos_implemento.has("carga"):
 		var monte := _nos_implemento["carga"] as Node3D
 		monte.visible = b.enchimento() > 0.01
-		monte.scale = Vector3(1.0, maxf(b.enchimento(), 0.05), 1.0)
+		monte.scale = (b.dados as ModeloBasculante).escala_monte(b.enchimento())
+		if b.material != "" and b.material != _material_monte:
+			_material_monte = b.material
+			var dele := MaterialCarga.buscar(b.material)
+			if dele != null:
+				(monte as MeshInstance3D).material_override = dele.superficie(0.9)
+				if _caindo != null:
+					_caindo.color = dele.cor
+	if _caindo != null:
+		_caindo.emitting = b.despejando
 	if _nos_implemento.has("pistao") and _nos_implemento.has("pistao_topo"):
 		var pistao := _nos_implemento["pistao"] as Node3D
 		var topo := cacamba.transform * (_nos_implemento["pistao_topo"] as Node3D).position

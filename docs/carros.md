@@ -330,7 +330,7 @@ Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e 
 
 ![Imbuia Jatobá](imagens/carros/imbuia-jatoba.png)
 
-**Imbuia Jatobá**, o basculante pesado 6x4 do fim dos anos 70, de obra e de pedreira: cabine cara-chata curta e de cantos redondos, laranja com o teto e o para-choque creme, friso em V, grade larga com IMBUIA em cima, faróis redondos, pneus borrachudos e a caçamba de meia-cana (fundo redondo) com nervuras, proteção sobre a cabine e tampa pendurada em cima. Parado, **K** ergue e desce a caçamba, com o pistão e a tampa ([caminhoes.md](caminhoes.md#caminhões-de-obra)). Leva até 13 t. Entre-eixos de 4,00 m (até o meio dos dois eixos de trás) e roda de 0,53 m. As peças de estilo ainda não foram feitas.
+**Imbuia Jatobá**, o basculante pesado 6x4 do fim dos anos 70, de obra e de pedreira: cabine cara-chata curta e de cantos redondos, laranja com o teto e o para-choque creme, friso em V, grade larga com IMBUIA em cima, faróis redondos, pneus borrachudos e a caçamba de meia-cana (fundo redondo) com nervuras, proteção sobre a cabine e tampa pendurada em cima. Parado, **K** ergue e desce a caçamba, com o pistão e a tampa ([caminhoes.md](caminhoes.md#caminhões-de-obra)). Leva até 13 t de terra, areia ou pedra, que carrega no pátio de obras. Entre-eixos de 4,00 m (até o meio dos dois eixos de trás) e roda de 0,53 m. As peças de estilo ainda não foram feitas.
 
 ## Harlan (EUA)
 

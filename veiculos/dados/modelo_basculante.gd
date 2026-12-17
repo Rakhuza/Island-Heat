@@ -8,6 +8,15 @@ extends ModeloImplemento
 ## origem no fundo) e "pistao_topo"; e, no chassi, "pistao" (origem no pé do
 ## pistão, com um metro de altura), que o CarroVisual estica até "pistao_topo".
 
+## Quanto cabe, em metros cúbicos: com a densidade do material, dá o peso da
+## caçamba cheia (até carga_maxima).
+@export var volume: float = 8.3
+## Altura da borda do monte cheio sobre o fundo e até onde (do fundo) a caçamba
+## é redonda: com pouca carga, o monte fica baixo e estreito.
+@export var altura_monte: float = 1.0
+@export var altura_redonda: float = 0.75
+## De onde o material cai, atrás, com a caçamba erguida.
+@export var ponto_despejo: Vector3 = Vector3(0, -0.2, 3.9)
 ## Dobradiça da caçamba no chassi.
 @export var dobradica: Vector3 = Vector3(0, 0.26, 2.9)
 ## Ângulo da caçamba toda erguida, em graus.
@@ -23,6 +32,13 @@ extends ModeloImplemento
 ## Caixa de colisão da caçamba, que gira com ela.
 @export var tamanho_caixa: Vector3 = Vector3(2.36, 1.1, 4.7)
 @export var posicao_caixa: Vector3 = Vector3(0, 0.85, 0.8)
+
+
+## Escala do monte de carga (1 = cheio) para um enchimento de 0 a 1.
+func escala_monte(enchimento: float) -> Vector3:
+	var y := lerpf(0.10, 1.0, pow(clampf(enchimento, 0.0, 1.0), 0.8))
+	var falta := maxf(altura_redonda - y * altura_monte, 0.0) / altura_redonda
+	return Vector3(sqrt(maxf(1.0 - falta * falta, 0.05)), y, 1.0)
 
 
 func criar() -> Implemento:

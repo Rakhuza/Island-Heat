@@ -32,7 +32,7 @@ extends RigidBody3D
 ##            freio nem no motor: carregado, freia mais longe e anda menos),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou,
-##            personalizacao_mudou e troca_pedida (o piloto pediu para trocar
+##            personalizacao_mudou, despejou e troca_pedida (o piloto pediu para trocar
 ##            de veículo; quem cuida da frota decide). Congelado (freeze), o
 ##            carro é carga de uma carreta e não simula nada.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -43,6 +43,8 @@ signal piso_mudou(piso: String)
 signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
+## A caçamba despejou um punhado de material (MaterialCarga), neste ponto do mundo.
+signal despejou(material: String, kg: float, ponto: Vector3)
 ## O piloto pediu para trocar de veículo (o comando trocar começou).
 signal troca_pedida
 

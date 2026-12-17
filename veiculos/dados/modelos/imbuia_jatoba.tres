@@ -15,7 +15,11 @@ centro_cacamba = Vector3(0, 0.91, 0.82)
 centro_carga = Vector3(0, 0.9, 0.82)
 tamanho_caixa = Vector3(2.36, 1.2, 4.8)
 posicao_caixa = Vector3(0, 0.92, 0.82)
-carga_maxima = 13000.0
+carga_maxima = 13100.0
+volume = 8.3
+altura_monte = 1.01
+altura_redonda = 0.75
+ponto_despejo = Vector3(0, -0.2, 3.5)
 
 [resource]
 script = ExtResource("1")

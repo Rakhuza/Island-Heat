@@ -1,16 +1,17 @@
 extends Node3D
 ## Teste do implemento basculante (docs/caminhoes.md), com o Imbuia Jatobá:
 ## vazio, o caminhão tem a massa da ficha; cheio, soma a carga, acelera menos e
-## freia mais longe; a caçamba só se mexe parada, sobe e desce no tempo dela e
-## ergue o centro de massa; no plano, cheio e erguido, fica de pé; num terreno
-## inclinado de lado em que fica de pé com ela deitada, tomba com ela erguida;
-## ao trocar de modelo, o implemento é o do modelo novo. O modelo 3D acompanha.
+## freia mais longe; a caçamba só se mexe parada, sobe e desce no tempo dela,
+## ergue o centro de massa e, inclinada, despeja tudo atrás do caminhão; no
+## plano, cheio e erguido, fica de pé; num terreno inclinado de lado em que fica
+## de pé com ela deitada, tomba com ela erguida; embaixo de um teto não sobe; ao
+## trocar de modelo, o implemento é o do modelo novo. O modelo 3D acompanha.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/basculante.tscn
 
 const JATOBA := preload("res://veiculos/dados/modelos/imbuia_jatoba.tres")
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
 ## Inclinação lateral do terreno torto, em graus.
-const INCLINACAO := 20.0
+const INCLINACAO := 24.0
 
 
 class PilotoTeste extends ControladorPiloto:
@@ -78,10 +79,10 @@ func _rodar() -> void:
 	await _quadros(2)
 	var b := cheio.implemento as Basculante
 	_conferir(b != null, "o Jatobá tem a caçamba basculante")
-	b.carregar(99999.0, "terra")
+	b.carregar(99999.0, "pedra")
 	await _quadros(240)
 	_conferir(is_equal_approx(vazio.mass, JATOBA.massa), "vazio, a massa da ficha (%.0f kg)" % vazio.mass)
-	_conferir(is_equal_approx(cheio.mass, JATOBA.massa + 13000.0), "cheio, soma a carga máxima (%.0f kg)" % cheio.mass)
+	_conferir(is_equal_approx(cheio.mass, JATOBA.massa + 13031.0), "cheio, soma a caçamba cheia de pedra (%.0f kg)" % cheio.mass)
 	_conferir(cheio.rodas_no_chao == 4 and cheio.linear_velocity.length() < 0.05, "cheio e parado, assenta nas rodas")
 	_conferir(cheio.global_position.y < vazio.global_position.y - 0.02, "cheio, a suspensão abaixa")
 	_medidas.append("altura %.2f/%.2f m" % [vazio.global_position.y, cheio.global_position.y])
@@ -89,15 +90,30 @@ func _rodar() -> void:
 	# Subir a caçamba, parado.
 	var antes := cheio.center_of_mass
 	var estavel := cheio.estabilidade()
+	# Lista, para a função anônima poder somar.
+	var caiu: Array[float] = [0.0]
+	var longe: Array[float] = [0.0]
+	cheio.despejou.connect(func(material: String, kg: float, ponto: Vector3) -> void:
+		if material == "pedra":
+			caiu[0] += kg
+			longe[0] = (cheio.global_transform.affine_inverse() * ponto).z)
 	await _apertar(cheio)
-	await _quadros(int(120 * 3.5))
+	await _quadros(int(120 * 3.3))
 	_conferir(b.angulo > 15.0 and b.angulo < 35.0, "na metade do tempo, a caçamba está no meio (%.0f°)" % b.angulo)
-	await _quadros(int(120 * 4.0))
+	_conferir(is_equal_approx(b.carga, 13031.0), "até uns 24 graus, a carga não cai")
+	var alto := 0.0
+	var pior := 9.0
+	for i in int(120 * 7.0):
+		await get_tree().physics_frame
+		alto = maxf(alto, cheio.center_of_mass.y)
+		pior = minf(pior, cheio.estabilidade())
 	_conferir(is_equal_approx(b.angulo, 48.0), "a caçamba sobe inteira (%.0f°)" % b.angulo)
-	_conferir(cheio.center_of_mass.y > antes.y + 0.5, "erguida, o centro de massa sobe (%.2f → %.2f m)" % [antes.y, cheio.center_of_mass.y])
-	_conferir(cheio.estabilidade() < estavel * 0.8, "erguida, fica menos estável (%.2f → %.2f)" % [estavel, cheio.estabilidade()])
-	_medidas.append("estabilidade %.2f deitada, %.2f erguida" % [estavel, cheio.estabilidade()])
+	_conferir(alto > antes.y + 0.4, "subindo cheia, o centro de massa sobe (%.2f → %.2f m)" % [antes.y, alto])
+	_conferir(pior < estavel * 0.8, "subindo cheia, fica menos estável (%.2f → %.2f)" % [estavel, pior])
+	_medidas.append("estabilidade %.2f deitada, %.2f subindo" % [estavel, pior])
 	_conferir(cheio.global_basis.y.dot(Vector3.UP) > 0.99 and cheio.rodas_no_chao == 4, "no plano, cheio e erguido, fica de pé")
+	_conferir(is_zero_approx(b.carga) and absf(caiu[0] - 13031.0) < 1.0, "erguida, despeja tudo (%.0f kg)" % caiu[0])
+	_conferir(longe[0] > 3.0, "o material cai atrás do caminhão")
 	var visual := cheio.get_node("Visual") as Node3D
 	var cacamba := visual.find_child("cacamba", true, false) as Node3D
 	_conferir(absf(rad_to_deg(cacamba.rotation.x) - 48.0) < 1.0, "a caçamba do modelo 3D acompanha")
@@ -105,6 +121,8 @@ func _rodar() -> void:
 	_conferir(pistao.transform.basis.y.length() > 2.0, "o pistão estica (%.1f m)" % pistao.transform.basis.y.length())
 	await _apertar(cheio)
 	await _quadros(int(120 * 7.3))
+	b.carregar(99999.0, "pedra")
+	await _quadros(2)
 	_conferir(is_zero_approx(b.angulo) and cheio.center_of_mass.is_equal_approx(antes), "a caçamba desce e tudo volta ao lugar")
 
 	# Vazio e cheio, acelerar e frear.
@@ -135,13 +153,26 @@ func _rodar() -> void:
 	var torto := _caminhao(Vector3(200, 0, 0), INCLINACAO)
 	# Sem freio de mão, que solta a aderência de trás e o deixaria escorregar.
 	await _quadros(2)
-	torto.implemento.carregar(13000.0, "pedra")
+	torto.implemento.carregar(99999.0, "pedra")
 	await _quadros(120 * 4)
 	var limite := cos(deg_to_rad(INCLINACAO + 12.0))
 	_conferir(torto.global_basis.y.dot(Vector3.UP) > limite, "no terreno torto, com a caçamba deitada, fica de pé")
 	await _apertar(torto)
 	await _quadros(120 * 12)
 	_conferir(torto.global_basis.y.dot(Vector3.UP) < 0.6, "no terreno torto, com a caçamba erguida, tomba (%.2f)" % torto.global_basis.y.dot(Vector3.UP))
+
+	# Embaixo de um teto baixo, a caçamba não sobe.
+	var teto := StaticBody3D.new()
+	var placa := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(6, 0.4, 12)
+	placa.shape = caixa
+	teto.add_child(placa)
+	teto.position = vazio.global_position + Vector3(0, 4.0, 0)
+	add_child(teto)
+	await _quadros(120)
+	await _apertar(vazio)
+	_conferir(not (vazio.implemento as Basculante).subindo, "embaixo de um teto, a caçamba não sobe")
 
 	vazio.trocar_modelo(SABIA)
 	_conferir(vazio.implemento == null and is_equal_approx(vazio.mass, SABIA.massa), "trocando por um carro, a caçamba vai embora")

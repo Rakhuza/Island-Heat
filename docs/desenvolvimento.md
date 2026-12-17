@@ -49,7 +49,7 @@ res://
       resgate.gd           reposiciona o carro capotado ou caído
     roda/
       roda_veiculo.gd      uma roda: suspensão por raycast e pneu (carro e carreta)
-    implemento/            o que o caminhão traz atrás e se mexe (Implemento; basculante.gd: a caçamba)
+    implemento/            o que o caminhão traz atrás e se mexe (Implemento; basculante.gd: a caçamba; material_caindo.gd: as partículas)
     carreta/
       carreta.gd           semirreboque: rodas sem tração, pés de apoio, engate na quinta roda, rampas
     controladores/
@@ -69,6 +69,8 @@ res://
       pneus/               rua, esportivo, semi_slick, misto, drift
       peca_desempenho.gd   Resource de peça de desempenho: categoria, nível, preço, potencial, efeitos
       marca_peca.gd        Resource de marca de peças: faixa, rendimento, preço, categorias
+      material_carga.gd    Resource de material a granel (peso por m³ e textura)
+      materiais/           terra, areia, pedra
       modelo_carro.gd      Resource de modelo: massa, ficha de desempenho, acerto de fábrica, colisão, cor, modelo 3D
       personalizacao.gd    Resource do que o jogador mudou no carro (pintura; depois rodas, vidros…)
       paleta_pintura.gd    Resource com as cores que se pode escolher
@@ -85,6 +87,10 @@ res://
     veiculos_mundo.gd      veículos que não são do jogador: estacionados e carretas paradas (sorteados pela frequência)
     trafego.gd             veículos andando nas faixas, que voltam ao começo no fim
     estrada.gd             estrada com piso, a partir de pontos — quando houver o 2º trecho
+    obras/
+      patio_obras.gd       PatioObras: os silos que carregam a caçamba do jogador
+      monte_carga.gd       MonteCarga: um monte de material no chão, que cresce e fica sólido
+      montes_mundo.gd      MontesMundo: os montes despejados (seção "obras" do save)
     trechos/
       sudeste_capital/
         sudeste_capital.tscn
@@ -165,7 +171,8 @@ res://
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
     menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
-    basculante.*           caçamba do Jatobá: carga, erguer, frear cheio e tombar no terreno torto
+    basculante.*           caçamba do Jatobá: carga, erguer, despejar, frear cheio e tombar no terreno torto
+    obras.*                pátio de obras: carregar, despejar num monte, trocar de veículo e reabrir com a carga
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
     trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia
