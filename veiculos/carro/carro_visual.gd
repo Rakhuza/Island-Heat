@@ -55,6 +55,8 @@ var _pistao_base := Transform3D.IDENTITY
 ## O material do monte agora, e o que cai da caçamba erguida.
 var _material_monte := ""
 var _caindo: CPUParticles3D
+## A caçamba de entulho em cima do caminhão (null = não há).
+var _visual_cacamba: Node3D
 ## Chama do nitro, atrás do carro (aparece com o nitro ligado).
 var _chama: Node3D
 
@@ -79,6 +81,7 @@ func _remontar() -> void:
 	_roda_fisica.clear()
 	_recuos.clear()
 	_nos_implemento.clear()
+	_visual_cacamba = null
 	_escamoteaveis.clear()
 	_farois.clear()
 	_lentes.clear()
@@ -222,7 +225,8 @@ func _montar_roda(nome: String, i: int, modelo_3d: Node3D, recuada: bool) -> voi
 
 ## Guarda os nós do implemento (a caçamba basculante) para mover depois.
 func _preparar_implemento(modelo_3d: Node3D) -> void:
-	for nome: String in ["cacamba", "tampa", "carga", "pistao", "pistao_topo"]:
+	for nome: String in ["cacamba", "tampa", "carga", "pistao", "pistao_topo",
+			"braco", "cilindro", "haste", "corrente_f", "corrente_t", "patolas"]:
 		var no := modelo_3d.find_child(nome, true, false) as Node3D
 		if no != null:
 			_nos_implemento[nome] = no
@@ -238,9 +242,48 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 		add_child(_caindo)
 
 
+func _mover_implemento() -> void:
+	if _carro.implemento is Poliguindaste:
+		_mover_bracos(_carro.implemento as Poliguindaste)
+	else:
+		_mover_cacamba()
+
+
+## Os braços no ângulo deles, o cilindro esticado até o olhal, as correntes na
+## ponta (abertas quando presas na caçamba), as sapatas e a caçamba de entulho.
+func _mover_bracos(g: Poliguindaste) -> void:
+	if _visual_cacamba != null and not g.tem:
+		_visual_cacamba.queue_free()
+		_visual_cacamba = null
+	elif _visual_cacamba == null and g.tem:
+		_visual_cacamba = CacambaEntulho.visual(g.entulho)
+		add_child(_visual_cacamba)
+	if _visual_cacamba != null:
+		_visual_cacamba.transform = g.transform_cacamba()
+		CacambaEntulho.acertar_visual(_visual_cacamba, g.entulho)
+	if not _nos_implemento.has("braco") or not _nos_implemento.has("haste"):
+		return
+	var m := g.dados as ModeloPoliguindaste
+	var braco := _nos_implemento["braco"] as Node3D
+	var giro := Basis(Vector3.RIGHT, deg_to_rad(g.angulo))
+	braco.basis = giro
+	var cilindro := _nos_implemento["cilindro"] as Node3D
+	var haste := _nos_implemento["haste"] as Node3D
+	var eixo := braco.position + giro * Vector3(0, m.olhal, 0) - cilindro.position
+	var base := Basis(Vector3.RIGHT, atan2(eixo.z, eixo.y))
+	cilindro.basis = base
+	haste.basis = base * Basis.from_scale(Vector3(1, eixo.length(), 1))
+	var abre := 1.0 if g.tem else smoothstep(m.angulo_chao - 12.0, m.angulo_chao, g.angulo)
+	for nome: String in ["corrente_f", "corrente_t"]:
+		var corrente := _nos_implemento[nome] as Node3D
+		corrente.position = braco.position + giro * Vector3(0, m.comprimento, 0)
+		corrente.rotation.x = deg_to_rad(m.angulo_corrente) * abre * (1.0 if nome == "corrente_f" else -1.0)
+	(_nos_implemento["patolas"] as Node3D).position.y = -m.curso_patolas * g.patolas
+
+
 ## A caçamba no ângulo dela, a tampa pendurada (fica em pé enquanto a caçamba
 ## sobe), o monte de carga na altura do enchimento e o pistão esticado.
-func _mover_implemento() -> void:
+func _mover_cacamba() -> void:
 	var b := _carro.implemento as Basculante
 	if b == null or not _nos_implemento.has("cacamba"):
 		return

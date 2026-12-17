@@ -81,4 +81,6 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# Versão 5: "implementos" na seção "frota" (a carga da caçamba de cada
 	# caminhão) e a seção "obras" (os montes despejados). Sem conversão: os
 	# saves anteriores carregam com as caçambas vazias e nenhum monte.
+	# Na seção "obras", "cacambas" (as de entulho no chão) entrou sem mudar a
+	# versão: sem a chave, o jogo põe as iniciais no pátio.
 	return arquivo

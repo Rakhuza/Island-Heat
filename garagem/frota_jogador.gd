@@ -21,7 +21,7 @@ extends Node
 ##      "carga": [{"modelo": id, "carreta": índice, "local": [12 números do Transform3D no corpo]}],
 ##      "implementos": {id do modelo: Implemento.para_dicionario()}}
 ## (o índice é o da carreta em `carretas`, na ordem do save das carretas; os
-## implementos são a carga da caçamba de cada caminhão, esteja ele com o
+## implementos são a carga ou a caçamba de cada caminhão, esteja ele com o
 ## jogador, estacionado ou na garagem).
 ##
 ## Contrato:
@@ -109,6 +109,8 @@ func _trocar() -> String:
 	var a := carro
 	if absf(a.velocidade_kmh()) > VELOCIDADE_TROCA:
 		return "Pare para trocar de veículo."
+	if a.implemento != null and a.implemento.ocupado():
+		return "Espere os braços terminarem para trocar de veículo."
 	# Para onde vai o veículo que o jogador deixa.
 	var destino_carga: Carreta = null
 	var local_carga := Transform3D()

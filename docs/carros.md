@@ -307,6 +307,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 |---|---|---|---|---|---|---|
 | Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 70,52 s | 74,59 s |
 | Imbuia Jatobá (vazio) | — | 23,4 s | 80 km/h | 28,0 m (de 80) | 75,83 s | 71,50 s |
+| Imbuia Angico (vazio) | — | 22,1 s | 90 km/h | 16,2 m (de 60) | 71,60 s | 76,01 s |
 | Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
 | Harlan Grizzly | 10,4 s | 17,3 s | 130 km/h | 50,2 m (de 100) | 63,64 s | 69,22 s |
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
@@ -331,6 +332,10 @@ Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e 
 ![Imbuia Jatobá](imagens/carros/imbuia-jatoba.png)
 
 **Imbuia Jatobá**, o basculante pesado 6x4 do fim dos anos 70, de obra e de pedreira: cabine cara-chata curta e de cantos redondos, laranja com o teto e o para-choque creme, friso em V, grade larga com IMBUIA em cima, faróis redondos, pneus borrachudos e a caçamba de meia-cana (fundo redondo) com nervuras, proteção sobre a cabine e tampa pendurada em cima. Parado, **K** ergue e desce a caçamba, com o pistão e a tampa ([caminhoes.md](caminhoes.md#caminhões-de-obra)). Leva até 13 t de terra, areia ou pedra, que carrega no pátio de obras. Entre-eixos de 4,00 m (até o meio dos dois eixos de trás) e roda de 0,53 m. As peças de estilo ainda não foram feitas.
+
+![Imbuia Angico](imagens/carros/imbuia-angico.png)
+
+**Imbuia Angico**, o poliguindaste 4x2 de 1982, sucessor quadrado do Peroba: capô largo numa peça só com os para-lamas, grade preta com IMBUIA, faróis retangulares com o pisca na ponta, para-brisa inteiro com pala, para-choque preto e três faixas dos anos 80 (marrom, laranja e amarela) sobre o bege. Atrás, assoalho de chapa xadrez, grade de proteção da cabine com giroflex, dois braços hidráulicos amarelos com correntes e as sapatas. Parado, **K** pega ou larga a caçamba de entulho ([caminhoes.md](caminhoes.md#caminhões-de-obra)). Entre-eixos de 4,10 m e roda de 0,50 m. As peças de estilo ainda não foram feitas.
 
 ## Harlan (EUA)
 

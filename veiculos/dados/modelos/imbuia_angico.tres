@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/imbuia_angico.glb" id="3"]
+[ext_resource type="Script" path="res://veiculos/dados/modelo_poliguindaste.gd" id="4"]
+
+[sub_resource type="Resource" id="bracos"]
+script = ExtResource("4")
+carga_maxima = 6000.0
+
+[resource]
+script = ExtResource("1")
+nome = "Angico"
+marca = "Imbuia Diesel"
+tipo = 1
+frequencia = 2
+ano = 1982
+ordem = 108
+deslocamento_aro = 0.125
+descricao = "Poliguindaste 4x2, o sucessor quadrado do Peroba: os braços pegam a caçamba de entulho do chão, põem em cima do caminhão e a largam onde você quiser. Vazio, é esperto para o tamanho; com 6 toneladas atrás, vira outro caminhão."
+massa = 6600.0
+potencia = 160.0
+velocidade_maxima = 90.0
+tracao = 0
+aderencia = 0.86
+aderencia_terra = 1.04
+agilidade = 0.9
+freios = 0.5
+potencial = 26
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 380000.0
+amortecimento = 30000.0
+marchas = 10
+centro_massa = Vector3(0, 0.28, -0.5)
+freio_motor = 0.26
+comprimento_inercia = 6.9
+implemento = SubResource("bracos")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.77
+cor = Color(0.76, 0.665, 0.5, 1)
+eixo_dianteiro = 2.4
+eixo_traseiro = 1.7
+altura_forca_lateral = 0.25
+meia_bitola = 0.96
+raio_roda = 0.5
+tamanho_carroceria = Vector3(2.32, 0.68, 6.95)
+posicao_carroceria = Vector3(0, 0.19, 0.085)
+tamanho_cabine = Vector3(2.16, 1.2, 1.45)
+posicao_cabine = Vector3(0, 1.13, -1.07)

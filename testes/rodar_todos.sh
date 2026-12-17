@@ -75,6 +75,8 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kabuto - - 94.71 cegonha:4"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
+	"asfalto imbuia_angico - - 71.60"
+	"terra imbuia_angico - - 76.01"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -174,6 +176,15 @@ if grep -q "BASCULANTE OK" <<<"$saida"; then
 	echo "ok     basculante: carga, erguer, despejar e descer a caçamba, frear cheio e tombar no terreno torto"
 else
 	echo "FALHA  basculante"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/poliguindaste.tscn 2>&1)
+if grep -q "POLIGUINDASTE OK" <<<"$saida"; then
+	echo "ok     poliguindaste: pegar e largar a caçamba de entulho (realista e assistido), garagem e save"
+else
+	echo "FALHA  poliguindaste"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

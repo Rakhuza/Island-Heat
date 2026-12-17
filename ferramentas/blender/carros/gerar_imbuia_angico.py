@@ -13,7 +13,8 @@ O que se mexe são objetos à parte, todos com os dois lados juntos:
   haste      um metro de altura, mesma origem (o jogo a estica)
   corrente_f, corrente_t   penduradas (para baixo) da origem, na ponta do braço
   patolas    as sapatas, erguidas (descem DESCE_PATOLA)
-As medidas do movimento vão no ModeloPoliguindaste. Estilo PS2.
+O .glb sai na pose de repouso (braços para a frente, sem caçamba), que é a do
+tráfego. As medidas do movimento vão no ModeloPoliguindaste. Estilo PS2.
 
     blender --background --python ferramentas/blender/carros/gerar_imbuia_angico.py [-- --previa]
 
@@ -31,6 +32,7 @@ import comum  # noqa: E402
 comum.geometria(eixo_diant=2.40, eixo_tras=-1.70, raio_roda=0.50)
 from comum import *  # noqa: E402,F403
 from comum import np  # noqa: E402
+import bpy  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 import caminhao  # noqa: E402
 
@@ -54,6 +56,8 @@ CORRENTE = 1.336
 CORRENTE_X = 0.935
 PE_CILINDRO = Vector((0, -1.37, 1.17))
 DESCE_PATOLA = 0.32
+OLHAL = 0.90
+ANGULO_REPOUSO = -38.67
 FAIXAS = ((0.26, 0.10, 0.04), (0.62, 0.20, 0.03), (0.80, 0.46, 0.05))
 
 
@@ -333,7 +337,7 @@ def construir():
         x = lado * BRACO_X
         bs.append(solido_extrudado("braco", perfil, x - 0.055, x + 0.055, M["braco"], chanfro=0.0))
         # olhal do cilindro, na barriga do braço
-        bs.append(cilindro("olhal", (x, p.y, p.z + 0.90), 0.07, 0.15, "X", M["aco"], 12))
+        bs.append(cilindro("olhal", (x, p.y, p.z + OLHAL), 0.07, 0.15, "X", M["aco"], 12))
         xc = lado * CORRENTE_X
         bs.append(cilindro("pino_ponta", (lado * (CORRENTE_X + 0.03), p.y, p.z + BRACO), 0.04, 0.22, "X", M["aco"], 10))
         bs.append(cilindro("polia", (xc, p.y, p.z + BRACO), 0.075, 0.05, "X", M["chassi"], 14))
@@ -377,6 +381,18 @@ def construir():
         ps.append(caixa("perna", (x - 0.05, Y_FIM + 0.125, DESCE_PATOLA + 0.03), (x + 0.05, Y_FIM + 0.225, 0.98), M["haste"], 0.0))
         ps.append(caixa("sapata", (x - 0.16, Y_FIM + 0.04, DESCE_PATOLA), (x + 0.16, Y_FIM + 0.31, DESCE_PATOLA + 0.04), M["aco"], 0.0))
     unir("patolas", ps)
+
+    # Pose de repouso: braços para a frente, como o caminhão anda vazio.
+    t = math.radians(ANGULO_REPOUSO)
+    objs = bpy.data.objects
+    objs["braco"].rotation_euler = (t, 0, 0)
+    sobe = Vector((0, -math.sin(t), math.cos(t)))
+    v = p + sobe * OLHAL - c
+    for nome in ("cilindro", "haste"):
+        objs[nome].rotation_euler = (math.atan2(-v.y, v.z), 0, 0)
+    objs["haste"].scale = (1, 1, v.length)
+    for nome in ("corrente_f", "corrente_t"):
+        objs[nome].location = p + sobe * BRACO
 
 
 if __name__ == "__main__":

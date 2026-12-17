@@ -41,7 +41,7 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Posto do trevo**, ao lado da alça: cobertura, bombas e loja. À noite é o ponto de encontro.
 - **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
 - **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
-- **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra) e espaço para despejar a caçamba do basculante.
+- **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra), espaço para despejar a caçamba do basculante e as caçambas de entulho, junto da mureta norte.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
@@ -78,7 +78,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
 | Engatar / desengatar a carreta (caminhão com quinta roda) | T | Analógico direito (apertar, R3) |
-| Rampas da carreta (parado perto dela) ou caçamba do basculante (parado) | K | Direcional para a direita |
+| Rampas da carreta (parado perto dela) caçamba do basculante ou braços do poliguindaste (parado) | K | Direcional para a direita |
 | Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
@@ -98,6 +98,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 **Basculante e pátio de obras:** o Imbuia Jatobá carrega terra, areia e pedra no pátio de obras, no fim das ruas a oeste da garagem. Pare com a caçamba embaixo da bica de um silo, dentro das faixas amarelas: ela enche em 9 segundos, e dá para sair antes. Cheio, o caminhão pesa 2,5 vezes mais, demora a embalar e freia mais longe. Parado em qualquer lugar plano, K ergue a caçamba e o material cai num monte, que fica no mundo; K de novo desce. Num terreno torto, erguer a caçamba cheia tomba o caminhão. A carga e os montes ficam salvos.
 
 ![Imbuia Jatobá despejando areia no pátio de obras](docs/imagens/patio-obras.jpg)
+
+**Poliguindaste e caçambas de entulho:** o Imbuia Angico pega caçambas de entulho do chão e as larga onde você quiser. Um jogo novo tem três no pátio de obras, uma vazia e duas com entulho. Dê ré até a caçamba ficar sob os braços e aperte K: o aviso diz quanto falta e para que lado. Com o **Engate** assistido (menu inicial), basta parar perto, e ela se alinha. A manobra leva uns 12 segundos, com o caminhão travado nas sapatas. K de novo larga a caçamba, se houver espaço atrás. Com ela cheia, o caminhão pesa quase o dobro. As caçambas ficam salvas onde você as deixar.
+
+![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 

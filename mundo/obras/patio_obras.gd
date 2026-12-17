@@ -8,7 +8,8 @@ extends Node3D
 ## Contrato:
 ##   recebe   carro (o do jogador; só ele carrega)
 ##   oferece  luzes (para o ciclo do dia), bicas ({id do material: posição no
-##            mundo do ponto de carga, no chão}) e carregando
+##            mundo do ponto de carga, no chão}), carregando e
+##            cacambas_iniciais() (as de entulho de um jogo novo)
 
 ## Tamanho do terreno (X, Z), em metros.
 const TAMANHO := Vector2(84, 76)
@@ -27,6 +28,9 @@ const VELOCIDADE := 2.0
 const ESPERA := 0.6
 ## Segundos para encher uma caçamba vazia.
 const SEGUNDOS_CHEIO := 9.0
+
+## Entulho (kg) das caçambas de um jogo novo.
+const CACAMBAS := [0.0, 3200.0, 5500.0]
 
 const COR_TERRENO := Color(0.55, 0.42, 0.28)
 const COR_ACO := Color(0.42, 0.45, 0.48)
@@ -50,9 +54,21 @@ func _ready() -> void:
 		_silo(MATERIAIS[i], Vector3(X_SILOS, 0, (i - 1) * DISTANCIA_SILOS))
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 7.5, 0), "PÁTIO DE OBRAS", Color(1, 0.75, 0.35), 110)
 	_placa(Vector3(20, 3.6, 0), "DESPEJO", Color(1, 0.95, 0.8), 72)
+	_placa_cacambas(Vector3(9, 0, -TAMANHO.y * 0.5 - 0.3))
 	for z: float in [-30.0, 30.0]:
 		_poste(Vector3(26, 0, z))
 		_poste(Vector3(-30, 0, z))
+
+
+## As caçambas de entulho de um jogo novo, encostadas na mureta norte e com a
+## ponta para o pátio, como na lista do CacambasMundo.
+func cacambas_iniciais() -> Array:
+	var lista: Array = []
+	var q := global_basis.get_rotation_quaternion()
+	for i in CACAMBAS.size():
+		var p := global_transform * Vector3(4.0 + 5.0 * i, 0.05, -TAMANHO.y * 0.5 + 3.4)
+		lista.append({"entulho": CACAMBAS[i], "posicao": [p.x, p.y, p.z], "giro": [q.x, q.y, q.z, q.w]})
+	return lista
 
 
 # ------------------------------------------------------------------ carga
@@ -114,8 +130,11 @@ func _bica_em_cima(b: Basculante) -> String:
 func _avisar_entrada() -> void:
 	var p := global_transform.affine_inverse() * carro.global_position
 	var dentro := absf(p.x) < TAMANHO.x * 0.5 and absf(p.z) < TAMANHO.y * 0.5 and absf(p.y) < 6.0
-	if dentro and not _dentro and carro.implemento is Basculante:
-		Eventos.aviso.emit("Pátio de obras: pare com a caçamba embaixo de um silo para carregar terra, areia ou pedra.")
+	if dentro and not _dentro:
+		if carro.implemento is Basculante:
+			Eventos.aviso.emit("Pátio de obras: pare com a caçamba embaixo de um silo para carregar terra, areia ou pedra.")
+		elif carro.implemento is Poliguindaste:
+			Eventos.aviso.emit("Pátio de obras: as caçambas de entulho ficam junto da mureta norte, à direita.")
 	_dentro = dentro
 
 
@@ -187,6 +206,22 @@ func _silo(id: String, p: Vector3) -> void:
 	caindo.position = p + Vector3(0, ALTURA_BICA, 0)
 	add_child(caindo)
 	_caindo[id] = caindo
+
+
+## Placa de chapa em dois postes, atrás da mureta, virada para o pátio.
+func _placa_cacambas(p: Vector3) -> void:
+	for dx: float in [-2.6, 2.6]:
+		_caixa(p + Vector3(dx, 1.5, -0.1), Vector3(0.14, 3.0, 0.14), COR_ACO, false)
+	_caixa(p + Vector3(0, 2.6, 0), Vector3(6.4, 0.9, 0.06), Color(0.85, 0.6, 0.08), false)
+	var l := Label3D.new()
+	l.text = "CAÇAMBAS DE ENTULHO"
+	l.position = p + Vector3(0, 2.6, 0.04)
+	l.font_size = 64
+	l.pixel_size = 0.0075
+	l.modulate = Color(0.08, 0.08, 0.08)
+	l.outline_size = 0
+	l.double_sided = false
+	add_child(l)
 
 
 func _poste(p: Vector3) -> void:

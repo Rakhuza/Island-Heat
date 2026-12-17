@@ -16,7 +16,8 @@ const SECAO_PROGRESSO := "progresso"
 const SECAO_CARRETAS := "carretas"
 ## Seção com as opções do jogador: {"engate_assistido": bool}.
 const SECAO_OPCOES := "opcoes"
-## Seção com os montes despejados no chão: {"montes": [MontesMundo.para_lista()]}.
+## Seção com os montes despejados e as caçambas de entulho no chão:
+## {"montes": MontesMundo.para_lista(), "cacambas": CacambasMundo.para_lista()}.
 const SECAO_OBRAS := "obras"
 const CARRETA_INICIAL := preload("res://veiculos/dados/carretas/cegonha.tres")
 
@@ -58,6 +59,8 @@ var mundo: VeiculosMundo
 var trafego: Trafego
 ## Os montes que os caminhões despejaram.
 var montes: MontesMundo
+## As caçambas de entulho no chão.
+var cacambas: CacambasMundo
 
 
 func _ready() -> void:
@@ -172,18 +175,33 @@ func _gravar_carretas() -> void:
 	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 
-## O pátio de obras carrega o carro do jogador, e o que ele despeja vira monte.
+## O pátio de obras carrega o carro do jogador, o que ele despeja vira monte, e
+## as caçambas de entulho ficam onde ele as larga (de início, no pátio).
 func _montar_obras() -> void:
 	trecho.patio_obras.carro = carro
 	montes = MontesMundo.new()
 	montes.name = "Montes"
 	montes.veiculos = func() -> Array: return [carro] + frota.veiculos
 	add_child(montes)
-	montes.restaurar(Salvamento.ler(SECAO_OBRAS).get("montes", []))
-	montes.mudou.connect(func() -> void: Salvamento.gravar(SECAO_OBRAS, {"montes": montes.para_lista()}))
+	cacambas = CacambasMundo.new()
+	cacambas.name = "Cacambas"
+	add_child(cacambas)
+	var salvo := Salvamento.ler(SECAO_OBRAS)
+	montes.restaurar(salvo.get("montes", []))
+	cacambas.restaurar(salvo.get("cacambas", trecho.patio_obras.cacambas_iniciais()))
+	montes.mudou.connect(_gravar_obras)
+	cacambas.mudou.connect(func() -> void:
+		# As duas juntas: a caçamba pegada sai do chão e entra no caminhão.
+		_gravar_obras()
+		frota.gravar())
+	carro.largou_cacamba.connect(cacambas.largar)
 	carro.despejou.connect(montes.despejar)
 	# Quem desceu no meio do despejo deixa o caminhão terminando.
 	frota.despejou.connect(montes.despejar)
+
+
+func _gravar_obras() -> void:
+	Salvamento.gravar(SECAO_OBRAS, {"montes": montes.para_lista(), "cacambas": cacambas.para_lista()})
 
 
 func _unhandled_input(event: InputEvent) -> void:

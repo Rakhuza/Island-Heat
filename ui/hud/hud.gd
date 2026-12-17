@@ -92,7 +92,8 @@ func _process(delta: float) -> void:
 ## O que o caminhão leva na caçamba.
 func _carga() -> String:
 	var i := carro.implemento
-	return "Carga: %s   " % MaterialCarga.descrever(i.carga, i.material) if i != null and i.carga > 0.0 else ""
+	var texto := i.descrever_carga() if i != null else ""
+	return "Carga: %s   " % texto if texto != "" else ""
 
 
 ## Derrapando, patinando na largada ou largando com o controle de largada.
