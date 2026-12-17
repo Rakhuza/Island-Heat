@@ -119,6 +119,12 @@ const NOMES_ALIMENTACAO := {
 ## Freio motor: fração do peso que o motor segura sem acelerar (o caminhão
 ## segura bem mais, para descer a serra).
 @export_range(0.0, 0.5, 0.01) var freio_motor: float = FREIO_MOTOR_PADRAO
+## Comprimento que conta na inércia, em metros (0 = a inércia sai das caixas de
+## colisão, como em todos os carros). Num cavalo mecânico a colisão deixa a
+## traseira livre para a carreta, e a inércia sai menor que a real: com o eixo
+## de trás longe, a força lateral dos pneus faz o corpo tremer a cada quadro e
+## come a força do motor. Aqui vai o comprimento de ponta a ponta.
+@export var comprimento_inercia: float = 0.0
 ## Centro da quinta roda no corpo, em metros (só cavalos mecânicos; zero = não
 ## puxa carreta). É onde o pino-rei da carreta encaixa (Carreta.engatar()).
 @export var quinta_roda: Vector3 = Vector3.ZERO
@@ -187,6 +193,18 @@ func entre_eixos() -> float:
 
 func tem_quinta_roda() -> bool:
 	return quinta_roda != Vector3.ZERO
+
+
+## Inércia do corpo com a massa dada, em kg·m² (a de uma caixa do comprimento
+## comprimento_inercia e da largura e altura da colisão); zero = a física a
+## calcula pelas caixas de colisão.
+func inercia(massa_atual: float) -> Vector3:
+	if comprimento_inercia <= 0.0:
+		return Vector3.ZERO
+	var largura := tamanho_carroceria.x
+	var altura := (posicao_cabine.y + tamanho_cabine.y * 0.5) - (posicao_carroceria.y - tamanho_carroceria.y * 0.5)
+	var q := Vector3(largura * largura, altura * altura, comprimento_inercia * comprimento_inercia)
+	return Vector3(q.y + q.z, q.x + q.z, q.x + q.y) * massa_atual / 12.0
 
 
 func eh_caminhao() -> bool:
