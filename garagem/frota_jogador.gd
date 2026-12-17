@@ -18,16 +18,22 @@ extends Node
 ##
 ## Persiste na seção "frota" do Salvamento:
 ##     {"estacionados": [{"modelo": id, "posicao": [x, y, z], "angulo": rad, "carreta": índice ou -1}],
-##      "carga": [{"modelo": id, "carreta": índice, "local": [12 números do Transform3D no corpo]}]}
-## (o índice é o da carreta em `carretas`, na ordem do save das carretas).
+##      "carga": [{"modelo": id, "carreta": índice, "local": [12 números do Transform3D no corpo]}],
+##      "implementos": {id do modelo: Implemento.para_dicionario()}}
+## (o índice é o da carreta em `carretas`, na ordem do save das carretas; os
+## implementos são a carga da caçamba de cada caminhão, esteja ele com o
+## jogador, estacionado ou na garagem).
 ##
 ## Contrato:
 ##   recebe   garagem, carro (o do jogador), carretas (as do mundo, já postas)
 ##   oferece  veiculos, trocar(), adicionar(modelo, destino), recolher(id),
-##            carregar(), gravar()
-##   emite    trocou (o jogador passou para outro veículo)
+##            carregar(), gravar(), guardar_implemento(carro) e
+##            devolver_implemento(carro) (antes e depois de trocar o modelo)
+##   emite    trocou (o jogador passou para outro veículo) e despejou (um
+##            caminhão estacionado ainda soltando a carga, como Carro.despejou)
 
 signal trocou
+signal despejou(material: String, kg: float, ponto: Vector3)
 
 const SECAO := "frota"
 const CENA_CARRO := preload("res://veiculos/carro/carro.tscn")
@@ -41,7 +47,10 @@ var carro: Carro
 var carretas: Array[Carreta] = []
 ## Os veículos do jogador fora dele: estacionados ou travados numa carreta.
 var veiculos: Array[Carro] = []
+## Estado do implemento de cada caminhão do jogador (id do modelo -> dados).
+var implementos: Dictionary = {}
 
+var _implemento_visto: Dictionary = {}
 var _avisado_em: Carreta
 var _dica := 0.0
 
@@ -62,6 +71,8 @@ func adicionar(modelo: ModeloCarro, destino: Transform3D) -> Carro:
 	v.global_transform = destino
 	v.teleportar(destino)
 	v.definir_controlador(ControladorEstacionado.new())
+	devolver_implemento(v)
+	v.despejou.connect(despejou.emit)
 	veiculos.append(v)
 	return v
 
@@ -77,6 +88,7 @@ func recolher(id: String) -> void:
 			c.descarregar(v)
 		if v.carreta != null:
 			v.carreta.desengatar()
+		guardar_implemento(v)
 		veiculos.erase(v)
 		v.queue_free()
 	gravar()
@@ -166,16 +178,21 @@ func _executar(a: Carro, b: Carro, destino_carga: Carreta, local_carga: Transfor
 		if Carreta.engate_assistido:
 			lugar_b = _atras_da_carreta(carga_b)
 
+	guardar_implemento(a)
+	guardar_implemento(b)
+
 	# O jogador assume o veículo b (a garagem passa a usá-lo).
 	garagem.escolher(garagem.indice_de(modelo_b.id()))
 	a.trocar_modelo(modelo_b, garagem.personalizacao_atual())
 	a.montar(garagem.montagem_atual())
+	devolver_implemento(a)
 	a.global_transform = lugar_b
 	a.teleportar(lugar_b)
 
 	# O veículo b fica com o que o jogador deixou.
 	b.trocar_modelo(modelo_a, garagem.personalizacao_de(modelo_a.id()))
 	b.montar(garagem.montagem_de(modelo_a.id()))
+	devolver_implemento(b)
 	b.name = "Estacionado_" + modelo_a.id()
 	if destino_carga != null:
 		b.global_transform = destino_carga.global_transform * local_carga
@@ -248,6 +265,7 @@ func _physics_process(delta: float) -> void:
 	if _dica > 0.0 or carro == null:
 		return
 	_dica = 0.5
+	_gravar_implemento_mudado()
 	if not carro.controlador is ControladorJogador:
 		return
 	var embaixo := Carreta.embaixo_de(carro)
@@ -261,7 +279,32 @@ func _physics_process(delta: float) -> void:
 
 # ------------------------------------------------------------------ save
 
+## Carregou, despejou ou mexeu a caçamba e já parou: grava.
+func _gravar_implemento_mudado() -> void:
+	if carro.implemento == null or not carro.implemento.parado():
+		return
+	var agora := carro.implemento.para_dicionario()
+	if agora == _implemento_visto and agora != implementos.get(carro.modelo.id(), {}):
+		gravar()
+	_implemento_visto = agora
+
+
+## Guarda a carga do caminhão antes de ele trocar de modelo ou sair do mundo.
+func guardar_implemento(v: Carro) -> void:
+	if v.implemento != null and v.modelo != null:
+		implementos[v.modelo.id()] = v.implemento.para_dicionario()
+
+
+## Devolve ao caminhão a carga que o modelo dele tinha.
+func devolver_implemento(v: Carro) -> void:
+	if v.implemento != null and implementos.has(v.modelo.id()):
+		v.implemento.restaurar(implementos[v.modelo.id()])
+
+
 func gravar() -> void:
+	guardar_implemento(carro)
+	for v in veiculos:
+		guardar_implemento(v)
 	var estacionados: Array = []
 	var carga: Array = []
 	for v in veiculos:
@@ -276,7 +319,7 @@ func gravar() -> void:
 			var frente := -v.global_basis.z
 			estacionados.append({"modelo": v.modelo.id(), "posicao": [p.x, p.y, p.z],
 				"angulo": atan2(-frente.x, -frente.z), "carreta": carretas.find(v.carreta) if v.carreta != null else -1})
-	Salvamento.gravar(SECAO, {"estacionados": estacionados, "carga": carga})
+	Salvamento.gravar(SECAO, {"estacionados": estacionados, "carga": carga, "implementos": implementos})
 
 
 ## Põe no mundo o que o save tem (depois das carretas). O modelo em uso na
@@ -284,6 +327,12 @@ func gravar() -> void:
 func carregar() -> void:
 	var dados := Salvamento.ler(SECAO)
 	var em_uso := garagem.modelo_atual().id()
+	var salvos: Variant = dados.get("implementos", {})
+	if salvos is Dictionary:
+		for id: String in salvos:
+			if salvos[id] is Dictionary:
+				implementos[id] = salvos[id]
+	devolver_implemento(carro)
 	for d: Variant in dados.get("estacionados", []):
 		if not d is Dictionary:
 			continue

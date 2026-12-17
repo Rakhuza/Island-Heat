@@ -128,6 +128,8 @@ const NOMES_ALIMENTACAO := {
 ## Centro da quinta roda no corpo, em metros (só cavalos mecânicos; zero = não
 ## puxa carreta). É onde o pino-rei da carreta encaixa (Carreta.engatar()).
 @export var quinta_roda: Vector3 = Vector3.ZERO
+## O que o caminhão traz atrás e se mexe (caçamba basculante…); vazio = nada.
+@export var implemento: ModeloImplemento
 
 @export_group("Aparência")
 ## Cena do modelo 3D (.glb). Vazio = carro desenhado com caixas.

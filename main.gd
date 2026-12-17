@@ -16,6 +16,8 @@ const SECAO_PROGRESSO := "progresso"
 const SECAO_CARRETAS := "carretas"
 ## Seção com as opções do jogador: {"engate_assistido": bool}.
 const SECAO_OPCOES := "opcoes"
+## Seção com os montes despejados no chão: {"montes": [MontesMundo.para_lista()]}.
+const SECAO_OBRAS := "obras"
 const CARRETA_INICIAL := preload("res://veiculos/dados/carretas/cegonha.tres")
 
 ## Desligue para jogar (ou testar) sem rivais.
@@ -54,6 +56,8 @@ var frota: FrotaJogador
 ## Os veículos que não são do jogador e o tráfego da rodovia.
 var mundo: VeiculosMundo
 var trafego: Trafego
+## Os montes que os caminhões despejaram.
+var montes: MontesMundo
 
 
 func _ready() -> void:
@@ -87,6 +91,7 @@ func _ready() -> void:
 	add_child(frota)
 	frota.carregar()
 	carro.troca_pedida.connect(_on_troca_pedida)
+	_montar_obras()
 	if com_veiculos_mundo:
 		_montar_mundo()
 
@@ -167,6 +172,20 @@ func _gravar_carretas() -> void:
 	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 
+## O pátio de obras carrega o carro do jogador, e o que ele despeja vira monte.
+func _montar_obras() -> void:
+	trecho.patio_obras.carro = carro
+	montes = MontesMundo.new()
+	montes.name = "Montes"
+	montes.veiculos = func() -> Array: return [carro] + frota.veiculos
+	add_child(montes)
+	montes.restaurar(Salvamento.ler(SECAO_OBRAS).get("montes", []))
+	montes.mudou.connect(func() -> void: Salvamento.gravar(SECAO_OBRAS, {"montes": montes.para_lista()}))
+	carro.despejou.connect(montes.despejar)
+	# Quem desceu no meio do despejo deixa o caminhão terminando.
+	frota.despejou.connect(montes.despejar)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu_garagem"):
 		abrir_garagem()
@@ -219,11 +238,14 @@ func abrir_garagem() -> void:
 
 
 func _on_carro_escolhido(indice: int) -> void:
+	frota.guardar_implemento(carro)
 	garagem.escolher(indice)
 	# Se esse carro ficou no mundo (estacionado ou na cegonha), ele volta.
 	frota.recolher(garagem.modelo_atual().id())
 	carro.trocar_modelo(garagem.modelo_atual(), garagem.personalizacao_atual())
 	carro.montar(garagem.montagem_atual())
+	frota.devolver_implemento(carro)
+	frota.gravar()
 	# Outro carro, outra altura: recoloca na vaga para assentar a suspensão.
 	carro.teleportar(trecho.transform_largada())
 

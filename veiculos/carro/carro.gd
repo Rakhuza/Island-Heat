@@ -27,9 +27,12 @@ extends RigidBody3D
 ##            liga), tem_nitro(), encher_nitro(), freio_pedido e carreta (a
 ##            engatada; o comando engatar engata ou desengata e o comando
 ##            rampas muda as rampas da carreta engatada ou parada perto),
+##            implemento (a caçamba basculante… do caminhão, que o comando
+##            rampas também move; a carga dela soma na massa, mas não no
+##            freio nem no motor: carregado, freia mais longe e anda menos),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou,
-##            personalizacao_mudou e troca_pedida (o piloto pediu para trocar
+##            personalizacao_mudou, despejou e troca_pedida (o piloto pediu para trocar
 ##            de veículo; quem cuida da frota decide). Congelado (freeze), o
 ##            carro é carga de uma carreta e não simula nada.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -40,6 +43,8 @@ signal piso_mudou(piso: String)
 signal modelo_mudou
 ## Só a personalização mudou; o CarroVisual repinta.
 signal personalizacao_mudou
+## A caçamba despejou um punhado de material (MaterialCarga), neste ponto do mundo.
+signal despejou(material: String, kg: float, ponto: Vector3)
 ## O piloto pediu para trocar de veículo (o comando trocar começou).
 signal troca_pedida
 
@@ -147,7 +152,10 @@ var nitro_bloqueado := false
 var freio_pedido := 0.0
 ## Carreta engatada na quinta roda (Carreta.engatar()); null = sem carreta.
 var carreta: Carreta
+## O implemento do caminhão (ModeloCarro.implemento); null = não tem.
+var implemento: Implemento
 
+var _forma_implemento: CollisionShape3D
 var _quadro_rodas := RodaVeiculo.Quadro.new()
 var _engatar_antes := false
 var _rampas_antes := false
@@ -251,8 +259,22 @@ func _ajustar_preparacao() -> void:
 	preparacao_final = m.preparacao_para(modelo, personalizacao).ajustada_para(modelo)
 	# A redução de peso muda a massa do carro.
 	_massa = preparacao_final.massa
+	_atualizar_massa()
+
+
+## Massa, centro de massa e inércia do carro com o que o implemento soma (e a
+## colisão dele, que se mexe). _massa continua a do carro vazio: é ela que o
+## freio e o freio motor usam.
+func _atualizar_massa() -> void:
 	mass = _massa
-	inertia = modelo.inercia(_massa) if modelo != null else Vector3.ZERO
+	center_of_mass = _centro_massa()
+	if implemento != null:
+		mass = _massa + implemento.massa_extra()
+		center_of_mass = (_centro_massa() * _massa + implemento.momento_extra()) / mass
+		if _forma_implemento != null:
+			_forma_implemento.transform = implemento.transform_colisao()
+		implemento.mudou = false
+	inertia = modelo.inercia(mass) if modelo != null else Vector3.ZERO
 
 
 ## Troca quem dirige. O controlador anterior é removido.
@@ -328,11 +350,18 @@ func _physics_process(delta: float) -> void:
 		_alternar_engate()
 	_engatar_antes = comando.engatar
 	if comando.rampas and not _rampas_antes:
-		_mudar_rampas()
+		if implemento != null:
+			Eventos.aviso.emit(implemento.usar(self))
+		else:
+			_mudar_rampas()
 	_rampas_antes = comando.rampas
 	if comando.trocar and not _trocar_antes:
 		troca_pedida.emit()
 	_trocar_antes = comando.trocar
+	if implemento != null:
+		implemento.atualizar(self, delta)
+		if implemento.mudou:
+			_atualizar_massa()
 	_dica_engate -= delta
 	if _dica_engate <= 0.0:
 		_dica_engate = 0.5
@@ -435,12 +464,12 @@ func _physics_process(delta: float) -> void:
 	q.up = up
 	q.frente = frente
 	q.preparacao = p
-	q.massa = _massa
-	q.massa_roda = _massa / 4.0
+	q.massa = mass
+	q.massa_roda = mass / 4.0
 	if carreta != null:
 		# A carreta engatada também é massa que as rodas do cavalo seguram de
 		# lado (a parte dela que vai na quinta roda e a que ela empurra).
-		q.massa_roda = (_massa + carreta.mass * MASSA_CARRETA_NAS_RODAS) / 4.0
+		q.massa_roda = (mass + carreta.mass * MASSA_CARRETA_NAS_RODAS) / 4.0
 	q.angulo_direcao = angulo_direcao
 	q.freio_de_mao = freio_mao
 	q.largando = largando
@@ -568,6 +597,13 @@ func _montar_colisao() -> void:
 	var m := modelo if modelo != null else ModeloCarro.new()
 	_caixa_colisao(m.tamanho_carroceria, m.posicao_carroceria)
 	_caixa_colisao(m.tamanho_cabine, m.posicao_cabine)
+	implemento = m.implemento.criar() if m.implemento != null else null
+	_forma_implemento = null
+	if implemento != null and implemento.colisao() != null:
+		_forma_implemento = CollisionShape3D.new()
+		_forma_implemento.shape = implemento.colisao()
+		_forma_implemento.transform = implemento.transform_colisao()
+		add_child(_forma_implemento)
 
 
 func _caixa_colisao(tamanho: Vector3, posicao: Vector3) -> void:

@@ -21,7 +21,7 @@
 # esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, carenagem
 # e freios); e os outros três caminhões (Harlan Coyote, Norrvik Älg, com turbo
 # de série, e Tetsuyama Kame) e os cavalos Harlan Grizzly (6x4), Eisenhardt
-# Amboss e Tetsuyama Kabuto, de fábrica nas duas rotas. "-" = de fábrica.
+# Amboss e Tetsuyama Kabuto, e o basculante Imbuia Jatobá (vazio), de fábrica nas duas rotas. "-" = de fábrica.
 # A cegonha cheia leva quatro carros sorteados (semente fixa) entre todos os
 # carros do jogo, pela frequência de cada um: um carro novo ou uma frequência
 # mudada muda o sorteio e esse tempo, que deve ser medido de novo.
@@ -73,6 +73,8 @@ REFERENCIAS=(
 	"terra tetsuyama_kabuto - - 69.07"
 	"asfalto tetsuyama_kabuto - - 87.14 cegonha:0"
 	"asfalto tetsuyama_kabuto - - 94.71 cegonha:4"
+	"asfalto imbuia_jatoba - - 75.83"
+	"terra imbuia_jatoba - - 71.50"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -163,6 +165,24 @@ if grep -q "CAMINHAO OK" <<<"$saida"; then
 	echo "ok     física de caminhão: tipo, centro de massa, freio motor, marchas e turbo de série"
 else
 	echo "FALHA  física de caminhão"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/basculante.tscn 2>&1)
+if grep -q "BASCULANTE OK" <<<"$saida"; then
+	echo "ok     basculante: carga, erguer, despejar e descer a caçamba, frear cheio e tombar no terreno torto"
+else
+	echo "FALHA  basculante"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/obras.tscn 2>&1)
+if grep -q "OBRAS OK" <<<"$saida"; then
+	echo "ok     pátio de obras: carregar, despejar num monte, trocar de veículo e reabrir com a carga"
+else
+	echo "FALHA  pátio de obras"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

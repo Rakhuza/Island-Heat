@@ -7,7 +7,7 @@ extends Node
 ## converta os dados antigos em _migrar(), em vez de descartá-los.
 
 const CAMINHO := "user://save.json"
-const VERSAO := 4
+const VERSAO := 5
 
 var _secoes: Dictionary = {}
 var _so_memoria := false
@@ -78,4 +78,7 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# jogador estacionados no mundo e os carros travados na cegonha). Os saves
 	# anteriores não têm essas seções e carregam com a cegonha vazia no pátio,
 	# o engate realista e nenhum veículo fora da garagem.
+	# Versão 5: "implementos" na seção "frota" (a carga da caçamba de cada
+	# caminhão) e a seção "obras" (os montes despejados). Sem conversão: os
+	# saves anteriores carregam com as caçambas vazias e nenhum monte.
 	return arquivo

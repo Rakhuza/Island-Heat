@@ -41,6 +41,7 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Posto do trevo**, ao lado da alça: cobertura, bombas e loja. À noite é o ponto de encontro.
 - **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
 - **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
+- **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra) e espaço para despejar a caçamba do basculante.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
@@ -77,7 +78,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
 | Engatar / desengatar a carreta (caminhão com quinta roda) | T | Analógico direito (apertar, R3) |
-| Rampas da carreta (parado perto dela) | K | Direcional para a direita |
+| Rampas da carreta (parado perto dela) ou caçamba do basculante (parado) | K | Direcional para a direita |
 | Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.
@@ -93,6 +94,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 **Trocar de veículo e levar carros na cegonha:** parado, F passa para o veículo seu mais perto (até uns 10 m), e o que você deixa fica estacionado ali, com o freio de mão (um cavalo fica com a carreta engatada). Para levar um carro: estacione o Älg engatado na cegonha, pegue o carro na garagem, abra as rampas (K), suba dirigindo, pare e aperte F. O carro fica travado na cegonha (a massa dele soma na carreta) e você vai para o caminhão. Para tirar: parado, abra as rampas e aperte F no caminhão; você entra no carro travado mais atrás do andar aberto e desce de ré. No engate assistido, basta parar atrás da cegonha com as rampas abertas e apertar F: o carro vai para a primeira vaga livre do andar aberto; e, ao tirar, ele aparece no chão atrás da carreta. Quantos carros cabem depende do comprimento deles. Cada carro é um só: escolher na garagem um que ficou no mundo o traz de volta. Trocar de veículo no meio do sprint cancela a prova. Os veículos estacionados e os carros na cegonha ficam salvos; ao abrir o jogo, você está na garagem com o último veículo que dirigiu.
 
 ![Cegonha Transilha](docs/imagens/carretas/cegonha.png)
+
+**Basculante e pátio de obras:** o Imbuia Jatobá carrega terra, areia e pedra no pátio de obras, no fim das ruas a oeste da garagem. Pare com a caçamba embaixo da bica de um silo, dentro das faixas amarelas: ela enche em 9 segundos, e dá para sair antes. Cheio, o caminhão pesa 2,5 vezes mais, demora a embalar e freia mais longe. Parado em qualquer lugar plano, K ergue a caçamba e o material cai num monte, que fica no mundo; K de novo desce. Num terreno torto, erguer a caçamba cheia tomba o caminhão. A carga e os montes ficam salvos.
+
+![Imbuia Jatobá despejando areia no pátio de obras](docs/imagens/patio-obras.jpg)
 
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
@@ -122,7 +127,7 @@ veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/simples/             VeiculoSimples: carro do tráfego comum, só modelo e colisão, sem física de carro
 veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias, o tráfego comum e os corredores), VeiculosMundo (veículos dos outros) e Trafego
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias, o tráfego comum e os corredores), VeiculosMundo (veículos dos outros), Trafego e obras/ (pátio de obras e os montes despejados)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres

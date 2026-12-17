@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/misto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/imbuia_jatoba.glb" id="3"]
+[ext_resource type="Script" path="res://veiculos/dados/modelo_basculante.gd" id="4"]
+
+[sub_resource type="Resource" id="cacamba"]
+script = ExtResource("4")
+dobradica = Vector3(0, 0.26, 2.9)
+angulo_maximo = 48.0
+duracao = 7.0
+massa_cacamba = 1800.0
+centro_cacamba = Vector3(0, 0.91, 0.82)
+centro_carga = Vector3(0, 0.9, 0.82)
+tamanho_caixa = Vector3(2.36, 1.2, 4.8)
+posicao_caixa = Vector3(0, 0.92, 0.82)
+carga_maxima = 13100.0
+volume = 8.3
+altura_monte = 1.01
+altura_redonda = 0.75
+ponto_despejo = Vector3(0, -0.2, 3.5)
+
+[resource]
+script = ExtResource("1")
+nome = "Jatobá"
+marca = "Imbuia Diesel"
+tipo = 1
+frequencia = 2
+ano = 1978
+ordem = 107
+deslocamento_aro = 0.135
+descricao = "Basculante pesado 6x4 de meia-cana, de obra e de pedreira: leva até 13 toneladas de terra, areia ou pedra e despeja em qualquer lugar. Cheio, é o veículo mais pesado da ilha: demora a embalar, freia longe e inclina nas curvas. Nunca erga a caçamba num terreno torto."
+massa = 8900.0
+potencia = 215.0
+velocidade_maxima = 80.0
+tracao = 0
+aderencia = 0.86
+aderencia_terra = 1.1
+agilidade = 0.85
+freios = 0.55
+potencial = 24
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 600000.0
+amortecimento = 45000.0
+marchas = 10
+centro_massa = Vector3(0, 0.28, -0.33)
+freio_motor = 0.3
+comprimento_inercia = 6.8
+implemento = SubResource("cacamba")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.84
+cor = Color(0.87, 0.45, 0.16, 1)
+eixo_dianteiro = 2.25
+eixo_traseiro = 1.75
+altura_forca_lateral = 0.25
+meia_bitola = 1.0
+raio_roda = 0.53
+tamanho_carroceria = Vector3(2.4, 0.56, 6.6)
+posicao_carroceria = Vector3(0, 0, -0.32)
+tamanho_cabine = Vector3(2.3, 1.86, 1.67)
+posicao_cabine = Vector3(0, 1.09, -2.61)

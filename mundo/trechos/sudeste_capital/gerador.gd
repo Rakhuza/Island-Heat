@@ -22,6 +22,9 @@ const POSTO := Vector3(100, 0, -121)
 const PATIO_CARRETA := Vector3(-85, 0, -60)
 ## Parada de caminhões a oeste do posto, ao sul da avenida do trevo.
 const PARADA_CAMINHOES := Vector3(60, 0, -124)
+## Pátio de obras, no fim das ruas a oeste da garagem (a entrada, a leste,
+## encosta na ponta delas).
+const PATIO_OBRAS := Vector3(-162, 0.07, 90)
 ## Afastamento (m) das faixas do tráfego do eixo da rodovia.
 const FAIXA_RODOVIA := 4.0
 
@@ -67,6 +70,8 @@ var pontos_terra := PackedVector3Array()
 ## Posições nomeadas do trecho, usadas por eventos de corrida e encontros.
 var marcadores: Dictionary = {}
 ## Luz do sol e ambiente, para o ciclo de dia e noite.
+## Onde os basculantes carregam e despejam.
+var patio_obras: PatioObras
 var sol: DirectionalLight3D
 var ambiente: Environment
 ## Luzes que acendem à noite (postes, cobertura do posto).
@@ -98,6 +103,7 @@ func _ready() -> void:
 	_trevo()
 	_posto()
 	_parada()
+	_patio_obras()
 	_viaduto()
 	_mirante()
 	_terreno()
@@ -403,6 +409,14 @@ func _parada() -> void:
 	_caixa(p + Vector3(0, -0.425, 0), Vector3(44, 1.0, 30), Color(0.29, 0.29, 0.3))
 	for x in [-14.0, 0.0, 14.0]:
 		_caixa(p + Vector3(x, 0.08, -1.0), Vector3(0.15, 0.02, 26.0), Color(0.86, 0.86, 0.83), Pisos.ASFALTO, false)
+
+
+func _patio_obras() -> void:
+	patio_obras = PatioObras.new()
+	patio_obras.name = "PatioObras"
+	patio_obras.position = PATIO_OBRAS
+	add_child(patio_obras)
+	luzes_noturnas.append_array(patio_obras.luzes)
 
 
 # ------------------------------------------------------------ mirante
