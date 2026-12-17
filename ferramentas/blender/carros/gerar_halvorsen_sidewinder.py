@@ -166,7 +166,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.44, 0.30, pontos=15, expoente=2.6) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.44, 0.30, pontos=15, expoente=2.6))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.04, segmentos=2, ajuste=cunha)
+                                chanfro=0.045, segmentos=3, ajuste=cunha, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -174,7 +174,7 @@ def construir():
     cab = Cabine(0.84, Z_TETO, W * 0.95, W * 0.76)
     pb = [(0.46, 0.84), (-0.34, Z_TETO)]
     vt = [(-1.90, 0.87), (-0.82, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.04))
 
     vid = Malha("vidros")
     # DLO preto com borracha de vedação em volta e nos vidros; para-brisa e
@@ -222,7 +222,7 @@ def construir():
     det.quad_frontal(-0.20, 0.20, 0.485, 0.595, YF + 0.010, M["placa"])
     # Bossa do capô.
     partes.append(solido_extrudado("bossa", [(0.70, 0.83), (1.90, 0.76), (1.90, 0.735), (0.70, 0.815)],
-                                   -0.30, 0.30, M["pintura"], 0.02))
+                                   -0.30, 0.30, M["pintura"], 0.02, segmentos=3, tampas_retas=True))
     det.quad_frontal(-0.22, 0.22, 0.742, 0.756, 1.903, M["chassi"])
 
     # ---------------------------------------------- traseira
@@ -236,7 +236,8 @@ def construir():
     det.quad_traseiro(0.50, 0.80, 0.81, 0.85, yl, M["marca"])
     # Aba integrada na ponta da tampa.
     partes.append(solido_extrudado("aba", [(-2.05, 0.868), (YT + 0.01, 0.875), (YT - 0.01, 0.925),
-                                           (YT + 0.06, 0.92), (-2.05, 0.885)], -0.80, 0.80, M["pintura"], 0.012))
+                                           (YT + 0.06, 0.92), (-2.05, 0.885)], -0.80, 0.80, M["pintura"], 0.012,
+                                   segmentos=2, tampas_retas=True))
     partes.append(caixa("saia_t", (-0.86, -2.40, 0.22), (0.86, -2.22, 0.42), M["plastico"], 0.03))
     partes.append(caixa("recesso_placa", (-0.22, YT - 0.003, 0.445), (0.22, YT + 0.02, 0.58), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.455, 0.575, YT - 0.006, M["placa"])

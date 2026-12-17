@@ -188,7 +188,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.44, 0.30, pontos=15, expoente=2.8) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.44, 0.30, pontos=15, expoente=2.8))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=cintura)
+                                chanfro=0.04, segmentos=3, ajuste=cintura, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -196,7 +196,7 @@ def construir():
     cab = Cabine(0.86, Z_TETO, W * 0.955, W * 0.79)
     pb = [(0.42, 0.86), (-0.10, Z_TETO)]
     vt = [(-1.76, 0.89), (-0.70, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.04))
 
     vid = Malha("vidros")
     # Vidros com moldura cromada saliente; friso cromado no para-brisa e no
@@ -225,7 +225,7 @@ def construir():
         # máscara dos faróis personalizados (até y 2,293)
         anel_redondo(det, (lado * 0.695, YF, 0.611), 0.077, 0.065, 0.011, M["cromo"])
     det.quad_frontal(-0.58, 0.58, 0.52, 0.70, YF + 0.002, M["grade"])
-    partes.append(caixa("parachoque_d", (-0.88, 2.22, 0.39), (0.88, 2.36, 0.47), M["cromo"], 0.02))
+    partes.append(caixa("parachoque_d", (-0.88, 2.22, 0.39), (0.88, 2.36, 0.47), M["cromo"], 0.026))
     partes.append(caixa("avental", (-0.82, 2.12, 0.24), (0.82, 2.28, 0.40), M["pintura"], 0.03))
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.50, lado * 0.72))
@@ -247,7 +247,7 @@ def construir():
     det.quad_traseiro(-0.80, 0.80, 0.76, 0.79, yl, M["chassi"])
     det.quad_traseiro(-0.34, 0.34, 0.80, 0.85, yl, M["marca"])
     det.quad_traseiro(0.50, 0.80, 0.805, 0.84, yl, M["modelo"])
-    partes.append(caixa("parachoque_t", (-0.88, -2.33, 0.44), (0.88, -2.20, 0.53), M["cromo"], 0.02))
+    partes.append(caixa("parachoque_t", (-0.88, -2.33, 0.44), (0.88, -2.20, 0.53), M["cromo"], 0.026))
     partes.append(caixa("saia_t", (-0.82, -2.27, 0.24), (0.82, -2.14, 0.45), M["pintura"], 0.03))
     partes.append(caixa("recesso_placa", (-0.22, -2.29, 0.27), (0.22, -2.26, 0.40), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.275, 0.395, -2.292, M["placa"])
