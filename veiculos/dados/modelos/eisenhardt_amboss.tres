@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/eisenhardt_amboss.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Amboss"
+marca = "Eisenhardt"
+tipo = 1
+frequencia = 1
+ano = 1985
+ordem = 105
+deslocamento_aro = 0.135
+descricao = "Cavalo mecânico alemão cara-chata, seis cilindros turbodiesel de 330 cv e dezesseis marchas. Preciso e seguro: é o que mais freia e o que melhor segura a carreta na descida da serra. Sai de fábrica perto do limite e aceita pouca preparação."
+massa = 6800.0
+potencia = 330.0
+velocidade_maxima = 115.0
+tracao = 0
+aderencia = 0.88
+aderencia_terra = 1.0
+agilidade = 0.92
+freios = 0.62
+potencial = 12
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 240000.0
+amortecimento = 19000.0
+marchas = 16
+turbo = 0.2
+atraso_turbo = 1.0
+centro_massa = Vector3(0, 0.34, -0.4)
+freio_motor = 0.42
+comprimento_inercia = 5.5
+quinta_roda = Vector3(0, 0.47, 1.15)
+cena_modelo = ExtResource("3")
+altura_modelo = -0.81
+cor = Color(0.13, 0.37, 0.385, 1)
+eixo_dianteiro = 1.75
+eixo_traseiro = 1.6
+altura_forca_lateral = 0.25
+meia_bitola = 1.0
+raio_roda = 0.53
+tamanho_carroceria = Vector3(2.44, 1.27, 2.9)
+posicao_carroceria = Vector3(0, 0.38, -1.75)
+tamanho_cabine = Vector3(2.44, 2.1, 2.1)
+posicao_cabine = Vector3(0, 1.28, -2.05)

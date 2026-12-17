@@ -610,12 +610,12 @@ São cinco marcas fictícias, só de caminhões, uma de cada origem e com
 frequências diferentes na ilha: **Imbuia Diesel** (Brasil, estatal do
 Paraná, a mais comum), **Harlan** (EUA, montada no Brasil, comum),
 **Norrvik** (Suécia, pouco comum e cara), **Tetsuyama** (Japão, rara,
-importada) e **Eisenhardt** (Alemanha, pouco comum e cara, a caminho). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
+importada) e **Eisenhardt** (Alemanha, pouco comum e cara). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
 de carroceria de madeira; o **Harlan Coyote**, leve bicudo; o **Norrvik
 Älg**, cavalo mecânico V8; e o **Tetsuyama Kame**, leve cara-chata com
 plataforma de guincho. Além do Älg, puxam carreta o **Harlan Grizzly**
-(6x4, o mais forte) e, a caminho, o **Eisenhardt Amboss** (o que mais
-freia) e o **Tetsuyama Kabuto** (o mais ágil).
+(6x4, o mais forte), o **Eisenhardt Amboss** (o que mais freia) e, a
+caminho, o **Tetsuyama Kabuto** (o mais ágil).
 
 A carreta é um veículo próprio: o cavalo engata e desengata, e ela fica
 onde foi deixada. A primeira é a **cegonha**, que leva os carros do

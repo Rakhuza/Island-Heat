@@ -461,6 +461,23 @@ def grizzly_milha(lado, m):
             barra("grade_protetora",lado*x,h,.19,.009,.046,m["metal"])
 
 
+def amboss_projetores(lado, m):
+    for x in (-.135,.035):
+        projetor(lado*x,0,.085,m["vidro"],m)
+    barra("pisca",lado*.200,0,.090,.215,.022,m["ambar"])
+    projetor(-lado*.450,-.135,.050,m["vidro"],m)
+
+
+def amboss_amarelos(lado, m):
+    barra("moldura",-lado*.045,0,.405,.225,.014,m["metal"])
+    barra("lente",-lado*.045,0,.380,.200,.022,m["marfim"])
+    for x in (-.125,0,.125):
+        barra("nervura",lado*(x-.045),0,.006,.200,.026,m["metal"])
+    barra("pisca",lado*.210,0,.080,.225,.022,m["ambar"])
+    barra("neblina_moldura",-lado*.450,-.135,.200,.100,.014,m["mascara"])
+    barra("neblina",-lado*.450,-.135,.180,.080,.022,m["marfim"])
+
+
 def kame_milha(lado, m):
     barra("moldura",0,.020,.26,.20,.019,m["metal"])
     projetor(0,.020,.085,m["marfim"],m)
@@ -547,6 +564,8 @@ for nome, desenho in (("milha",coyote_milha),("duplos",coyote_duplos)):
     gerar("harlan_coyote_"+nome,desenho,.75,2.826,.98,.28,.28)
 for nome, desenho in (("retangulares",grizzly_retangulares),("milha",grizzly_milha)):
     gerar("harlan_grizzly_"+nome,desenho,.88,3.478,1.56,.50,.25)
+for nome, desenho in (("projetores",amboss_projetores),("amarelos",amboss_amarelos)):
+    gerar("eisenhardt_amboss_"+nome,desenho,.91,3.244,.74,.536,.276)
 for nome, desenho in (("milha",kame_milha),("duplos",kame_duplos)):
     gerar("tetsuyama_kame_"+nome,desenho,.77,2.584,1.07,.30,.30)
 for nome, desenho in (("milha",alg_milha),("quadrados",alg_quadrados)):

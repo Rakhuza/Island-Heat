@@ -20,8 +20,8 @@
 # Peroba, de fábrica nas duas rotas e preparado (bomba injetora e turbo
 # esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, carenagem
 # e freios); e os outros três caminhões (Harlan Coyote, Norrvik Älg, com turbo
-# de série, e Tetsuyama Kame) e o cavalo 6x4 da Harlan, o Grizzly, de fábrica
-# nas duas rotas. "-" = de fábrica.
+# de série, e Tetsuyama Kame) e os cavalos Harlan Grizzly (6x4) e Eisenhardt
+# Amboss, de fábrica nas duas rotas. "-" = de fábrica.
 # A cegonha cheia leva quatro carros sorteados (semente fixa) entre todos os
 # carros do jogo, pela frequência de cada um: um carro novo ou uma frequência
 # mudada muda o sorteio e esse tempo, que deve ser medido de novo.
@@ -65,6 +65,10 @@ REFERENCIAS=(
 	"terra harlan_grizzly - - 69.22"
 	"asfalto harlan_grizzly - - 87.05 cegonha:0"
 	"asfalto harlan_grizzly - - 92.10 cegonha:4"
+	"asfalto eisenhardt_amboss - - 63.71"
+	"terra eisenhardt_amboss - - 68.68"
+	"asfalto eisenhardt_amboss - - 88.59 cegonha:0"
+	"asfalto eisenhardt_amboss - - 95.94 cegonha:4"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
