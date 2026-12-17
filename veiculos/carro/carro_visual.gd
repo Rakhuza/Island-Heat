@@ -12,6 +12,9 @@ extends Node3D
 
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.posicoes.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
+## Segundo eixo de trás dos caminhões 6x4 (opcional): nó -> roda da física que
+## ele acompanha. A física tem um eixo só, no meio dos dois.
+const RODAS_TANDEM := {"roda_te2": 2, "roda_td2": 3}
 ## Material do modelo que recebe a cor do carro.
 const MATERIAL_PINTURA := "pintura"
 ## Faróis escamoteáveis no modelo 3D (opcionais).
@@ -35,6 +38,10 @@ var _lentes: Array[StandardMaterial3D] = []
 var _carro: Carro
 var _pivos: Array[Node3D] = []  # pivô de esterço de cada roda
 var _giros: Array[Node3D] = []  # nó que gira com a roda
+## Roda da física que cada pivô acompanha (as quatro primeiras, na ordem) e
+## quanto ele fica atrás dela, em metros (só no 6x4; nos outros, zero).
+var _roda_fisica: Array[int] = []
+var _recuos: Array[float] = []
 var _luz_freio: StandardMaterial3D
 var _escamoteaveis: Array[Node3D] = []
 var _modelo_3d: Node3D
@@ -62,6 +69,8 @@ func _remontar() -> void:
 		filho.queue_free()
 	_pivos.clear()
 	_giros.clear()
+	_roda_fisica.clear()
+	_recuos.clear()
 	_escamoteaveis.clear()
 	_farois.clear()
 	_lentes.clear()
@@ -86,13 +95,14 @@ func _repintar() -> void:
 func _process(delta: float) -> void:
 	if _carro == null:
 		return
-	for i in 4:
-		var local: Vector3 = _carro.posicoes[i]
-		var pivo := _pivos[i]
+	for k in _pivos.size():
+		var i := _roda_fisica[k]
+		var local: Vector3 = _carro.posicoes[i] + Vector3.BACK * _recuos[k]
+		var pivo := _pivos[k]
 		pivo.position = local - Vector3.UP * (_carro.distancia_rodas[i] - _carro.raio_roda)
 		if i < 2:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
-		_giros[i].rotation.x = -_carro.giro_rodas[i]
+		_giros[k].rotation.x = -_carro.giro_rodas[i]
 	# Luz projetada, brilho das lentes e tampas usam o mesmo estado.
 	var acesos := farois_acesos()
 	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else (0.6 if acesos else 0.0)
@@ -157,26 +167,42 @@ func _montar() -> void:
 
 	_montar_chama(m if m != null else ModeloCarro.new())
 
+	var tandem := modelo_3d != null and modelo_3d.find_child("roda_te2", true, false) != null
 	for i in 4:
-		var pivo := Node3D.new()
-		pivo.position = _carro.posicoes[i]
-		add_child(pivo)
-		var giro := Node3D.new()
-		pivo.add_child(giro)
-		_pivos.append(pivo)
-		_giros.append(giro)
-		var roda: Node3D = null
-		if modelo_3d != null:
-			roda = modelo_3d.find_child(RODAS_MODELO[i], true, false) as Node3D
-		if roda != null:
-			# A roda passa a seguir a suspensão e o esterço. O modelo põe as rodas
-			# um pouco para dentro da posição da física (só no visual).
-			var dx := roda.position.x - _carro.posicoes[i].x
-			roda.get_parent().remove_child(roda)
-			giro.add_child(roda)
-			roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
-		else:
-			_roda_caixas(giro)
+		_montar_roda(RODAS_MODELO[i], i, modelo_3d, tandem and i >= 2)
+	if tandem:
+		for nome: String in RODAS_TANDEM:
+			_montar_roda(nome, RODAS_TANDEM[nome], modelo_3d, true)
+
+
+## Pivô e giro de uma roda, com o nó do modelo 3D (ou uma roda de caixas).
+## Com `recuada` (6x4), a roda fica onde o modelo a pôs ao longo do caminhão,
+## à frente ou atrás do eixo da física.
+func _montar_roda(nome: String, i: int, modelo_3d: Node3D, recuada: bool) -> void:
+	var pivo := Node3D.new()
+	add_child(pivo)
+	var giro := Node3D.new()
+	pivo.add_child(giro)
+	_pivos.append(pivo)
+	_giros.append(giro)
+	_roda_fisica.append(i)
+	var roda: Node3D = null
+	if modelo_3d != null:
+		roda = modelo_3d.find_child(nome, true, false) as Node3D
+	var recuo := 0.0
+	if roda != null:
+		# A roda passa a seguir a suspensão e o esterço. O modelo põe as rodas
+		# um pouco para dentro da posição da física (só no visual).
+		var dx := roda.position.x - _carro.posicoes[i].x
+		if recuada:
+			recuo = roda.position.z - _carro.posicoes[i].z
+		roda.get_parent().remove_child(roda)
+		giro.add_child(roda)
+		roda.transform = Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0))
+	else:
+		_roda_caixas(giro)
+	_recuos.append(recuo)
+	pivo.position = _carro.posicoes[i] + Vector3.BACK * recuo
 
 
 ## A chama do nitro: um cone azul que sai da traseira, embaixo, do lado
@@ -264,12 +290,12 @@ func _instalar_pecas(modelo_3d: Node3D, m: ModeloCarro) -> void:
 ## Um aro em cada roda, para fora da face de fábrica; girado nas da esquerda.
 ## Os aros são feitos para a roda padrão e crescem na proporção do raio.
 func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float, escala: float) -> void:
-	for nome: String in RODAS_MODELO:
+	for nome: String in RODAS_MODELO + RODAS_TANDEM.keys():
 		var roda := modelo_3d.find_child(nome, true, false) as Node3D
 		if roda == null:
 			continue
 		var aro := peca.cena.instantiate() as Node3D
-		var esquerda := nome.ends_with("e")
+		var esquerda := nome.trim_suffix("2").ends_with("e")
 		aro.position = Vector3(-deslocamento if esquerda else deslocamento, 0, 0)
 		if esquerda:
 			aro.rotation_degrees = Vector3(0, 180, 0)

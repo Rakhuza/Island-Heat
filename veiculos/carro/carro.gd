@@ -252,6 +252,7 @@ func _ajustar_preparacao() -> void:
 	# A redução de peso muda a massa do carro.
 	_massa = preparacao_final.massa
 	mass = _massa
+	inertia = modelo.inercia(_massa) if modelo != null else Vector3.ZERO
 
 
 ## Troca quem dirige. O controlador anterior é removido.

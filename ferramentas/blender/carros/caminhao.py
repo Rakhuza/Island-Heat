@@ -18,20 +18,29 @@ import comum
 from comum import nova_img, ret
 
 
-def rodas(M, roda_x, dupla, largura, raio_aro, lados=20):
+def rodas(M, roda_x, dupla, largura, raio_aro, lados=20, tandem=0.0):
     """Quatro objetos de roda: roda_de, roda_dd e, atrás com rodado duplo,
     roda_te e roda_td (o pneu de dentro, a `dupla` metros para dentro, vai
     junto com o de fora). M precisa de roda, pneu, borracha e chassi; com
-    M["flanco"], o pneu ganha ombro e letras no flanco."""
+    M["flanco"], o pneu ganha ombro e letras no flanco.
+
+    Com `tandem` (6x4), são dois eixos atrás, a essa distância um do outro e
+    com EIXO_TRAS no meio: roda_te e roda_td no da frente, roda_te2 e roda_td2
+    no de trás. A física continua com um eixo só, em EIXO_TRAS; o CarroVisual
+    faz os dois girarem e subirem juntos."""
     kw = dict(mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
               mat_interno=M["chassi"], largura=largura, raio_aro=raio_aro, lados=lados,
               mat_flanco=M.get("flanco"))
     r = comum.RAIO_RODA
     for nome, lado in (("roda_de", -1), ("roda_dd", 1)):
         comum.roda(nome, Vector((lado * roda_x, comum.EIXO_DIANT, r)), lado, **kw)
-    for nome, lado in (("roda_te", -1), ("roda_td", 1)):
-        fora = comum.roda(nome, Vector((lado * roda_x, comum.EIXO_TRAS, r)), lado, **kw)
-        dentro = comum.roda(nome + "_dupla", Vector((lado * (roda_x - dupla), comum.EIXO_TRAS, r)), lado, **kw)
+    tras = [("roda_te", -1, tandem / 2), ("roda_td", 1, tandem / 2)]
+    if tandem > 0:
+        tras += [("roda_te2", -1, -tandem / 2), ("roda_td2", 1, -tandem / 2)]
+    for nome, lado, dy in tras:
+        y = comum.EIXO_TRAS + dy
+        fora = comum.roda(nome, Vector((lado * roda_x, y, r)), lado, **kw)
+        dentro = comum.roda(nome + "_dupla", Vector((lado * (roda_x - dupla), y, r)), lado, **kw)
         bpy.ops.object.select_all(action="DESELECT")
         fora.select_set(True)
         dentro.select_set(True)

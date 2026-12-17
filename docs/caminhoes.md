@@ -11,7 +11,7 @@ Plano fechado com Thomas em 7 de dezembro de 2026 e adequado à tunagem já pron
 
 ## Marcas
 
-Quatro marcas fictícias, só de caminhões, uma de cada origem. Algumas são mais comuns que outras: a frequência pesa no tráfego e nas lojas de usados.
+Cinco marcas fictícias, só de caminhões, uma de cada origem. Algumas são mais comuns que outras: a frequência pesa no tráfego e nas lojas de usados.
 
 | Marca | Origem | Frequência | Perfil | Nomes dos modelos |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Quatro marcas fictícias, só de caminhões, uma de cada origem. Algumas são ma
 | **Harlan** | EUA, montada no Brasil | comum | motores grandes a gasolina e diesel, bicudos | bichos americanos |
 | **Norrvik** | Suécia | pouco comum, cara | V8, cabine confortável, a "rainha da estrada" | bichos nórdicos |
 | **Tetsuyama** | Japão | rara, importada | cara-chata, econômica e confiável | bichos japoneses |
+| **Eisenhardt** | Alemanha | pouco comum, cara | cara-chata, precisa, freios e freio motor de referência | ferramentas de forja |
 
 Com o tempo, cada marca ganha um leve, um médio e um pesado, e daí saem as rivalidades de marca, como nos carros.
 
@@ -36,6 +37,38 @@ Fichas propostas, para medir e calibrar quando a física de caminhão estiver pr
 *Älg* é alce em sueco; *kame* é tartaruga em japonês, que leva a casa nas costas. Outros caminhões entram conforme o plano avança (basculante, tanque, um pesado da Imbuia, um cara-chata europeu…).
 
 Cada caminhão segue o padrão dos carros: gerador do Blender, `.glb`, `ModeloCarro` (`.tres`), foto e peças de estilo. As rodas duplas são só visuais; a física usa dois eixos.
+
+## Cavalos mecânicos
+
+Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisenhardt** (só cara-chata, precisa, cara, pouco comum; modelos com nome de ferramenta de forja), e mais três cavalos que puxam carreta, cada um com uma peculiaridade. Fichas propostas, para calibrar na física; a do Grizzly já é a medida.
+
+| | Harlan Grizzly | Eisenhardt Amboss | Tetsuyama Kabuto | Norrvik Älg |
+|---|---|---|---|---|
+| Nome | urso-pardo | bigorna | besouro-rinoceronte | alce |
+| Ano | 1979 | 1985 | 1989 | 1981 |
+| Cabine | bicudo de nariz longo, leito | cara-chata, leito | cara-chata, leito | bicudo, leito |
+| Eixos | 6x4 | 4x2 | 4x2 | 4x2 |
+| Motor | 6 cil. turbo, 430 cv | 6 cil. turbo, 330 cv | V8 aspirado, 310 cv | V8 turbo, 375 cv |
+| Massa | 8.600 kg | 6.800 kg | 6.200 kg | 7.200 kg |
+| Vel. máx. | 130 km/h | 115 km/h | 112 km/h | 120 km/h |
+| Marchas | 13 | 16 | 10 | 10 |
+| Freios | 0,35 | 0,62 | 0,52 | 0,50 |
+| Freio motor | 0,28 | 0,42 | 0,25 | 0,30 |
+| Agilidade | 0,70 | 0,92 | 1,00 | 0,85 |
+| Potencial | 26 | 12 | 22 | 18 |
+| Frequência | comum | pouco comum | rara | pouco comum |
+| Peculiaridade | a força: o mais rápido na rodovia; turbo demorado, freia longe, sofre nos grampos | o controle: o que mais freia e o que melhor segura a carreta na descida; aceita pouca tunagem | a agilidade: o mais leve e fácil de manobrar, responde na hora; perde fôlego na subida carregado; kit *dekotora* | a rainha da estrada |
+| Estado | modelo e física prontos, prévia em aprovação | a fazer | a fazer | pronto |
+
+**Rivalidades:** Grizzly × Älg (bicudos) e Amboss × Kabuto (cara-chatas).
+
+**6x4.** O segundo eixo de trás é só visual: a física usa um eixo no meio dos dois. O modelo traz `roda_te2` e `roda_td2` (`caminhao.rodas(..., tandem=…)`), e o `CarroVisual` faz os dois eixos girarem e subirem juntos.
+
+**Inércia.** A colisão de um cavalo deixa a traseira livre para a carreta, e a inércia calculada por ela sai menor que a real. No Grizzly, com o eixo de trás longe, isso fazia o corpo tremer de lado a cada quadro e comia a força do motor (parava em 117 km/h, com 0 a 100 em 15,5 s). O `ModeloCarro.comprimento_inercia` (zero = pelas caixas de colisão, como em todos os outros) dá a inércia do comprimento inteiro: 130 km/h e 10,4 s.
+
+**Grizzly, medido:** 0 a 100 km/h em 10,4 s, 400 m em 17,3 s, 130 km/h, para de 100 km/h em 50,2 m; Estrada antiga em 63,64 s, Atalho de terra em 69,22 s; com a cegonha, 87,05 s vazia e 93,56 s com quatro carros. Os freios baixaram de 0,45 para 0,35, porque com 0,45 ele parava antes do Älg.
+
+Falta em cada um: as peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas).
 
 ## Carretas
 
