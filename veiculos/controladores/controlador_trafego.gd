@@ -31,6 +31,10 @@ var chegou := false
 var espera := 0.0
 ## Ponto da faixa que ele mira agora.
 var indice := 1
+## Camadas que ele vê à frente. Todas por padrão (as carretas ficam na camada
+## do cenário); onde a pista sobe, desce ou tem meio-fio, vale ver só os
+## carros (camada 2), senão a própria pista parece um obstáculo.
+var mascara_frente := 0xFFFFFFFF
 
 
 func reiniciar(inicio := 1) -> void:
@@ -51,7 +55,7 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 			or (carro.global_transform.affine_inverse() * faixa[indice]).z > 0.0):
 		indice += 1
 	var v := carro.velocidade_kmh()
-	var ate_fim := _no_plano(pos, faixa[faixa.size() - 1])
+	var ate_fim := _ate_o_fim(carro)
 	if indice == faixa.size() - 1 and ate_fim < 6.0:
 		chegou = true
 	if chegou:
@@ -73,6 +77,11 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 		comando.frear = clampf((v - desejada) / 20.0, 0.1, 1.0)
 
 
+## Metros até o fim da faixa (em linha reta, no plano).
+func _ate_o_fim(carro: Carro) -> float:
+	return _no_plano(carro.global_position, faixa[faixa.size() - 1])
+
+
 ## Metros livres à frente do para-choque (INF se não há nada até o alcance).
 func espaco_a_frente(carro: Carro) -> float:
 	var m := carro.modelo
@@ -88,6 +97,7 @@ func espaco_a_frente(carro: Carro) -> float:
 	if carro.carreta != null:
 		excluir.append(carro.carreta.get_rid())
 	q.exclude = excluir
+	q.collision_mask = mascara_frente
 	var r := carro.get_world_3d().direct_space_state.cast_motion(q)
 	if r.is_empty() or r[0] >= 1.0:
 		return INF

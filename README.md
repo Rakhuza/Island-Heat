@@ -121,15 +121,15 @@ veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e ram
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D), VeiculosMundo (veículos dos outros) e Trafego
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias e o TrafegoIlha), VeiculosMundo (veículos dos outros) e Trafego
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmeras: perseguição, interna, frontal, capô e livre
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
-passeio_ilha.tscn / .gd       passeio livre pela ilha inteira
+passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)

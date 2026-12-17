@@ -16,7 +16,14 @@ const CENA_MENU := "res://ui/menus/menu_inicial.tscn"
 const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
+## Carros dos outros rodando pelas vias em volta do jogador (TrafegoIlha).
+const QUANTIDADE_TRAFEGO := 24
 const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
+
+## Liga o tráfego (os testes que não precisam dele desligam).
+@export var com_trafego := true
+## Semente do sorteio do tráfego (0 = um sorteio a cada sessão).
+@export var semente_trafego := 0
 
 var garagem := GaragemJogador.new()
 
@@ -27,6 +34,9 @@ var resgate: Resgate
 var hud: Hud
 var ciclo: CicloDiaNoite
 var mapa: MapaIlha
+var rede: RedeVias
+var mundo: VeiculosMundo
+var trafego: TrafegoIlha
 var esta_pronto := false
 
 
@@ -81,6 +91,9 @@ func _montar() -> void:
 	# A colisão do terreno acompanha o carro, não a câmera (que pode ser a livre).
 	ilha.terreno.set_collision_target(carro)
 
+	if com_trafego:
+		_montar_trafego()
+
 	hud = Hud.new()
 	hud.carro = carro
 	hud.texto_ajuda = AJUDA
@@ -93,6 +106,25 @@ func _montar() -> void:
 	add_child(mapa)
 	mapa.configurar(gps["textura"], gps["retangulo"], gps["nomes"])
 	Eventos.aviso.emit("Passeio pela ilha (prévia em graybox). As vias seguem o mapa; fora delas é grama.")
+
+
+func _montar_trafego() -> void:
+	rede = RedeVias.new()
+	rede.montar(ilha.vias, ilha.viadutos)
+	mundo = VeiculosMundo.new()
+	mundo.name = "VeiculosMundo"
+	mundo.modelos = garagem.modelos
+	if semente_trafego != 0:
+		mundo.rng.seed = semente_trafego
+	add_child(mundo)
+	trafego = TrafegoIlha.new()
+	trafego.name = "Trafego"
+	trafego.rede = rede
+	trafego.mundo = mundo
+	trafego.alvo = carro
+	trafego.quantidade = QUANTIDADE_TRAFEGO
+	add_child(trafego)
+	trafego.iniciar()
 
 
 func _unhandled_input(event: InputEvent) -> void:

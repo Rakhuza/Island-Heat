@@ -57,6 +57,7 @@ res://
       controlador_ia.gd    segue uma linha de corrida (nasce do autopiloto)
       controlador_estacionado.gd  ninguém dirige: freio de mão puxado
       controlador_trafego.gd segue uma faixa do tráfego, freando para quem está à frente
+      controlador_rota.gd  ControladorRota: tráfego numa rota que cresce, com limite por trecho e freada antes das curvas
     dados/
       preparacao.gd        acerto calculado do carro (fábrica + montagem; a ficha é aplicada por ajustada_para())
       montagem.gd          Resource do que o dono fez no desempenho: peças e ajustes (vazia = de fábrica)
@@ -94,6 +95,8 @@ res://
       predios_ilha.gd      PrediosIlha: as construções (caixas por MultiMesh), com colisão por bloco
       predios_ilha.gdshader  janelas nas paredes, parte delas acesa à noite
       postes_ilha.gd       PostesIlha: postes das ruas e avenidas, luz no asfalto à noite e luzes reais perto da câmera
+      rede_vias.gd         RedeVias: cruzamentos e vias como rede de navegação, mão da rodovia, faixas e curvas de ligação
+      trafego_ilha.gd      TrafegoIlha: carros dos outros rodando pelas vias em volta do jogador
 
   corridas/
     evento_corrida.gd      Resource: tipo, largada, checkpoints, chegada, regras
@@ -162,6 +165,7 @@ res://
     trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
+    trafego_ilha.*         rede das vias, mão da rodovia e o tráfego rodando pela ilha, na pista
     unidade/               testes de regras: economia, reputação, aposta
     ferramentas/           fotos.*, fotos_ilha.*, teste_re.*, ficha.* (mede todos os carros numa reta)
   docs/                    planejamento.md, desenvolvimento.md, carros.md, personalizacao.md
@@ -296,6 +300,8 @@ Já adiantado: **a ilha inteira em graybox no Terrain3D** (dezembro de 2026). O 
 **Construções** (7 de dezembro de 2026): 22 mil caixas geradas a partir do mapa pelo `gerar_predios.py` e montadas pelo `PrediosIlha`: prédios na capital (mais altos no centro e nas avenidas, até uns 80 m), galpões no distrito industrial e no bairro do porto, casas na vila da serra e nos núcleos do litoral, sítios espalhados na zona rural. Nada na serra fora da vila, e os lugares dos autódromos, do aeroporto, do porto e do mirante ficam livres. Prévia em `docs/imagens/predios-ilha.png`.
 
 **Capital e distrito redesenhados** (11 e 13 de dezembro de 2026): a malha da capital e do distrito industrial foi refeita (ruas mais densas, avenidas em outros lugares e, na segunda versão, a cidade indo até a costa norte e o anel da rodovia fechado em volta dela); o resto da ilha não mudou. O mapa entregue está em `docs/imagens/mapa-ilha-vias.png`, e as vias e os viadutos saem dele (ver decisões). A ilha tem 1.513 vias (445 km), 33 viadutos (38 sobre outra via, todos com 7 m de folga ou mais) e as construções sorteadas sobre elas. A largada do passeio fica na avenida que desce para a rodovia (pixel 1241, 906 do relevo).
+
+**Tráfego na ilha** (17 de dezembro de 2026): 24 carros dos outros rodam pelas vias em volta do jogador no passeio. A `RedeVias` transforma as vias e os tabuleiros dos viadutos numa rede (cruzamentos como nós), dá mão à rodovia (cada linha anda no sentido que deixa a outra à esquerda; 287 dos 319 trechos acharam a outra linha) e calcula as faixas, à direita do eixo e cortadas no raio dos cruzamentos, com uma curva que atravessa cada cruzamento. O `TrafegoIlha` faz os carros nascerem entre 160 e 900 m do jogador e, em cada cruzamento, escolhe para onde seguir (de preferência a mesma via e a saída mais reta), com a velocidade do tipo de via (45 km/h na rua, 65 na avenida, 100 na rodovia, 30 no cruzamento). O `ControladorRota` freia antes das curvas pelo raio delas, só vê carros à frente (não a pista que sobe) e, preso, dá uma ré curta e tenta de novo. Quem se afasta mais de 1,3 km, chega a um beco sem saída, cai ou não sai de um aperto volta a nascer perto do jogador. `testes/trafego_ilha.tscn` mede: média de 47 km/h, 24 de 24 rodando e menos de 1% das amostras fora da pista.
 
 **Mini mapa estilo GPS** (7 de dezembro de 2026): um círculo no canto do HUD com o mapa em volta do carro, girado para a frente do carro ficar para cima, a seta do carro no meio e o N na borda; o zoom abre com a velocidade (220 m de raio parado, 650 m a 160 km/h). O desenho é `assets/terreno/gps_ilha.png` (3 m por pixel, tema escuro: mar, terra, construções e as vias com a cor do seu tipo, mais largas que de verdade).
 
