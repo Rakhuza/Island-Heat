@@ -119,15 +119,16 @@ veiculos/carro/               física do carro, visual, comando do piloto, resga
 veiculos/roda/                RodaVeiculo: uma roda (suspensão e pneu), do carro e da carreta
 veiculos/carreta/             Carreta: semirreboque, engate na quinta roda e rampas
 veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
+veiculos/simples/             VeiculoSimples: carro do tráfego comum, só modelo e colisão, sem física de carro
 veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias e o TrafegoIlha), VeiculosMundo (veículos dos outros) e Trafego
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias, o tráfego comum e os corredores), VeiculosMundo (veículos dos outros) e Trafego
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
 camera/                       câmeras: perseguição, interna, frontal, capô e livre
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
-passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego
+passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
 testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)

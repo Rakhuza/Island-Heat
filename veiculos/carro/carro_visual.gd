@@ -284,6 +284,13 @@ func _instalar_aros(modelo_3d: Node3D, peca: PecaVisual, deslocamento: float, es
 
 ## Troca a cor do material "pintura" por uma cópia com a cor do carro.
 func _pintar(raiz: Node, cor: Color) -> void:
+	pintar_modelo(raiz, cor)
+
+
+## Pinta as superfícies de material "pintura" de um modelo 3D de carro (com
+## cópias do material, para não pintar os outros carros). Também usado pelo
+## VeiculoSimples.
+static func pintar_modelo(raiz: Node, cor: Color) -> void:
 	for no in raiz.find_children("*", "MeshInstance3D", true, false):
 		var mi := no as MeshInstance3D
 		for s in mi.get_surface_override_material_count():

@@ -60,6 +60,8 @@ var _faixas := {}
 var _comprimento_total := 0.0
 ## Grade: Vector2i(célula) -> Array das arestas que passam nela.
 var _grade := {}
+var _perto_chave := Vector3i(-999999, -999999, -1)
+var _perto := PackedInt32Array()
 
 
 var quantidade_arestas: int:
@@ -225,6 +227,11 @@ func ponto_aleatorio(rng: RandomNumberGenerator, centro: Vector3, raio_min: floa
 
 ## As arestas que passam a até `raio` (m, aproximado pela grade) de centro.
 func arestas_perto(centro: Vector3, raio: float) -> PackedInt32Array:
+	# Quem nasce em volta do jogador pergunta muitas vezes do mesmo lugar:
+	# guarda a última resposta enquanto ele não muda de célula.
+	var chave := Vector3i(floori(centro.x / CELULA_M), floori(centro.z / CELULA_M), int(raio))
+	if chave == _perto_chave:
+		return _perto
 	var vistas := {}
 	var c0 := Vector2i(floori((centro.x - raio) / CELULA_M), floori((centro.z - raio) / CELULA_M))
 	var c1 := Vector2i(floori((centro.x + raio) / CELULA_M), floori((centro.z + raio) / CELULA_M))
@@ -232,7 +239,9 @@ func arestas_perto(centro: Vector3, raio: float) -> PackedInt32Array:
 		for cz in range(c0.y, c1.y + 1):
 			for a: int in _grade.get(Vector2i(cx, cz), []):
 				vistas[a] = true
-	return PackedInt32Array(vistas.keys())
+	_perto_chave = chave
+	_perto = PackedInt32Array(vistas.keys())
+	return _perto
 
 
 ## Arestas de rodovia (com tabuleiros) cuja mão não combina com a da vizinha
