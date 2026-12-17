@@ -19,8 +19,8 @@ const ALTURA_MAR := -1.5
 ## Carros dos outros rodando pelas vias em volta do jogador: o tráfego comum
 ## (TrafegoComum, simulação básica, quase sem custo) e os corredores
 ## (CorredoresIlha, poucos, com a simulação completa do carro).
-const QUANTIDADE_TRAFEGO := 40
-const QUANTIDADE_CORREDORES := 4
+const QUANTIDADE_TRAFEGO := 120
+const QUANTIDADE_CORREDORES := 6
 const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
 ## Liga o tráfego (os testes que não precisam dele desligam).

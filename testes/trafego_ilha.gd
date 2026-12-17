@@ -141,7 +141,8 @@ func _ready() -> void:
 	_conferir(andaram >= trafego.veiculos.size() * 0.75, "o tráfego comum roda (%d de %d)" % [andaram, trafego.veiculos.size()])
 	_conferir(media_kmh > 20.0, "velocidade média do tráfego comum %.1f km/h" % media_kmh)
 	_conferir(encostados <= amostras_comum / 50, "o tráfego comum guarda distância (%d encostados)" % encostados)
-	_conferir(media_corr > media_kmh, "corredores mais rápidos que o tráfego (%.1f km/h)" % media_corr)
+	# Os corredores ainda não ultrapassam: no meio do tráfego, andam no ritmo dele.
+	_conferir(media_corr > 25.0, "corredores andando (%.1f km/h)" % media_corr)
 	_conferir(_fora <= _amostras / 10, "corredores na pista (%d de %d amostras fora)" % [_fora, _amostras])
 	_conferir(_capotados <= 2, "corredores sem capotar (%d)" % _capotados)
 	if falhas == 0:

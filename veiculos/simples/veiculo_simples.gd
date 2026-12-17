@@ -5,7 +5,8 @@ extends AnimatableBody3D
 ## nem motor). Custa quase nada: o jogador bate nele como num obstáculo que
 ## anda, e ele não é empurrado. As rodas giram pela distância andada; à noite,
 ## acendem as lentes dos faróis e as lanternas (sem luz de verdade, que custa
-## caro).
+## caro). A partir de DISTANCIA_LONGE da câmera, vira uma malha só (duas
+## chamadas de desenho em vez de umas 37).
 ##
 ## Contrato: montar(modelo, cor); posicionar(no_chao, frente, metros) põe o
 ## carro com as rodas no ponto `no_chao`, olhando para `frente` (com a rampa),
@@ -14,10 +15,19 @@ extends AnimatableBody3D
 
 ## As rodas do modelo; as duas últimas só existem nos caminhões 6x4.
 const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td", "roda_te2", "roda_td2"]
+## A partir desta distância (m) da câmera, o modelo completo (umas 37
+## superfícies, cada uma uma chamada de desenho) dá lugar à versão de longe:
+## uma malha só, com duas superfícies (a pintura e o resto, com a cor média de
+## cada material nos vértices). Quem troca é a própria Godot (visibility range).
+const DISTANCIA_LONGE := 70.0
 const MATERIAIS_FAROL := ["farol", "neblina", "assinatura_clara"]
 
 ## Medidas do modelo 3D (chão e caixa) por id do modelo, calculadas uma vez.
 static var _medidas := {}
+## Malha de longe por id do modelo, e a cor média de cada material.
+static var _longe := {}
+static var _cores := {}
+static var _material_resto: StandardMaterial3D
 
 var modelo: ModeloCarro
 var comprimento := 4.0
@@ -45,10 +55,24 @@ func montar(m: ModeloCarro, cor: Color) -> void:
 	var visual := m.cena_modelo.instantiate() as Node3D
 	visual.name = "Modelo"
 	add_child(visual)
-	CarroVisual.pintar_modelo(visual, cor)
 	var med := _medir(m, visual)
+	var longe := _malha_longe(m, visual)
+	CarroVisual.pintar_modelo(visual, cor)
 	# A origem do VeiculoSimples fica no chão, entre as rodas.
 	visual.position = Vector3(0, -float(med["chao"]), 0)
+	for no in visual.find_children("*", "GeometryInstance3D", true, false):
+		(no as GeometryInstance3D).visibility_range_end = DISTANCIA_LONGE
+	var malha_longe := MeshInstance3D.new()
+	malha_longe.name = "Longe"
+	malha_longe.mesh = longe
+	malha_longe.position = visual.position
+	malha_longe.visibility_range_begin = DISTANCIA_LONGE
+	var pintura := StandardMaterial3D.new()
+	pintura.albedo_color = cor
+	pintura.roughness = 0.5
+	malha_longe.set_surface_override_material(0, pintura)
+	malha_longe.set_surface_override_material(1, _resto())
+	add_child(malha_longe)
 	var caixa: AABB = med["caixa"]
 	comprimento = caixa.size.z
 	largura = caixa.size.x
@@ -109,6 +133,87 @@ func _preparar_luzes(raiz: Node) -> void:
 		_lanterna.emission = Color(1, 0.12, 0.08)
 		_lanterna.emission_energy_multiplier = 0.0
 		lanternas.material_override = _lanterna
+
+
+## A versão de longe do modelo: todas as superfícies numa malha só, com a
+## pintura na superfície 0 e o resto (cor média de cada material nos
+## vértices) na 1. Feita uma vez por modelo.
+static func _malha_longe(m: ModeloCarro, visual: Node3D) -> ArrayMesh:
+	if _longe.has(m.id()):
+		return _longe[m.id()]
+	var pintura := SurfaceTool.new()
+	pintura.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var resto := SurfaceTool.new()
+	resto.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tem := [false, false]
+	for no in visual.find_children("*", "MeshInstance3D", true, false):
+		var mi := no as MeshInstance3D
+		if mi.mesh == null or not mi.visible:
+			continue
+		var t := _no_modelo(mi, visual)
+		for sup in mi.mesh.get_surface_count():
+			if mi.mesh.surface_get_primitive_type(sup) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var mat := mi.get_active_material(sup)
+			var e_pintura := mat != null and mat.resource_name == CarroVisual.MATERIAL_PINTURA
+			var destino := pintura if e_pintura else resto
+			tem[0 if e_pintura else 1] = true
+			var cor := Color.WHITE if e_pintura else _cor_media(mat)
+			var arrays := mi.mesh.surface_get_arrays(sup)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normais: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			if indices.is_empty():
+				indices.resize(vertices.size())
+				for k in vertices.size():
+					indices[k] = k
+			for k in indices:
+				destino.set_color(cor)
+				if not normais.is_empty():
+					destino.set_normal((t.basis * normais[k]).normalized())
+				destino.add_vertex(t * vertices[k])
+	var malha := ArrayMesh.new()
+	# Sempre as duas superfícies, na mesma ordem (um triângulo vazio se faltar).
+	for k in 2:
+		var st: SurfaceTool = pintura if k == 0 else resto
+		if not tem[k]:
+			for v in 3:
+				st.set_color(Color.BLACK)
+				st.add_vertex(Vector3.ZERO)
+		st.index()
+		st.commit(malha)
+	_longe[m.id()] = malha
+	return malha
+
+
+## Cor média de um material: a cor dele vezes a média da textura, se houver.
+static func _cor_media(mat: Material) -> Color:
+	var base := mat as BaseMaterial3D
+	if base == null:
+		return Color(0.3, 0.3, 0.3)
+	if _cores.has(base):
+		return _cores[base]
+	var cor := base.albedo_color
+	if base.albedo_texture != null:
+		var img := base.albedo_texture.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+			cor *= img.get_pixel(0, 0)
+	if base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		cor = cor.darkened(0.5) # vidros: escuros e opacos de longe
+	cor.a = 1.0
+	_cores[base] = cor
+	return cor
+
+
+static func _resto() -> StandardMaterial3D:
+	if _material_resto == null:
+		_material_resto = StandardMaterial3D.new()
+		_material_resto.vertex_color_use_as_albedo = true
+		_material_resto.roughness = 0.6
+	return _material_resto
 
 
 ## Chão (altura da base das rodas, no espaço do modelo) e caixa do modelo.
