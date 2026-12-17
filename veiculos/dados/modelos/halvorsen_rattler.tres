@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Rattler"
+frequencia = 1
 marca = "Halvorsen"
 ano = 1969
 ordem = 15

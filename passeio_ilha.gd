@@ -17,7 +17,7 @@ const ALCANCE_CAMERA := 9000.0
 ## Abaixo desta altura o carro caiu no mar e volta ao último ponto seguro.
 const ALTURA_MAR := -1.5
 ## Carros dos outros rodando pelas vias em volta do jogador (TrafegoIlha).
-const QUANTIDADE_TRAFEGO := 24
+const QUANTIDADE_TRAFEGO := 40
 const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
 ## Liga o tráfego (os testes que não precisam dele desligam).

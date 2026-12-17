@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Granit"
+frequencia = 1
 marca = "Steiner"
 ano = 1988
 ordem = 12
