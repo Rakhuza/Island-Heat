@@ -92,7 +92,7 @@ def construir():
         "pneu": salvar_png("kame_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("kame_flanco", tex_flanco("ASFALTEC CARGA 700-16"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.15, aspereza_pintura=0.45)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.05, aspereza_pintura=0.45)   # sólida de frota
     M.update({
         "painel": material("painel", (1, 1, 1), 0.3, 0.4, T["painel"]),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
@@ -125,7 +125,7 @@ def construir():
     perfil_baixo = sem_repetidos([
         (Y_CAB_T, Z_CAB_B), (Y_CAB_T, Z_JANELA), (Y_CAB_F - 0.01, Z_JANELA), (Y_CAB_F + 0.01, 0.70), (Y_CAB_F - 0.05, Z_CAB_B),
     ] + arco_caixa(EIXO_DIANT, 0.46, Z_CAB_B, pontos=11, expoente=2.4) + [(Y_CAB_T + 0.05, Z_CAB_B)])
-    cabine_baixa = solido_extrudado("cabine_baixa", perfil_baixo, -W, W, M["pintura"], chanfro=0.05, segmentos=2)
+    cabine_baixa = solido_extrudado("cabine_baixa", perfil_baixo, -W, W, M["pintura"], chanfro=0.05, segmentos=3, tampas_retas=True)
     partes.append(cabine_baixa)
     sup_baixa = Superficie(cabine_baixa)
     cab = Cabine(Z_JANELA, Z_TETO, W, W - 0.06)
@@ -188,7 +188,7 @@ def construir():
     partes.append(caixa("sub_chassi", (-0.45, -3.40, 0.60), (0.45, Y_PLAT_F - 0.05, Z_PLAT - 0.10), M["chassi"], 0.0))
     perfil_plat = [(Y_PLAT_F, Z_PLAT - 0.12), (Y_PLAT_F, Z_PLAT), (-3.65, Z_PLAT), (Y_PLAT_T, 0.98),
                    (Y_PLAT_T, 0.94), (-3.60, Z_PLAT - 0.12)]
-    partes.append(solido_extrudado("plataforma", perfil_plat, -W_PLAT, W_PLAT, M["amarelo"], chanfro=0.015, segmentos=1))
+    partes.append(solido_extrudado("plataforma", perfil_plat, -W_PLAT, W_PLAT, M["amarelo"], chanfro=0.015, segmentos=2, tampas_retas=True))
     det.face([(-W_PLAT + 0.04, Y_PLAT_F - 0.02, Z_PLAT + 0.004), (-W_PLAT + 0.04, -3.64, Z_PLAT + 0.004),
               (W_PLAT - 0.04, -3.64, Z_PLAT + 0.004), (W_PLAT - 0.04, Y_PLAT_F - 0.02, Z_PLAT + 0.004)][::-1],
              M["chapa"], [(0, 0), (0, 14), (6, 14), (6, 0)][::-1])

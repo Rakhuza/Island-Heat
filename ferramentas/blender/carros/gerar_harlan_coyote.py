@@ -90,7 +90,7 @@ def construir():
         "pneu": salvar_png("coyote_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("coyote_flanco", tex_flanco("ASFALTEC CARGA 750-16"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.25, aspereza_pintura=0.40)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.08, aspereza_pintura=0.40)   # sólida de frota
     M.update({
         "grade": material("grade", (1, 1, 1), 0.6, 0.35, T["grade"]),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
@@ -129,7 +129,7 @@ def construir():
         (Y_CAB_T, 0.58), (Y_CAB_T, Z_CINT), (1.10, Z_CINT), (2.50, Z_CINT - 0.01),
         (2.76, Z_CINT - 0.04), (Y_FRENTE, Z_CINT - 0.10), (Y_FRENTE, 0.66), (2.76, 0.58),
     ] + arco_caixa(EIXO_DIANT, 0.56, 0.58, pontos=11, expoente=2.8) + [(0.90, 0.58)])
-    frente = solido_extrudado("frente", perfil, -W, W, M["pintura"], chanfro=0.045, segmentos=2, ajuste=afinar)
+    frente = solido_extrudado("frente", perfil, -W, W, M["pintura"], chanfro=0.045, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(frente)
     lataria = Superficie(frente)
     # juntas do capô coladas na lataria (antes, uma placa saltada por cima)

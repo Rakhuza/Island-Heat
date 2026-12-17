@@ -193,7 +193,7 @@ def construir():
         "pneu": salvar_png("peroba_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("peroba_flanco", tex_flanco("ASFALTEC CARGA 900-20"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.25, aspereza_pintura=0.40)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.08, aspereza_pintura=0.40)   # sólida de frota
     M.update({
         "grade": material("grade", (1, 1, 1), 0.6, 0.35, T["grade"]),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4, recorte=True),
@@ -234,7 +234,7 @@ def construir():
     perfil_capo = [(Y_CAB_F - 0.02, 0.86), (Y_FRENTE, 0.86), (Y_FRENTE, 1.50), (Y_FRENTE - 0.08, 1.56),
                    (2.40, 1.60), (Y_CAB_F - 0.02, 1.64)]
     capo = solido_extrudado("capo", perfil_capo, -0.64, 0.64, M["pintura"], chanfro=0.05,
-                            segmentos=2, ajuste=afinar_capo)
+                            segmentos=3, ajuste=afinar_capo, tampas_retas=True)
     partes.append(capo)
     sup_capo = Superficie(capo)
     det.quad_frontal(-0.56, 0.56, 0.90, 1.47, Y_FRENTE + 0.006, M["grade"])
@@ -262,7 +262,7 @@ def construir():
     for lado in (1, -1):
         a, b = sorted((lado * 0.64, lado * 1.12))
         partes.append(solido_extrudado("paralama", perfil_paralama, a, b, M["pintura"],
-                                       chanfro=0.05, segmentos=2))
+                                       chanfro=0.05, segmentos=3, tampas_retas=True))
     far = Malha("farois")
     for lado in (1, -1):
         xc = lado * 0.88
@@ -283,7 +283,7 @@ def construir():
 
     # ---------------------------------------------- cabine
     cabine_baixa = solido_extrudado("cabine_baixa", [(Y_CAB_T, 0.84), (Y_CAB_F, 0.84), (Y_CAB_F, 1.62), (Y_CAB_T, 1.62)],
-                                    -W_CAB, W_CAB, M["pintura"], chanfro=0.05, segmentos=2)
+                                    -W_CAB, W_CAB, M["pintura"], chanfro=0.05, segmentos=3, tampas_retas=True)
     partes.append(cabine_baixa)
     sup_cab = Superficie(cabine_baixa)
     cab = Cabine(1.62, 2.55, W_CAB - 0.02, W_CAB - 0.10)

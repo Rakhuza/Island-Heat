@@ -86,7 +86,7 @@ def construir():
         "pneu": salvar_png("alg_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("alg_flanco", tex_flanco("ASFALTEC CARGA 1100-22"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.30, aspereza_pintura=0.35)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.35)   # sólida de frota
     M.update({
         "grade": material("grade", (1, 1, 1), 0.7, 0.3, T["grade"]),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
@@ -116,7 +116,7 @@ def construir():
     # ---------------------------------------------- capô e grade
     partes.append(solido_extrudado("capo", [(Y_CAB_F - 0.02, 1.00), (Y_FRENTE, 1.00), (Y_FRENTE, 1.76),
                                    (Y_FRENTE - 0.06, 1.82), (Y_CAB_F - 0.02, 1.86)], -0.80, 0.80,
-                                   M["pintura"], chanfro=0.04, segmentos=2))
+                                   M["pintura"], chanfro=0.04, segmentos=3, tampas_retas=True))
     det.quad_frontal(-0.72, 0.72, 1.04, 1.76, Y_FRENTE + 0.004, M["grade"])
     for lado in (1, -1):
         x = lado * 0.805
@@ -131,7 +131,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.70, 0.98, pontos=11, expoente=3.2))
     for lado in (1, -1):
         a, b = sorted((lado * 0.80, lado * 1.22))
-        partes.append(solido_extrudado("paralama", perfil, a, b, M["pintura"], chanfro=0.04, segmentos=2))
+        partes.append(solido_extrudado("paralama", perfil, a, b, M["pintura"], chanfro=0.04, segmentos=3, tampas_retas=True))
         x0, x1 = sorted((lado * 0.86, lado * 1.16))
         det.quad_frontal(x0, x1, 1.32, 1.40, Y_FRENTE + 0.004, M["ambar"])
 
@@ -147,7 +147,7 @@ def construir():
 
     # ---------------------------------------------- cabine leito
     cabine_baixa = solido_extrudado("cabine_baixa", [(Y_CAB_T, Z_CAB_B), (Y_CAB_F, Z_CAB_B), (Y_CAB_F, Z_CINT), (Y_CAB_T, Z_CINT)],
-                                    -W_CAB, W_CAB, M["pintura"], chanfro=0.05, segmentos=2)
+                                    -W_CAB, W_CAB, M["pintura"], chanfro=0.05, segmentos=3, tampas_retas=True)
     partes.append(cabine_baixa)
     sup_baixa = Superficie(cabine_baixa)
     cab = Cabine(Z_CINT, Z_TETO, W_CAB - 0.02, W_CAB - 0.10)

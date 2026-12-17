@@ -1137,8 +1137,10 @@ def kit_campeonato_alg():
             pts.append((x, 0.80 + 0.26 * _m.cos(a), 1.48 + 0.26 * _m.sin(a)))
         m.face(pts if lado > 0 else list(reversed(pts)), branco)
         sete = [(x, 0.66, 1.62), (x, 0.94, 1.62), (x, 0.94, 1.56), (x, 0.78, 1.30), (x, 0.70, 1.30), (x, 0.86, 1.56), (x, 0.66, 1.56)]
-        sete = [(p[0] + lado * 0.003, p[1], p[2]) for p in sete]
-        m.face(sete if lado > 0 else list(reversed(sete)), preto)
+        # do lado esquerdo o 7 é espelhado na frente-trás para ser lido certo de fora
+        # (o espelho já inverte a ordem dos pontos, e a face fica virada para -X)
+        sete = [(p[0] + lado * 0.003, p[1] if lado > 0 else 1.60 - p[1], p[2]) for p in sete]
+        m.face(sete, preto)
     m.objeto()
 
 
