@@ -8,8 +8,10 @@ extends ControladorTrafego
 ## (acelerando sem sair do lugar), dá uma ré curta e tenta de novo.
 ##
 ## Contrato: além do ControladorTrafego, estender(pontos, limites) (limite em
-## km/h de cada ponto novo), iniciar_rota(pontos, limites, indice) e
-## restante(carro) (metros até o fim da rota). `velocidade` passa a ser
+## km/h de cada ponto novo), iniciar_rota(pontos, limites, indice),
+## restante(carro, limite) (metros até o fim da rota), planejar(posicao, kmh)
+## (a velocidade para ali) e avancar_sem_fisica(posicao, metros), para quem
+## move o carro sem física. `velocidade` passa a ser
 ## calculada a cada quadro; o teto é o limite do trecho.
 
 ## Aceleração lateral (m/s²) que o motorista aceita numa curva.
@@ -65,24 +67,61 @@ func estender(pontos: PackedVector3Array, novos_limites: PackedFloat32Array) -> 
 	chegou = false
 
 
-## Metros (no plano) do carro até o fim da rota.
-func restante(carro: Carro) -> float:
+## Metros (no plano) do carro até o fim da rota; para de contar ao passar de
+## `limite` (quem só quer saber se falta pouco não percorre a rota inteira).
+func restante(carro: Carro, limite := INF) -> float:
 	if faixa.size() < 2:
 		return 0.0
 	var i := clampi(indice, 1, faixa.size() - 1)
 	var total := _no_plano(carro.global_position, faixa[i])
 	for k in range(i + 1, faixa.size()):
+		if total > limite:
+			break
 		total += _no_plano(faixa[k - 1], faixa[k])
 	return total
 
 
 ## A rota pode dar a volta no quarteirão: mede pelo caminho, não em linha reta.
+## Só importa quando falta pouco (o ControladorTrafego freia nos últimos metros).
 func _ate_o_fim(carro: Carro) -> float:
-	return restante(carro)
+	return restante(carro, 80.0)
+
+
+## Anda `distancia` metros pela rota a partir de `posicao`, sem física (para
+## quem está longe da câmera), e devolve o ponto na rota. Chegando ao fim,
+## marca chegou.
+func avancar_sem_fisica(posicao: Vector3, distancia: float) -> Vector3:
+	if faixa.size() < 2:
+		chegou = true
+		return posicao
+	indice = clampi(indice, 1, faixa.size() - 1)
+	var p := _na_rota(posicao)
+	var falta := distancia
+	while falta > 0.0:
+		var alvo := faixa[indice]
+		var ate := p.distance_to(alvo)
+		if ate > falta:
+			return p + (alvo - p) / ate * falta
+		falta -= ate
+		p = alvo
+		if indice >= faixa.size() - 1:
+			chegou = true
+			return p
+		indice += 1
+	return p
+
+
+## Ponto da rota (no trecho que leva ao ponto mirado) mais perto de `posicao`.
+func _na_rota(posicao: Vector3) -> Vector3:
+	var a := faixa[indice - 1]
+	var b := faixa[indice]
+	var ab := b - a
+	var t := clampf((posicao - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return a + ab * t
 
 
 func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
-	velocidade = _velocidade_planejada(carro)
+	velocidade = planejar(carro.global_position, carro.velocidade_kmh())
 	super.preencher(comando, carro, delta)
 	if _re > 0.0:
 		_re -= delta
@@ -102,15 +141,15 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 
 
 ## A maior velocidade (km/h) com que ainda dá para frear a tempo para cada
-## curva e cada limite à frente.
-func _velocidade_planejada(carro: Carro) -> float:
+## curva e cada limite à frente, para quem está em `posicao` a `kmh`.
+func planejar(posicao: Vector3, kmh: float) -> float:
 	if faixa.size() < 2:
 		return 0.0
 	var i0 := clampi(indice, 1, faixa.size() - 1)
 	var teto := float(limites[i0]) if i0 < limites.size() else 50.0
-	var v := maxf(carro.velocidade_kmh() / 3.6, 0.0)
+	var v := maxf(kmh / 3.6, 0.0)
 	var alcance := v * v / (2.0 * DESACEL) + OLHAR_CURVAS
-	var dist := _no_plano(carro.global_position, faixa[i0])
+	var dist := _no_plano(posicao, faixa[i0])
 	var k := i0
 	while k < faixa.size() - 1 and dist < alcance:
 		var antes := faixa[k] - faixa[k - 1]

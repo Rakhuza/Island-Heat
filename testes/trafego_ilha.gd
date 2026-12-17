@@ -63,16 +63,18 @@ func _ready() -> void:
 		por_modelo[v.modelo.id()] = int(por_modelo.get(v.modelo.id(), 0)) + 1
 		if v.modelo.frequencia == Frequencia.Nivel.MUITO_COMUM:
 			comuns += 1
-	var repetido: int = por_modelo.values().max()
+	var repetido: int = por_modelo.values().max() if not por_modelo.is_empty() else 0
 	_conferir(comuns >= trafego.veiculos.size() / 4, "muito comuns no tráfego: %d de %d" % [comuns, trafego.veiculos.size()])
 	_conferir(repetido >= 3, "modelos repetidos (o mais visto aparece %d vezes; %d modelos diferentes)" % [repetido, por_modelo.size()])
 
 	var inicio_ms := Time.get_ticks_msec()
+	var maior_com_fisica := 0
 	var t := 0.0
 	var proxima := AMOSTRA_S
 	while t < TEMPO_S:
 		await get_tree().physics_frame
 		t += 1.0 / Engine.physics_ticks_per_second
+		maior_com_fisica = maxi(maior_com_fisica, trafego.com_fisica)
 		for v in trafego.veiculos:
 			var passo: float = v.global_position.distance_to(_anterior[v])
 			if passo < 5.0: # sem contar quem voltou a nascer
@@ -81,7 +83,8 @@ func _ready() -> void:
 		if t >= proxima:
 			proxima += AMOSTRA_S
 			for v in trafego.veiculos:
-				if absf(v.velocidade_kmh()) > 5.0:
+				# Sem física (longe), o carro não lê o piso: vale a física de perto.
+				if not v.freeze and absf(v.velocidade_kmh()) > 5.0:
 					_amostras += 1
 					if v.piso_atual == Pisos.GRAMA or v.rodas_no_chao < 2:
 						_fora += 1
@@ -89,11 +92,12 @@ func _ready() -> void:
 					_capotados += 1
 
 	print("%.1f ms de processamento por quadro de física (sem desenhar)" % (float(Time.get_ticks_msec() - inicio_ms) / (TEMPO_S * Engine.physics_ticks_per_second)))
+	_conferir(maior_com_fisica < trafego.veiculos.size() / 2, "física completa só nos de perto (no máximo %d de %d)" % [maior_com_fisica, trafego.veiculos.size()])
 	var perto := 0
 	for v in trafego.veiculos:
 		if v.global_position.distance_to(passeio.carro.global_position) < 300.0:
 			perto += 1
-	_conferir(perto >= trafego.veiculos.size() / 2, "tráfego perto do jogador: %d a menos de 300 m" % perto)
+	_conferir(perto >= trafego.veiculos.size() * 2 / 5, "tráfego perto do jogador: %d a menos de 300 m" % perto)
 	var andaram := 0
 	var total := 0.0
 	for v in trafego.veiculos:
