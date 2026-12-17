@@ -48,6 +48,10 @@ var _modelo_3d: Node3D
 var _pintura_caixas: StandardMaterial3D
 ## Peças montadas agora (categoria -> id), para saber se é preciso remontar.
 var _pecas_montadas: Dictionary = {}
+## Nós do implemento no modelo 3D (ModeloBasculante): nome -> Node3D, e a
+## posição de repouso dos que giram.
+var _nos_implemento: Dictionary = {}
+var _pistao_base := Transform3D.IDENTITY
 ## Chama do nitro, atrás do carro (aparece com o nitro ligado).
 var _chama: Node3D
 
@@ -71,6 +75,7 @@ func _remontar() -> void:
 	_giros.clear()
 	_roda_fisica.clear()
 	_recuos.clear()
+	_nos_implemento.clear()
 	_escamoteaveis.clear()
 	_farois.clear()
 	_lentes.clear()
@@ -103,6 +108,7 @@ func _process(delta: float) -> void:
 		if i < 2:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
 		_giros[k].rotation.x = -_carro.giro_rodas[i]
+	_mover_implemento()
 	# Luz projetada, brilho das lentes e tampas usam o mesmo estado.
 	var acesos := farois_acesos()
 	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else (0.6 if acesos else 0.0)
@@ -145,6 +151,7 @@ func _montar() -> void:
 		_pintar(modelo_3d, cor)
 		_preparar_lanternas(modelo_3d)
 		_preparar_lentes(modelo_3d)
+		_preparar_implemento(modelo_3d)
 		for nome: String in ESCAMOTEAVEIS:
 			var farol := modelo_3d.find_child(nome, true, false) as Node3D
 			if farol != null:
@@ -208,6 +215,39 @@ func _montar_roda(nome: String, i: int, modelo_3d: Node3D, recuada: bool) -> voi
 		_roda_caixas(giro)
 	_recuos.append(recuo)
 	pivo.position = _carro.posicoes[i] + Vector3.BACK * recuo
+
+
+## Guarda os nós do implemento (a caçamba basculante) para mover depois.
+func _preparar_implemento(modelo_3d: Node3D) -> void:
+	for nome: String in ["cacamba", "tampa", "carga", "pistao", "pistao_topo"]:
+		var no := modelo_3d.find_child(nome, true, false) as Node3D
+		if no != null:
+			_nos_implemento[nome] = no
+	if _nos_implemento.has("pistao"):
+		_pistao_base = (_nos_implemento["pistao"] as Node3D).transform
+
+
+## A caçamba no ângulo dela, a tampa pendurada (fica em pé enquanto a caçamba
+## sobe), o monte de carga na altura do enchimento e o pistão esticado.
+func _mover_implemento() -> void:
+	var b := _carro.implemento as Basculante
+	if b == null or not _nos_implemento.has("cacamba"):
+		return
+	var cacamba := _nos_implemento["cacamba"] as Node3D
+	cacamba.rotation.x = deg_to_rad(b.angulo)
+	if _nos_implemento.has("tampa"):
+		(_nos_implemento["tampa"] as Node3D).rotation.x = -deg_to_rad(b.angulo)
+	if _nos_implemento.has("carga"):
+		var monte := _nos_implemento["carga"] as Node3D
+		monte.visible = b.enchimento() > 0.01
+		monte.scale = Vector3(1.0, maxf(b.enchimento(), 0.05), 1.0)
+	if _nos_implemento.has("pistao") and _nos_implemento.has("pistao_topo"):
+		var pistao := _nos_implemento["pistao"] as Node3D
+		var topo := cacamba.transform * (_nos_implemento["pistao_topo"] as Node3D).position
+		var eixo := topo - _pistao_base.origin
+		var y := eixo.normalized()
+		var x := Vector3.RIGHT
+		pistao.transform = Transform3D(Basis(x, y * eixo.length(), x.cross(y)), _pistao_base.origin)
 
 
 ## A chama do nitro: um cone azul que sai da traseira, embaixo, do lado

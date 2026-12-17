@@ -49,6 +49,7 @@ res://
       resgate.gd           reposiciona o carro capotado ou caído
     roda/
       roda_veiculo.gd      uma roda: suspensão por raycast e pneu (carro e carreta)
+    implemento/            o que o caminhão traz atrás e se mexe (Implemento; basculante.gd: a caçamba)
     carreta/
       carreta.gd           semirreboque: rodas sem tração, pés de apoio, engate na quinta roda, rampas
     controladores/
@@ -164,6 +165,7 @@ res://
     fluxo_corrida.*        largada, rota, chegada, painel, garagem, encontro e desafio
     trevo.*                a IA sobe a alça e entra na rodovia
     menu.*                 menu inicial e showroom: botões, a opção do engate, os carros, dia e noite
+    basculante.*           caçamba do Jatobá: carga, erguer, frear cheio e tombar no terreno torto
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
     trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia

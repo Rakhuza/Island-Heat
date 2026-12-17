@@ -77,7 +77,7 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 | Falar (parado num encontro) | E | B |
 | Esperar uma hora (parado na garagem) | H | LB |
 | Engatar / desengatar a carreta (caminhão com quinta roda) | T | Analógico direito (apertar, R3) |
-| Rampas da carreta (parado perto dela) | K | Direcional para a direita |
+| Rampas da carreta (parado perto dela) ou caçamba do basculante (parado) | K | Direcional para a direita |
 | Trocar de veículo (parado perto de outro seu) | F | Direcional para a esquerda |
 
 **Faróis:** L / direcional para cima liga e desliga as luzes e abre/fecha os faróis escamoteáveis. Antes do primeiro toque, acompanham o horário do jogo; depois, a escolha manual permanece nesta sessão, inclusive ao trocar carro ou peças. As luzes de freio continuam funcionando ao frear.

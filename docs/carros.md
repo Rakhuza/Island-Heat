@@ -295,6 +295,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Imbuia Diesel | Peroba | 1976 | 5400 kg | 145 cv | 90 km/h | traseira | 0,85 | 1,05 | 0,90 | 0,45 | 28 |
+| Imbuia Diesel | Jatobá | 1978 | 8900 kg (21.900 kg cheio) | 215 cv | 80 km/h | traseira | 0,86 | 1,10 | 0,85 | 0,55 | 24 |
 | Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
 | Harlan | Grizzly | 1979 | 8600 kg | 430 cv (turbo) | 130 km/h | traseira | 0,88 | 1,00 | 0,70 | 0,35 | 26 |
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
@@ -305,6 +306,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|
 | Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 70,52 s | 74,59 s |
+| Imbuia Jatobá (vazio) | — | 23,4 s | 80 km/h | 28,0 m (de 80) | 75,83 s | 71,50 s |
 | Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
 | Harlan Grizzly | 10,4 s | 17,3 s | 130 km/h | 50,2 m (de 100) | 63,64 s | 69,22 s |
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
@@ -325,6 +327,10 @@ Estatal do Paraná, a marca de caminhão mais comum da ilha: robusta, simples e 
 ![Imbuia Peroba](imagens/carros/imbuia-peroba.png)
 
 **Imbuia Peroba**, o primeiro caminhão: médio bicudo de dois eixos ("toco") dos anos 70, diesel de seis cilindros e dez marchas. Capô comprido com grade de barras verticais e IMBUIA no alto, para-lamas redondos separados do capô com um farol em cada, cabine alta de para-brisa dividido com três luzes de teto, retrovisores de braço, tanque ao lado do chassi, rodas de aço vermelhas com rodado duplo atrás (só visual: a física usa dois eixos), carroceria de madeira com fueiros e taipal alto, para-choque traseiro zebrado e para-barros. Sai de fábrica azul de frota. Entre-eixos de 4,40 m (2,40 m à frente do centro e 2,00 m atrás), meia bitola de 0,96 m e roda de 0,50 m. Na linha Aerofólio, ganha o **defletor de teto** (−4% de arrasto) ou a **lona amarrada** sobre a carroceria (−2%); nos faróis, **milha** ou **grade protetora**; nas lanternas, **redondas** ou **tripla**.
+
+![Imbuia Jatobá](imagens/carros/imbuia-jatoba.png)
+
+**Imbuia Jatobá**, o basculante pesado 6x4 do fim dos anos 70, de obra e de pedreira: cabine cara-chata curta e de cantos redondos, laranja com o teto e o para-choque creme, friso em V, grade larga com IMBUIA em cima, faróis redondos, pneus borrachudos e a caçamba de meia-cana (fundo redondo) com nervuras, proteção sobre a cabine e tampa pendurada em cima. Parado, **K** ergue e desce a caçamba, com o pistão e a tampa ([caminhoes.md](caminhoes.md#caminhões-de-obra)). Leva até 13 t. Entre-eixos de 4,00 m (até o meio dos dois eixos de trás) e roda de 0,53 m. As peças de estilo ainda não foram feitas.
 
 ## Harlan (EUA)
 

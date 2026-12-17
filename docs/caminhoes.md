@@ -74,6 +74,40 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 
 Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas. As do Amboss: defletor alto (−5%) e saias e extensores (−4%), faróis de projetores e amarelos, lanternas em blocos e redondas. As do Kabuto: defletor de teto (−5%) e kit dekotora (+6%, com luzes `lente_*` que acendem com os faróis), faróis redondos e amarelos, lanternas em fileira e em blocos.
 
+## Caminhões de obra
+
+Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As carretas novas (baú, graneleiro, tanque) ficam para depois.
+
+| | Imbuia Jatobá | Imbuia Angico |
+|---|---|---|
+| Tipo | basculante de meia-cana | poliguindaste (leva caçambas de entulho) |
+| Ano | 1978 | 1982 |
+| Cabine | cara-chata pesada | bicuda, da família do Peroba |
+| Eixos | 6x4 | 4x2 |
+| Motor | diesel 6 cil., 215 cv | diesel 6 cil., 160 cv |
+| Peso vazio | 8.900 kg | 6.600 kg |
+| Carga | até 13 t de terra, areia ou pedra | caçamba: 0,5 t vazia, até 6 t cheia |
+| Vel. máx. | 80 km/h | 90 km/h |
+| Potencial | 24 | 26 |
+| Frequência | comum | comum |
+| Peculiaridade | o mais pesado da ilha; vai bem na terra | pega e larga a carga sozinho |
+| Estado | modelo, ficha e caçamba móvel prontos, prévia em aprovação | a fazer |
+
+**Jatobá.** Para no ponto de carga e a caçamba enche aos poucos; o material aparece dentro dela e cada um tem o seu peso. Parado, K ergue a caçamba, a tampa abre e o material escorre num monte no chão. Erguida num terreno torto, o caminhão tomba.
+
+**Angico.** A caçamba de entulho é um objeto próprio, que fica onde foi deixado e entra no save, como a cegonha. O jogador dá ré até ela e aperta K: os braços giram para trás, prendem as correntes e a põem em cima do caminhão; K de novo a larga. O alinhamento segue a opção Engate (realista ou assistido).
+
+**Simplificação:** terra, areia e pedra são só visuais, com peso, sem simular cada grão. Os pontos de carga ficam primeiro num pátio de obras perto da garagem; a pedreira e o areal entram no mapa da ilha depois.
+
+**Ordem:**
+1. ✅ **Base comum** (17 de dezembro de 2026): `ModeloCarro.implemento` (um `ModeloImplemento`: dados) e `Carro.implemento` (um `Implemento`: estado e regras, em `veiculos/implemento/`). K, num caminhão com implemento, mexe nele. A carga soma na massa, no centro de massa e na inércia, mas não no freio, no freio motor nem no motor. O primeiro tipo é o `Basculante` (`ModeloBasculante`): ângulo, dobradiça, caixa de colisão que gira junto. O `CarroVisual` move os nós `cacamba`, `tampa`, `carga`, `pistao` e `pistao_topo` do `.glb`.
+2. **Modelo do Jatobá**, com prévia para Thomas aprovar (em aprovação).
+3. Carregar e despejar: pontos de carga, materiais, o monte no chão e o save da carga.
+4. Caçamba de entulho e modelo do Angico, com prévia.
+5. Peças de estilo e os dois no tráfego.
+
+**Jatobá, medido:** vazio, faz a Estrada antiga em 75,83 s e o Atalho de terra em 71,50 s (o único caminhão mais rápido na terra), 400 m em 23,4 s. Com 13 t, pesa 21,9 t, chega a 47 km/h em 12 s (vazio, 70) e de 60 km/h para em 30 m (vazio, 22). O fator de estabilidade cheio cai de 0,85 para 0,49 com a caçamba erguida: num terreno inclinado 20° de lado, fica de pé com ela deitada e tomba com ela erguida (`testes/basculante.tscn`).
+
 ## Carretas
 
 A primeira é a **cegonha**. Depois vêm o baú, o graneleiro e o tanque, junto com os fretes, quando a economia entrar.
