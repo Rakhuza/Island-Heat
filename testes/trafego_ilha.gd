@@ -76,6 +76,11 @@ func _ready() -> void:
 				if v.global_basis.y.dot(Vector3.UP) < 0.3:
 					_capotados += 1
 
+	var perto := 0
+	for v in trafego.veiculos:
+		if v.global_position.distance_to(passeio.carro.global_position) < 300.0:
+			perto += 1
+	_conferir(perto >= trafego.veiculos.size() / 2, "tráfego perto do jogador: %d a menos de 300 m" % perto)
 	var andaram := 0
 	var total := 0.0
 	for v in trafego.veiculos:

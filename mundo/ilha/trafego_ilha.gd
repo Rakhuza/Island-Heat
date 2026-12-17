@@ -7,7 +7,7 @@ extends Node
 ## certa, com a velocidade do tipo de via.
 ##
 ## Os carros nascem entre RAIO_NASCER_MIN e RAIO_NASCER_MAX do alvo (o carro
-## do jogador). Quem se afasta mais que RAIO_SUMIR, chega a um beco sem
+## do jogador), fora da vista da câmera, e ficam concentrados em volta dele. Quem se afasta mais que RAIO_SUMIR, chega a um beco sem
 ## saída, cai, capota, fica parado tempo demais ou não sai de um aperto nem
 ## dando ré volta a nascer perto do alvo, como um carro novo, num lugar livre.
 ##
@@ -24,11 +24,14 @@ const VELOCIDADE := {
 const VELOCIDADE_CRUZAMENTO := 30.0
 ## A rota de cada carro sempre tem pelo menos isto (m) à frente.
 const ROTA_A_FRENTE_M := 220.0
-const RAIO_NASCER_MIN := 160.0
+const RAIO_NASCER_MIN := 90.0
 ## Na largada, os primeiros podem nascer mais perto, para o jogador ver o tráfego logo.
-const RAIO_NASCER_INICIO := 50.0
-const RAIO_NASCER_MAX := 900.0
-const RAIO_SUMIR := 1300.0
+const RAIO_NASCER_INICIO := 40.0
+const RAIO_NASCER_MAX := 380.0
+const RAIO_SUMIR := 520.0
+## Quem volta a nascer não aparece à vista da câmera a menos disto (m): o
+## carro não "brota" na frente do jogador.
+const RAIO_SEM_VER := 300.0
 ## Raio (m) que precisa estar livre de carros onde alguém nasce.
 const RAIO_LIVRE := 15.0
 ## Parado (abaixo de 2 km/h) por este tempo (s), o carro volta a nascer.
@@ -165,11 +168,16 @@ func _reciclar(v: Carro) -> bool:
 
 
 func _lugar_livre(v: Carro, raio_min := RAIO_NASCER_MIN) -> Dictionary:
-	for tentativa in 8:
+	# Na largada (v nulo) pode nascer à vista: a cena acabou de abrir.
+	var camera := get_viewport().get_camera_3d() if v != null else null
+	for tentativa in 12:
 		var lugar := rede.ponto_aleatorio(mundo.rng, alvo.global_position, raio_min, RAIO_NASCER_MAX)
 		if lugar.is_empty():
 			return {}
 		var t: Transform3D = lugar["transform"]
+		if camera != null and t.origin.distance_to(camera.global_position) < RAIO_SEM_VER \
+				and camera.is_position_in_frustum(t.origin + Vector3.UP):
+			continue
 		if _livre(v, t.origin):
 			return lugar
 	return {}

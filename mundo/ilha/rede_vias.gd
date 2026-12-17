@@ -16,8 +16,9 @@ extends RefCounted
 ##
 ## Contrato: montar(vias, viadutos); oferece quantidade_arestas,
 ## tipo(aresta), comprimento(aresta), sentidos(aresta), faixa(aresta,
-## sentido), ligacao(de, para), saidas(aresta, sentido) e
-## ponto_aleatorio(rng, centro, raio_min, raio_max). Um "passo" é
+## sentido), ligacao(de, para), saidas(aresta, sentido),
+## arestas_perto(centro, raio) e ponto_aleatorio(rng, centro, raio_min,
+## raio_max). Um "passo" é
 ## Vector2i(aresta, sentido), sentido 1 (do início ao fim da via) ou -1.
 
 ## Pontas a menos que isto (m, no plano) e a menos de DESNIVEL_NO_M de
@@ -42,6 +43,8 @@ const CORTE_MAX := 0.35
 const CORTE_MIN_M := 3.0
 ## Espaçamento (m) dos pontos da curva de ligação.
 const PASSO_LIGACAO_M := 2.5
+## Lado (m) das células da grade que diz quais arestas passam em cada lugar.
+const CELULA_M := 100.0
 ## Pequena subida (m) dos pontos sobre a pista.
 const ACIMA_M := 0.0
 
@@ -55,6 +58,8 @@ var _nos: Array[Dictionary] = []
 ## Faixas já calculadas: Vector2i(aresta, sentido) -> PackedVector3Array.
 var _faixas := {}
 var _comprimento_total := 0.0
+## Grade: Vector2i(célula) -> Array das arestas que passam nela.
+var _grade := {}
 
 
 var quantidade_arestas: int:
@@ -83,6 +88,7 @@ func montar(vias: ViasIlha, viadutos: ViadutosIlha) -> void:
 		_comprimento_total += float(a["comprimento"])
 	_ligar_nos()
 	_definir_maos()
+	_montar_grade()
 
 
 func tipo(aresta: int) -> String:
@@ -192,8 +198,14 @@ func virada(de: Vector2i, para: Vector2i) -> float:
 ## faixa, "transform": no ponto, olhando ao longo dela}. Vazio se não achou.
 func ponto_aleatorio(rng: RandomNumberGenerator, centro: Vector3, raio_min: float, raio_max: float,
 		tentativas := 200) -> Dictionary:
+	var perto := arestas_perto(centro, raio_max)
+	if perto.is_empty():
+		return {}
 	for t in tentativas:
-		var aresta := _aresta_sorteada(rng)
+		# Sorteio pelo comprimento entre as arestas por perto.
+		var aresta := perto[rng.randi_range(0, perto.size() - 1)]
+		if rng.randf() * 400.0 > float(_arestas[aresta]["comprimento"]) and rng.randf() > 0.2:
+			continue
 		var ss := sentidos(aresta)
 		var passo := Vector2i(aresta, ss[rng.randi_range(0, ss.size() - 1)])
 		var f := faixa(passo)
@@ -209,6 +221,18 @@ func ponto_aleatorio(rng: RandomNumberGenerator, centro: Vector3, raio_min: floa
 			continue
 		return {"passo": passo, "indice": i, "transform": Transform3D(Basis.looking_at(rumo, Vector3.UP), p)}
 	return {}
+
+
+## As arestas que passam a até `raio` (m, aproximado pela grade) de centro.
+func arestas_perto(centro: Vector3, raio: float) -> PackedInt32Array:
+	var vistas := {}
+	var c0 := Vector2i(floori((centro.x - raio) / CELULA_M), floori((centro.z - raio) / CELULA_M))
+	var c1 := Vector2i(floori((centro.x + raio) / CELULA_M), floori((centro.z + raio) / CELULA_M))
+	for cx in range(c0.x, c1.x + 1):
+		for cz in range(c0.y, c1.y + 1):
+			for a: int in _grade.get(Vector2i(cx, cz), []):
+				vistas[a] = true
+	return PackedInt32Array(vistas.keys())
 
 
 ## Arestas de rodovia (com tabuleiros) cuja mão não combina com a da vizinha
@@ -235,18 +259,26 @@ func maos_desencontradas() -> int:
 	return conta
 
 
+func _montar_grade() -> void:
+	for i in _arestas.size():
+		var pontos: PackedVector3Array = _arestas[i]["pontos"]
+		var celulas := {}
+		for k in pontos.size():
+			var a := pontos[k]
+			var b := pontos[mini(k + 1, pontos.size() - 1)]
+			# Amostra o segmento a cada meia célula, para não pular nenhuma.
+			var passos := maxi(int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / (CELULA_M * 0.5))), 1)
+			for j in passos + 1:
+				var p := a.lerp(b, float(j) / float(passos))
+				celulas[Vector2i(floori(p.x / CELULA_M), floori(p.z / CELULA_M))] = true
+		for c: Vector2i in celulas:
+			if not _grade.has(c):
+				_grade[c] = []
+			(_grade[c] as Array).append(i)
+
+
 func _todas_as_pontas(no: int) -> Array:
 	return _nos[no]["pontas"] if no >= 0 else []
-
-
-func _aresta_sorteada(rng: RandomNumberGenerator) -> int:
-	# Sorteio pelo comprimento: tenta algumas arestas ao acaso e aceita na
-	# proporção do comprimento (as ruas curtas não ficam lotadas).
-	for k in 20:
-		var i := rng.randi_range(0, _arestas.size() - 1)
-		if rng.randf() * 600.0 < float(_arestas[i]["comprimento"]):
-			return i
-	return rng.randi_range(0, _arestas.size() - 1)
 
 
 ## Junta as pontas próximas num nó (grade de células para não comparar tudo
