@@ -66,7 +66,7 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 
 **Inércia.** A colisão de um cavalo deixa a traseira livre para a carreta, e a inércia calculada por ela sai menor que a real. No Grizzly, com o eixo de trás longe, isso fazia o corpo tremer de lado a cada quadro e comia a força do motor (parava em 117 km/h, com 0 a 100 em 15,5 s). O `ModeloCarro.comprimento_inercia` (zero = pelas caixas de colisão, como em todos os outros) dá a inércia do comprimento inteiro: 130 km/h e 10,4 s.
 
-**Grizzly, medido:** 0 a 100 km/h em 10,4 s, 400 m em 17,3 s, 130 km/h, para de 100 km/h em 50,2 m; Estrada antiga em 63,64 s, Atalho de terra em 69,22 s; com a cegonha, 87,05 s vazia e 93,56 s com quatro carros. Os freios baixaram de 0,45 para 0,35, porque com 0,45 ele parava antes do Älg.
+**Grizzly, medido:** 0 a 100 km/h em 10,4 s, 400 m em 17,3 s, 130 km/h, para de 100 km/h em 50,2 m; Estrada antiga em 63,64 s, Atalho de terra em 69,22 s; com a cegonha, 87,05 s vazia e 92,10 s com quatro carros. Os freios baixaram de 0,45 para 0,35, porque com 0,45 ele parava antes do Älg.
 
 Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas.
 

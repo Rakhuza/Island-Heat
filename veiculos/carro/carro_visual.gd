@@ -161,6 +161,11 @@ func _montar() -> void:
 		luz.light_energy = 6.0
 		luz.light_color = Color(1, 0.95, 0.85)
 		luz.rotation_degrees = Vector3(-4, 0, 0)
+		# De longe, a luz no chão quase não se vê e custa caro (no tráfego são
+		# dezenas de faróis): some entre 90 e 120 m da câmera.
+		luz.distance_fade_enabled = true
+		luz.distance_fade_begin = 90.0
+		luz.distance_fade_length = 30.0
 		luz.visible = farois_acesos()
 		add_child(luz)
 		_farois.append(luz)

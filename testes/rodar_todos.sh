@@ -23,7 +23,8 @@
 # de série, e Tetsuyama Kame) e o cavalo 6x4 da Harlan, o Grizzly, de fábrica
 # nas duas rotas. "-" = de fábrica.
 # A cegonha cheia leva quatro carros sorteados (semente fixa) entre todos os
-# carros do jogo: um carro novo muda o sorteio e esse tempo, que deve ser medido de novo.
+# carros do jogo, pela frequência de cada um: um carro novo ou uma frequência
+# mudada muda o sorteio e esse tempo, que deve ser medido de novo.
 # Se uma mudança que não era de física alterar um tempo além da tolerância,
 # alguma coisa quebrou. Se a mudança ERA de física, meça e atualize a tabela.
 set -u
@@ -59,11 +60,11 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kame - - 66.99"
 	"terra tetsuyama_kame - - 71.68"
 	"asfalto norrvik_alg - - 87.09 cegonha:0"
-	"asfalto norrvik_alg - - 94.48 cegonha:4"
+	"asfalto norrvik_alg - - 93.11 cegonha:4"
 	"asfalto harlan_grizzly - - 63.64"
 	"terra harlan_grizzly - - 69.22"
 	"asfalto harlan_grizzly - - 87.05 cegonha:0"
-	"asfalto harlan_grizzly - - 93.56 cegonha:4"
+	"asfalto harlan_grizzly - - 92.10 cegonha:4"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40

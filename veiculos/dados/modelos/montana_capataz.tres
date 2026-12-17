@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Capataz"
+frequencia = 3
 marca = "Montana Motores"
 ano = 1984
 ordem = 6
