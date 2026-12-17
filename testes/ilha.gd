@@ -27,6 +27,7 @@ var falhas := 0
 func _ready() -> void:
 	Salvamento.modo_teste() # não mexe no save do jogador
 	passeio = load("res://passeio_ilha.tscn").instantiate()
+	passeio.com_trafego = false # o tráfego tem o seu teste (trafego_ilha)
 	add_child(passeio)
 	var t0 := Time.get_ticks_msec()
 	await passeio.pronto
