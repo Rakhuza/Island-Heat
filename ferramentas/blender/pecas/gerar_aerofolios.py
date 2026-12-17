@@ -1029,8 +1029,9 @@ def adesivos_rali_izoard():
         return (s, y + 0.012, z + 0.012)
     q = [ponto(0.80, 0.60), ponto(0.80, -0.60), ponto(0.97, -0.60), ponto(0.97, 0.60)]
     m.face(q[::-1], pb)
+    # lida de fora, pela frente: o começo do texto fica do lado +X (à esquerda de quem olha)
     m.face([ponto(0.86, 0.50), ponto(0.86, -0.50), ponto(0.95, -0.50), ponto(0.95, 0.50)][::-1], faixa_pb,
-           [(1, 0), (0, 0), (0, 1), (1, 1)][::-1])
+           [(0, 1), (1, 1), (1, 0), (0, 0)])
     m.objeto()
 
 
