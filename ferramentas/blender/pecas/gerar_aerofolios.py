@@ -1126,6 +1126,33 @@ def kit_comboio_grizzly():
         cilindro("antena", (lado * 1.20, 1.21, 3.45), 0.007, 1.20, "Z", preto, 6)
 
 
+# --- Eisenhardt Amboss: cavalo mecânico cara-chata -----------------------------
+
+def defletor_amboss():
+    """Defletor alto da largura da cabine, até a altura do andar de cima da cegonha."""
+    _defletor_teto((0.016, 0.115, 0.125), 2.62, 1.04, 3.12, 1.10, 0.66)
+
+
+def saias_amboss():
+    """Saias entre os eixos, extensores atrás da cabine e lábio: o vento passa liso."""
+    fibra = material("pintura", (0.016, 0.115, 0.125), 0.1, 0.33)
+    cinza = material("saias_cinza", (0.115, 0.12, 0.125), 0.0, 0.6)
+    preto = material("saias_preto", (0.035, 0.037, 0.040), 0.2, 0.5)
+    prata = material("saias_prata", (0.60, 0.62, 0.64), 0.4, 0.35)
+    solido_extrudado("labio", [(2.95, 0.34), (3.26, 0.34), (3.30, 0.38), (3.23, 0.47), (2.95, 0.47)],
+                     -1.22, 1.22, cinza, 0.012)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.205, lado * 1.255))
+        # a saia acompanha as duas caixas de roda
+        solido_extrudado("saia", [(-0.88, 0.40), (-0.78, 1.00), (0.96, 1.00), (1.02, 0.40)], a, b, fibra, 0.012)
+        caixa("friso_saia", (a - 0.004 if lado < 0 else a, -0.74, 0.80), (b if lado < 0 else b + 0.004, 0.93, 0.87), prata, 0.0)
+        caixa("borda_saia", (a, -0.88, 0.33), (b, 1.02, 0.41), preto, 0.006)
+        # extensor: uma aba vertical que continua a lateral da cabine
+        a, b = sorted((lado * 1.165, lado * 1.215))
+        solido_extrudado("extensor", [(1.02, 1.12), (0.56, 1.16), (0.50, 1.24), (0.50, 2.86), (0.58, 2.98), (1.02, 3.02)],
+                         a, b, fibra, 0.014)
+
+
 # --- Tetsuyama Kame: guincho de plataforma -------------------------------------
 
 def giroflex_kame():
@@ -1534,6 +1561,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("harlan_coyote_toldo", toldo_coyote),
                         ("harlan_grizzly_defletor_teto", defletor_grizzly),
                         ("harlan_grizzly_kit_comboio", kit_comboio_grizzly),
+                        ("eisenhardt_amboss_defletor_teto", defletor_amboss),
+                        ("eisenhardt_amboss_saias", saias_amboss),
                         ("tetsuyama_kame_giroflex", giroflex_kame),
                         ("tetsuyama_kame_defletor_teto", defletor_kame),
                         ("norrvik_alg_defletor_teto", defletor_alg),

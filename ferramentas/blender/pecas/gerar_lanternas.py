@@ -518,6 +518,18 @@ def grizzly_aletas(l):
     l.barra(.140,-.042,.070,.076,"cristal")
 
 
+def amboss_blocos(l):
+    for x, cor in ((-.145,"cristal"),(-.050,"freio"),(.045,"freio"),(.148,"ambar")):
+        l.barra(x,.018,.088,.130,cor)
+    l.barra(0,-.072,.400,.028,"rubi")
+
+
+def amboss_redondas(l):
+    for x, cor in ((-.150,"cristal"),(-.050,"freio"),(.050,"freio"),(.150,"ambar")):
+        l.disco(x,0,.047,"cromo",.016)
+        l.disco(x,0,.041,cor,.024)
+
+
 def kame_blocos(l):
     for x, cor in ((-.110,"freio"),(-.020,"freio"),(.070,"ambar")):
         l.barra(x,0,.080,.100,cor)
@@ -606,6 +618,8 @@ for nome, desenho in (("redondas",coyote_redondas),("faixa",coyote_faixa)):
     gerar("harlan_coyote_"+nome, desenho, (.78,-3.128,.70),.336,.136)
 for nome, desenho in (("redondas",grizzly_redondas),("aletas",grizzly_aletas)):
     gerar("harlan_grizzly_"+nome, desenho, (.88,-3.566,.86),.376,.196)
+for nome, desenho in (("blocos",amboss_blocos),("redondas",amboss_redondas)):
+    gerar("eisenhardt_amboss_"+nome, desenho, (.87,-2.286,.82),.436,.196)
 for nome, desenho in (("blocos",kame_blocos),("redondas",kame_redondas)):
     gerar("tetsuyama_kame_"+nome, desenho, (.82,-3.726,.74),.336,.136)
 for nome, desenho in (("redondas",alg_redondas),("barra",alg_barra)):
