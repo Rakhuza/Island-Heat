@@ -279,6 +279,32 @@ class Malha:
         return ob
 
 
+def _triangular_tampas_iguais(bm, x0, x1, tol=1e-5):
+    """Triangula a tampa de x1 e repete os mesmos triângulos (pelos pontos
+    Y, Z) na tampa de x0. Se as tampas não casarem ponto a ponto, triangula
+    cada uma por si."""
+    def tampa(x):
+        return [f for f in bm.faces if len(f.verts) > 3
+                and all(abs(v.co.x - x) < tol for v in f.verts)]
+    t1, t0 = tampa(x1), tampa(x0)
+    chave = lambda v: (round(v.co.y, 5), round(v.co.z, 5))
+    mapa = {chave(v): v for f in t0 for v in f.verts}
+    vs0 = {v for f in t0 for v in f.verts}
+    vs1 = {v for f in t1 for v in f.verts}
+    casam = (abs(x1 - x0) > tol and len(t0) == len(t1) and len(mapa) == len(vs0) == len(vs1)
+             and {chave(v) for v in vs1} == set(mapa))
+    if not casam:
+        bmesh.ops.triangulate(bm, faces=t0 + t1, quad_method="BEAUTY", ngon_method="EAR_CLIP")
+        return
+    tri = bmesh.ops.triangulate(bm, faces=t1, quad_method="BEAUTY", ngon_method="EAR_CLIP")["faces"]
+    mat = t0[0].material_index if t0 else 0
+    bmesh.ops.delete(bm, geom=t0, context="FACES_ONLY")
+    for f in tri:
+        vs = [mapa[chave(v)] for v in reversed(f.verts)]
+        nf = bm.faces.new(vs)
+        nf.material_index = mat
+
+
 def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
                      ajuste=None):
     """Extruda um perfil lateral (Y, Z) entre x0 e x1, com arestas chanfradas.
@@ -299,11 +325,19 @@ def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
         bmesh.ops.bevel(bm, geom=arestas, offset=chanfro, segments=segmentos,
                         profile=0.5, affect="EDGES", clamp_overlap=True)
     # Triangula as tampas (polígonos côncavos) para exportar sem surpresas.
-    tampas = [f for f in bm.faces if len(f.verts) > 4]
-    bmesh.ops.triangulate(bm, faces=tampas, quad_method="BEAUTY", ngon_method="EAR_CLIP")
+    # As duas tampas recebem a mesma triangulação (a de x1 é copiada na de
+    # x0): triangulada cada uma por si, a do outro lado sai com outras
+    # diagonais e, depois do `ajuste`, as duas laterais ficam diferentes.
+    _triangular_tampas_iguais(bm, x0, x1)
     if ajuste:
         for v in bm.verts:
             v.co = ajuste(v.co.copy())
+    # O resto (as faixas do chanfro e as faces que atravessam o carro) vira
+    # triângulo pela diagonal mais curta, que não depende do lado; deixar os
+    # quadriláteros tortos para a exportação os corta sempre pelo mesmo canto,
+    # espelhado do outro lado.
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3],
+                          quad_method="SHORT_EDGE", ngon_method="EAR_CLIP")
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
     bm.free()
