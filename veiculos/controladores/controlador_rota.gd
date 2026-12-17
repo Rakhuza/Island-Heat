@@ -9,12 +9,13 @@ extends ControladorTrafego
 ##
 ## Contrato: além do ControladorTrafego, estender(pontos, limites) (limite em
 ## km/h de cada ponto novo), iniciar_rota(pontos, limites, indice),
-## restante(carro, limite) (metros até o fim da rota), planejar(posicao, kmh)
+## restante(carro, limite) e restante_de(posicao, limite) (metros até o fim
+## da rota), planejar(posicao, kmh)
 ## (a velocidade para ali) e avancar_sem_fisica(posicao, metros), para quem
 ## move o carro sem física. `velocidade` passa a ser
 ## calculada a cada quadro; o teto é o limite do trecho.
 
-## Aceleração lateral (m/s²) que o motorista aceita numa curva.
+## Aceleração lateral (m/s²) que o motorista aceita numa curva (padrão).
 const ACEL_LATERAL := 3.2
 ## Desaceleração (m/s²) com que ele planeja chegar à velocidade da curva.
 const DESACEL := 3.0
@@ -34,6 +35,8 @@ const TEMPO_RE := 2.5
 
 ## Limite (km/h) de cada ponto da faixa.
 var limites := PackedFloat32Array()
+## Aceleração lateral (m/s²) deste motorista (um corredor aceita mais).
+var acel_lateral := ACEL_LATERAL
 ## Quantas vezes ele deu ré para sair de um aperto desde que a rota começou.
 var manobras := 0
 
@@ -70,10 +73,15 @@ func estender(pontos: PackedVector3Array, novos_limites: PackedFloat32Array) -> 
 ## Metros (no plano) do carro até o fim da rota; para de contar ao passar de
 ## `limite` (quem só quer saber se falta pouco não percorre a rota inteira).
 func restante(carro: Carro, limite := INF) -> float:
+	return restante_de(carro.global_position, limite)
+
+
+## O mesmo, a partir de uma posição (para quem anda pela rota sem um Carro).
+func restante_de(posicao: Vector3, limite := INF) -> float:
 	if faixa.size() < 2:
 		return 0.0
 	var i := clampi(indice, 1, faixa.size() - 1)
-	var total := _no_plano(carro.global_position, faixa[i])
+	var total := _no_plano(posicao, faixa[i])
 	for k in range(i + 1, faixa.size()):
 		if total > limite:
 			break
@@ -166,7 +174,7 @@ func planejar(posicao: Vector3, kmh: float) -> float:
 				# Raio do arco que passa pela quina: corda / (2 sen(θ/2)).
 				var corda := minf(la, ld)
 				var raio := maxf(corda / (2.0 * sin(angulo * 0.5)), RAIO_MIN)
-				permitido = minf(permitido, maxf(sqrt(ACEL_LATERAL * raio), KMH_MIN_CURVA / 3.6))
+				permitido = minf(permitido, maxf(sqrt(acel_lateral * raio), KMH_MIN_CURVA / 3.6))
 		teto = minf(teto, sqrt(permitido * permitido + 2.0 * DESACEL * dist) * 3.6)
 		dist += ld
 		k += 1
