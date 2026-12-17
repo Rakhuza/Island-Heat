@@ -148,7 +148,7 @@ def construir():
         "pneu": salvar_png("rocca_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("rocca_flanco", tex_flanco("VALCORSA GT 235-45 R16"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.30, aspereza_pintura=0.22)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.06, aspereza_pintura=0.22)   # sólido com verniz
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "frente": material("frente", (1, 1, 1), 0.2, 0.3, T["frente"], emissao=0.15),
@@ -190,7 +190,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.28, pontos=15, expoente=2.2) + [(0.84, 0.23), (-0.80, 0.23)]
         + arco_caixa(EIXO_TRAS, 0.42, 0.28, pontos=15, expoente=2.2))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=largo)
+                                chanfro=0.04, segmentos=3, ajuste=largo, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -199,7 +199,7 @@ def construir():
     cab = Cabine(zb, Z_TETO, W * 0.90, W * 0.70)
     pb = [(0.66, zb), (-0.30, Z_TETO)]
     vt = [(-1.60, 0.94), (-0.82, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.035))
 
     vid = Malha("vidros")
     # Contorno preto da janela com borracha em volta e no vidro; borracha
