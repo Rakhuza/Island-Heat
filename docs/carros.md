@@ -290,12 +290,13 @@ O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor
 
 ## Caminhões
 
-Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg tem quinta roda e puxa a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote comum, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
+Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg e o Harlan Grizzly têm quinta roda e puxam a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote e o Grizzly comuns, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
 
 | Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Imbuia Diesel | Peroba | 1976 | 5400 kg | 145 cv | 90 km/h | traseira | 0,85 | 1,05 | 0,90 | 0,45 | 28 |
 | Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
+| Harlan | Grizzly | 1979 | 8600 kg | 430 cv (turbo) | 130 km/h | traseira | 0,88 | 1,00 | 0,70 | 0,35 | 26 |
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
 
@@ -303,12 +304,13 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 |---|---|---|---|---|---|---|
 | Imbuia Peroba | — | 21,7 s | 90 km/h | 38,3 m (de 90) | 70,52 s | 74,59 s |
 | Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
+| Harlan Grizzly | 10,4 s | 17,3 s | 130 km/h | 50,2 m (de 100) | 63,64 s | 69,22 s |
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 
 Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 93,11 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
 
-O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho, e o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
+O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho na Estrada antiga; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
 Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 66,55 s na Estrada antiga.
 
@@ -327,6 +329,10 @@ Americana montada no Brasil, de bicudos com motores grandes a gasolina e diesel.
 ![Harlan Coyote](imagens/carros/harlan-coyote.png)
 
 **Harlan Coyote**, o caminhão leve ("três-quartos") da Harlan, do fim dos anos 70: frente larga e quadrada, inteiriça com os para-lamas, grade horizontal com HARLAN no meio e um farol redondo em cada ponta, capô baixo e chato, cabine simples de para-brisa largo, retrovisores altos de braço, para-choque cromado, rodas de aço brancas com rodado duplo atrás e carroceria de madeira. Sai de fábrica verde-garrafa. Entre-eixos de 3,60 m e roda de 0,42 m. Na linha Aerofólio, ganha o **defletor de teto** (−3% de arrasto) ou o **toldo de lona** alto em arcos (+3%).
+
+![Harlan Grizzly](imagens/carros/harlan-grizzly.png)
+
+**Harlan Grizzly**, o cavalo mecânico 6x4 da Harlan, do fim dos anos 70: nariz longo com radiador alto de moldura cromada e HARLAN em creme sobre vermelho, para-lamas soltos de linha corrida, faróis redondos duplos em suportes, para-choque cromado alto, filtros de ar cromados ao lado do capô, cabine estreita de para-brisa dividido com pala, cinco luzes e buzinas no teto, leito separado, duas chaminés, tanques polidos e dois eixos atrás com rodado duplo (o segundo é só visual). Seis cilindros turbodiesel de 430 cv, com turbo de série (35%, enche em 2,2 s) e treze marchas. Sai de fábrica marrom, com faixas creme e laranja. Entre-eixos de 4,90 m (até o meio dos dois eixos de trás) e roda de 0,53 m. Na linha Aerofólio, ganha a **carenagem alta** (−5% de arrasto) ou o **kit comboio** (quebra-mato cromado, fileiras de luzes âmbar e antenas de rádio: +3%); nos faróis, **retangulares** ou **milha**; nas lanternas, **redondas** ou **aletas**.
 
 ## Norrvik (Suécia)
 

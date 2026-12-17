@@ -1087,6 +1087,45 @@ def toldo_coyote():
     _toldo((0.62, 0.55, 0.38), -0.47, -3.10, 1.48, 2.18, 1.10)
 
 
+# --- Harlan Grizzly: cavalo mecânico 6x4 ---------------------------------------
+
+def defletor_grizzly():
+    """Carenagem alta atrás das buzinas, sobre a cabine e o leito."""
+    _defletor_teto((0.23, 0.085, 0.04), 0.16, -1.00, 2.92, 0.98, 0.78)
+
+
+def kit_comboio_grizzly():
+    """Kit comboio: quebra-mato cromado, fileiras de luzes âmbar no para-choque,
+    sob a cabine e no leito, e antenas de rádio nos retrovisores."""
+    cromo = material("comboio_cromo", (0.82, 0.83, 0.85), 1.0, 0.15)
+    ambar = material("lente_comboio_ambar", (0.95, 0.45, 0.05), 0.1, 0.2, emissao=0.8)
+    preto = material("comboio_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    y = 3.76
+    # quebra-mato: dois montantes, três travessas e as alças na frente dos faróis
+    for lado in (-1, 1):
+        cilindro("montante", (lado * 0.46, y, 1.19), 0.035, 1.22, "Z", cromo, 12)
+        cilindro("montante_fora", (lado * 1.10, y, 1.36), 0.030, 0.62, "Z", cromo, 12)
+        a, b = sorted((lado * 0.42, lado * 0.50))
+        caixa("pe_quebra_mato", (a, 3.60, 0.60), (b, y + 0.02, 0.70), preto, 0.006)
+        for z in (1.07, 1.65):
+            cilindro("alca", (lado * 0.78, y, z), 0.028, 0.66, "X", cromo, 12)
+    for z in (1.07, 1.43, 1.78):
+        cilindro("travessa", (0, y, z), 0.032, 0.94, "X", cromo, 12)
+    # luzes: para-choque, régua sob a cabine e o leito, borda de cima do leito
+    for x in (-1.05, -0.75, -0.30, 0.0, 0.30, 0.75, 1.05):
+        cilindro("luz_parachoque", (x, 3.648, 0.49), 0.030, 0.025, "Y", ambar, 12)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.00, lado * 1.14))
+        caixa("regua_luzes", (a, -0.98, 1.00), (b, 0.95, 1.04), cromo, 0.0)
+        for i in range(9):
+            cilindro("luz_regua", (lado * 1.148, -0.90 + i * 0.22, 1.02), 0.026, 0.025, "X", ambar, 10)
+        for i in range(4):
+            cilindro("luz_leito", (lado * 1.125, -0.88 + i * 0.22, 2.76), 0.026, 0.025, "X", ambar, 10)
+        # antena no braço do retrovisor, com a mola na base
+        cilindro("mola_antena", (lado * 1.20, 1.21, 2.80), 0.018, 0.14, "Z", cromo, 8)
+        cilindro("antena", (lado * 1.20, 1.21, 3.45), 0.007, 1.20, "Z", preto, 6)
+
+
 # --- Tetsuyama Kame: guincho de plataforma -------------------------------------
 
 def giroflex_kame():
@@ -1493,6 +1532,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("imbuia_peroba_lona", lona_peroba),
                         ("harlan_coyote_defletor_teto", defletor_coyote),
                         ("harlan_coyote_toldo", toldo_coyote),
+                        ("harlan_grizzly_defletor_teto", defletor_grizzly),
+                        ("harlan_grizzly_kit_comboio", kit_comboio_grizzly),
                         ("tetsuyama_kame_giroflex", giroflex_kame),
                         ("tetsuyama_kame_defletor_teto", defletor_kame),
                         ("norrvik_alg_defletor_teto", defletor_alg),

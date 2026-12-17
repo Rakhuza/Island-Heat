@@ -6,10 +6,13 @@ extends Node
 ## o turbo de série rende a ficha com a pressão cheia, e uma peça de turbo o
 ## substitui só quando rende mais. Na física: o carro usa o centro de massa do
 ## modelo; com mais freio motor, perde mais velocidade ao soltar o acelerador;
-## o turbo de série enche aos poucos.
+## o turbo de série enche aos poucos. No visual: os dois eixos de trás de um
+## 6x4 (o Harlan Grizzly) ficam um à frente e um atrás do eixo da física e
+## giram juntos.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/caminhao.tscn
 
 const SABIA := preload("res://veiculos/dados/modelos/vetra_sabia.tres")
+const GRIZZLY := preload("res://veiculos/dados/modelos/harlan_grizzly.tres")
 ## Quadros acelerando antes de soltar (2,5 s) e soltos até medir (1 s).
 const QUADROS_ACELERANDO := 300
 const QUADROS_SOLTO := 120
@@ -143,6 +146,9 @@ func _physics_process(_delta: float) -> void:
 		_conferir(carro.center_of_mass == caminhao.centro_massa, "o carro usa o centro de massa do modelo")
 		carro.trocar_modelo(SABIA)
 		_conferir(carro.center_of_mass == ModeloCarro.CENTRO_MASSA_PADRAO, "e volta ao de sempre com um carro")
+		_conferir_tandem(carro)
+		carro.trocar_modelo(SABIA)
+		_conferir(carro.inertia == Vector3.ZERO, "os carros continuam com a inércia das caixas de colisão")
 		_modelos = [SABIA, caminhao, _sabia_turbo()]
 		carro.definir_controlador(_piloto)
 		_largar(carro)
@@ -164,6 +170,27 @@ func _physics_process(_delta: float) -> void:
 		_conferir(_quedas[1] > _quedas[0] * 2.0,
 			"com freio motor de caminhão, perde mais velocidade solto (%.1f contra %.1f km/h em 1 s)" % [_quedas[1], _quedas[0]])
 		_terminar()
+
+
+## O 6x4: os eixos de trás do modelo em volta do eixo da física, girando juntos.
+func _conferir_tandem(carro: Carro) -> void:
+	carro.trocar_modelo(GRIZZLY)
+	var visual := carro.get_node("Visual") as CarroVisual
+	carro.giro_rodas[2] = 0.7
+	visual._process(0.0)
+	var i := carro.inertia
+	_conferir(i.y > GRIZZLY.massa * 4.0, "o Grizzly usa a inércia do comprimento inteiro (%.0f kg·m²)" % i.y)
+	var frente := visual.find_child("roda_te", true, false) as Node3D
+	var tras := visual.find_child("roda_te2", true, false) as Node3D
+	_conferir(frente != null and tras != null, "o Grizzly tem dois eixos atrás")
+	if frente == null or tras == null:
+		return
+	var a := carro.to_local(frente.global_position)
+	var b := carro.to_local(tras.global_position)
+	_conferir(b.z - a.z > 1.1 and absf((a.z + b.z) * 0.5 - GRIZZLY.eixo_traseiro) < 0.02 and absf(a.y - b.y) < 0.001,
+		"os dois eixos ficam em volta do eixo da física (%.2f e %.2f m)" % [a.z, b.z])
+	_conferir(frente.global_basis.is_equal_approx(tras.global_basis) and absf(frente.global_basis.y.dot(carro.global_basis.y) - cos(0.7)) < 0.01,
+		"as rodas dos dois eixos giram juntas")
 
 
 ## Volta à vaga, parado, com o próximo modelo.

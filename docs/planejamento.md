@@ -606,14 +606,16 @@ Eles são realistas, e os carros continuam com pegada arcade: o caminhão
 acelera conforme o peso, freia mais longe carregado e pode tombar numa
 curva rápida demais. O plano completo está em [caminhoes.md](caminhoes.md).
 
-São quatro marcas fictícias, só de caminhões, uma de cada origem e com
+São cinco marcas fictícias, só de caminhões, uma de cada origem e com
 frequências diferentes na ilha: **Imbuia Diesel** (Brasil, estatal do
 Paraná, a mais comum), **Harlan** (EUA, montada no Brasil, comum),
-**Norrvik** (Suécia, pouco comum e cara) e **Tetsuyama** (Japão, rara,
-importada). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
+**Norrvik** (Suécia, pouco comum e cara), **Tetsuyama** (Japão, rara,
+importada) e **Eisenhardt** (Alemanha, pouco comum e cara, a caminho). Os primeiros caminhões são o **Imbuia Peroba**, médio bicudo
 de carroceria de madeira; o **Harlan Coyote**, leve bicudo; o **Norrvik
 Älg**, cavalo mecânico V8; e o **Tetsuyama Kame**, leve cara-chata com
-plataforma de guincho.
+plataforma de guincho. Além do Älg, puxam carreta o **Harlan Grizzly**
+(6x4, o mais forte) e, a caminho, o **Eisenhardt Amboss** (o que mais
+freia) e o **Tetsuyama Kabuto** (o mais ágil).
 
 A carreta é um veículo próprio: o cavalo engata e desengata, e ela fica
 onde foi deixada. A primeira é a **cegonha**, que leva os carros do

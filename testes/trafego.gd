@@ -1,7 +1,7 @@
 extends Node
 ## Teste dos veículos do mundo (docs/caminhoes.md, etapa 7). A frequência das
-## marcas de caminhão pesa no sorteio (Imbuia > Harlan > Norrvik >
-## Tetsuyama). A parada de caminhões tem uma cegonha com três carros dos
+## marcas de caminhão pesa no sorteio (cada modelo sai na proporção do peso do
+## nível dele, `Frequencia.PESOS`). A parada de caminhões tem uma cegonha com três carros dos
 ## outros, assentados e travados, e dois caminhões estacionados. Na rodovia,
 ## seis caminhões andam cada um na sua faixa, sem sair dela, o primeiro de
 ## cada faixa puxando uma cegonha com dois carros (que vai junto, de pé e
@@ -11,7 +11,7 @@ extends Node
 ## são do jogador: F não os tira.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/trafego.tscn
 
-const CAMINHOES := ["imbuia_peroba", "harlan_coyote", "norrvik_alg", "tetsuyama_kame"]
+const CAMINHOES := ["imbuia_peroba", "harlan_coyote", "harlan_grizzly", "norrvik_alg", "tetsuyama_kame"]
 
 
 ## Segura o carro do jogador parado (freio de mão).
@@ -136,13 +136,13 @@ func _frequencias(mundo: VeiculosMundo) -> void:
 	for i in 4000:
 		var m := Frequencia.sortear(lista, rng) as ModeloCarro
 		contagem[m.id()] = int(contagem.get(m.id(), 0)) + 1
-	var anterior := 99999
-	for id: String in CAMINHOES:
-		var n := int(contagem.get(id, 0))
-		_conferir(n < anterior, "%s aparece menos que a marca antes dela (%d)" % [id, n])
-		anterior = n
-	var peroba := float(contagem.get("imbuia_peroba", 0)) / 4000.0
-	_conferir(absf(peroba - 0.5) < 0.04, "a Imbuia Peroba sai em metade dos sorteios (%.0f%%)" % (peroba * 100.0))
+	var soma := 0.0
+	for m: ModeloCarro in lista:
+		soma += Frequencia.PESOS[m.frequencia]
+	for m: ModeloCarro in lista:
+		var parte := float(contagem.get(m.id(), 0)) / 4000.0
+		var esperada: float = Frequencia.PESOS[m.frequencia] / soma
+		_conferir(absf(parte - esperada) < 0.03, "%s sai na proporção da frequência (%.0f%%, esperado %.0f%%)" % [m.id(), parte * 100.0, esperada * 100.0])
 	_medidas.append("sorteio: %s" % ", ".join(CAMINHOES.map(func(id: String) -> String: return "%s %d" % [id, int(contagem.get(id, 0))])))
 
 
