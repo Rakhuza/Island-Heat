@@ -193,7 +193,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.40, 0.30, pontos=15, expoente=2.4) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.41, 0.30, pontos=15, expoente=2.4))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=cunha)
+                                chanfro=0.04, segmentos=3, ajuste=cunha, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -202,7 +202,7 @@ def construir():
     cab = Cabine(zb, Z_TETO, W * 0.94, W * 0.76)
     pb = [(0.45, zb), (-0.22, Z_TETO)]
     vt = [(-1.55, 0.905), (-0.82, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.035))
 
     vid = Malha("vidros")
     # Contorno preto da janela com borracha em volta e nos vidros; borracha
@@ -237,7 +237,7 @@ def construir():
             cantos = [(xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1])]
             det.face([(x, frente(x, z) + 0.003, z) for x, z in cantos][::-1], M["grade"],
                      [((0.80 - x) / 1.60, (z - 0.46) / 0.095) for x, z in cantos][::-1])
-    partes.append(caixa("parachoque_d", (-0.86, YF - 0.10, 0.28), (0.86, YF + 0.05, 0.45), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.86, YF - 0.10, 0.28), (0.86, YF + 0.05, 0.45), M["pintura"], 0.035))
     partes.append(caixa("borracha_d", (-0.84, YF + 0.04, 0.39), (0.84, YF + 0.06, 0.42), M["borracha"], 0.005))
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.56, lado * 0.76))
@@ -246,7 +246,7 @@ def construir():
     det.quad_frontal(-0.20, 0.20, 0.275, 0.38, YF + 0.062, M["placa"])
     partes.append(solido_extrudado("bossa", [(0.60, z_capo(0.60) - 0.01), (1.55, z_capo(1.55) - 0.01),
                                              (1.55, z_capo(1.55) + 0.02), (0.70, z_capo(0.70) + 0.035)],
-                                   -0.26, 0.26, M["pintura"], 0.02))
+                                   -0.26, 0.26, M["pintura"], 0.02, segmentos=3, tampas_retas=True))
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.40, lado * 0.79))
         det.quad_topo(x0, x1, 1.665, 1.995, z_capo, M["chassi"], 0.002)
@@ -266,7 +266,7 @@ def construir():
                        M["plastico"], frente=False)
     det.quad_traseiro(-0.30, 0.30, 0.60, 0.76, yl, M["painel"])
     det.quad_traseiro(0.50, 0.80, 0.79, 0.83, yl, M["modelo"])
-    partes.append(caixa("parachoque_t", (-0.86, YT - 0.06, 0.28), (0.86, YT + 0.08, 0.47), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.86, YT - 0.06, 0.28), (0.86, YT + 0.08, 0.47), M["pintura"], 0.035))
     partes.append(caixa("borracha_t", (-0.84, YT - 0.07, 0.40), (0.84, YT - 0.05, 0.43), M["borracha"], 0.005))
     partes.append(caixa("recesso_placa", (-0.22, YT - 0.072, 0.28), (0.22, YT - 0.055, 0.395), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.285, 0.39, YT - 0.075, M["placa"])
