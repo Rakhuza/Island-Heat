@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Wren"
+frequencia = 0
 marca = "Ashcombe"
 ano = 1963
 ordem = 26

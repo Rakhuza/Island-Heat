@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1")
 nome = "Bastione"
+frequencia = 0
 marca = "Castellani"
 ano = 1975
 ordem = 19
