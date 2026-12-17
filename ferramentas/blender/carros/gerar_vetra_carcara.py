@@ -165,7 +165,8 @@ def construir():
         "pneu": salvar_png("carcara_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("carcara_flanco", tex_flanco("ASFALTEC SPORT 185-60 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # vermelho sólido com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.28)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.3, 0.5, T["grade"]),
@@ -209,7 +210,7 @@ def construir():
         return co
 
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=ajuste_inferior)
+                                chanfro=0.045, segmentos=3, ajuste=ajuste_inferior, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -217,7 +218,7 @@ def construir():
     # Teto mais curto que o do hatch; o vidro traseiro desce até o porta-malas.
     cab = Cabine(0.895, 1.33, 0.80, 0.66)
     partes.append(cab.solido([(0.78, 0.90), (0.08, 1.33), (-1.10, 1.33), (-1.62, 0.905)],
-                             M["pintura"]))
+                             M["pintura"], chanfro=0.045))
 
     # Vidros com borracha, como no Sabiá.
     vid = Malha("vidros")
@@ -253,7 +254,7 @@ def construir():
         aro_retangular(det, x0, x1, 0.5475, 0.6975, 2.025, 0.012, 0.0025, M["cromo"])
 
     # Para-choque na cor do carro, com defletor preto e faróis de neblina.
-    partes.append(caixa("parachoque_d", (-0.87, 1.96, 0.30), (0.87, 2.085, 0.47), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.87, 1.96, 0.30), (0.87, 2.085, 0.47), M["pintura"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.83, 0.89, 1.74, 2.05, 0.30, 0.46, M["pintura"], 0.015)
     partes.append(caixa("defletor_d", (-0.86, 1.95, 0.17), (0.86, 2.10, 0.305), M["plastico"], 0.02))
     partes += caixa_lados("defletor_d_lat", 0.82, 0.875, 1.76, 2.06, 0.18, 0.30, M["plastico"], 0.012)
@@ -311,7 +312,7 @@ def construir():
     partes.append(caixa("moldura_lanternas", (-0.815, -2.274, 0.545), (0.815, -2.259, 0.795), M["plastico"], 0.005))
     det.quad_traseiro(0.42, 0.80, 0.80, 0.835, -2.274, M["modelo"])
 
-    partes.append(caixa("parachoque_t", (-0.87, -2.35, 0.30), (0.87, -2.23, 0.46), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.87, -2.35, 0.30), (0.87, -2.23, 0.46), M["pintura"], 0.04))
     partes += caixa_lados("parachoque_t_lat", 0.83, 0.89, -2.32, -1.70, 0.30, 0.45, M["pintura"], 0.015)
     partes.append(caixa("defletor_t", (-0.86, -2.365, 0.19), (0.86, -2.24, 0.305), M["plastico"], 0.02))
     partes += caixa_lados("defletor_t_lat", 0.82, 0.875, -2.33, -1.72, 0.20, 0.30, M["plastico"], 0.012)
@@ -330,7 +331,7 @@ def construir():
         for lado in (1, -1):
             a, b = sorted((lado * (W - 0.03), lado * (W + 0.035)))
             partes.append(solido_extrudado("alargador", perfil_alarg, a, b, M["plastico"],
-                                           chanfro=0.008, segmentos=1))
+                                           chanfro=0.012, segmentos=2, tampas_retas=True))
     partes += caixa_lados("saia", W - 0.02, W + 0.035, -0.78, 0.83, 0.20, 0.33, M["plastico"], 0.012)
     partes += caixa_lados("friso_lat", W - 0.01, W + 0.02, -0.76, 0.81, 0.43, 0.52, M["plastico"], 0.008)
     partes += caixa_lados("filete", W + 0.018, W + 0.024, -0.74, 0.79, 0.468, 0.478, M["filete"], 0.0)
