@@ -444,6 +444,23 @@ def coyote_duplos(lado, m):
         projetor(lado*x,0,.058,m["vidro"],m)
 
 
+def grizzly_retangulares(lado, m):
+    # a caixa cobre as duas canecas redondas de fábrica
+    caixa("caixa",(-.255,-.19,-.130),(.255,.004,.130),m["metal"],.012)
+    for x in (-.122,.122):
+        barra("moldura",lado*x,0,.228,.205,.016,m["mascara"])
+        barra("lente",lado*x,0,.205,.180,.024,m["vidro"])
+        barra("nervura",lado*x,0,.205,.006,.028,m["friso"])
+
+
+def grizzly_milha(lado, m):
+    caixa("caixa",(-.255,-.19,-.130),(.255,.004,.130),m["mascara"],.012)
+    for x in (-.125,.125):
+        projetor(lado*x,0,.108,m["marfim"],m)
+        for h in (-.04,0,.04):
+            barra("grade_protetora",lado*x,h,.19,.009,.046,m["metal"])
+
+
 def kame_milha(lado, m):
     barra("moldura",0,.020,.26,.20,.019,m["metal"])
     projetor(0,.020,.085,m["marfim"],m)
@@ -528,6 +545,8 @@ for nome, desenho in (("milha",peroba_milha),("grade_protetora",peroba_grade)):
     gerar("imbuia_peroba_"+nome,desenho,.88,3.245,1.05,.30,.30)
 for nome, desenho in (("milha",coyote_milha),("duplos",coyote_duplos)):
     gerar("harlan_coyote_"+nome,desenho,.75,2.826,.98,.28,.28)
+for nome, desenho in (("retangulares",grizzly_retangulares),("milha",grizzly_milha)):
+    gerar("harlan_grizzly_"+nome,desenho,.88,3.478,1.56,.50,.25)
 for nome, desenho in (("milha",kame_milha),("duplos",kame_duplos)):
     gerar("tetsuyama_kame_"+nome,desenho,.77,2.584,1.07,.30,.30)
 for nome, desenho in (("milha",alg_milha),("quadrados",alg_quadrados)):

@@ -58,7 +58,7 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 | Potencial | 26 | 12 | 22 | 18 |
 | Frequência | comum | pouco comum | rara | pouco comum |
 | Peculiaridade | a força: o mais rápido na rodovia; turbo demorado, freia longe, sofre nos grampos | o controle: o que mais freia e o que melhor segura a carreta na descida; aceita pouca tunagem | a agilidade: o mais leve e fácil de manobrar, responde na hora; perde fôlego na subida carregado; kit *dekotora* | a rainha da estrada |
-| Estado | modelo e física prontos, prévia em aprovação | a fazer | a fazer | pronto |
+| Estado | pronto | a fazer | a fazer | pronto |
 
 **Rivalidades:** Grizzly × Älg (bicudos) e Amboss × Kabuto (cara-chatas).
 
@@ -68,7 +68,7 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 
 **Grizzly, medido:** 0 a 100 km/h em 10,4 s, 400 m em 17,3 s, 130 km/h, para de 100 km/h em 50,2 m; Estrada antiga em 63,64 s, Atalho de terra em 69,22 s; com a cegonha, 87,05 s vazia e 93,56 s com quatro carros. Os freios baixaram de 0,45 para 0,35, porque com 0,45 ele parava antes do Älg.
 
-Falta em cada um: as peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas).
+Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas.
 
 ## Carretas
 
