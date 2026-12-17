@@ -14,18 +14,33 @@ extends Node
 ## muda o lugar (o modelo e a pintura ficam), para não carregar nada no meio
 ## do jogo.
 ##
+## Para não comparar cada carro com todos, uma grade de CELULA_M diz quem
+## está perto de quem; e quem está a mais de RAIO_MEIO_PASSO anda em quadros
+## alternados.
+##
+## Anda no _process (uma vez por quadro de tela).
+##
 ## Contrato: recebe rede, mundo (VeiculosMundo: sorteio do modelo e da
 ## pintura), alvo e quantidade; outros (os corpos que também contam como
 ## obstáculo, como os corredores); iniciar() põe os carros; oferece
 ## veiculos, velocidade_de(i), reciclados.
 
 const ROTA_A_FRENTE_M := 160.0
-const RAIO_NASCER_MIN := 90.0
+const RAIO_NASCER_MIN := 80.0
 const RAIO_NASCER_INICIO := 30.0
-const RAIO_NASCER_MAX := 380.0
-const RAIO_SUMIR := 520.0
+const RAIO_NASCER_MAX := 480.0
+const RAIO_SUMIR := 620.0
 ## Quem volta a nascer não aparece à vista da câmera a menos disto (m).
-const RAIO_SEM_VER := 300.0
+const RAIO_SEM_VER := 320.0
+## Além disto (m) do alvo, o carro anda em quadros alternados (com o dobro do
+## passo): de longe não se vê a diferença, e o custo cai pela metade.
+const RAIO_MEIO_PASSO := 220.0
+## Lado (m) das células da grade que diz quem está perto de quem (para olhar à
+## frente sem comparar cada carro com todos os outros).
+const CELULA_M := 50.0
+## Além disto (m) da câmera, as rodas não giram (não se vê, e cada roda
+## mexida custa).
+const RAIO_RODAS := 90.0
 ## Distância mínima (m) de outro veículo onde alguém nasce.
 const RAIO_LIVRE := 14.0
 ## Parado por este tempo (s), volta a nascer (um engarrafamento que travou).
@@ -50,7 +65,7 @@ const RECICLAR_POR_QUADRO := 1
 var rede: RedeVias
 var mundo: VeiculosMundo
 var alvo: Node3D
-var quantidade := 40
+var quantidade := 120
 ## Corpos que também contam como obstáculo à frente (os corredores).
 var outros: Array[Node3D] = []
 var veiculos: Array[VeiculoSimples] = []
@@ -63,6 +78,8 @@ var _estado: Array[Dictionary] = []
 var _navegador: NavegadorRede
 var _quadro := 0
 var _farois := false
+## Grade: Vector2i(célula) -> Array dos índices dos carros nela.
+var _grade := {}
 var _tempo_farois := 0.0
 
 
@@ -87,7 +104,9 @@ func velocidade_de(i: int) -> float:
 	return float(_estado[i]["v"]) * 3.6
 
 
-func _physics_process(delta: float) -> void:
+## Move no ritmo da tela (não da física, que roda a 120 Hz): o movimento
+## fica liso a qualquer taxa de quadros e custa a metade a 60 fps.
+func _process(delta: float) -> void:
 	if rede == null or alvo == null:
 		return
 	_quadro += 1
@@ -96,12 +115,23 @@ func _physics_process(delta: float) -> void:
 		_tempo_farois = 2.0
 		_farois = _farois_acesos()
 	var a_reciclar := 0
+	if _quadro % QUADROS_FRENTE == 0:
+		_montar_grade()
+	var alvo_pos := alvo.global_position
+	var camera := get_viewport().get_camera_3d()
+	var camera_pos := camera.global_position if camera != null else alvo_pos
 	for i in veiculos.size():
 		var c := veiculos[i]
 		var e := _estado[i]
 		var piloto: ControladorRota = e["piloto"]
 		var chao: Vector3 = e["chao"]
 		var vel := float(e["v"])
+		# Longe, anda só nos quadros da sua vez, com o dobro do passo.
+		var passo := delta
+		if _no_plano(chao, alvo_pos) > RAIO_MEIO_PASSO:
+			if (i + _quadro) % 2 != 0:
+				continue
+			passo = delta * 2.0
 		if (i + _quadro) % QUADROS_PLANO == 0:
 			e["plano"] = piloto.planejar(chao, vel * 3.6) / 3.6
 			_navegador.garantir(piloto, chao, e["rota"], ROTA_A_FRENTE_M)
@@ -116,22 +146,22 @@ func _physics_process(delta: float) -> void:
 		var alvo_ms := minf(float(e["plano"]), float(e["livre"]))
 		var freando := false
 		if vel < alvo_ms:
-			vel = minf(vel + ACEL * delta, alvo_ms)
+			vel = minf(vel + ACEL * passo, alvo_ms)
 		else:
 			var freio := FREIO_FORTE if vel - alvo_ms > 4.0 else FREIO
-			vel = maxf(vel - freio * delta, alvo_ms)
+			vel = maxf(vel - freio * passo, alvo_ms)
 			freando = vel - alvo_ms > 0.3 or alvo_ms < 0.5
 		e["v"] = vel
-		e["parado"] = float(e["parado"]) + delta if vel < 0.5 else 0.0
-		var anda := vel * delta
+		e["parado"] = float(e["parado"]) + passo if vel < 0.5 else 0.0
+		var anda := vel * passo
 		chao = piloto.avancar_sem_fisica(chao, anda)
 		e["chao"] = chao
 		var mira := piloto.faixa[clampi(piloto.indice, 0, piloto.faixa.size() - 1)] - chao
 		var frente: Vector3 = e["frente"]
 		if mira.length_squared() > 0.25:
-			frente = frente.lerp(mira.normalized(), minf(delta * 8.0, 1.0)).normalized()
+			frente = frente.lerp(mira.normalized(), minf(passo * 8.0, 1.0)).normalized()
 			e["frente"] = frente
-		c.posicionar(chao, frente, anda)
+		c.posicionar(chao, frente, anda if _no_plano(chao, camera_pos) < RAIO_RODAS else 0.0)
 		c.luzes(_farois, freando)
 
 
@@ -158,17 +188,38 @@ func _livre_a_frente(i: int) -> float:
 	var frente := Vector3(f.x, 0.0, f.z).normalized()
 	var melhor := INF
 	var meu_meio := veiculos[i].comprimento * 0.5
-	for k in veiculos.size():
-		if k == i:
-			continue
-		var outro: Vector3 = _estado[k]["chao"]
-		var lim := _limite_atras(p, frente, outro, meu_meio + veiculos[k].comprimento * 0.5, float(_estado[k]["v"]), _estado[k]["frente"])
-		melhor = minf(melhor, lim)
+	var celula := _celula(p)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for k: int in _grade.get(celula + Vector2i(dx, dz), []):
+				if k == i:
+					continue
+				melhor = minf(melhor, _limite_de(i, k, p, frente, meu_meio))
 	for corpo in outros:
 		melhor = minf(melhor, _limite_corpo(p, frente, corpo, meu_meio + 2.2))
 	if alvo is RigidBody3D:
 		melhor = minf(melhor, _limite_corpo(p, frente, alvo, meu_meio + 2.2))
 	return melhor
+
+
+func _limite_de(i: int, k: int, p: Vector3, frente: Vector3, meu_meio: float) -> float:
+	var outro: Vector3 = _estado[k]["chao"]
+	return _limite_atras(p, frente, outro, meu_meio + veiculos[k].comprimento * 0.5, float(_estado[k]["v"]), _estado[k]["frente"])
+
+
+func _montar_grade() -> void:
+	_grade.clear()
+	for k in _estado.size():
+		if _estado[k].is_empty():
+			continue
+		var c := _celula(_estado[k]["chao"])
+		if not _grade.has(c):
+			_grade[c] = []
+		(_grade[c] as Array).append(k)
+
+
+static func _celula(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CELULA_M), floori(p.z / CELULA_M))
 
 
 func _limite_corpo(p: Vector3, frente: Vector3, corpo: Node3D, meio: float) -> float:
