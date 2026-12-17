@@ -151,7 +151,8 @@ def construir():
         "pneu": salvar_png("vetra_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("vetra_flanco", tex_flanco("ASFALTEC 175-70 R13"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # laranja sólido de época, com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.3)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.3, 0.5, T["grade"]),
@@ -192,14 +193,14 @@ def construir():
         return co
 
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=ajuste_inferior)
+                                chanfro=0.045, segmentos=3, ajuste=ajuste_inferior, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
     # ---------------------------------------------- cabine
     cab = Cabine(0.915, 1.37, 0.80, 0.68)
     partes.append(cab.solido([(0.80, 0.915), (0.20, 1.37), (-1.55, 1.37), (-1.935, 0.925)],
-                             M["pintura"]))
+                             M["pintura"], chanfro=0.045))
 
     # Vidros: o recorte preto das janelas e, em cada vidro, uma borracha que
     # sai da lataria e deixa o vidro um pouco para dentro.
@@ -235,7 +236,7 @@ def construir():
         far.quad_frontal(x0, x1, 0.5505, 0.7295, 2.037, M["farol"])
         aro_retangular(det, x0, x1, 0.5505, 0.7295, 2.035, 0.011, 0.0028, M["cromo"])
 
-    partes.append(caixa("parachoque_d", (-0.875, 1.97, 0.23), (0.875, 2.09, 0.46), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.875, 1.97, 0.23), (0.875, 2.09, 0.46), M["plastico"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.84, 0.895, 1.72, 2.06, 0.24, 0.45, M["plastico"], 0.015)
     for lado in (1, -1):
         xs0, xs1 = sorted((lado * 0.55, lado * 0.78))
@@ -257,7 +258,7 @@ def construir():
     det.quad_traseiro(-0.19, 0.19, 0.735, 0.79, yt, M["nome"])
     det.quad_traseiro(-0.80, -0.50, 0.835, 0.875, yt + 0.01, M["modelo"])
 
-    partes.append(caixa("parachoque_t", (-0.875, -2.07, 0.23), (0.875, -1.95, 0.45), M["plastico"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.875, -2.07, 0.23), (0.875, -1.95, 0.45), M["plastico"], 0.04))
     partes += caixa_lados("parachoque_t_lat", 0.84, 0.895, -2.04, -1.70, 0.24, 0.44, M["plastico"], 0.015)
     partes.append(caixa("friso_t", (-0.88, -2.08, 0.33), (0.88, -2.065, 0.355), M["borracha"], 0.004))
     partes.append(cilindro("escapamento", (-0.52, -2.04, 0.21), 0.032, 0.22, "Y", M["chassi"], 8))

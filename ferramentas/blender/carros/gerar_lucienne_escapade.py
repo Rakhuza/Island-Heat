@@ -151,7 +151,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.41, 0.31, pontos=15) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.41, 0.32, pontos=15))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.045, segmentos=2, ajuste=suavizar)
+                                chanfro=0.05, segmentos=3, ajuste=suavizar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -196,7 +196,7 @@ def construir():
         x0, x1 = sorted((lado * 0.40, lado * 0.80))
         quad_inclinado(far, x0, x1, 0.52, 0.70, 0.005, M["farol"], espelhar_uv=(lado < 0))
     quad_inclinado(det, -0.38, 0.38, 0.53, 0.69, 0.004, M["grade"])
-    partes.append(caixa("parachoque_d", (-0.88, 2.12, 0.28), (0.88, 2.29, 0.48), M["plastico"], 0.035))
+    partes.append(caixa("parachoque_d", (-0.88, 2.12, 0.28), (0.88, 2.29, 0.48), M["plastico"], 0.045))
     partes += caixa_lados("parachoque_d_lat", 0.82, 0.885, 1.86, 2.20, 0.29, 0.47, M["plastico"], 0.02)
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.54, lado * 0.78))
@@ -217,7 +217,7 @@ def construir():
     partes.append(caixa("macaneta_tampa", (-0.10, YT - 0.02, 0.74), (0.10, YT + 0.01, 0.77), M["plastico"], 0.006))
     for x in (-0.60, 0.60):
         lataria.friso_traseiro(det, [(x, 0.52), (x, 0.875)], 0.008, M["junta"], desloc=0.002, passos=30)
-    partes.append(caixa("parachoque_t", (-0.88, -2.35, 0.28), (0.88, -2.18, 0.50), M["plastico"], 0.035))
+    partes.append(caixa("parachoque_t", (-0.88, -2.35, 0.28), (0.88, -2.18, 0.50), M["plastico"], 0.045))
     partes += caixa_lados("parachoque_t_lat", 0.82, 0.885, -2.30, -1.95, 0.29, 0.49, M["plastico"], 0.02)
     partes.append(cilindro("escapamento", (-0.50, -2.28, 0.24), 0.03, 0.18, "Y", M["chassi"], 8))
     partes.append(cilindro("limpador_t", (0.0, YT - 0.04, 1.06), 0.008, 0.46, "X", M["plastico"], 4))

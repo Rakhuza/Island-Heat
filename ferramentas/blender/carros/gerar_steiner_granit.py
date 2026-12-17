@@ -169,7 +169,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.43, 0.30, pontos=15, expoente=3.0) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.43, 0.30, pontos=15, expoente=3.0))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.03, segmentos=2, ajuste=firmar)
+                                chanfro=0.04, segmentos=3, ajuste=firmar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -181,13 +181,13 @@ def construir():
         for lado in (1, -1):
             a, b = sorted((lado * (W - 0.03), lado * (W + 0.05)))
             partes.append(solido_extrudado("alargador", perfil_alarg, a, b, M["pintura"],
-                                           chanfro=0.012, segmentos=1))
+                                           chanfro=0.014, segmentos=2, tampas_retas=True))
 
     # ---------------------------------------------- cabine de 4 portas
     cab = Cabine(0.86, Z_TETO, W * 0.97, W * 0.82)
     pb = [(0.55, 0.865), (0.02, Z_TETO)]
     vt = [(-1.57, 0.91), (-1.06, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.04))
 
     vid = Malha("vidros")
     dlo = [(0.50, 0.89), (0.06, 1.33), (-1.04, 1.33), (-1.45, 0.925)]
@@ -222,7 +222,7 @@ def construir():
         x0, x1 = sorted((lado * 0.42, lado * 0.82))
         quad_inclinado(far, x0, x1, 0.58, 0.71, 0.004, M["farol"], espelhar_uv=(lado < 0))
     quad_inclinado(det, -0.40, 0.40, 0.59, 0.70, 0.003, M["grade"])
-    partes.append(caixa("parachoque_d", (-0.88, 2.08, 0.40), (0.88, 2.25, 0.56), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.88, 2.08, 0.40), (0.88, 2.25, 0.56), M["pintura"], 0.04))
     partes.append(caixa("defletor", (-0.89, 2.06, 0.17), (0.89, 2.27, 0.41), M["plastico"], 0.025))
     det.quad_frontal(-0.40, 0.40, 0.22, 0.36, 2.272, M["grade"])
     for lado in (1, -1):
@@ -241,7 +241,7 @@ def construir():
         lan.quad_traseiro(x0, x1, 0.66, 0.80, yl, M["lanterna"], espelhar_uv=(lado < 0))
     det.quad_traseiro(-0.32, 0.32, 0.66, 0.80, yl, M["painel"])
     det.quad_traseiro(0.48, 0.78, 0.82, 0.855, yl, M["modelo"])
-    partes.append(caixa("parachoque_t", (-0.88, -2.31, 0.40), (0.88, -2.15, 0.60), M["pintura"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.88, -2.31, 0.40), (0.88, -2.15, 0.60), M["pintura"], 0.04))
     partes.append(caixa("difusor", (-0.88, -2.32, 0.20), (0.88, -2.14, 0.41), M["plastico"], 0.025))
     partes.append(caixa("recesso_placa", (-0.22, -2.316, 0.44), (0.22, -2.29, 0.57), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.445, 0.565, -2.318, M["placa"])
@@ -249,7 +249,8 @@ def construir():
         partes.append(cilindro("escapamento", (x, -2.24, 0.25), 0.032, 0.20, "Y", M["cromo"], 10))
     # Aba de porta-malas de fábrica.
     partes.append(solido_extrudado("aba", [(-1.98, 0.91), (-2.22, 0.905), (-2.24, 0.95), (-2.10, 0.935)],
-                                   -0.80, 0.80, M["pintura"], chanfro=0.01, segmentos=1))
+                                   -0.80, 0.80, M["pintura"], chanfro=0.012, segmentos=2,
+                                   tampas_retas=True))
 
     # ---------------------------------------------- laterais
     # juntas das portas, do capô e do porta-malas, coladas na lataria

@@ -157,7 +157,8 @@ def construir():
         "pneu": salvar_png("boiadeiro_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("boiadeiro_flanco", tex_flanco("ASFALTEC CARGA 215-70 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA)
+    # bege sólido de época, com verniz (pouco metal)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.1, aspereza_pintura=0.32)
     M.update({
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "grade": material("grade", (1, 1, 1), 0.7, 0.3, T["grade"]),
@@ -193,11 +194,12 @@ def construir():
         (2.30, 0.42), (2.25, 0.34),
     ] + arco_caixa(EIXO_DIANT, 0.45, 0.34, pontos=15, expoente=2.6) + [(0.84, 0.26)])
     dianteira = solido_extrudado("dianteira", perfil_frente, -W, W, M["pintura"],
-                                 chanfro=0.04, segmentos=2, ajuste=afinar)
+                                 chanfro=0.045, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(dianteira)
     # Capô com nervura central.
     partes.append(solido_extrudado("nervura_capo", [(0.45, 0.99), (2.20, 0.98), (2.20, 1.005),
-                                   (0.45, 1.015)], -0.14, 0.14, M["pintura"], chanfro=0.008, segmentos=1))
+                                   (0.45, 1.015)], -0.14, 0.14, M["pintura"], chanfro=0.01, segmentos=2,
+                                   tampas_retas=True))
 
     # ---------------------------------------------- caçamba
     yt = -2.32
@@ -210,7 +212,7 @@ def construir():
     for lado in (1, -1):
         a, b = sorted((lado * xi, lado * W))
         laterais.append(solido_extrudado("lateral_cacamba", perfil_lateral, a, b, M["pintura"],
-                                         chanfro=0.014, segmentos=1, ajuste=afinar))
+                                         chanfro=0.016, segmentos=2, ajuste=afinar, tampas_retas=True))
     partes += laterais
     lataria = Superficie(dianteira, *laterais)
     partes.append(caixa("parede_frontal", (-xi, Y_CABINE - 0.08, 0.62), (xi, Y_CABINE - 0.03, Z_CINT), M["pintura"], 0.01))
@@ -232,7 +234,7 @@ def construir():
     cab = Cabine(Z_CINT, 1.58, 0.86, 0.75)
     para_brisa = [(0.40, Z_CINT), (0.06, 1.58)]
     traseira_cab = [(-0.66, 1.58), (-0.70, Z_CINT)]
-    partes.append(cab.solido(para_brisa + traseira_cab, M["pintura"], chanfro=0.04))
+    partes.append(cab.solido(para_brisa + traseira_cab, M["pintura"], chanfro=0.045))
 
     # Vidros: contorno cromado saliente, borracha em cada vidro e friso
     # cromado no para-brisa e no vigia.
@@ -265,7 +267,7 @@ def construir():
         # personalizados (x 0,517-0,833, z 0,542-0,858, até y 2,323)
         anel_redondo(det, (lado * 0.675, 2.31, 0.70), 0.145, 0.127, 0.011, M["cromo"])
     det.quad_frontal(-0.38, 0.38, 0.905, 0.955, yf - 0.012, M["nome"])
-    partes.append(caixa("parachoque_d", (-0.95, 2.29, 0.32), (0.95, 2.40, 0.49), M["cromo"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.95, 2.29, 0.32), (0.95, 2.40, 0.49), M["cromo"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.88, 0.955, 2.10, 2.36, 0.33, 0.48, M["cromo"], 0.02)
     partes.append(caixa("avental", (-0.86, 2.24, 0.24), (0.86, 2.32, 0.33), M["chassi"], 0.01))
     for lado in (1, -1):
@@ -283,7 +285,7 @@ def construir():
         x0, x1 = sorted((lado * 0.765, lado * 0.85))
         lan.quad_traseiro(x0, x1, 0.62, 0.95, yl, M["lanterna"], espelhar_uv=(lado < 0))
     det.quad_traseiro(-0.52, 0.52, 0.76, 0.86, yl, M["tampa"])
-    partes.append(caixa("parachoque_t", (-0.95, yt - 0.10, 0.32), (0.95, yt + 0.01, 0.48), M["cromo"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.95, yt - 0.10, 0.32), (0.95, yt + 0.01, 0.48), M["cromo"], 0.04))
     partes.append(caixa("degrau", (-0.24, yt - 0.105, 0.47), (0.24, yt - 0.02, 0.485), M["borracha"], 0.0))
     partes.append(caixa("suporte_placa_t", (-0.215, yt - 0.11, 0.33), (0.215, yt - 0.10, 0.46), M["chassi"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.34, 0.45, yt - 0.112, M["placa"])

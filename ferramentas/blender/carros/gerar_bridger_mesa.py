@@ -174,7 +174,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.50, 0.48, pontos=15, expoente=3.6) + [(0.62, 0.42), (-0.58, 0.42)]
         + arco_caixa(EIXO_TRAS, 0.50, 0.48, pontos=15, expoente=3.6))
     tina_obj = solido_extrudado("tina", perfil, -W, W, M["pintura"],
-                                chanfro=0.03, segmentos=2, ajuste=tina)
+                                chanfro=0.035, segmentos=3, ajuste=tina, tampas_retas=True)
     partes.append(tina_obj)
     lataria = Superficie(tina_obj)
 
@@ -185,13 +185,13 @@ def construir():
             partes.append(solido_extrudado("alargador", [
                 (yc + 0.58, 0.50), (yc + 0.55, 0.93), (yc - 0.55, 0.93), (yc - 0.58, 0.50),
                 (yc - 0.52, 0.50), (yc - 0.49, 0.88), (yc + 0.49, 0.88), (yc + 0.52, 0.50)],
-                a, b, M["plastico"], 0.015))
+                a, b, M["plastico"], 0.015, segmentos=2, tampas_retas=True))
         partes += caixa_lados("paralama_int", 0.56, 0.58, yc - 0.50, yc + 0.50, 0.30, 0.88, M["chassi"], 0.0)
 
     # ---------------------------------------------- capota de lona
     cab = Cabine(1.11, 1.74, 0.80, 0.76)
     partes.append(cab.solido([(0.40, 1.11), (0.38, 1.68), (0.30, 1.74), (YT + 0.12, 1.74),
-                              (YT + 0.04, 1.68), (YT + 0.04, 1.11)], M["lona"], chanfro=0.04))
+                              (YT + 0.04, 1.68), (YT + 0.04, 1.11)], M["lona"], chanfro=0.05))
     vid = Malha("vidros")
     # janelas de plástico com a borda costurada (moldura preta em relevo)
     for jan in ([(0.28, 1.20), (0.28, 1.60), (-0.55, 1.60), (-0.55, 1.20)],

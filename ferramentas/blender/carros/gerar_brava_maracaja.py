@@ -114,7 +114,7 @@ def construir():
         "pneu": salvar_png("maracaja_pneu", tex_pneu(), pasta),
         "flanco": salvar_png("maracaja_flanco", tex_flanco("CAICARA MISTO 205-70 R14"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.25, aspereza_pintura=0.25)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.05, aspereza_pintura=0.3)   # gelcoat da fibra
     M.update({
         "farol": material("farol", (1, 1, 1), 0.3, 0.1, T["farol"], emissao=0.4, recorte=True),
         "lanterna": material("lanterna", (1, 1, 1), 0.3, 0.15, T["lanterna"], emissao=0.25, recorte=True),
@@ -151,16 +151,16 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.44, 0.30, pontos=15, expoente=2.0) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.44, 0.30, pontos=15, expoente=2.0))
     banheira_obj = solido_extrudado("banheira", perfil, -W, W, M["pintura"],
-                                    chanfro=0.05, segmentos=3, ajuste=banheira)
+                                    chanfro=0.05, segmentos=3, ajuste=banheira, tampas_retas=True)
     partes.append(banheira_obj)
     lataria = Superficie(banheira_obj)
     # Laterais da banheira na altura do cockpit, sem portas (descem no meio).
     partes.append(solido_extrudado("lateral_d", [(-0.92, 0.50), (0.38, 0.50), (0.38, 0.76), (0.10, 0.66),
                                                  (-0.40, 0.62), (-0.86, 0.66), (-0.92, 0.66)],
-                                   W - 0.07, W, M["pintura"], 0.02))
+                                   W - 0.07, W, M["pintura"], 0.02, segmentos=3, tampas_retas=True))
     partes.append(solido_extrudado("lateral_e", [(-0.92, 0.50), (0.38, 0.50), (0.38, 0.76), (0.10, 0.66),
                                                  (-0.40, 0.62), (-0.86, 0.66), (-0.92, 0.66)],
-                                   -W, -W + 0.07, M["pintura"], 0.02))
+                                   -W, -W + 0.07, M["pintura"], 0.02, segmentos=3, tampas_retas=True))
     # Paralamas altos sobre as quatro rodas.
     for yc in (EIXO_DIANT, EIXO_TRAS):
         for lado in (1, -1):
@@ -168,7 +168,7 @@ def construir():
             partes.append(solido_extrudado("paralama", [(yc + 0.50, 0.56), (yc + 0.38, 0.79), (yc - 0.38, 0.79),
                                                         (yc - 0.50, 0.56), (yc - 0.46, 0.56), (yc - 0.36, 0.75),
                                                         (yc + 0.36, 0.75), (yc + 0.46, 0.56)],
-                                           a, b, M["pintura"], 0.02))
+                                           a, b, M["pintura"], 0.02, segmentos=3, tampas_retas=True))
         # forro só sob o teto reto do paralama (antes saía pelas pontas inclinadas)
         partes += caixa_lados("paralama_int", 0.56, 0.58, yc - 0.35, yc + 0.35, 0.18, 0.74, M["chassi"], 0.0)
 

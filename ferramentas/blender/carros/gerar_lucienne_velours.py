@@ -163,7 +163,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.41, 0.31, pontos=15) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.41, 0.32, pontos=15))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.06, segmentos=3, ajuste=arredondar)
+                                chanfro=0.06, segmentos=3, ajuste=arredondar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 

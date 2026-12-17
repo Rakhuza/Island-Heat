@@ -69,7 +69,7 @@ FONTE = {
     "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
     "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
     "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
-    "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+    "V": ["10001", "10001", "10001", "01010", "01010", "00100", "00100"],
     "W": ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
     "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
     "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
@@ -101,8 +101,33 @@ def ret(img, x0, y0, x1, y1, cor):
     img[int(y0):int(y1), int(x0):int(x1)] = c
 
 
+def _v_diagonal(img, x, y, escala, cor):
+    """V grande desenhado com traços inclinados: em pixels, com degraus,
+    ele lembrava um W."""
+    c = (*cor, 1.0) if len(cor) == 3 else cor
+    h, w = img.shape[:2]
+    x0, x1 = max(0, int(x)), min(w, int(x + 5 * escala))
+    y0, y1 = max(0, int(y)), min(h, int(y + 7 * escala))
+    if x0 >= x1 or y0 >= y1:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    px, py = xx + 0.5 - x, yy + 0.5 - y
+    fundo = np.array((2.5 * escala, 6.5 * escala))
+    dentro = np.zeros(px.shape, dtype=bool)
+    for topo in (np.array((0.5 * escala, 0.5 * escala)), np.array((4.5 * escala, 0.5 * escala))):
+        d = fundo - topo
+        t = np.clip(((px - topo[0]) * d[0] + (py - topo[1]) * d[1]) / (d @ d), 0.0, 1.0)
+        dist = np.hypot(px - (topo[0] + t * d[0]), py - (topo[1] + t * d[1]))
+        dentro |= dist <= escala * 0.55
+    img[y0:y1, x0:x1][dentro] = c
+
+
 def texto(img, txt, x, y, escala, cor, espaco=1):
     for ch in txt:
+        if ch == "V" and escala >= 4:
+            _v_diagonal(img, x, y, escala, cor)
+            x += (5 + espaco) * escala
+            continue
         for gy, linha in enumerate(FONTE[ch]):
             for gx, b in enumerate(linha):
                 if b == "1":

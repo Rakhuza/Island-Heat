@@ -187,21 +187,21 @@ def construir():
         return co
 
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.04, segmentos=2, ajuste=ajuste_inferior)
+                                chanfro=0.045, segmentos=3, ajuste=ajuste_inferior, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
     # bossa do capô
     partes.append(solido_extrudado(
         "bossa", [(0.66, 0.80), (1.78, 0.79), (1.78, 0.845), (1.70, 0.862), (0.66, 0.872)],
-        -0.30, 0.30, M["pintura"], chanfro=0.03, segmentos=2))
+        -0.30, 0.30, M["pintura"], chanfro=0.03, segmentos=3, tampas_retas=True))
 
     # ---------------------------------------------- cabine
     cab = Cabine(z_cint, 1.30, 0.82, 0.66)
     teto_ini, teto_fim, quebra = (-0.20, 1.30), (-0.78, 1.30), (-1.08, 1.22)
     base_vidro_t = (-1.62, 0.845)
     partes.append(cab.solido([(0.42, z_cint), teto_ini, teto_fim, quebra, base_vidro_t],
-                             M["pintura"], chanfro=0.035))
+                             M["pintura"], chanfro=0.045))
 
     # Vidros: hardtop sem coluna, com o contorno cromado saliente; o fundo
     # cromado aparece só no fino montante entre os vidros. Para-brisa e vigia
@@ -242,7 +242,7 @@ def construir():
             cx = lado * (0.44 + 0.39 * f)
             anel_redondo(det, (cx, 2.178, 0.5825), 0.090, 0.077, 0.012, M["cromo"])
 
-    partes.append(caixa("parachoque_d", (-0.90, 2.15, 0.33), (0.90, 2.245, 0.43), M["cromo"], 0.03))
+    partes.append(caixa("parachoque_d", (-0.90, 2.15, 0.33), (0.90, 2.245, 0.43), M["cromo"], 0.04))
     partes += caixa_lados("parachoque_d_lat", 0.84, 0.905, 1.93, 2.20, 0.34, 0.42, M["cromo"], 0.02)
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.50, lado * 0.72))
@@ -264,7 +264,7 @@ def construir():
     partes.append(caixa("painel_traseiro", (-0.85, -2.302, 0.585), (0.85, -2.29, 0.76), M["plastico"], 0.004))
     det.quad_traseiro(-0.17, 0.17, 0.645, 0.70, yt, M["nome"])
     det.quad_traseiro(-0.20, 0.20, 0.455, 0.585, yt + 0.003, M["placa"])
-    partes.append(caixa("parachoque_t", (-0.90, -2.385, 0.33), (0.90, -2.29, 0.44), M["cromo"], 0.03))
+    partes.append(caixa("parachoque_t", (-0.90, -2.385, 0.33), (0.90, -2.29, 0.44), M["cromo"], 0.04))
     partes += caixa_lados("parachoque_t_lat", 0.84, 0.905, -2.34, -2.05, 0.34, 0.43, M["cromo"], 0.02)
     for x in (-0.55, 0.55):
         partes.append(cilindro("escapamento", (x, -2.27, 0.24), 0.035, 0.16, "Y", M["cromo"], 10))
