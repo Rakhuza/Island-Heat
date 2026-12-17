@@ -174,7 +174,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.43, 0.30, pontos=15, expoente=3.0) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.43, 0.30, pontos=15, expoente=3.0))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=alisar)
+                                chanfro=0.04, segmentos=3, ajuste=alisar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -182,7 +182,7 @@ def construir():
     cab = Cabine(0.87, Z_TETO, W * 0.97, W * 0.84)
     pb = [(0.50, 0.87), (-0.06, Z_TETO)]
     tg = [(YT + 0.02, 0.925), (YT + 0.15, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], tg[1], tg[0]], M["pintura"], chanfro=0.035))
+    partes.append(cab.solido([pb[0], pb[1], tg[1], tg[0]], M["pintura"], chanfro=0.04))
 
     vid = Malha("vidros")
     # Faixa preta contínua (colunas pretas) e os três vidros por cima.
@@ -211,7 +211,7 @@ def construir():
         far.quad_frontal(x0, x1, 0.5775, 0.7025, YF + 0.003, M["farol"], espelhar_uv=(lado < 0))
         aro_retangular(det, x0, x1, 0.5775, 0.7025, YF, 0.010, 0.004, M["plastico"])
     det.quad_frontal(-0.34, 0.34, 0.565, 0.715, YF + 0.002, M["grade"])
-    partes.append(caixa("parachoque_d", (-0.88, 2.18, 0.42), (0.88, 2.37, 0.56), M["pintura"], 0.035))
+    partes.append(caixa("parachoque_d", (-0.88, 2.18, 0.42), (0.88, 2.37, 0.56), M["pintura"], 0.04))
     partes.append(caixa("parachoque_d_baixo", (-0.87, 2.16, 0.22), (0.87, 2.35, 0.43), M["cinza"], 0.03))
     det.quad_frontal(-0.30, 0.30, 0.25, 0.34, 2.352, M["grade"])
     for lado in (1, -1):
@@ -230,7 +230,7 @@ def construir():
     det.quad_traseiro(0.48, 0.80, 0.885, 0.915, yl, M["modelo"])
     partes.append(caixa("recesso_placa", (-0.23, YT - 0.002, 0.60), (0.23, YT + 0.02, 0.76), M["plastico"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.62, 0.74, YT - 0.006, M["placa"])
-    partes.append(caixa("parachoque_t", (-0.88, -2.43, 0.40), (0.88, -2.24, 0.56), M["pintura"], 0.035))
+    partes.append(caixa("parachoque_t", (-0.88, -2.43, 0.40), (0.88, -2.24, 0.56), M["pintura"], 0.04))
     partes.append(caixa("parachoque_t_baixo", (-0.87, -2.42, 0.22), (0.87, -2.22, 0.41), M["cinza"], 0.03))
     for x in (-0.52, -0.42):
         partes.append(cilindro("escapamento", (x, -2.36, 0.22), 0.03, 0.20, "Y", M["chassi"], 10))

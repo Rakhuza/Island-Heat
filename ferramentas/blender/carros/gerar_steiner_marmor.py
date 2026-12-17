@@ -174,7 +174,7 @@ def construir():
     ] + arco_caixa(EIXO_DIANT, 0.43, 0.30, pontos=15, expoente=2.6) + [(0.84, 0.24), (-0.80, 0.24)]
         + arco_caixa(EIXO_TRAS, 0.43, 0.30, pontos=15, expoente=2.6))
     inferior = solido_extrudado("inferior", perfil, -W, W, M["pintura"],
-                                chanfro=0.035, segmentos=2, ajuste=afinar)
+                                chanfro=0.04, segmentos=3, ajuste=afinar, tampas_retas=True)
     partes.append(inferior)
     lataria = Superficie(inferior)
 
@@ -182,7 +182,7 @@ def construir():
     cab = Cabine(0.86, Z_TETO, W * 0.965, W * 0.80)
     pb = [(0.32, 0.86), (-0.22, Z_TETO)]
     vt = [(-1.62, 0.905), (-0.98, Z_TETO)]
-    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.03))
+    partes.append(cab.solido([pb[0], pb[1], vt[1], vt[0]], M["pintura"], chanfro=0.04))
 
     vid = Malha("vidros")
     # Moldura cromada inteira e, por dentro, os dois vidros separados só por um filete.
@@ -213,7 +213,7 @@ def construir():
             anel_redondo(det, (lado * xc, YF, 0.636), r, r - 0.008, 0.010, M["cromo"])
     det.quad_frontal(-0.40, 0.40, 0.565, 0.705, YF + 0.002, M["grade"])
     # Para-choque cromado com friso de borracha; abaixo, o avental e os piscas.
-    partes.append(caixa("parachoque_d", (-0.87, 2.24, 0.40), (0.87, 2.37, 0.50), M["cromo"], 0.02))
+    partes.append(caixa("parachoque_d", (-0.87, 2.24, 0.40), (0.87, 2.37, 0.50), M["cromo"], 0.03))
     partes.append(caixa("borracha_d", (-0.80, 2.36, 0.435), (0.80, 2.376, 0.465), M["borracha"], 0.004))
     partes.append(caixa("avental", (-0.84, 2.14, 0.22), (0.84, 2.29, 0.41), M["pintura"], 0.03))
     for lado in (1, -1):
@@ -230,7 +230,7 @@ def construir():
         lan.quad_traseiro(x0, x1, 0.65, 0.80, yl, M["lanterna"], espelhar_uv=(lado < 0))
     det.quad_traseiro(-0.30, 0.30, 0.65, 0.80, yl, M["painel"])
     det.quad_traseiro(0.50, 0.80, 0.825, 0.86, yl, M["modelo"])
-    partes.append(caixa("parachoque_t", (-0.87, -2.37, 0.42), (0.87, -2.26, 0.52), M["cromo"], 0.02))
+    partes.append(caixa("parachoque_t", (-0.87, -2.37, 0.42), (0.87, -2.26, 0.52), M["cromo"], 0.03))
     partes.append(caixa("borracha_t", (-0.80, -2.376, 0.455), (0.80, -2.366, 0.485), M["borracha"], 0.004))
     partes.append(caixa("saia_t", (-0.84, -2.32, 0.22), (0.84, -2.20, 0.43), M["pintura"], 0.03))
     partes.append(caixa("recesso_placa", (-0.22, -2.31, 0.54), (0.22, -2.29, 0.645), M["plastico"], 0.004))
