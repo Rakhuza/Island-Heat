@@ -70,17 +70,29 @@ def bl(x, y, z):
     return (x, -z, y + ALTURA_PINO)
 
 
-def caixa_corpo(nome, a, b, m, chanfro=0.01, colide=False, pivo=None):
-    """Caixa entre os cantos a e b (no corpo, ou no pivô, se houver)."""
+def caixa_corpo(nome, a, b, m, chanfro=0.01, colide=False, pivo=None, segmentos=1):
+    """Caixa entre os cantos a e b (no corpo, ou no pivô, se houver). Com
+    `segmentos` 2 ou mais, o chanfro é arredondado (e com tampas retas); a
+    colisão é sempre a caixa inteira."""
     pa, pb = bl(*a), bl(*b)
     c0 = tuple(min(pa[i], pb[i]) for i in range(3))
     c1 = tuple(max(pa[i], pb[i]) for i in range(3))
-    ob = caixa(nome, c0, c1, m, chanfro)
+    if segmentos > 1:
+        perfil = [(c0[1], c0[2]), (c1[1], c0[2]), (c1[1], c1[2]), (c0[1], c1[2])]
+        ob = solido_extrudado(nome, perfil, c0[0], c1[0], m, chanfro=chanfro,
+                              segmentos=segmentos, tampas_retas=True)
+    else:
+        ob = caixa(nome, c0, c1, m, chanfro)
     if colide:
-        centro = tuple((a[i] + b[i]) / 2 for i in range(3))
-        tamanho = tuple(abs(a[i] - b[i]) for i in range(3))
-        COLISAO.append((nome, pivo, centro, tamanho))
+        colisao(nome, a, b, pivo)
     return ob
+
+
+def colisao(nome, a, b, pivo=None):
+    """Guarda a caixa de colisão entre os cantos a e b."""
+    centro = tuple((a[i] + b[i]) / 2 for i in range(3))
+    tamanho = tuple(abs(a[i] - b[i]) for i in range(3))
+    COLISAO.append((nome, pivo, centro, tamanho))
 
 
 def tex_chapa():
@@ -91,6 +103,17 @@ def tex_chapa():
     furos = (np.hypot((xx % 16) - 8, (yy % 16) - 8) < 3.2)
     img[furos, :3] = (0.08, 0.08, 0.09)
     return img
+
+
+def chapa_piso(nome, x0, x1, y_topo, z0, z1, m, passo=0.4):
+    """Piso de chapa furada (só a face de cima, um pouco acima de y_topo): a
+    caixa embaixo fica de aço liso, sem a textura esticada nas bordas."""
+    malha = Malha(nome)
+    a, b = bl(x0, y_topo + 0.003, z1), bl(x1, y_topo + 0.003, z0)
+    pts = [(a[0], a[1], a[2]), (b[0], a[1], a[2]), (b[0], b[1], a[2]), (a[0], b[1], a[2])]
+    u, v = (x1 - x0) / passo, (z1 - z0) / passo
+    malha.face(pts, m, [(0, 0), (u, 0), (u, v), (0, v)])
+    return malha.objeto()
 
 
 def pivo(nome, partes, hinge):
@@ -113,8 +136,9 @@ def construir():
         "nome": salvar_png("cegonha_letreiro", tex_letreiro("TRANSILHA", 4, (0.95, 0.95, 0.95)), pasta),
         "roda": salvar_png("cegonha_roda", caminhao.tex_roda((0.78, 0.79, 0.80), 0.28, 6), pasta),
         "pneu": salvar_png("cegonha_pneu", tex_pneu(), pasta),
+        "flanco": salvar_png("cegonha_flanco", tex_flanco("ASFALTEC CARGA 1000-20"), pasta),
     }
-    M = materiais_basicos(COR_PINTURA, metal_pintura=0.30, aspereza_pintura=0.40)
+    M = materiais_basicos(COR_PINTURA, metal_pintura=0.08, aspereza_pintura=0.40)   # sólida de frota
     M.update({
         "chapa": material("chapa_furada", (1, 1, 1), 0.6, 0.5, T["chapa"]),
         "zebrado": material("zebrado", (1, 1, 1), 0.1, 0.5, T["zebrado"]),
@@ -125,13 +149,18 @@ def construir():
         "roda": material("roda", (1, 1, 1), 0.5, 0.35, T["roda"]),
         "pneu": material("pneu", (1, 1, 1), 0.0, 0.9, T["pneu"]),
         "aco": material("aco_cinza", (0.30, 0.30, 0.32), 0.6, 0.45),
+        "flanco": material("flanco", (1, 1, 1), 0.0, 0.8, T["flanco"]),
     })
     partes = []
     det = Malha("detalhes")
 
     # ---------------------------------------------- pescoço e pino-rei
-    partes.append(caixa_corpo("pescoco", (-W, 0.0, -0.6), (W, 0.50, 1.0), M["pintura"], 0.02, True))
-    partes.append(caixa_corpo("degrau_pescoco", (-W, -0.25, 1.0), (W, 0.50, 1.4), M["pintura"], 0.02, True))
+    # Pescoço e degrau numa peça só (um L de lado), sem o vinco entre os dois;
+    # a colisão continua as duas caixas.
+    perfil = [bl(0, y, z)[1:] for z, y in ((-0.6, 0.0), (1.0, 0.0), (1.0, -0.25), (1.4, -0.25), (1.4, 0.50), (-0.6, 0.50))]
+    partes.append(solido_extrudado("pescoco", perfil, -W, W, M["pintura"], chanfro=0.045, segmentos=3, tampas_retas=True))
+    colisao("pescoco", (-W, 0.0, -0.6), (W, 0.50, 1.0))
+    colisao("degrau_pescoco", (-W, -0.25, 1.0), (W, 0.50, 1.4))
     partes.append(caixa_corpo("chapa_pino", (-0.55, -0.02, -0.4), (0.55, 0.0, 0.6), M["aco"], 0.0))
     p = bl(0.0, -0.10, 0.0)
     partes.append(cilindro("pino_rei", p, 0.05, 0.16, "Z", M["aco"], 10))
@@ -145,13 +174,14 @@ def construir():
         det.face(pts if lado == 1 else [(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], M["nome"], uvs)
 
     # ---------------------------------------------- andar de baixo
-    partes.append(caixa_corpo("andar_baixo", (-W, Y_BAIXO - 0.15, Z_BAIXO_F), (W, Y_BAIXO, Z_BAIXO_T), M["chapa"], 0.0, True))
+    partes.append(caixa_corpo("andar_baixo", (-W, Y_BAIXO - 0.15, Z_BAIXO_F), (W, Y_BAIXO, Z_BAIXO_T), M["aco"], 0.0, True))
+    partes.append(chapa_piso("piso_baixo", -W, W, Y_BAIXO, Z_BAIXO_F, Z_BAIXO_T, M["chapa"]))
     for lado in (1, -1):
         a, b = sorted((lado * 0.40, lado * 0.55))
         partes.append(caixa_corpo("viga", (a, Y_BAIXO - 0.55, Z_BAIXO_F), (b, Y_BAIXO - 0.15, Z_BAIXO_T), M["chassi"], 0.0))
         a, b = sorted((lado * (W - 0.08), lado * W))
-        partes.append(caixa_corpo("borda_baixo", (a, Y_BAIXO, Z_BAIXO_F), (b, Y_BAIXO + 0.12, Z_BAIXO_T), M["pintura"], 0.006, True))
-        partes.append(caixa_corpo("longarina_lateral", (a, Y_BAIXO - 0.30, Z_BAIXO_F), (b, Y_BAIXO - 0.15, Z_BAIXO_T), M["pintura"], 0.006))
+        partes.append(caixa_corpo("borda_baixo", (a, Y_BAIXO, Z_BAIXO_F), (b, Y_BAIXO + 0.12, Z_BAIXO_T), M["pintura"], 0.015, True, segmentos=2))
+        partes.append(caixa_corpo("longarina_lateral", (a, Y_BAIXO - 0.30, Z_BAIXO_F), (b, Y_BAIXO - 0.15, Z_BAIXO_T), M["pintura"], 0.015, segmentos=2))
     for z in np.linspace(Z_BAIXO_F + 0.4, Z_BAIXO_T - 0.4, 8):
         partes.append(caixa_corpo("travessa", (-W, Y_BAIXO - 0.30, z - 0.04), (W, Y_BAIXO - 0.15, z + 0.04), M["chassi"], 0.0))
 
@@ -159,14 +189,15 @@ def construir():
     for lado in (1, -1):
         a, b = sorted((lado * (W - 0.12), lado * W))
         for z in POSTES_Z:
-            partes.append(caixa_corpo("coluna", (a, Y_BAIXO, z - 0.06), (b, Y_CIMA - 0.10, z + 0.06), M["pintura"], 0.008, True))
+            partes.append(caixa_corpo("coluna", (a, Y_BAIXO, z - 0.06), (b, Y_CIMA - 0.10, z + 0.06), M["pintura"], 0.015, True, segmentos=2))
     z_fixo_t = HINGE_SECAO[2]
-    partes.append(caixa_corpo("andar_cima", (-W, Y_CIMA - 0.10, Z_CIMA_F), (W, Y_CIMA, z_fixo_t), M["chapa"], 0.0, True))
+    partes.append(caixa_corpo("andar_cima", (-W, Y_CIMA - 0.10, Z_CIMA_F), (W, Y_CIMA, z_fixo_t), M["aco"], 0.0, True))
+    partes.append(chapa_piso("piso_cima", -W, W, Y_CIMA, Z_CIMA_F, z_fixo_t, M["chapa"]))
     for lado in (1, -1):
         a, b = sorted((lado * (W - 0.08), lado * W))
-        partes.append(caixa_corpo("borda_cima", (a, Y_CIMA, Z_CIMA_F), (b, Y_CIMA + 0.12, z_fixo_t), M["pintura"], 0.006, True))
-        partes.append(caixa_corpo("longarina_cima", (a, Y_CIMA - 0.28, Z_CIMA_F), (b, Y_CIMA - 0.10, z_fixo_t), M["pintura"], 0.006))
-    partes.append(caixa_corpo("batente_cima", (-W, Y_CIMA, Z_CIMA_F), (W, Y_CIMA + 0.16, Z_CIMA_F + 0.10), M["pintura"], 0.006, True))
+        partes.append(caixa_corpo("borda_cima", (a, Y_CIMA, Z_CIMA_F), (b, Y_CIMA + 0.12, z_fixo_t), M["pintura"], 0.015, True, segmentos=2))
+        partes.append(caixa_corpo("longarina_cima", (a, Y_CIMA - 0.28, Z_CIMA_F), (b, Y_CIMA - 0.10, z_fixo_t), M["pintura"], 0.015, segmentos=2))
+    partes.append(caixa_corpo("batente_cima", (-W, Y_CIMA, Z_CIMA_F), (W, Y_CIMA + 0.16, Z_CIMA_F + 0.10), M["pintura"], 0.015, True, segmentos=2))
     for lado in (1, -1):
         partes.append(caixa_corpo("luz_alta", (lado * W - 0.05, Y_CIMA + 0.12, Z_CIMA_F - 0.02), (lado * W + 0.05, Y_CIMA + 0.20, Z_CIMA_F + 0.04), M["ambar"], 0.005))
 
@@ -174,17 +205,19 @@ def construir():
     hx, hy, hz = HINGE_SECAO
     sec = []
     L = COMPRIMENTO_SECAO
-    sec.append(caixa_corpo("secao", (-W, hy - 0.10, hz), (W, hy, hz + L), M["chapa"], 0.0, True, "secao_superior"))
+    sec.append(caixa_corpo("secao", (-W, hy - 0.10, hz), (W, hy, hz + L), M["aco"], 0.0, True, "secao_superior"))
+    sec.append(chapa_piso("piso_secao", -W, W, hy, hz, hz + L, M["chapa"]))
     for lado in (1, -1):
         a, b = sorted((lado * (W - 0.08), lado * W))
-        sec.append(caixa_corpo("borda_secao", (a, hy, hz), (b, hy + 0.12, hz + L), M["pintura"], 0.006, True, "secao_superior"))
-        sec.append(caixa_corpo("longarina_secao", (a, hy - 0.28, hz), (b, hy - 0.10, hz + L), M["pintura"], 0.006))
+        sec.append(caixa_corpo("borda_secao", (a, hy, hz), (b, hy + 0.12, hz + L), M["pintura"], 0.015, True, "secao_superior", segmentos=2))
+        sec.append(caixa_corpo("longarina_secao", (a, hy - 0.28, hz), (b, hy - 0.10, hz + L), M["pintura"], 0.015, segmentos=2))
     sec.append(caixa_corpo("pistao_secao", (-0.06, hy - 0.9, hz + 1.0), (0.06, hy - 0.12, hz + 1.12), M["aco"], 0.0))
 
     # ---------------------------------------------- rampa traseira (pivô)
     rx, ry, rz = HINGE_RAMPA
     ram = []
-    ram.append(caixa_corpo("rampa", (-LARGURA_RAMPA, ry - 0.08, rz), (LARGURA_RAMPA, ry, rz + COMPRIMENTO_RAMPA), M["chapa"], 0.0, True, "rampa_traseira"))
+    ram.append(caixa_corpo("rampa", (-LARGURA_RAMPA, ry - 0.08, rz), (LARGURA_RAMPA, ry, rz + COMPRIMENTO_RAMPA), M["aco"], 0.0, True, "rampa_traseira"))
+    ram.append(chapa_piso("piso_rampa", -LARGURA_RAMPA, LARGURA_RAMPA, ry, rz, rz + COMPRIMENTO_RAMPA, M["chapa"]))
     for lado in (1, -1):
         a, b = sorted((lado * (LARGURA_RAMPA - 0.06), lado * LARGURA_RAMPA))
         ram.append(caixa_corpo("borda_rampa", (a, ry - 0.08, rz), (b, ry + 0.06, rz + COMPRIMENTO_RAMPA), M["zebrado"], 0.004))
@@ -200,6 +233,12 @@ def construir():
         partes.append(caixa_corpo("caixa_lanterna", (x0 - 0.02, Y_BAIXO - 0.62, zt - 0.30), (x1 + 0.02, Y_BAIXO - 0.42, zt - 0.12), M["chassi"], 0.006))
         a, b = bl(x0, Y_BAIXO - 0.60, zt - 0.115), bl(x1, Y_BAIXO - 0.44, zt - 0.115)
         lan.quad_traseiro(min(a[0], b[0]), max(a[0], b[0]), a[2], b[2], a[1], M["lanterna"], espelhar_uv=(lado < 0))
+        aro_retangular(det, min(a[0], b[0]), max(a[0], b[0]), a[2], b[2], a[1], 0.012, 0.012, M["borracha"], frente=False)
+    # Luzes laterais âmbar na longarina, fora das rodas.
+    for z in (3.0, 5.2, 7.3, 12.7):
+        for lado in (1, -1):
+            a, b = sorted((lado * W, lado * (W + 0.02)))
+            partes.append(caixa_corpo("luz_lateral", (a, Y_BAIXO - 0.27, z - 0.06), (b, Y_BAIXO - 0.18, z + 0.06), M["ambar"], 0.004))
     a, b = bl(-0.20, Y_BAIXO - 0.62, zt - 0.115), bl(0.20, Y_BAIXO - 0.47, zt - 0.115)
     det.quad_traseiro(a[0], b[0], a[2], b[2], a[1] - 0.003, M["placa"])
     for z in EIXOS:
@@ -226,7 +265,7 @@ def construir():
 
 def rodas(M):
     kw = dict(mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-              mat_interno=M["chassi"], largura=0.26, raio_aro=0.28, lados=18)
+              mat_interno=M["chassi"], largura=0.26, raio_aro=0.28, lados=18, mat_flanco=M["flanco"])
     for i, z in enumerate(EIXOS):
         for sufixo, lado in (("e", -1), ("d", 1)):
             nome = "roda_%d%s" % (i + 1, sufixo)
