@@ -491,6 +491,19 @@ def kame_duplos(lado, m):
     barra("seta",0,-.118,.26,.040,.022,m["ambar"])
 
 
+def kabuto_redondos(lado, m):
+    for x in (-.130,.130):
+        barra("moldura",lado*x,0,.246,.226,.014,m["metal"])
+        projetor(lado*x,0,.100,m["vidro"],m)
+
+
+def kabuto_amarelos(lado, m):
+    for x in (-.130,.130):
+        barra("moldura",lado*x,0,.246,.226,.014,m["metal"])
+        barra("lente",lado*x,0,.222,.200,.022,m["marfim"])
+        barra("nervura",lado*x,0,.222,.006,.026,m["metal"])
+
+
 def alg_milha(lado, m):
     for x in (-.105,.105):
         projetor(lado*x,0,.085,m["marfim"],m)
@@ -568,6 +581,8 @@ for nome, desenho in (("projetores",amboss_projetores),("amarelos",amboss_amarel
     gerar("eisenhardt_amboss_"+nome,desenho,.91,3.244,.74,.536,.276)
 for nome, desenho in (("milha",kame_milha),("duplos",kame_duplos)):
     gerar("tetsuyama_kame_"+nome,desenho,.77,2.584,1.07,.30,.30)
+for nome, desenho in (("redondos",kabuto_redondos),("amarelos",kabuto_amarelos)):
+    gerar("tetsuyama_kabuto_"+nome,desenho,.81,3.030,1.19,.530,.250)
 for nome, desenho in (("milha",alg_milha),("quadrados",alg_quadrados)):
     gerar("norrvik_alg_"+nome,desenho,.91,3.756,.78,.44,.22)
 for nome, desenho in (("amarelos",huashan_amarelos),("retangulares",huashan_retangulares)):
