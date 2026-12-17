@@ -145,6 +145,7 @@ def construir():
         "modelo": salvar_png("kunlun_letreiro", tex_letreiro("KUNLUN 4X4"), pasta),
         "roda": salvar_png("kunlun_roda", tex_roda(), pasta),
         "pneu": salvar_png("kunlun_pneu", tex_pneu_cravos(), pasta),
+        "flanco": salvar_png("kunlun_flanco", tex_flanco("CAICARA 7.50-16 MT"), pasta),
     }
     M = materiais_basicos(COR_PINTURA, metal_pintura=0.05, aspereza_pintura=0.6)
     M.update({
@@ -160,6 +161,10 @@ def construir():
         "costura": material("lona_costura", (0.16, 0.16, 0.11), 0.0, 0.95),
         "gancho": material("gancho_vermelho", (0.70, 0.07, 0.04), 0.2, 0.45),
         "aco": material("aco_preto", (0.05, 0.05, 0.05), 0.4, 0.55),
+        "flanco": material("flanco", (1, 1, 1), 0.0, 0.9, T["flanco"]),
+        "vedacao": material("vedacao", (0.012, 0.012, 0.013), 0.0, 0.42),
+        "junta": material("junta", (0.03, 0.032, 0.02), 0.0, 0.9),
+        "espelho": material("espelho", (0.55, 0.58, 0.62), 1.0, 0.04),
     })
 
     partes = []
@@ -170,24 +175,21 @@ def construir():
         (0.60, Z_CINT),                                                 # base do para-brisa
         (0.66, 1.07), (1.88, 1.04), (YF, 1.00),                         # capô plano
         (YF, 0.50), (1.91, Z_SOLEIRA),                                  # frente
-    ] + arco_caixa(EIXO_DIANT, 0.47, Z_SOLEIRA, expoente=4.0)
+    ] + arco_caixa(EIXO_DIANT, 0.47, Z_SOLEIRA, pontos=15, expoente=4.0)
         + [(0.81, Z_SOLEIRA), (-0.76, Z_SOLEIRA)]
-        + arco_caixa(EIXO_TRAS, 0.47, Z_SOLEIRA, expoente=4.0))
+        + arco_caixa(EIXO_TRAS, 0.47, Z_SOLEIRA, pontos=15, expoente=4.0))
 
-    def ajuste_caixa(co):
-        if co.y > 0.66 and co.z > 0.98:            # capô um pouco mais estreito
-            co.x *= 0.97
-        return co
-
-    partes.append(solido_extrudado("caixa", perfil, -W, W, M["pintura"],
-                                   chanfro=0.02, segmentos=1, ajuste=ajuste_caixa))
+    caixa_corpo = solido_extrudado("caixa", perfil, -W, W, M["pintura"],
+                                   chanfro=0.03, segmentos=2, tampas_retas=True)
+    partes.append(caixa_corpo)
+    lataria = Superficie(caixa_corpo)
 
     # abas dos para-lamas
     for yc in (EIXO_DIANT, EIXO_TRAS):
-        aba = arco_aba(yc, 0.47, 0.54, Z_SOLEIRA + 0.02, expoente=4.0)
+        aba = arco_aba(yc, 0.47, 0.54, Z_SOLEIRA + 0.02, pontos=15, expoente=4.0)
         for lado in (1, -1):
             x0, x1 = sorted((lado * (W - 0.03), lado * (W + 0.07)))
-            partes.append(solido_extrudado("aba", aba, x0, x1, M["pintura"], chanfro=0.012, segmentos=1))
+            partes.append(solido_extrudado("aba", aba, x0, x1, M["pintura"], chanfro=0.015, segmentos=2))
 
     # ---------------------------------------------- para-brisa e capota de lona
     moldura = [(0.58, Z_CINT), (0.66, Z_CINT), (0.56, Z_TETO - 0.04), (0.48, Z_TETO - 0.04)]
@@ -207,10 +209,15 @@ def construir():
     for x0, x1 in ((-0.74, -0.03), (0.03, 0.74)):    # duas folhas, com a barra no meio
         vid.face([ponto_pb(0.08, x1, 0.006), ponto_pb(0.08, x0, 0.006),
                   ponto_pb(0.93, x0, 0.006), ponto_pb(0.93, x1, 0.006)], M["vidro"])
+        # borracha em volta de cada folha
+        dentro = [Vector(ponto_pb(t, x, 0.008)) for t, x in ((0.08, x0), (0.08, x1), (0.93, x1), (0.93, x0))]
+        fora = [Vector(ponto_pb(t, x, 0.008)) for t, x in
+                ((0.065, x0 - 0.014), (0.065, x1 + 0.014), (0.945, x1 + 0.014), (0.945, x0 - 0.014))]
+        moldura_anel(vid, fora, dentro, M["vedacao"], Vector((0, normal.x, normal.y)))
 
     cab = Cabine(Z_CINT, Z_TETO, W - 0.02, W - 0.05)
     partes.append(cab.solido([(0.50, Z_CINT), (0.48, Z_TETO), (-1.92, Z_TETO), (-1.92, Z_CINT)],
-                             M["lona"], chanfro=0.06))
+                             M["lona"], chanfro=0.08))
     # janelas de plástico: portas da frente, portas de trás, laterais traseiras
     for y0, y1 in ((0.38, -0.30), (-0.40, -1.02), (-1.12, -1.78)):
         cab.janela_lateral(vid, [(y0, 1.24), (y0, 1.66), (y1, 1.66), (y1, 1.24)], M["costura"], 0.004)
@@ -230,10 +237,15 @@ def construir():
     # ---------------------------------------------- frente
     yf = YF + 0.004
     det.quad_frontal(-0.44, 0.44, 0.58, 0.95, yf, M["grade"])
+    aro_retangular(det, -0.44, 0.44, 0.58, 0.95, YF, 0.010, 0.006, M["pintura"])
+    # Faróis: moldura pintada e aro cromado no farol redondo, por dentro da
+    # máscara dos personalizados (x 0,477-0,783, z 0,617-0,903, até y 1,964).
     far = Malha("farois")
     for lado in (1, -1):
-        x0, x1 = sorted((lado * 0.48, lado * 0.78))
-        far.quad_frontal(x0, x1, 0.62, 0.90, yf, M["farol"], espelhar_uv=(lado < 0))
+        x0, x1 = sorted((lado * 0.4805, lado * 0.7795))
+        far.quad_frontal(x0, x1, 0.6205, 0.8995, yf, M["farol"], espelhar_uv=(lado < 0))
+        aro_retangular(det, x0, x1, 0.6205, 0.8995, YF, 0.010, 0.0025, M["pintura"])
+        anel_redondo(det, (lado * 0.63, yf, 0.782), 0.108, 0.099, 0.005, M["cromo"], lados=28)
     det.quad_frontal(-0.30, 0.30, 0.958, 0.988, yf, M["nome"])
     partes.append(caixa("parachoque_d", (-0.92, 1.93, 0.40), (0.92, 2.06, 0.53), M["aco"], 0.012))
     for x in (-0.62, 0.62):
@@ -247,6 +259,13 @@ def construir():
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.66, lado * 0.82))
         lan.quad_traseiro(x0, x1, 0.58, 0.72, yt, M["lanterna"], espelhar_uv=(lado < 0))
+        # aro por dentro da máscara das lanternas personalizadas
+        # (x 0,657-0,823, z 0,577-0,723, até y -1,956)
+        aro_retangular(det, x0 + 0.0015, x1 - 0.0015, 0.5815, 0.7185, YT, 0.012, 0.003, M["aco"], frente=False)
+    # juntas da tampa traseira, entre a placa e as lanternas
+    for x in (-0.62, 0.62):
+        lataria.friso_traseiro(det, [(x, 0.54), (x, 1.00)], 0.008, M["junta"], desloc=0.002, passos=10)
+    lataria.friso_traseiro(det, [(-0.62, 0.54), (0.62, 0.54)], 0.008, M["junta"], desloc=0.002, passos=10)
     det.quad_traseiro(0.10, 0.50, 0.585, 0.70, yt, M["placa"])
     det.quad_traseiro(0.12, 0.48, 0.74, 0.775, yt, M["modelo"])
     partes.append(caixa("parachoque_t", (-0.92, -2.05, 0.40), (0.92, -1.92, 0.52), M["aco"], 0.012))
@@ -255,18 +274,30 @@ def construir():
         partes.append(caixa("dobradica", (x - 0.03, YT - 0.02, 0.98), (x + 0.03, YT + 0.005, 1.03), M["aco"], 0.004))
     partes.append(caixa("suporte_estepe", (-0.36, -2.03, 0.80), (-0.24, YT + 0.005, 0.96), M["aco"], 0.006))
     estepe = roda("estepe", Vector((0.0, 0.0, 0.0)), 1, M["roda"], M["pneu"], M["borracha"], M["chassi"],
-                  largura=LARGURA_PNEU, raio_aro=0.20)
+                  largura=LARGURA_PNEU, raio_aro=0.20, lados=24, mat_flanco=M["flanco"])
     estepe.rotation_euler = (0, 0, math.radians(-90))
     estepe.location = (-0.30, -2.08, 0.88)
     partes.append(estepe)
     partes.append(cilindro("escapamento", (0.40, -1.98, 0.34), 0.03, 0.14, "Y", M["chassi"], 10))
 
     # ---------------------------------------------- laterais (4 portas)
-    for y in (0.42, -0.36, -1.08):
-        partes += caixa_lados("vinco", W - 0.03, W + 0.008, y - 0.006, y + 0.006, Z_SOLEIRA + 0.04,
-                              Z_CINT - 0.01, M["chassi"], 0.0)
+    # juntas das portas coladas na lataria; a de trás some atrás da aba do para-lama
+    for y in (0.42, -0.36):
+        lataria.friso_lateral(det, [(y, Z_SOLEIRA + 0.04), (y, Z_CINT - 0.02)], 0.009, M["junta"],
+                              desloc=0.002, passos=40)
+    lataria.friso_lateral(det, [(-1.08, 0.985), (-1.08, Z_CINT - 0.02)], 0.009, M["junta"],
+                          desloc=0.002, passos=4)
+    # junta do capô, por cima
+    for x in (0.74, -0.74):
+        lataria.friso_topo(det, [(x, 0.70), (x, 1.90)], 0.009, M["junta"], passos=14)
+    lataria.friso_topo(det, [(-0.74, 0.70), (0.74, 0.70)], 0.009, M["junta"], passos=8)
+    # maçanetas em rebaixos
     for y in (-0.22, -0.95):
-        partes += caixa_lados("macaneta", W - 0.02, W + 0.014, y - 0.05, y + 0.05, 0.93, 0.95, M["aco"], 0.005)
+        lataria.placa_lateral(det, y - 0.065, y + 0.065, 0.92, 0.96, M["junta"], 0.0015, uv=False)
+        partes += lataria.peca_lateral("macaneta", y - 0.05, y + 0.05, 0.93, 0.95, 0.014, M["aco"], 0.005)
+    # tampa do tanque redonda, só do lado direito, atrás da roda de trás
+    partes.append(cilindro("bocal_tanque", (W + 0.006, -1.865, 0.80), 0.050, 0.012, "X", M["aco"], 20))
+    partes.append(cilindro("tampa_tanque", (W + 0.014, -1.865, 0.80), 0.036, 0.010, "X", M["aco"], 20))
     for y in (0.40, -0.40):
         for z in (0.58, 0.92):
             partes += caixa_lados("dobradica", W - 0.01, W + 0.016, y - 0.03, y + 0.03, z, z + 0.05, M["aco"], 0.004)
@@ -274,7 +305,8 @@ def construir():
     for lado in (1, -1):
         x0, x1 = sorted((lado * (W - 0.02), lado * (W + 0.10)))
         partes.append(caixa("haste_retrovisor", (x0, 0.58, 1.10), (x1, 0.61, 1.13), M["aco"], 0.004))
-        partes.append(cilindro("retrovisor", (lado * (W + 0.12), 0.60, 1.18), 0.07, 0.03, "Y", M["aco"], 12))
+        partes.append(cilindro("retrovisor", (lado * (W + 0.12), 0.60, 1.18), 0.07, 0.03, "Y", M["aco"], 20))
+        partes.append(cilindro("espelho", (lado * (W + 0.12), 0.583, 1.18), 0.062, 0.004, "Y", M["espelho"], 20))
     partes.append(cilindro("antena", (-0.74, -1.78, 1.75), 0.006, 1.40, "Z", M["aco"], 4))
     partes.append(cilindro("base_antena", (-0.74, -1.78, 1.06), 0.03, 0.06, "Z", M["aco"], 8))
     for x in (-0.50, 0.04):                           # limpadores pendurados no alto
@@ -297,7 +329,8 @@ def construir():
     lan.objeto().name = "lanternas"
 
     quatro_rodas(RODA_X, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.20)
+                 mat_interno=M["chassi"], largura=LARGURA_PNEU, raio_aro=0.20,
+                 mat_flanco=M["flanco"], lados=24)
 
 
 if __name__ == "__main__":

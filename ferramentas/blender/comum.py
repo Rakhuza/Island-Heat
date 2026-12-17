@@ -306,9 +306,13 @@ def _triangular_tampas_iguais(bm, x0, x1, tol=1e-5):
 
 
 def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
-                     ajuste=None):
+                     ajuste=None, tampas_retas=False):
     """Extruda um perfil lateral (Y, Z) entre x0 e x1, com arestas chanfradas.
-    `ajuste(co)` pode deformar cada vértice depois do chanfro."""
+    `ajuste(co)` pode deformar cada vértice depois do chanfro. Com
+    `tampas_retas`, a borda das tampas (as laterais) fica sempre marcada como
+    aresta viva: com o chanfro de vários segmentos, o primeiro degrau é raso e
+    a suavização entortava as normais da borda, que os triângulos compridos da
+    tampa espalhavam em listras pela lateral."""
     bm = bmesh.new()
     a = [bm.verts.new((x0, y, z)) for y, z in perfil_yz]
     b = [bm.verts.new((x1, y, z)) for y, z in perfil_yz]
@@ -329,6 +333,11 @@ def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
     # x0): triangulada cada uma por si, a do outro lado sai com outras
     # diagonais e, depois do `ajuste`, as duas laterais ficam diferentes.
     _triangular_tampas_iguais(bm, x0, x1)
+    tampas = set()
+    if tampas_retas:
+        tampas = {f for f in bm.faces
+                  if all(abs(v.co.x - x0) < 1e-5 for v in f.verts)
+                  or all(abs(v.co.x - x1) < 1e-5 for v in f.verts)}
     if ajuste:
         for v in bm.verts:
             v.co = ajuste(v.co.copy())
@@ -338,12 +347,19 @@ def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
     # espelhado do outro lado.
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3],
                           quad_method="SHORT_EDGE", ngon_method="EAR_CLIP")
+    bm.edges.index_update()
+    vivas = [e.index for e in bm.edges
+             if len(e.link_faces) == 2 and (e.link_faces[0] in tampas) != (e.link_faces[1] in tampas)]
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
     bm.free()
     me.materials.append(m)
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(35))
+    if vivas:
+        atributo = me.attributes["sharp_edge"]
+        for i in vivas:
+            atributo.data[i].value = True
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
