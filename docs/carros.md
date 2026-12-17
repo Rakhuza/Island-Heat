@@ -290,7 +290,7 @@ O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor
 
 ## Caminhões
 
-Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg e o Harlan Grizzly têm quinta roda e puxam a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote e o Grizzly comuns, o Norrvik Älg pouco comum e o Tetsuyama Kame raro; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
+Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg, o Harlan Grizzly e o Eisenhardt Amboss têm quinta roda e puxam a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote e o Grizzly comuns, o Norrvik Älg e o Eisenhardt Amboss pouco comuns e o Tetsuyama Kame raro; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
 
 | Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -298,6 +298,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
 | Harlan | Grizzly | 1979 | 8600 kg | 430 cv (turbo) | 130 km/h | traseira | 0,88 | 1,00 | 0,70 | 0,35 | 26 |
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
+| Eisenhardt | Amboss | 1985 | 6800 kg | 330 cv (turbo) | 115 km/h | traseira | 0,88 | 1,00 | 0,92 | 0,62 | 12 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
 
 | Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
@@ -306,11 +307,12 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
 | Harlan Grizzly | 10,4 s | 17,3 s | 130 km/h | 50,2 m (de 100) | 63,64 s | 69,22 s |
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
+| Eisenhardt Amboss | 12,2 s | 17,8 s | 115 km/h | 42,9 m (de 100) | 63,71 s | 68,68 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 
 Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 93,11 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
 
-O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho na Estrada antiga; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
+O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho na Estrada antiga; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Amboss é o que mais freia e o que mais segura a carreta no freio motor; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
 Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 66,55 s na Estrada antiga.
 
@@ -341,6 +343,14 @@ A "rainha da estrada": cavalos mecânicos V8 de cabine confortável. Cara e pouc
 ![Norrvik Älg](imagens/carros/norrvik-alg.png)
 
 **Norrvik Älg** (*älg* é alce em sueco), o cavalo mecânico 4x2 do começo dos anos 80: capô comprido e quadrado com grade cromada alta e NORRVIK no alto, para-lamas largos, faróis retangulares no para-choque, cabine leito com pala de sol, luzes e buzinas a ar no teto, chaminé de escape cromada, filtro de ar, tanques dos dois lados, quinta roda sobre o eixo de trás, para-lamas de quarto e a barra de luzes no fim do chassi. V8 turbodiesel de 375 cv com turbo de série e dez marchas. Sai de fábrica vermelho. Entre-eixos de 3,90 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor alto** (−5% de arrasto) ou o **kit do campeonato** (lábio, saias, aba no teto e o número 7 nas portas: 40 kg de pressão na frente e 20 atrás, +3% de arrasto). A colisão cobre o capô, a cabine e a frente do chassi; a traseira fica livre para a carreta encaixar na quinta roda.
+
+## Eisenhardt (Alemanha)
+
+Cara-chatas precisos, de freios e freio motor de referência. Cara e pouco comum na ilha. Os modelos têm nomes de ferramentas de forja.
+
+![Eisenhardt Amboss](imagens/carros/eisenhardt-amboss.png)
+
+**Eisenhardt Amboss** (*Amboss* é bigorna em alemão), o cavalo mecânico 4x2 de meados dos anos 80: cabine leito alta, reta e lisa sobre o eixo da frente, para-brisa de uma peça com pala escura, grade preta larga com EISENHARDT, o emblema da bigorna num hexágono, para-choque de plástico cinza com faróis retangulares e degraus, defletores nos cantos, tomada de ar alta, mangueiras de ar coloridas atrás da cabine, tanque retangular de alumínio, silencioso do outro lado e para-lamas de plástico inteiros atrás. Seis cilindros turbodiesel de 330 cv, com turbo de série (20%, enche em 1 s) e dezesseis marchas. Sai de fábrica verde-petróleo, com duas faixas prateadas. Entre-eixos de 3,35 m e roda de 0,53 m. As peças de estilo ainda não foram feitas.
 
 ## Tetsuyama (Japão)
 
