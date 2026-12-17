@@ -290,7 +290,7 @@ O contraponto da Kaizen: engenharia ousada, com turbo, tração integral e motor
 
 ## Caminhões
 
-Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg, o Harlan Grizzly e o Eisenhardt Amboss têm quinta roda e puxam a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote e o Grizzly comuns, o Norrvik Älg e o Eisenhardt Amboss pouco comuns e o Tetsuyama Kame raro; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
+Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma tunagem (com o que serve num diesel, [caminhoes.md](caminhoes.md)) e o mesmo showroom. Ao contrário dos carros, são realistas: o centro de massa é alto, o freio motor segura a descida da serra, freiam longe e têm muitas marchas. A câmera se afasta e sobe para a carroceria não tapar a vista (e mais, com carreta). O Norrvik Älg, o Harlan Grizzly, o Eisenhardt Amboss e o Tetsuyama Kabuto têm quinta roda e puxam a cegonha Transilha, a primeira carreta ([caminhoes.md](caminhoes.md#carretas)). No mundo, cada modelo aparece conforme a frequência (`frequencia`): a Imbuia Peroba é muito comum, o Harlan Coyote e o Grizzly comuns, o Norrvik Älg e o Eisenhardt Amboss pouco comuns e o Tetsuyama Kame e o Kabuto raros; nos carros, os populares são muito comuns (Vetra Sabiá e Seriema, Kaizen Kumo, Lucienne Brise, Montana Capataz e Hongxing Kunlun), os esportivos caros pouco comuns (Steiner Granit e Marmor, os Halvorsen, Morikawa Taka e Ookami, Vernay Izoard e Brava Maracajá) e os Castellani, a Brava Onça e Jaguatirica, o Ashcombe Wren e o Hongxing Taishan raros; o resto é comum.
 
 | Marca | Modelo | Ano | Massa | Potência | Vel. máx. | Tração | Aderência | Terra | Agilidade | Freios | Potencial |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -300,6 +300,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
 | Eisenhardt | Amboss | 1985 | 6800 kg | 330 cv (turbo) | 115 km/h | traseira | 0,88 | 1,00 | 0,92 | 0,62 | 12 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
+| Tetsuyama | Kabuto | 1989 | 6200 kg | 310 cv | 112 km/h | traseira | 0,88 | 1,00 | 1,00 | 0,58 | 22 |
 
 | Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|
@@ -309,10 +310,11 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Norrvik Älg | 10,8 s | 17,5 s | 120 km/h | 49,9 m (de 100) | 63,30 s | 69,64 s |
 | Eisenhardt Amboss | 12,2 s | 17,8 s | 115 km/h | 42,9 m (de 100) | 63,71 s | 68,68 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
+| Tetsuyama Kabuto | 12,4 s | 17,8 s | 112 km/h | 48,5 m (de 100) | 63,00 s | 69,07 s |
 
 Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 87,09 s vazia e em 93,11 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
 
-O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é o mais rápido sozinho na Estrada antiga; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Amboss é o que mais freia e o que mais segura a carreta no freio motor; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
+O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é rápido em tudo sem ser o melhor em nada; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Amboss é o que mais freia e o que mais segura a carreta no freio motor; o Kabuto, com o menor motor dos cavalos, é o que vira mais fechado (14,4 m de diâmetro, contra 19,9 do Älg) e o que retoma mais rápido, por não esperar turbo: é o mais rápido sozinho na Estrada antiga, mas perde fôlego com a cegonha cheia; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
 Preparada (bomba injetora e turbo esportivos da Sertão Diesel, admissão e escape esportivos da Fúria, defletor e carenagens da Vento Sul e freios da Ferradura, `testes/dados/peroba_preparada.tres`), a Peroba faz 66,55 s na Estrada antiga.
 
@@ -359,6 +361,10 @@ Cara-chatas econômicos e confiáveis, importados e raros na ilha. Os modelos t�
 ![Tetsuyama Kame](imagens/carros/tetsuyama-kame.png)
 
 **Tetsuyama Kame** (*kame* é tartaruga em japonês, que leva a casa nas costas), o caminhão leve de cabine avançada do fim dos anos 80, na versão de guincho de plataforma: cabine quadrada e alta sobre o eixo da frente, para-brisa grande e reto, faróis quadrados embaixo, painel com TETSUYAMA, para-choque preto e a plataforma amarela de chapa xadrez, com a ponta rebaixada, a cabeceira com o guincho, caixas de ferramentas e a asa de reboque embaixo. Sai de fábrica branco. Entre-eixos de 3,30 m e roda de 0,38 m. Na linha Aerofólio, ganha o **giroflex âmbar** (+2% de arrasto) ou o **defletor de teto** (−3%).
+
+![Tetsuyama Kabuto](imagens/carros/tetsuyama-kabuto.png)
+
+**Tetsuyama Kabuto** (*kabuto* é o besouro-rinoceronte, em japonês), o cavalo mecânico 4x2 do fim dos anos 80: cabine leito de cantos arredondados, janela da porta que desce para a frente e janelinha de segurança no pé dela, três luzes verdes no teto, máscara cromada com quatro faróis retangulares, TETSUYAMA e o chifre do besouro na frente, para-choque cromado alto, espelho de manobra num braço, armação de aço com luzes e escape vertical atrás da cabine, grades laterais de tubo, luzes âmbar ao longo do chassi e para-lamas de inox. V8 diesel aspirado de 310 cv e dez marchas. Sai de fábrica amarelo-ouro, com faixa branca e vermelha. Entre-eixos de 3,15 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor de teto** (−5% de arrasto) ou o **kit dekotora**, o caminhão japonês enfeitado: para-choque de proa, viseira e painéis cromados, letreiro luminoso KABUTO no teto e fileiras de luzes coloridas que acendem com os faróis (+6%); nos faróis, **redondos** ou **amarelos**; nas lanternas, **fileira** ou **blocos**.
 
 ## Como os modelos são feitos
 

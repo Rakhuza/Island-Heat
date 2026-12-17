@@ -12,7 +12,8 @@ extends AnimatableBody3D
 ## e gira as rodas pelos metros andados; luzes(farois, freio). Oferece modelo,
 ## comprimento e largura.
 
-const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td"]
+## As rodas do modelo; as duas últimas só existem nos caminhões 6x4.
+const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td", "roda_te2", "roda_td2"]
 const MATERIAIS_FAROL := ["farol", "neblina", "assinatura_clara"]
 
 ## Medidas do modelo 3D (chão e caixa) por id do modelo, calculadas uma vez.

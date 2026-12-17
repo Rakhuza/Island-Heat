@@ -1173,6 +1173,68 @@ def defletor_kame():
     _defletor_teto((0.90, 0.90, 0.88), 2.30, 1.08, 2.30, 0.92, 0.40)
 
 
+# --- Tetsuyama Kabuto: cavalo mecânico cara-chata ------------------------------
+
+def defletor_kabuto():
+    """Defletor atrás das três luzes verdes do teto."""
+    _defletor_teto((0.76, 0.40, 0.018), 2.42, 1.08, 2.92, 0.98, 0.66)
+
+
+def dekotora_kabuto():
+    """Kit dekotora, o caminhão japonês enfeitado: para-choque de proa, viseira
+    e painéis laterais cromados, letreiro luminoso no teto e fileiras de luzes
+    coloridas (que acendem com os faróis, pelos materiais lente_*)."""
+    from comum import Malha, largura_texto, nova_img, pasta_temporaria, ret, salvar_png, tex_placa, texto
+    cromo = material("deko_cromo", (0.82, 0.83, 0.85), 1.0, 0.13)
+    preto = material("deko_preto", (0.035, 0.037, 0.040), 0.3, 0.45)
+    cores = [material("lente_deko_" + nome, cor, 0.1, 0.2, emissao=0.9) for nome, cor in (
+        ("vermelha", (0.85, 0.05, 0.04)), ("ambar", (0.95, 0.45, 0.04)), ("verde", (0.05, 0.70, 0.22)),
+        ("azul", (0.06, 0.25, 0.90)), ("roxa", (0.50, 0.08, 0.80)))]
+
+    # letreiro luminoso do teto, atrás das luzes verdes
+    img = nova_img(256, 64, (0.96, 0.93, 0.84))
+    ret(img, 0, 0, 256, 5, (0.72, 0.04, 0.03))
+    ret(img, 0, 59, 256, 64, (0.72, 0.04, 0.03))
+    texto(img, "KABUTO", (256 - largura_texto("KABUTO", 6, 2)) // 2, 11, 6, (0.72, 0.04, 0.03), 2)
+    pasta = pasta_temporaria()
+    luminoso = material("lente_deko_letreiro", (1, 1, 1), 0.0, 0.5, salvar_png("deko_letreiro", img, pasta), emissao=0.7)
+    placa = material("deko_placa", (1, 1, 1), 0.2, 0.6, salvar_png("deko_placa", tex_placa("IHT-1989"), pasta))
+    m = Malha("letreiros")
+    caixa("caixa_letreiro", (-0.86, 2.06, 3.04), (0.86, 2.30, 3.46), cromo, 0.02)
+    m.quad_frontal(-0.80, 0.80, 3.08, 3.42, 2.304, luminoso)
+    for x in (-0.60, 0.60):
+        caixa("pe_letreiro", (x - 0.04, 2.12, 2.88), (x + 0.04, 2.24, 3.06), cromo, 0.0)
+
+    # viseira cromada sobre o para-brisa, com uma fileira de luzes
+    solido_extrudado("viseira", [(2.62, 2.74), (3.10, 2.72), (3.13, 2.76), (3.13, 2.86), (2.62, 3.00)],
+                     -1.11, 1.11, cromo, 0.02, segmentos=2)
+    for i in range(9):
+        cilindro("luz_viseira", (-0.96 + i * 0.24, 3.135, 2.81), 0.038, 0.025, "Y", cores[1 if i % 2 else 2], 12)
+
+    # para-choque de proa, com duas fileiras de luzes e a placa
+    solido_extrudado("proa", [(2.74, 0.26), (3.30, 0.26), (3.44, 0.36), (3.44, 0.74), (3.14, 0.95), (2.74, 0.95)],
+                     -1.27, 1.27, cromo, 0.03, segmentos=2)
+    for i in range(10):
+        x = -1.08 + i * 0.24
+        if abs(x) > 0.25:
+            cilindro("luz_proa", (x, 3.445, 0.60), 0.060, 0.030, "Y", cores[0 if i % 2 else 1], 14)
+        cilindro("luz_proa_baixa", (x, 3.445, 0.42), 0.034, 0.030, "Y", cores[3 if i % 2 else 4], 10)
+    m.quad_frontal(-0.20, 0.20, 0.53, 0.66, 3.446, placa)
+
+    for lado in (-1, 1):
+        # painel entre os eixos, sobre as grades, com duas fileiras
+        a, b = sorted((lado * 1.145, lado * 1.215))
+        solido_extrudado("painel_lateral", [(-0.72, 0.36), (-0.60, 1.02), (0.80, 1.02), (0.86, 0.36)], a, b, cromo, 0.014)
+        for i in range(7):
+            y = -0.54 + i * 0.21
+            cilindro("luz_painel", (lado * 1.222, y, 0.86), 0.046, 0.028, "X", cores[i % 5], 12)
+            cilindro("luz_painel_baixa", (lado * 1.222, y, 0.50), 0.030, 0.028, "X", cores[1], 10)
+        # fileira no alto da cabine
+        for i in range(6):
+            cilindro("luz_cabine", (lado * 1.105, 1.22 + i * 0.22, 2.78), 0.032, 0.030, "X", cores[4 if i % 2 else 0], 10)
+    m.objeto()
+
+
 # --- Norrvik Älg: cavalo mecânico ----------------------------------------------
 
 def defletor_alg():
@@ -1565,6 +1627,8 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("eisenhardt_amboss_saias", saias_amboss),
                         ("tetsuyama_kame_giroflex", giroflex_kame),
                         ("tetsuyama_kame_defletor_teto", defletor_kame),
+                        ("tetsuyama_kabuto_defletor_teto", defletor_kabuto),
+                        ("tetsuyama_kabuto_dekotora", dekotora_kabuto),
                         ("norrvik_alg_defletor_teto", defletor_alg),
                         ("norrvik_alg_kit_campeonato", kit_campeonato_alg),
                         ("hongxing_huashan_kit_rali", kit_rali_huashan),

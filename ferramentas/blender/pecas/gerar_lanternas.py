@@ -542,6 +542,21 @@ def kame_redondas(l):
         l.disco(x,0,.040,cor,.024)
 
 
+def kabuto_fileira(l):
+    l.barra(0,0,.456,.196,"cromo",.012)
+    for i in range(4):
+        l.disco(-.165+i*.092,.030,.040,"grafite",.018)
+        l.disco(-.165+i*.092,.030,.035,"freio",.025)
+    l.disco(.190,.030,.030,"ambar",.022)
+    l.barra(0,-.062,.400,.030,"rubi",.020)
+
+
+def kabuto_blocos(l):
+    for x, cor in ((-.150,"cristal"),(-.003,"freio"),(.147,"ambar")):
+        l.barra(x,0,.138,.160,"cromo",.014)
+        l.barra(x,0,.118,.140,cor,.022)
+
+
 def alg_redondas(l):
     for x, cor in ((-.125,"freio"),(-.040,"freio"),(.045,"ambar"),(.130,"cristal")):
         l.disco(x,0,.040,"cromo",.018)
@@ -622,6 +637,8 @@ for nome, desenho in (("blocos",amboss_blocos),("redondas",amboss_redondas)):
     gerar("eisenhardt_amboss_"+nome, desenho, (.87,-2.286,.82),.436,.196)
 for nome, desenho in (("blocos",kame_blocos),("redondas",kame_redondas)):
     gerar("tetsuyama_kame_"+nome, desenho, (.82,-3.726,.74),.336,.136)
+for nome, desenho in (("fileira",kabuto_fileira),("blocos",kabuto_blocos)):
+    gerar("tetsuyama_kabuto_"+nome, desenho, (.84,-2.226,.82),.456,.196)
 for nome, desenho in (("redondas",alg_redondas),("barra",alg_barra)):
     gerar("norrvik_alg_"+nome, desenho, (.88,-2.806,.84),.376,.196)
 for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):

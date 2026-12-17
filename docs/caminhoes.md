@@ -52,13 +52,13 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 | Massa | 8.600 kg | 6.800 kg | 6.200 kg | 7.200 kg |
 | Vel. máx. | 130 km/h | 115 km/h | 112 km/h | 120 km/h |
 | Marchas | 13 | 16 | 10 | 10 |
-| Freios | 0,35 | 0,62 | 0,52 | 0,50 |
+| Freios | 0,35 | 0,62 | 0,58 | 0,50 |
 | Freio motor | 0,28 | 0,42 | 0,25 | 0,30 |
 | Agilidade | 0,70 | 0,92 | 1,00 | 0,85 |
 | Potencial | 26 | 12 | 22 | 18 |
 | Frequência | comum | pouco comum | rara | pouco comum |
 | Peculiaridade | a força: o mais rápido na rodovia; turbo demorado, freia longe, sofre nos grampos | o controle: o que mais freia e o que melhor segura a carreta na descida; aceita pouca tunagem | a agilidade: o mais leve e fácil de manobrar, responde na hora; perde fôlego na subida carregado; kit *dekotora* | a rainha da estrada |
-| Estado | pronto | pronto | a fazer | pronto |
+| Estado | pronto | pronto | pronto | pronto |
 
 **Rivalidades:** Grizzly × Älg (bicudos) e Amboss × Kabuto (cara-chatas).
 
@@ -70,7 +70,9 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 
 **Amboss, medido:** 0 a 100 km/h em 12,2 s, 400 m em 17,8 s, 115 km/h, para de 100 km/h em 42,9 m (o que menos precisa entre os caminhões); Estrada antiga em 63,71 s, Atalho de terra em 68,68 s; com a cegonha, 88,59 s vazia e 95,94 s com quatro carros. Solto a 45 km/h com a cegonha cheia, perde 5,0 km/h em 2 s no freio motor; o Älg e o Grizzly, 4,0. Usa `comprimento_inercia` (5,5 m), como o Grizzly.
 
-Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas. As do Amboss: defletor alto (−5%) e saias e extensores (−4%), faróis de projetores e amarelos, lanternas em blocos e redondas.
+**Kabuto, medido:** 0 a 100 km/h em 12,4 s, 400 m em 17,8 s, 112 km/h, para de 100 km/h em 48,5 m; Estrada antiga em 63,00 s (o mais rápido dos cavalos, sozinho), Atalho de terra em 69,07 s; com a cegonha, 87,14 s vazia e 94,71 s com quatro carros. Vira em 14,4 m de diâmetro a 20 km/h (Amboss 16,3, Älg 19,9, Grizzly 29,6) e retoma de 40 a 60 km/h em 1,71 s (Älg 1,75, Amboss 1,84, Grizzly 1,94). Os freios subiram de 0,52 para 0,58, porque com 0,52 ele parava depois do Grizzly. Usa `comprimento_inercia` (5,3 m).
+
+Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas. As do Amboss: defletor alto (−5%) e saias e extensores (−4%), faróis de projetores e amarelos, lanternas em blocos e redondas. As do Kabuto: defletor de teto (−5%) e kit dekotora (+6%, com luzes `lente_*` que acendem com os faróis), faróis redondos e amarelos, lanternas em fileira e em blocos.
 
 ## Carretas
 
