@@ -91,7 +91,7 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 | Potencial | 24 | 26 |
 | Frequência | comum | comum |
 | Peculiaridade | o mais pesado da ilha; vai bem na terra | pega e larga a carga sozinho |
-| Estado | modelo aprovado; carrega e despeja no pátio de obras; faltam as peças de estilo | a fazer |
+| Estado | modelo aprovado; carrega e despeja no pátio de obras; faltam as peças de estilo | modelo do caminhão e da caçamba prontos, prévia em aprovação |
 
 **Jatobá.** Para no ponto de carga e a caçamba enche aos poucos; o material aparece dentro dela e cada um tem o seu peso. Parado, K ergue a caçamba, a tampa abre e o material escorre num monte no chão. Subir a caçamba cheia num terreno torto tomba o caminhão.
 
