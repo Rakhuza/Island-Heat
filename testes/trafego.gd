@@ -11,7 +11,7 @@ extends Node
 ## são do jogador: F não os tira.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/trafego.tscn
 
-const CAMINHOES := ["imbuia_peroba", "harlan_coyote", "harlan_grizzly", "norrvik_alg", "eisenhardt_amboss", "tetsuyama_kame"]
+const CAMINHOES := ["imbuia_peroba", "harlan_coyote", "harlan_grizzly", "norrvik_alg", "eisenhardt_amboss", "tetsuyama_kame", "tetsuyama_kabuto"]
 
 
 ## Segura o carro do jogador parado (freio de mão).

@@ -614,8 +614,8 @@ importada) e **Eisenhardt** (Alemanha, pouco comum e cara). Os primeiros caminh�
 de carroceria de madeira; o **Harlan Coyote**, leve bicudo; o **Norrvik
 Älg**, cavalo mecânico V8; e o **Tetsuyama Kame**, leve cara-chata com
 plataforma de guincho. Além do Älg, puxam carreta o **Harlan Grizzly**
-(6x4, o mais forte), o **Eisenhardt Amboss** (o que mais freia) e, a
-caminho, o **Tetsuyama Kabuto** (o mais ágil).
+(6x4, o mais forte), o **Eisenhardt Amboss** (o que mais freia) e o
+**Tetsuyama Kabuto** (o mais ágil).
 
 A carreta é um veículo próprio: o cavalo engata e desengata, e ela fica
 onde foi deixada. A primeira é a **cegonha**, que leva os carros do

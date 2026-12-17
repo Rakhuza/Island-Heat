@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/tetsuyama_kabuto.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Kabuto"
+marca = "Tetsuyama"
+tipo = 1
+frequencia = 0
+ano = 1989
+ordem = 106
+deslocamento_aro = 0.135
+descricao = "Cavalo mecânico japonês cara-chata, V8 diesel aspirado de 310 cv e dez marchas. Leve e ágil: manobra como nenhum outro cavalo e responde na hora, sem esperar turbo. Perde fôlego na subida com a carreta cheia. Importado e raro na ilha."
+massa = 6200.0
+potencia = 310.0
+velocidade_maxima = 112.0
+tracao = 0
+aderencia = 0.88
+aderencia_terra = 1.0
+agilidade = 1.0
+freios = 0.58
+potencial = 22
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 220000.0
+amortecimento = 17500.0
+marchas = 10
+turbo = 0.0
+atraso_turbo = 0.0
+centro_massa = Vector3(0, 0.32, -0.38)
+freio_motor = 0.25
+comprimento_inercia = 5.3
+quinta_roda = Vector3(0, 0.47, 1.1)
+cena_modelo = ExtResource("3")
+altura_modelo = -0.81
+cor = Color(0.91, 0.58, 0.09, 1)
+eixo_dianteiro = 1.6
+eixo_traseiro = 1.55
+altura_forca_lateral = 0.25
+meia_bitola = 1.0
+raio_roda = 0.53
+tamanho_carroceria = Vector3(2.4, 1.27, 2.7)
+posicao_carroceria = Vector3(0, 0.38, -1.74)
+tamanho_cabine = Vector3(2.4, 1.95, 2.0)
+posicao_cabine = Vector3(0, 1.17, -1.96)

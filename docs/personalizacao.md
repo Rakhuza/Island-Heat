@@ -8,10 +8,10 @@ Cada peça é um `PecaVisual` (`.tres`) em `veiculos/dados/pecas_visuais/<catego
 
 | Categoria | Por carro | Peças | Nome do arquivo |
 |---|---|---|---|
-| `aerofolio` | 2 | 80 | `<id do carro>_<peça>` |
+| `aerofolio` | 2 | 82 | `<id do carro>_<peça>` |
 | `aros` | todos | 4 | `<peça>` (servem em todos) |
-| `farois` | 2 | 78 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
-| `lanternas` | 2 | 80 | `<id do carro>_<peça>` |
+| `farois` | 2 | 80 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
+| `lanternas` | 2 | 82 | `<id do carro>_<peça>` |
 
 **Peça nova de uma categoria que já existe:** gere o `.glb` e crie o `.tres`; não é preciso mexer em código. **Categoria nova:** precisa da regra de montagem em `CarroVisual._instalar_pecas()` e da linha no menu da garagem.
 

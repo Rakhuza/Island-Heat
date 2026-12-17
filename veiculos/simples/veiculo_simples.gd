@@ -13,7 +13,8 @@ extends AnimatableBody3D
 ## e gira as rodas pelos metros andados; luzes(farois, freio). Oferece modelo,
 ## comprimento e largura.
 
-const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td"]
+## As rodas do modelo; as duas últimas só existem nos caminhões 6x4.
+const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td", "roda_te2", "roda_td2"]
 ## A partir desta distância (m) da câmera, o modelo completo (umas 37
 ## superfícies, cada uma uma chamada de desenho) dá lugar à versão de longe:
 ## uma malha só, com duas superfícies (a pintura e o resto, com a cor média de
