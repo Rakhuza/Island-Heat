@@ -434,6 +434,36 @@ def peroba_grade(lado, m):
         barra("grade_h",0,d,.25,.012,.042,m["mascara"])
 
 
+def jatoba_retangulares(lado, m):
+    # a caixa cobre a caneca e o aro redondos de fábrica
+    caixa("caixa",(-.180,-.05,-.165),(.180,.004,.165),m["metal"],.012)
+    for z in (-.076,.076):
+        barra("moldura",0,z,.320,.140,.012,m["mascara"])
+        barra("lente",0,z,.298,.118,.020,m["vidro"])
+        barra("nervura",0,z,.298,.006,.024,m["friso"])
+
+
+def jatoba_pedreira(lado, m):
+    projetor(0,0,.100,m["marfim"],m)
+    for d in (-.05,0,.05):
+        barra("grade_v",d,0,.009,.205,.046,m["mascara"])
+        barra("grade_h",0,d,.205,.009,.048,m["mascara"])
+
+
+def angico_redondos(lado, m):
+    for x in (-.112,.048):
+        projetor(lado*x,0,.076,m["vidro"],m)
+    barra("pisca",lado*.150,0,.045,.200,.022,m["ambar"])
+
+
+def angico_amarelos(lado, m):
+    barra("moldura",-lado*.028,0,.290,.220,.014,m["metal"])
+    barra("lente",-lado*.028,0,.268,.198,.022,m["marfim"])
+    for x in (-.067,0,.067):
+        barra("nervura",lado*(x-.028),0,.006,.198,.026,m["metal"])
+    barra("pisca",lado*.150,0,.048,.220,.022,m["ambar"])
+
+
 def coyote_milha(lado, m):
     projetor(0,.020,.112,m["marfim"],m)
     barra("seta",0,-.118,.22,.028,.022,m["ambar"])
@@ -573,6 +603,10 @@ for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
     gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
 for nome, desenho in (("milha",peroba_milha),("grade_protetora",peroba_grade)):
     gerar("imbuia_peroba_"+nome,desenho,.88,3.245,1.05,.30,.30)
+gerar("imbuia_jatoba_retangulares",jatoba_retangulares,.88,3.486,1.20,.350,.320)
+gerar("imbuia_jatoba_grade_pedra",jatoba_pedreira,.88,3.456,1.20,.205,.205)
+for nome, desenho in (("redondos",angico_redondos),("amarelos",angico_amarelos)):
+    gerar("imbuia_angico_"+nome,desenho,.8775,3.268,1.08,.350,.236)
 for nome, desenho in (("milha",coyote_milha),("duplos",coyote_duplos)):
     gerar("harlan_coyote_"+nome,desenho,.75,2.826,.98,.28,.28)
 for nome, desenho in (("retangulares",grizzly_retangulares),("milha",grizzly_milha)):

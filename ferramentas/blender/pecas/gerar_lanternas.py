@@ -491,6 +491,37 @@ def peroba_tripla(l):
     l.barra(.090,-.030,.090,.040,"cristal")
 
 
+def jatoba_gradeadas(l):
+    for x, cor in ((-.125,"freio"),(0,"ambar"),(.125,"cristal")):
+        l.disco(x,0,.056,"cromo",.016)
+        l.disco(x,0,.048,cor,.024)
+    for z in (-.034,0,.034):
+        l.barra(0,z,.390,.008,"grafite",.044)
+    for x in (-.190,.190):
+        l.barra(x,0,.012,.120,"grafite",.044)
+
+
+def jatoba_blocos(l):
+    for x, cor in ((-.140,"freio"),(-.046,"freio"),(.048,"ambar"),(.141,"cristal")):
+        l.barra(x,0,.084,.134,cor)
+
+
+def angico_redondas(l):
+    l.barra(0,0,.370,.160,"cromo",.012)
+    for x, cor in ((-.118,"freio"),(0,"freio"),(.118,"ambar")):
+        l.disco(x,0,.056,"grafite",.020)
+        l.disco(x,0,.049,cor,.026)
+    l.barra(0,-.069,.150,.016,"cristal",.020)
+
+
+def angico_frisos(l):
+    l.barra(-.050,0,.250,.140,"freio")
+    for z in (-.035,0,.035):
+        l.barra(-.050,z,.256,.009,"cromo",.024)
+    l.barra(.125,.036,.085,.066,"ambar")
+    l.barra(.125,-.036,.085,.066,"cristal")
+
+
 def coyote_redondas(l):
     for x, cor in ((-.090,"freio"),(.090,"ambar")):
         l.disco(x,0,.055,"cromo",.018)
@@ -629,6 +660,10 @@ for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
     gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
 for nome, desenho in (("redondas",peroba_redondas),("tripla",peroba_tripla)):
     gerar("imbuia_peroba_"+nome, desenho, (.85,-4.078,.79),.346,.146)
+for nome, desenho in (("gradeadas",jatoba_gradeadas),("blocos",jatoba_blocos)):
+    gerar("imbuia_jatoba_"+nome, desenho, (.83,-3.048,.61),.380,.160)
+for nome, desenho in (("redondas",angico_redondas),("frisos",angico_frisos)):
+    gerar("imbuia_angico_"+nome, desenho, (.905,-3.628,.70),.370,.160)
 for nome, desenho in (("redondas",coyote_redondas),("faixa",coyote_faixa)):
     gerar("harlan_coyote_"+nome, desenho, (.78,-3.128,.70),.336,.136)
 for nome, desenho in (("redondas",grizzly_redondas),("aletas",grizzly_aletas)):
