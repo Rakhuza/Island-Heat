@@ -1308,6 +1308,138 @@ def lona_peroba():
         caixa("corda_topo", (-1.24, y - 0.012, 1.955), (1.24, y + 0.012, 1.975), corda, 0.0)
 
 
+# --- Imbuia Jatobá: basculante de obra ----------------------------------------
+# A proteção da caçamba passa por cima da cabine: aqui não cabe defletor de teto.
+
+def kit_pedreira_jatoba():
+    """Kit de pedreira: quebra-mato de tubo com dois faróis, tela contra pedra,
+    giroflex no teto e a bandeirola alta que avisa as máquinas grandes."""
+    from comum import Malha, nova_img, pasta_temporaria, ret, salvar_png
+    tubo = material("pedreira_tubo", (0.045, 0.047, 0.050), 0.5, 0.45)
+    lente = material("lente_pedreira", (0.95, 0.88, 0.62), 0.1, 0.15, emissao=0.6)
+    ambar = material("lente_pedreira_ambar", (0.95, 0.45, 0.05), 0.1, 0.2, emissao=0.8)
+    cromo = material("pedreira_cromo", (0.80, 0.80, 0.82), 1.0, 0.18)
+    laranja = material("bandeirola", (0.95, 0.22, 0.02), 0.0, 0.7)
+    img = nova_img(64, 64, (0, 0, 0))
+    img[..., 3] = 0.0
+    for k in range(0, 64, 16):
+        ret(img, k, 0, k + 3, 64, (0.10, 0.10, 0.11, 1))
+        ret(img, 0, k, 64, k + 3, (0.10, 0.10, 0.11, 1))
+    tela = material("tela_pedreira", (1, 1, 1), 0.5, 0.5, salvar_png("tela_pedreira", img, pasta_temporaria()), recorte=True, repetir=True)
+
+    y = 3.74
+    for lado in (-1, 1):
+        cilindro("montante", (lado * 0.60, y, 1.22), 0.038, 1.04, "Z", tubo, 12)
+        a, b = sorted((lado * 0.55, lado * 0.65))
+        caixa("pe_quebra_mato", (a, 3.58, 0.74), (b, y + 0.03, 0.86), tubo, 0.006)
+        # alça em volta do farol
+        cilindro("montante_fora", (lado * 1.12, y, 1.21), 0.030, 0.44, "Z", tubo, 12)
+        for z in (1.00, 1.42):
+            cilindro("alca", (lado * 0.86, y, z), 0.030, 0.55, "X", tubo, 12)
+    for z in (1.00, 1.35, 1.72):
+        cilindro("travessa", (0, y, z), 0.036, 1.26, "X", tubo, 12)
+    m = Malha("tela")
+    q = [(-0.58, y, 1.02), (0.58, y, 1.02), (0.58, y, 1.34), (-0.58, y, 1.34)]
+    uv = [(0, 0), (6, 0), (6, 1.7), (0, 1.7)]
+    m.face(q[::-1], tela, uv[::-1])
+    m.face(q, tela, uv)
+    m.objeto()
+    for x in (-0.32, 0.32):
+        cilindro("caixa_farol", (x, y + 0.02, 1.84), 0.095, 0.12, "Y", tubo, 18)
+        cilindro("aro_farol", (x, y + 0.082, 1.84), 0.095, 0.012, "Y", cromo, 18)
+        cilindro("lente", (x, y + 0.090, 1.84), 0.080, 0.012, "Y", lente, 18)
+    # giroflex na frente do teto, antes da proteção da caçamba
+    cilindro("base_giroflex", (-0.72, 2.74, 2.875), 0.095, 0.04, "Z", tubo, 16)
+    cilindro("giroflex", (-0.72, 2.74, 2.96), 0.080, 0.14, "Z", ambar, 16)
+    # bandeirola no canto do para-choque
+    cilindro("mola", (1.12, 3.54, 0.99), 0.022, 0.16, "Z", cromo, 8)
+    cilindro("haste", (1.12, 3.54, 2.24), 0.009, 2.40, "Z", tubo, 6)
+    b = Malha("bandeirola")
+    t = [(1.12, 3.54, 3.42), (1.12, 3.08, 3.27), (1.12, 3.54, 3.12)]
+    b.face(t, laranja)
+    b.face(t[::-1], laranja)
+    b.objeto()
+
+
+def kit_estradeiro_jatoba():
+    """Kit estradeiro, para quem leva a carga longe: lábio sob o para-choque e
+    saias entre os eixos, com a faixa creme da cabine."""
+    fibra = material("pintura", (0.72, 0.17, 0.022), 0.05, 0.45)
+    creme = material("estradeiro_creme", (0.80, 0.74, 0.58), 0.05, 0.45)
+    preto = material("estradeiro_preto", (0.035, 0.037, 0.040), 0.2, 0.55)
+    ambar = material("lente_estradeiro_ambar", (0.95, 0.45, 0.05), 0.1, 0.2, emissao=0.8)
+    solido_extrudado("labio", [(3.30, 0.36), (3.60, 0.36), (3.65, 0.41), (3.60, 0.585), (3.30, 0.585)],
+                     -1.20, 1.20, creme, 0.014)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.130, lado * 1.180))
+        solido_extrudado("saia", [(-0.36, 0.44), (-0.46, 0.80), (-0.46, 1.08), (1.46, 1.08), (1.46, 0.44)], a, b, fibra, 0.014)
+        a, b = sorted((lado * 1.170, lado * 1.185))
+        caixa("faixa_saia", (a, -0.44, 0.86), (b, 1.44, 0.95), creme, 0.0)
+        a, b = sorted((lado * 1.125, lado * 1.188))
+        caixa("borda_saia", (a, -0.37, 0.38), (b, 1.47, 0.45), preto, 0.006)
+        for i in range(5):
+            cilindro("luz_saia", (lado * 1.188, -0.22 + i * 0.38, 0.62), 0.030, 0.022, "X", ambar, 12)
+
+
+# --- Imbuia Angico: poliguindaste -----------------------------------------------
+
+def defletor_angico():
+    """Defletor baixo atrás das luzes do teto: livra a caçamba, não os braços."""
+    _defletor_teto((0.70, 0.60, 0.42), 1.28, 0.44, 2.50, 0.90, 0.40)
+
+
+def kit_servico_angico():
+    """Kit de serviço: barra de giroflex, faróis de trabalho virados para a
+    caçamba, cones, caixas de ferramentas e o para-choque zebrado."""
+    from comum import Malha, pasta_temporaria, salvar_png
+    import caminhao
+    preto = material("servico_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    ambar = material("lente_servico_ambar", (0.95, 0.50, 0.05), 0.1, 0.2, emissao=0.8)
+    branca = material("lente_servico", (0.92, 0.93, 0.90), 0.1, 0.15, emissao=0.6)
+    cromo = material("servico_cromo", (0.80, 0.80, 0.82), 1.0, 0.18)
+    chapa = material("servico_aluminio", (0.50, 0.51, 0.53), 0.8, 0.38)
+    cone = material("cone_laranja", (0.95, 0.20, 0.02), 0.0, 0.6)
+    branco = material("cone_branco", (0.90, 0.90, 0.88), 0.0, 0.5)
+    zebra = material("servico_zebrado", (1, 1, 1), 0.1, 0.5,
+                     salvar_png("servico_zebrado", caminhao.tex_zebrado((0.04, 0.04, 0.04), (0.85, 0.58, 0.04)), pasta_temporaria()))
+    # barra de giroflex no teto
+    z, y = 2.50, 0.95
+    for x in (-0.55, 0.55):
+        caixa("pe_giroflex", (x - 0.04, y - 0.05, z - 0.01), (x + 0.04, y + 0.05, z + 0.06), preto, 0.004)
+    caixa("barra", (-0.72, y - 0.08, z + 0.06), (0.72, y + 0.08, z + 0.11), preto, 0.01)
+    for x in (-0.60, -0.36, 0.36, 0.60):
+        cilindro("base_cupula", (x, y, z + 0.12), 0.080, 0.02, "Z", cromo, 14)
+        cilindro("cupula", (x, y, z + 0.18), 0.072, 0.12, "Z", ambar, 14)
+    caixa("letreiro_apagado", (-0.22, y - 0.05, z + 0.11), (0.22, y + 0.05, z + 0.21), ambar, 0.01)
+    # faróis de trabalho na grade de proteção, virados para trás
+    for x in (-0.36, 0.20):
+        caixa("pe_trabalho", (x - 0.02, 0.26, 2.32), (x + 0.02, 0.30, 2.40), preto, 0.0)
+        caixa("caixa_trabalho", (x - 0.11, 0.245, 2.38), (x + 0.11, 0.315, 2.52), preto, 0.008)
+        caixa("lente_trabalho", (x - 0.095, 0.238, 2.395), (x + 0.095, 0.247, 2.505), branca, 0.0)
+    # pilha de cones atrás da cabine, do lado do motorista
+    caixa("berco_cones", (-1.145, 0.12, 1.10), (-0.915, 0.34, 1.13), preto, 0.0)
+    for i in range(3):
+        b = 1.13 + 0.10 * i
+        caixa("pe_cone", (-1.14, 0.125, b), (-0.92, 0.335, b + 0.025), cone, 0.0)
+        bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=0.085, radius2=0.018, depth=0.42, location=(-1.03, 0.23, b + 0.235))
+        bpy.context.object.data.materials.append(cone)
+        bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=0.062, radius2=0.045, depth=0.09, location=(-1.03, 0.23, b + 0.255))
+        bpy.context.object.data.materials.append(branco)
+    # caixas de ferramentas atrás das rodas, com fecho
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.74, lado * 1.12))
+        caixa("caixa_ferramentas", (a, -3.28, 0.52), (b, -2.46, 0.98), chapa, 0.015)
+        a, b = sorted((lado * 1.115, lado * 1.135))
+        caixa("porta_ferramentas", (a, -3.22, 0.57), (b, -2.52, 0.93), chapa, 0.008)
+        a, b = sorted((lado * 1.13, lado * 1.15))
+        caixa("fecho", (a, -2.91, 0.72), (b, -2.83, 0.78), preto, 0.0)
+    m = Malha("zebrado")
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 0.78, s * 1.13))
+        m.quad_frontal(x0, x1, 0.555, 0.745, 3.404, zebra, espelhar_uv=(s < 0))
+    m.objeto()
+
+
 # --- Hongxing Huashan: sedã popular --------------------------------------------
 
 def kit_rali_huashan():
@@ -1619,6 +1751,10 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("vernay_izoard_adesivos_rali", adesivos_rali_izoard),
                         ("imbuia_peroba_defletor_teto", defletor_peroba),
                         ("imbuia_peroba_lona", lona_peroba),
+                        ("imbuia_jatoba_kit_pedreira", kit_pedreira_jatoba),
+                        ("imbuia_jatoba_kit_estradeiro", kit_estradeiro_jatoba),
+                        ("imbuia_angico_defletor_teto", defletor_angico),
+                        ("imbuia_angico_kit_servico", kit_servico_angico),
                         ("harlan_coyote_defletor_teto", defletor_coyote),
                         ("harlan_coyote_toldo", toldo_coyote),
                         ("harlan_grizzly_defletor_teto", defletor_grizzly),

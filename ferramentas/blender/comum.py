@@ -209,7 +209,7 @@ def pasta_temporaria():
 # ================================================================ materiais
 
 def material(nome, cor=(0.5, 0.5, 0.5), metal=0.0, aspereza=0.5, imagem=None,
-             emissao=0.0, recorte=False):
+             emissao=0.0, recorte=False, repetir=False):
     m = bpy.data.materials.new(nome)
     m.use_nodes = True
     nt = m.node_tree
@@ -221,7 +221,8 @@ def material(nome, cor=(0.5, 0.5, 0.5), metal=0.0, aspereza=0.5, imagem=None,
         tx = nt.nodes.new("ShaderNodeTexImage")
         tx.image = imagem
         tx.interpolation = "Linear"
-        tx.extension = "CLIP" if recorte else "REPEAT"
+        # Recorte não repete (a borda de um letreiro vazaria), a não ser com `repetir`.
+        tx.extension = "CLIP" if recorte and not repetir else "REPEAT"
         nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
         if emissao > 0:
             nt.links.new(tx.outputs["Color"], bsdf.inputs["Emission Color"])

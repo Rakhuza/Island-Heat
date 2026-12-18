@@ -91,7 +91,7 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 | Potencial | 24 | 26 |
 | Frequência | comum | comum |
 | Peculiaridade | o mais pesado da ilha; vai bem na terra | pega e larga a carga sozinho |
-| Estado | modelo aprovado; carrega e despeja no pátio de obras; faltam as peças de estilo | pega, leva e larga a caçamba; faltam as peças de estilo |
+| Estado | modelo aprovado; pronto: carrega e despeja no pátio de obras | pronto: pega, leva e larga a caçamba |
 
 **Jatobá.** Para no ponto de carga e a caçamba enche aos poucos; o material aparece dentro dela e cada um tem o seu peso. Parado, K ergue a caçamba, a tampa abre e o material escorre num monte no chão. Subir a caçamba cheia num terreno torto tomba o caminhão.
 
@@ -115,7 +115,7 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
    - **Recusas:** andando, terreno inclinado mais de 10°, algo em cima dos braços ou sem espaço atrás para largar.
    - **Save:** em cima do caminhão, a caçamba é estado dele (seção `frota`, `implementos`); no chão, vai na seção `obras` (`CacambasMundo`). As duas seções são gravadas juntas quando ela passa de um para o outro.
    - O entulho ainda não muda: a caçamba não enche nem esvazia. Isso entra com os fretes. Teste: `testes/poliguindaste.tscn`.
-5. Peças de estilo dos dois. No tráfego eles já aparecem, pela frequência (o Angico, sem caçamba).
+5. ✅ **Peças de estilo dos dois** (18 de dezembro de 2026), seis para cada um ([carros.md](carros.md#imbuia-diesel-brasil)). No tráfego eles já aparecem, pela frequência (o Angico, sem caçamba).
 
 **Jatobá, medido:** vazio, faz a Estrada antiga em 75,83 s e o Atalho de terra em 71,50 s (o único caminhão mais rápido na terra), 400 m em 23,4 s. Cheio de pedra (13 t), pesa 21,9 t, chega a 47 km/h em 12 s (vazio, 70) e de 60 km/h para em 30 m (vazio, 22). O fator de estabilidade cheio cai de 0,85 para 0,54 no pior momento da subida da caçamba, antes de a carga escorrer: num terreno inclinado 24° de lado, fica de pé com ela deitada e tomba ao erguê-la (`testes/basculante.tscn`).
 

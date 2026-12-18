@@ -145,7 +145,7 @@ def construir():
         "grade": material("grade", (1, 1, 1), 0.2, 0.5, T["grade"]),
         "farol": material("farol", (1, 1, 1), 0.2, 0.15, T["farol"], emissao=0.4),
         "chapa": material("chapa_xadrez", (1, 1, 1), 0.6, 0.5, T["chapa"]),
-        "corrente": material("corrente", (1, 1, 1), 0.7, 0.45, T["corrente"], recorte=True),
+        "corrente": material("corrente", (1, 1, 1), 0.7, 0.45, T["corrente"], recorte=True, repetir=True),
         "zebrado": material("zebrado", (1, 1, 1), 0.1, 0.5, T["zebrado"]),
         "lanterna": material("lanterna", (1, 1, 1), 0.1, 0.2, T["lanterna"], emissao=0.3),
         "ambar": material("ambar", (1, 1, 1), 0.1, 0.2, T["ambar"], emissao=0.5),
