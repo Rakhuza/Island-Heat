@@ -32,7 +32,7 @@ extends RigidBody3D
 ##            freio nem no motor: carregado, freia mais longe e anda menos),
 ##            teleportar(), trocar_modelo(), montar(), personalizar(),
 ##            cor_pintura() e os sinais piso_mudou, modelo_mudou,
-##            personalizacao_mudou, despejou e troca_pedida (o piloto pediu para trocar
+##            personalizacao_mudou, despejou, largou_cacamba e troca_pedida (o piloto pediu para trocar
 ##            de veículo; quem cuida da frota decide). Congelado (freeze), o
 ##            carro é carga de uma carreta e não simula nada.
 ## O carro não lê o teclado nem sabe de corrida, HUD ou câmera. A aparência
@@ -45,6 +45,8 @@ signal modelo_mudou
 signal personalizacao_mudou
 ## A caçamba despejou um punhado de material (MaterialCarga), neste ponto do mundo.
 signal despejou(material: String, kg: float, ponto: Vector3)
+## O poliguindaste largou uma caçamba com este entulho (kg), neste lugar do mundo.
+signal largou_cacamba(entulho: float, lugar: Transform3D)
 ## O piloto pediu para trocar de veículo (o comando trocar começou).
 signal troca_pedida
 
@@ -197,6 +199,8 @@ func _ready() -> void:
 func trocar_modelo(novo: ModeloCarro, nova_personalizacao: Personalizacao = null) -> void:
 	if carreta != null:
 		carreta.desengatar()
+	if implemento != null:
+		implemento.interromper()
 	modelo = novo
 	personalizacao = nova_personalizacao
 	_massa = modelo.massa if modelo != null else MASSA_PADRAO
@@ -273,6 +277,7 @@ func _atualizar_massa() -> void:
 		center_of_mass = (_centro_massa() * _massa + implemento.momento_extra()) / mass
 		if _forma_implemento != null:
 			_forma_implemento.transform = implemento.transform_colisao()
+			_forma_implemento.disabled = not implemento.colide()
 		implemento.mudou = false
 	inertia = modelo.inercia(mass) if modelo != null else Vector3.ZERO
 
@@ -315,6 +320,8 @@ func teleportar(destino: Transform3D) -> void:
 	# A carreta não vai junto: fica onde está, desengatada.
 	if carreta != null:
 		carreta.desengatar()
+	if implemento != null:
+		implemento.interromper()
 	_teleporte_destino = destino
 	_teleporte_pendente = true
 
@@ -342,6 +349,11 @@ func _physics_process(delta: float) -> void:
 		controlador.preencher(comando, self, delta)
 	else:
 		comando.zerar()
+	if implemento != null and implemento.trava_rodas():
+		# As sapatas seguram o caminhão durante a manobra.
+		comando.acelerar = 0.0
+		comando.frear = 0.0
+		comando.freio_de_mao = true
 	var acel := comando.acelerar
 	var freio := comando.frear
 	var direcao := comando.direcao

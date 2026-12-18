@@ -1,7 +1,7 @@
 class_name Implemento
 extends RefCounted
 ## O que um caminhão traz atrás da cabine e se mexe, com a carga dele
-## (docs/caminhoes.md). Base dos tipos (Basculante…); cada Carro tem o seu,
+## (docs/caminhoes.md). Base dos tipos (Basculante, Poliguindaste); cada Carro tem o seu,
 ## criado do ModeloCarro.implemento.
 ##
 ## A carga é de um MaterialCarga (material é o id dele).
@@ -11,8 +11,12 @@ extends RefCounted
 ## carregar(kg, material) e descarregar() mudam a carga; massa_extra() e
 ## momento_extra() dizem quanto ele soma à massa do caminhão e o que tira do
 ## lugar o centro de massa; para_dicionario() e restaurar() são o save (quem
-## guarda é a FrotaJogador), e parado() diz se nada está se mexendo; mudou avisa o Carro para refazer a massa e a
-## colisão; colisao() e transform_colisao() dão a parte que bate.
+## guarda é a FrotaJogador), e parado() diz se nada está se mexendo; mudou avisa
+## o Carro para refazer a massa e a colisão; colisao(), colide() e
+## transform_colisao() dão a parte que bate. Numa manobra que não pode ser
+## largada no meio, ocupado() impede a troca de veículo, trava_rodas() segura o
+## caminhão e interromper() a encerra no ato (teleporte, troca de modelo).
+## descrever_carga() é o texto do painel ("" = vazio).
 
 var dados: ModeloImplemento
 ## Carga atual, em kg, e o que é (texto; "" = vazio).
@@ -59,6 +63,22 @@ func parado() -> bool:
 	return true
 
 
+func ocupado() -> bool:
+	return false
+
+
+func trava_rodas() -> bool:
+	return false
+
+
+func interromper() -> void:
+	pass
+
+
+func descrever_carga() -> String:
+	return MaterialCarga.descrever(carga, material) if carga > 0.0 else ""
+
+
 func para_dicionario() -> Dictionary:
 	return {"carga": carga, "material": material}
 
@@ -79,6 +99,11 @@ func momento_extra() -> Vector3:
 ## Forma da parte que bate (null = nenhuma) e onde ela está, no corpo.
 func colisao() -> Shape3D:
 	return null
+
+
+## A parte está batendo agora.
+func colide() -> bool:
+	return true
 
 
 func transform_colisao() -> Transform3D:
