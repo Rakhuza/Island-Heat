@@ -49,9 +49,17 @@ def rodas(M, roda_x, dupla, largura, raio_aro, lados=20, tandem=0.0):
         fora.name = nome
 
 
-def tex_roda(cor_disco, raio_aro, furos=5):
-    """Roda de aço de caminhão: disco pintado com furos de ventilação e cubo."""
-    n = 128
+def tex_roda(cor_disco, raio_aro, furos=5, fina=False):
+    """Roda de aço de caminhão: disco pintado com furos de ventilação e cubo.
+    Com `fina`, o desenho é feito com o dobro da resolução e suavizado: furos
+    e parafusos saem redondos, sem serrilhado."""
+    if fina:
+        img = _tex_roda(cor_disco, raio_aro, furos, 1024)
+        return img.reshape(256, 4, 256, 4, 4).mean(axis=(1, 3))
+    return _tex_roda(cor_disco, raio_aro, furos, 128)
+
+
+def _tex_roda(cor_disco, raio_aro, furos, n):
     img = nova_img(n, n, (0.05, 0.05, 0.05))
     yy, xx = np.mgrid[0:n, 0:n]
     c = (n - 1) / 2
@@ -66,10 +74,15 @@ def tex_roda(cor_disco, raio_aro, furos=5):
     img[buracos, :3] = (0.03, 0.03, 0.03)
     img[r < 0.24, :3] = (0.30, 0.30, 0.32)
     img[r < 0.10, :3] = (0.55, 0.55, 0.57)
+    if n > 128:
+        # Rebordo do disco, sulco em volta do cubo e os furos com a borda clara.
+        img[(r > aro_rel - 0.075) & (r < aro_rel - 0.055), :3] = np.minimum(np.array(cor_disco) * 1.15, 1.0)
+        img[(r > 0.24) & (r < 0.262), :3] = np.array(cor_disco) * 0.45
+        img[(r > 0.335) & (r < 0.36), :3] = np.array(cor_disco) * 0.85
     for i in range(8):
         a = i * math.pi / 4
         px, py = c + math.cos(a) * 0.18 * c, c + math.sin(a) * 0.18 * c
-        img[np.hypot(xx - px, yy - py) < 2.2, :3] = (0.75, 0.75, 0.77)
+        img[np.hypot(xx - px, yy - py) < 2.2 * n / 128, :3] = (0.75, 0.75, 0.77)
     return img
 
 
