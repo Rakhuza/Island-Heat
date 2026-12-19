@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="BoxShape3D" id="forma_0"]
+size = Vector3(2.5000, 1.8900, 12.6000)
+
+[sub_resource type="BoxShape3D" id="forma_1"]
+size = Vector3(1.8750, 0.3700, 12.6000)
+
+[sub_resource type="BoxShape3D" id="forma_2"]
+size = Vector3(1.0400, 0.3400, 10.0500)
+
+[node name="ColisaoGraneleiro" type="Node3D"]
+
+[node name="caixa_0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 1.0050, 5.7500)
+shape = SubResource("forma_0")
+
+[node name="lona_1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 2.1350, 5.7500)
+shape = SubResource("forma_1")
+
+[node name="chassi_2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.1100, 6.9250)
+shape = SubResource("forma_2")
