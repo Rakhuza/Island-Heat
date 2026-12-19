@@ -95,7 +95,8 @@ func espaco_a_frente(carro: Carro) -> float:
 	q.motion = frente * ALCANCE
 	var excluir: Array[RID] = [carro.get_rid()]
 	if carro.carreta != null:
-		excluir.append(carro.carreta.get_rid())
+		for u in carro.carreta.unidades():
+			excluir.append(u.get_rid())
 	q.exclude = excluir
 	q.collision_mask = mascara_frente
 	var r := carro.get_world_3d().direct_space_state.cast_motion(q)

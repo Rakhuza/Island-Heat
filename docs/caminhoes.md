@@ -68,15 +68,15 @@ Aprovados por Thomas em 17 de dezembro de 2026: uma marca nova, a alemã **Eisen
 
 **Grizzly, medido:** 0 a 100 km/h em 10,4 s, 400 m em 17,3 s, 130 km/h, para de 100 km/h em 50,2 m; Estrada antiga em 63,64 s, Atalho de terra em 69,22 s; com a cegonha, 87,05 s vazia e 92,10 s com quatro carros. Os freios baixaram de 0,45 para 0,35, porque com 0,45 ele parava antes do Älg.
 
-**Amboss, medido:** 0 a 100 km/h em 12,2 s, 400 m em 17,8 s, 115 km/h, para de 100 km/h em 42,9 m (o que menos precisa entre os caminhões); Estrada antiga em 63,71 s, Atalho de terra em 68,68 s; com a cegonha, 88,59 s vazia e 95,94 s com quatro carros. Solto a 45 km/h com a cegonha cheia, perde 5,0 km/h em 2 s no freio motor; o Älg e o Grizzly, 4,0. Usa `comprimento_inercia` (5,5 m), como o Grizzly.
+**Amboss, medido:** 0 a 100 km/h em 12,2 s, 400 m em 17,8 s, 115 km/h, para de 100 km/h em 42,9 m (o que menos precisa entre os caminhões); Estrada antiga em 63,71 s, Atalho de terra em 68,68 s; com a cegonha, 88,59 s vazia e 95,92 s com quatro carros. Solto a 45 km/h com a cegonha cheia, perde 5,0 km/h em 2 s no freio motor; o Älg e o Grizzly, 4,0. Usa `comprimento_inercia` (5,5 m), como o Grizzly.
 
-**Kabuto, medido:** 0 a 100 km/h em 12,4 s, 400 m em 17,8 s, 112 km/h, para de 100 km/h em 48,5 m; Estrada antiga em 63,00 s (o mais rápido dos cavalos, sozinho), Atalho de terra em 69,07 s; com a cegonha, 87,14 s vazia e 94,71 s com quatro carros. Vira em 14,4 m de diâmetro a 20 km/h (Amboss 16,3, Älg 19,9, Grizzly 29,6) e retoma de 40 a 60 km/h em 1,71 s (Älg 1,75, Amboss 1,84, Grizzly 1,94). Os freios subiram de 0,52 para 0,58, porque com 0,52 ele parava depois do Grizzly. Usa `comprimento_inercia` (5,3 m).
+**Kabuto, medido:** 0 a 100 km/h em 12,4 s, 400 m em 17,8 s, 112 km/h, para de 100 km/h em 48,5 m; Estrada antiga em 63,00 s (o mais rápido dos cavalos, sozinho), Atalho de terra em 69,07 s; com a cegonha, 87,14 s vazia e 94,16 s com quatro carros. Vira em 14,4 m de diâmetro a 20 km/h (Amboss 16,3, Älg 19,9, Grizzly 29,6) e retoma de 40 a 60 km/h em 1,71 s (Älg 1,75, Amboss 1,84, Grizzly 1,94). Os freios subiram de 0,52 para 0,58, porque com 0,52 ele parava depois do Grizzly. Usa `comprimento_inercia` (5,3 m).
 
 Cada um tem seis peças de estilo (duas de aerofólio, duas de faróis e duas de lanternas). As do Grizzly: carenagem alta (−5% de arrasto) e kit comboio (+3%), faróis retangulares e de milha, lanternas redondas e em aletas. As do Amboss: defletor alto (−5%) e saias e extensores (−4%), faróis de projetores e amarelos, lanternas em blocos e redondas. As do Kabuto: defletor de teto (−5%) e kit dekotora (+6%, com luzes `lente_*` que acendem com os faróis), faróis redondos e amarelos, lanternas em fileira e em blocos.
 
 ## Caminhões de obra
 
-Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As carretas novas (baú, graneleiro, tanque) ficam para depois.
+Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As carretas novas têm o plano delas, em [carretas.md](carretas.md).
 
 | | Imbuia Jatobá | Imbuia Angico |
 |---|---|---|
@@ -123,7 +123,7 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 
 ## Carretas
 
-A primeira é a **cegonha**. Depois vêm o baú, o graneleiro e o tanque, junto com os fretes, quando a economia entrar.
+A primeira é a **cegonha**. As outras (baú, graneleiro, tanque, prancha, porta-contêiner, florestal e os bitrens) estão em [carretas.md](carretas.md); os fretes vêm quando a economia entrar.
 
 | Carreta | Uso no jogo |
 |---|---|

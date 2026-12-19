@@ -65,6 +65,14 @@ signal troca_pedida
 ## Fração da massa da carreta engatada que conta nas rodas do cavalo, para
 ## segurar o conjunto de lado.
 const MASSA_CARRETA_NAS_RODAS := 0.5
+## Teto dessa massa (a do cavalo e a parte da carreta), em massas do cavalo. A
+## roda anula 85% do deslize em cada quadro (RodaVeiculo.CORRECAO_LATERAL): com
+## mais de umas 2 vezes a massa do corpo em que empurra, passa do ponto, o
+## cavalo treme de lado e o tremor come a força do motor.
+const MASSA_NAS_RODAS_MAXIMA := 1.8
+## Suspensão a ar: o peso da carreta na quinta roda não abaixa a traseira do
+## cavalo mais do que isto, em metros (a mola de trás endurece).
+const AFUNDA_MAXIMO := 0.1
 const MASSA_PADRAO := 1150.0
 ## Cor usada quando não há modelo nem personalização.
 const COR_PADRAO := Color(0.85, 0.32, 0.1)
@@ -481,7 +489,12 @@ func _physics_process(delta: float) -> void:
 	if carreta != null:
 		# A carreta engatada também é massa que as rodas do cavalo seguram de
 		# lado (a parte dela que vai na quinta roda e a que ela empurra).
-		q.massa_roda = (mass + carreta.mass * MASSA_CARRETA_NAS_RODAS) / 4.0
+		q.massa_roda = minf(mass + carreta.massa_puxada() * MASSA_CARRETA_NAS_RODAS, mass * MASSA_NAS_RODAS_MAXIMA) / 4.0
+	var reforco := 0.0
+	if carreta != null:
+		reforco = maxf(carreta.peso_na_quinta_roda() * 0.5 / AFUNDA_MAXIMO - p.rigidez_mola, 0.0)
+	rodas[2].reforco_mola = reforco
+	rodas[3].reforco_mola = reforco
 	q.angulo_direcao = angulo_direcao
 	q.freio_de_mao = freio_mao
 	q.largando = largando
@@ -557,8 +570,7 @@ func _alternar_engate() -> void:
 		if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA:
 			Eventos.aviso.emit("Pare o caminhão para desengatar a carreta.")
 			return
-		carreta.desengatar()
-		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
+		_alternar_segunda()
 		return
 	if modelo == null or not modelo.tem_quinta_roda():
 		return
@@ -568,15 +580,39 @@ func _alternar_engate() -> void:
 		Eventos.aviso.emit(str(achou["motivo"]))
 		return
 	alvo.engatar(self)
-	Eventos.aviso.emit("Carreta engatada. T desengata (parado); K abre as rampas (parado).")
+	Eventos.aviso.emit("Carreta engatada. T desengata (parado)%s." % ("; K abre as rampas (parado)" if alvo.modelo.tem_rampas else ""))
+
+
+## Com carreta: engata a segunda, se a primeira tem quinta roda e há uma logo
+## atrás; senão, solta a última do conjunto.
+func _alternar_segunda() -> void:
+	var ponta := carreta.ultima()
+	var achou := Carreta.procurar_segunda(ponta)
+	var alvo := achou["carreta"] as Carreta
+	if alvo != null and str(achou["motivo"]) == "":
+		alvo.engatar_na_carreta(ponta)
+		Eventos.aviso.emit("Segunda carreta engatada: bitrem formado. T a solta (parado).")
+		return
+	if alvo != null:
+		# Perto demais para o jogador querer soltar a primeira: diz o que falta.
+		var d := ponta.global_transform * ponta.modelo.quinta_roda - alvo.pino_rei()
+		if Vector2(d.x, d.z).length() < Carreta.DISTANCIA_ASSISTIDO:
+			Eventos.aviso.emit(str(achou["motivo"]))
+			return
+	var era_segunda := ponta != carreta
+	ponta.desengatar()
+	if era_segunda:
+		Eventos.aviso.emit("Segunda carreta solta. Avance um pouco para poder soltar a primeira.")
+	else:
+		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
 
 
 ## Muda as rampas da carreta engatada ou da que está parada perto.
 func _mudar_rampas() -> void:
 	var alvo := carreta
 	if alvo == null:
-		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS)
-	if alvo == null:
+		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS, true)
+	if alvo == null or not alvo.modelo.tem_rampas:
 		return
 	if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA:
 		Eventos.aviso.emit("Pare para mexer nas rampas da carreta.")
@@ -588,11 +624,16 @@ func _mudar_rampas() -> void:
 	Eventos.aviso.emit("Rampas %s." % alvo.modelo.nome_rampas(alvo.rampas))
 
 
-## Quem dirige um cavalo perto de uma carreta solta ganha uma dica, uma vez.
+## Quem dirige um cavalo perto de uma carreta solta ganha uma dica, uma vez
+## (puxando a primeira de um bitrem, perto da segunda).
 func _dar_dica_engate() -> void:
-	if carreta != null or modelo == null or not modelo.tem_quinta_roda() or not controlador is ControladorJogador:
+	if modelo == null or not modelo.tem_quinta_roda() or not controlador is ControladorJogador:
 		return
-	var perto := Carreta.mais_proxima(global_transform * modelo.quinta_roda, Carreta.RAIO_DICA)
+	var perto: Carreta = null
+	if carreta != null:
+		perto = Carreta.procurar_segunda(carreta.ultima())["carreta"]
+	else:
+		perto = Carreta.mais_proxima(global_transform * modelo.quinta_roda, Carreta.RAIO_DICA)
 	if perto == null or perto.engatada():
 		_carreta_avisada = null
 		return

@@ -116,7 +116,7 @@ func _trocar() -> String:
 	var local_carga := Transform3D()
 	var embaixo := Carreta.embaixo_de(a)
 	var perto := Carreta.mais_proxima(a.global_position, Carreta.RAIO_RAMPAS)
-	if embaixo != null and not a.modelo.eh_caminhao():
+	if embaixo != null and embaixo.modelo.tem_rampas and not a.modelo.eh_caminhao():
 		destino_carga = embaixo
 		local_carga = embaixo.global_transform.affine_inverse() * a.global_transform
 	elif Carreta.engate_assistido and perto != null and a.carreta == null and perto.trator != a \

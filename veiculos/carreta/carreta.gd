@@ -11,11 +11,22 @@ extends RigidBody3D
 ## deles pesa sobre ela (RodaVeiculo devolve as forças ao chão que se move).
 ## Travado (carregar()), o carro vira carga: fica congelado, preso à carreta
 ## (o que está na seção basculante sobe e desce com ela), e soma a massa dele à
-## dela. Descarregado, volta a ser um carro normal.
+## dela. Descarregado, volta a ser um carro normal. A carga a granel é só um
+## peso (definir_peso_carga()), que sobe o centro de massa conforme enche.
+##
+## Bitrem: a carreta com quinta roda atrás (ModeloCarreta.quinta_roda) puxa uma
+## segunda, pela mesma articulação. O conjunto é freado pelo cavalo da frente,
+## se move junto ao engatar ou teleportar, e só um cavalo 6x4 o puxa.
 ##
 ## Contrato:
 ##   recebe   um ModeloCarreta (antes de entrar na cena)
 ##   oferece  engatar(cavalo, assistido), desengatar(), trator, rampas,
+##            engatar_na_carreta(frente, assistido), dianteira, segunda,
+##            procurar_segunda(frente) (estático), unidades(), ultima(),
+##            cavalo_do_conjunto(), massa_do_conjunto(), freio_do_conjunto(),
+##            peso_na_quinta_roda(), estabilidade_do_conjunto(),
+##            articulacao_maxima(),
+##            comprimento_do_conjunto(), peso_carga, definir_peso_carga(kg),
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
 ##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
@@ -66,14 +77,25 @@ const FOLGA_CARGA := 0.2
 const PIVO_SECAO := "secao_superior"
 ## Máscara de colisão de um carro solto (cenário e outros carros, como no Carro).
 const MASCARA_CARRO := 1 | 2
+## Válvula sensível à carga: o freio não passa desta fração do peso atual.
+const LIMITE_FREIO := 0.55
+## Fração da massa da segunda carreta que conta nas rodas da primeira, para
+## segurá-la de lado (como Carro.MASSA_CARRETA_NAS_RODAS no cavalo).
+const MASSA_SEGUNDA_NAS_RODAS := 0.5
+const AVISO_6X4 := "Este conjunto pede um cavalo 6x4."
 
 ## Engate assistido (opção do jogador, em Salvamento "opcoes").
 static var engate_assistido := false
 
 @export var modelo: ModeloCarreta
 
-## Cavalo engatado (null = desengatada).
+## Cavalo engatado (null = desengatada, ou é a segunda de um bitrem).
 var trator: Carro
+## Bitrem: a carreta em que esta engata, e a que engata nesta (null = nenhuma).
+var dianteira: Carreta
+var segunda: Carreta
+## Carga a granel, em kg (definir_peso_carga()).
+var peso_carga := 0.0
 var rampas: ModeloCarreta.Rampas = ModeloCarreta.Rampas.RECOLHIDAS
 var rodas: Array[RodaVeiculo] = []
 var pes: Array[RodaVeiculo] = []
@@ -143,8 +165,91 @@ static func criar(novo: ModeloCarreta) -> Carreta:
 	return c
 
 
+## Presa a um cavalo ou, num bitrem, à carreta da frente.
 func engatada() -> bool:
-	return trator != null and is_instance_valid(trator)
+	return is_instance_valid(trator) or is_instance_valid(dianteira)
+
+
+# ------------------------------------------------------------------ conjunto
+
+## Esta carreta e a que ela puxa.
+func unidades() -> Array[Carreta]:
+	var lista: Array[Carreta] = [self]
+	if is_instance_valid(segunda):
+		lista.append_array(segunda.unidades())
+	return lista
+
+
+func ultima() -> Carreta:
+	return segunda.ultima() if is_instance_valid(segunda) else self
+
+
+## O cavalo que puxa o conjunto (null = nenhum: as rodas ficam freadas).
+func cavalo_do_conjunto() -> Carro:
+	if is_instance_valid(trator):
+		return trator
+	return dianteira.cavalo_do_conjunto() if is_instance_valid(dianteira) else null
+
+
+func massa_do_conjunto() -> float:
+	var total := 0.0
+	for u in unidades():
+		total += u.mass
+	return total
+
+
+## Massa que esta carreta põe para o lado em quem a puxa: a dela e parte da segunda.
+func massa_puxada() -> float:
+	return mass + (segunda.massa_puxada() * MASSA_SEGUNDA_NAS_RODAS if is_instance_valid(segunda) else 0.0)
+
+
+## Peso que a carreta apoia em quem a puxa, parada, em N: o que os eixos dela
+## (contados no do meio) não seguram, com a parte que vem da segunda.
+func peso_na_quinta_roda() -> float:
+	var apoio := 0.0
+	for z in modelo.eixos:
+		apoio += z / modelo.eixos.size()
+	if apoio <= 0.0:
+		return 0.0
+	var momento := mass * RodaVeiculo.GRAVIDADE * (apoio - center_of_mass.z)
+	if is_instance_valid(segunda):
+		momento += segunda.peso_na_quinta_roda() * (apoio - modelo.quinta_roda.z)
+	return maxf(momento / apoio, 0.0)
+
+
+## Força de freio com o pedal no fundo, com o peso atual, em N.
+func freio_maximo() -> float:
+	return minf(modelo.freio, mass * RodaVeiculo.GRAVIDADE * LIMITE_FREIO)
+
+
+func freio_do_conjunto() -> float:
+	var total := 0.0
+	for u in unidades():
+		total += u.freio_maximo()
+	return total
+
+
+## O menor fator de estabilidade entre as carretas.
+func estabilidade_do_conjunto() -> float:
+	var menor := INF
+	for u in unidades():
+		menor = minf(menor, u.estabilidade())
+	return menor
+
+
+## O maior ângulo entre uma unidade e a que a puxa, em graus.
+func articulacao_maxima() -> float:
+	var maior := 0.0
+	for u in unidades():
+		maior = maxf(maior, u.angulo_articulacao())
+	return maior
+
+
+## Do pino-rei da primeira à traseira da última, alinhadas, em metros.
+func comprimento_do_conjunto() -> float:
+	if is_instance_valid(segunda):
+		return modelo.quinta_roda.z + segunda.comprimento_do_conjunto()
+	return modelo.traseira
 
 
 func velocidade_kmh() -> float:
@@ -158,13 +263,14 @@ func estabilidade() -> float:
 	return modelo.meia_bitola / maxf(h - modelo.altura_forca_lateral, 0.1)
 
 
-## Ângulo (graus, no plano) entre a carreta e o cavalo: 0 = alinhados. Perto
-## de 90 é o "L" (efeito canivete).
+## Ângulo (graus, no plano) entre a carreta e quem a puxa (o cavalo ou a
+## carreta da frente): 0 = alinhados. Perto de 90 é o "L" (efeito canivete).
 func angulo_articulacao() -> float:
-	if trator == null:
+	var puxador: Node3D = trator if trator != null else dianteira
+	if puxador == null:
 		return 0.0
 	var a := -global_basis.z
-	var b := -trator.global_basis.z
+	var b := -puxador.global_basis.z
 	a.y = 0.0
 	b.y = 0.0
 	if a.is_zero_approx() or b.is_zero_approx():
@@ -172,15 +278,22 @@ func angulo_articulacao() -> float:
 	return rad_to_deg(a.angle_to(b))
 
 
-## Altura de um ponto sobre o cenário logo abaixo (sem o próprio corpo nem a
-## carreta dele).
+## Altura de um ponto sobre o cenário logo abaixo (sem o próprio corpo nem o
+## resto do conjunto).
 static func altura_sobre_chao(corpo: RigidBody3D, ponto: Vector3) -> float:
 	var q := PhysicsRayQueryParameters3D.create(ponto, ponto + Vector3.DOWN * 8.0, 1)
 	var excluir: Array[RID] = [corpo.get_rid()]
 	if corpo is Carro and (corpo as Carro).carreta != null:
-		excluir.append((corpo as Carro).carreta.get_rid())
-	elif corpo is Carreta and (corpo as Carreta).trator != null:
-		excluir.append((corpo as Carreta).trator.get_rid())
+		for u in (corpo as Carro).carreta.unidades():
+			excluir.append(u.get_rid())
+	elif corpo is Carreta:
+		var c := corpo as Carreta
+		if c.trator != null:
+			excluir.append(c.trator.get_rid())
+		if c.dianteira != null:
+			excluir.append(c.dianteira.get_rid())
+		for u in c.unidades():
+			excluir.append(u.get_rid())
 	q.exclude = excluir
 	var r := corpo.get_world_3d().direct_space_state.intersect_ray(q)
 	return ponto.y - (r["position"] as Vector3).y if not r.is_empty() else 1.0
@@ -191,11 +304,20 @@ func pino_rei() -> Vector3:
 	return global_position
 
 
-## Põe a carreta num lugar, parada (use desengatada).
+## Põe a carreta num lugar, parada (use desengatada). A que ela puxa vai junto.
 func teleportar(destino: Transform3D) -> void:
-	_teleporte_pendente = true
-	_teleporte_destino = destino
+	for u in unidades():
+		u._teleporte_pendente = true
+	_mover(destino)
+
+
+## Muda de lugar já, com a que ela puxa na mesma posição em relação a ela.
+func _mover(destino: Transform3D) -> void:
+	var antes := global_transform
 	global_transform = destino
+	_teleporte_destino = destino
+	if is_instance_valid(segunda):
+		segunda._mover(destino * antes.affine_inverse() * segunda.global_transform)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -215,6 +337,7 @@ func para_dicionario() -> Dictionary:
 		"posicao": [p.x, p.y, p.z],
 		"angulo": atan2(-frente.x, -frente.z),
 		"rampas": int(rampas),
+		"peso_carga": peso_carga,
 	}
 
 
@@ -223,6 +346,7 @@ func restaurar(dados: Dictionary) -> void:
 	var p: Array = dados.get("posicao", [0.0, 0.0, 0.0])
 	var base := Basis(Vector3.UP, float(dados.get("angulo", 0.0)))
 	teleportar(Transform3D(base, Vector3(float(p[0]), float(p[1]), float(p[2]))))
+	definir_peso_carga(float(dados.get("peso_carga", 0.0)))
 	definir_rampas(clampi(int(dados.get("rampas", 0)), 0, ModeloCarreta.Rampas.size() - 1) as ModeloCarreta.Rampas, true)
 
 
@@ -235,13 +359,38 @@ static func procurar_engate(cavalo: Carro, assistido := engate_assistido) -> Dic
 	if cavalo.modelo == null or not cavalo.modelo.tem_quinta_roda():
 		resposta["motivo"] = "Este caminhão não tem quinta roda."
 		return resposta
-	var quinta := cavalo.global_transform * cavalo.modelo.quinta_roda
+	_procurar(resposta, cavalo, cavalo.modelo.quinta_roda, cavalo.velocidade_kmh(), assistido)
+	var achada := resposta["carreta"] as Carreta
+	if achada != null and str(resposta["motivo"]) == "" and is_instance_valid(achada.segunda) and not cavalo.modelo.eh_6x4():
+		resposta["motivo"] = AVISO_6X4
+	return resposta
+
+
+## Procura a segunda carreta que a da frente pode engatar agora, para formar um
+## bitrem. Mesma resposta de procurar_engate(); "carreta" null = nenhuma perto.
+static func procurar_segunda(frente: Carreta, assistido := engate_assistido) -> Dictionary:
+	var resposta := {"carreta": null, "motivo": "Nenhuma carreta atrás da primeira."}
+	if not frente.modelo.tem_quinta_roda() or is_instance_valid(frente.segunda):
+		return resposta
+	_procurar(resposta, frente, frente.modelo.quinta_roda, frente.velocidade_kmh(), assistido)
+	var cavalo := frente.cavalo_do_conjunto()
+	if resposta["carreta"] != null and str(resposta["motivo"]) == "" and cavalo != null and not cavalo.modelo.eh_6x4():
+		resposta["motivo"] = AVISO_6X4
+	return resposta
+
+
+## A carreta solta mais perto da quinta roda do puxador (o cavalo ou, num
+## bitrem, a carreta da frente) e o que falta para engatá-la.
+static func _procurar(resposta: Dictionary, puxador: RigidBody3D, quinta_local: Vector3, kmh: float, assistido: bool) -> void:
+	var quinta := puxador.global_transform * quinta_local
 	var limite := DISTANCIA_ASSISTIDO if assistido else DISTANCIA_ENGATE
 	var limite_angulo := ANGULO_ASSISTIDO if assistido else ANGULO_ENGATE
 	var melhor := INF
-	for no in cavalo.get_tree().get_nodes_in_group(GRUPO):
+	for no in puxador.get_tree().get_nodes_in_group(GRUPO):
 		var c := no as Carreta
-		if c == null or c.engatada():
+		if c == null or c == puxador or c.engatada():
+			continue
+		if puxador is Carreta and not c.modelo.serve_de_segunda:
 			continue
 		var d := quinta - c.pino_rei()
 		var plano := Vector2(d.x, d.z).length()
@@ -249,28 +398,27 @@ static func procurar_engate(cavalo: Carro, assistido := engate_assistido) -> Dic
 			continue
 		melhor = plano
 		resposta["carreta"] = c
-		var angulo := rad_to_deg(_yaw(cavalo.global_basis).angle_to(_yaw(c.global_basis)))
+		var angulo := rad_to_deg(_yaw(puxador.global_basis).angle_to(_yaw(c.global_basis)))
 		if plano > limite:
 			resposta["motivo"] = "Dê ré até o pino-rei da carreta ficar sobre a quinta roda (falta %.1f m)." % plano
 		elif absf(angulo) > limite_angulo:
 			resposta["motivo"] = "Alinhe o caminhão com a carreta para engatar."
 		elif absf(d.y) > ALTURA_ENGATE:
 			resposta["motivo"] = "A quinta roda não está na altura do pino-rei."
-		elif absf(cavalo.velocidade_kmh()) > VELOCIDADE_MANOBRA:
+		elif absf(kmh) > VELOCIDADE_MANOBRA:
 			resposta["motivo"] = "Pare para engatar a carreta."
 		else:
 			resposta["motivo"] = ""
-	return resposta
 
 
 ## A carreta mais perto da posição (pelo pino-rei), até o raio; null se não há.
-static func mais_proxima(posicao: Vector3, raio: float) -> Carreta:
+static func mais_proxima(posicao: Vector3, raio: float, so_com_rampas := false) -> Carreta:
 	var arvore := Engine.get_main_loop() as SceneTree
 	var melhor: Carreta = null
 	var menor := raio
 	for no in arvore.get_nodes_in_group(GRUPO):
 		var c := no as Carreta
-		if c == null:
+		if c == null or (so_com_rampas and not c.modelo.tem_rampas):
 			continue
 		var d := c.pino_rei().distance_to(posicao)
 		# Mede também até a traseira, onde ficam as rampas.
@@ -291,19 +439,38 @@ static func _yaw(base: Basis) -> Vector2:
 func engatar(cavalo: Carro, assistido := engate_assistido) -> void:
 	if engatada():
 		return
-	var quinta := cavalo.global_transform * cavalo.modelo.quinta_roda
+	_prender(cavalo, cavalo.modelo.quinta_roda, assistido)
+	trator = cavalo
+	cavalo.carreta = self
+	estado_mudou.emit()
+
+
+## Engata atrás de outra carreta, na quinta roda dela: forma um bitrem.
+func engatar_na_carreta(frente: Carreta, assistido := engate_assistido) -> void:
+	if engatada() or not frente.modelo.tem_quinta_roda() or is_instance_valid(frente.segunda) or frente in unidades():
+		return
+	_prender(frente, frente.modelo.quinta_roda, assistido)
+	dianteira = frente
+	frente.segunda = self
+	estado_mudou.emit()
+
+
+## Leva o pino-rei (e o que a carreta puxa) à quinta roda e fecha a articulação.
+func _prender(puxador: RigidBody3D, quinta_local: Vector3, assistido: bool) -> void:
+	var quinta := puxador.global_transform * quinta_local
 	var base := global_basis
 	if assistido:
-		var frente := -cavalo.global_basis.z
+		var frente := -puxador.global_basis.z
 		frente.y = 0.0
 		base = Basis.looking_at(frente.normalized(), Vector3.UP)
-	global_transform = Transform3D(base.orthonormalized(), quinta)
-	linear_velocity = cavalo.linear_velocity
-	angular_velocity = Vector3.ZERO
+	_mover(Transform3D(base.orthonormalized(), quinta))
+	for u in unidades():
+		u.linear_velocity = puxador.linear_velocity
+		u.angular_velocity = Vector3.ZERO
 	_junta = Generic6DOFJoint3D.new()
 	_junta.name = "Engate"
 	get_parent().add_child(_junta)
-	_junta.global_transform = Transform3D(cavalo.global_basis.orthonormalized(), quinta)
+	_junta.global_transform = Transform3D(puxador.global_basis.orthonormalized(), quinta)
 	for eixo in ["x", "y", "z"]:
 		_junta.set("linear_limit_%s/enabled" % eixo, true)
 		_junta.set("linear_limit_%s/upper_distance" % eixo, 0.0)
@@ -315,14 +482,12 @@ func engatar(cavalo: Carro, assistido := engate_assistido) -> void:
 	_junta.set("angular_limit_z/enabled", true)
 	_junta.set("angular_limit_z/upper_angle", deg_to_rad(FOLGA_ROLAGEM))
 	_junta.set("angular_limit_z/lower_angle", -deg_to_rad(FOLGA_ROLAGEM))
-	_junta.node_a = _junta.get_path_to(cavalo)
+	_junta.node_a = _junta.get_path_to(puxador)
 	_junta.node_b = _junta.get_path_to(self)
-	trator = cavalo
-	cavalo.carreta = self
-	estado_mudou.emit()
 
 
-## Solta do cavalo: os pés de apoio descem e as rodas ficam freadas.
+## Solta de quem a puxa: os pés de apoio descem e as rodas ficam freadas. A que
+## ela puxa continua engatada nela.
 func desengatar() -> void:
 	if _junta != null:
 		# Já, não no fim do quadro: quem troca de veículo engata de novo no
@@ -332,6 +497,9 @@ func desengatar() -> void:
 	if trator != null and is_instance_valid(trator) and trator.carreta == self:
 		trator.carreta = null
 	trator = null
+	if dianteira != null and is_instance_valid(dianteira) and dianteira.segunda == self:
+		dianteira.segunda = null
+	dianteira = null
 	estado_mudou.emit()
 
 
@@ -394,7 +562,7 @@ func _physics_process(delta: float) -> void:
 	if modelo == null:
 		return
 	var preso := engatada()
-	if trator != null and not preso:
+	if (trator != null or dianteira != null) and not preso:
 		desengatar()
 	var q := _quadro
 	q.corpo = self
@@ -404,15 +572,17 @@ func _physics_process(delta: float) -> void:
 	q.frente = -global_basis.z
 	q.preparacao = _prep_rodas
 	q.massa = mass
-	q.massa_roda = mass / rodas.size()
+	q.massa_roda = massa_puxada() / rodas.size()
 	q.angulo_direcao = 0.0
 	q.altura_forca_lateral = modelo.altura_forca_lateral
 	q.freio_de_mao = false
 	q.largando = false
 	q.freio_motor = 0.0
-	# Engatada, freia junto com o cavalo; solta, fica freada (estacionamento).
-	var intensidade := trator.freio_pedido if preso else 1.0
-	var freio_roda := modelo.freio * intensidade / rodas.size()
+	# Com um cavalo na frente, freia junto com ele; sem, fica freada
+	# (estacionamento).
+	var cavalo := cavalo_do_conjunto()
+	var intensidade := cavalo.freio_pedido if cavalo != null else 1.0
+	var freio_roda := freio_maximo() * intensidade / rodas.size()
 	rodas_no_chao = 0
 	for roda in rodas:
 		roda.simular(q, 0.0, freio_roda, 0.0)
@@ -461,6 +631,16 @@ func _process(_delta: float) -> void:
 
 
 # ------------------------------------------------------------------ carga
+
+## Põe este peso de carga a granel (kg, até o máximo do modelo).
+func definir_peso_carga(kg: float) -> void:
+	var novo := clampf(kg, 0.0, modelo.carga_maxima)
+	if is_equal_approx(novo, peso_carga):
+		return
+	peso_carga = novo
+	_atualizar_massa()
+	estado_mudou.emit()
+
 
 ## Carreta sob o carro (o carro em cima de um dos andares ou das rampas), ou null.
 static func embaixo_de(carro: Carro) -> Carreta:
@@ -611,10 +791,10 @@ func _quadro_pivo(nome: String) -> Transform3D:
 	return (info["base"] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(angulos.get(nome, 0.0)))), Vector3.ZERO)
 
 
-## A massa e o centro de massa somam os carros travados.
+## A massa e o centro de massa somam a carga a granel e os carros travados.
 func _atualizar_massa() -> void:
-	var total := modelo.massa
-	var momento := modelo.centro_massa * modelo.massa
+	var total := modelo.massa + peso_carga
+	var momento := modelo.centro_massa * modelo.massa + modelo.centro_da_carga(peso_carga) * peso_carga
 	for item in carga:
 		var carro := item["carro"] as Carro
 		if not is_instance_valid(carro):

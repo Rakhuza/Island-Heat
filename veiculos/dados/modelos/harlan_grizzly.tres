@@ -35,6 +35,7 @@ centro_massa = Vector3(0, 0.34, -0.6)
 freio_motor = 0.28
 comprimento_inercia = 7.2
 quinta_roda = Vector3(0, 0.47, 2.4)
+eixos_motrizes = 2
 cena_modelo = ExtResource("3")
 altura_modelo = -0.81
 cor = Color(0.48, 0.25, 0.14, 1)

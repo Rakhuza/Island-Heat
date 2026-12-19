@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://testes/dados/carretas/bitrem_dianteira_colisao.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "bitrem_dianteira"
+fabricante = "Teste"
+descricao = "Caixa no lugar do modelo: primeira carreta de um bitrem, com quinta roda atrás."
+massa = 5800.0
+freio = 90000.0
+arrasto = 2.0
+centro_massa = Vector3(0, 0, 3.9)
+traseira = 7.9
+eixos = PackedFloat32Array(5.9, 7.15)
+meia_bitola = 0.95
+altura_forca_lateral = 0.25
+raio_roda = 0.5
+altura_rodas = -0.6
+curso = 0.25
+amortecimento = 30000.0
+pes_x = 0.9
+pes_altura = -0.45
+tem_rampas = false
+frequencia = 1
+rigidez_mola = 600000.0
+quinta_roda = Vector3(0, 0, 6.5)
+pes_z = 1.8
+carga_maxima = 19000.0
+carga_base = Vector3(0, 0.2, 2.2)
+carga_altura = 1.7
+cena_colisao = ExtResource("2")

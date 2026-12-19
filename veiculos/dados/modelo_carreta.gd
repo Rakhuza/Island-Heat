@@ -13,6 +13,11 @@ extends Resource
 ## RAMPAS (recolhidas, andar de cima, andar de baixo). O .glb tem os mesmos
 ## pivôs, com a origem na dobradiça, e as rodas roda_<eixo><e|d> (roda_1e,
 ## roda_1d…), na ordem de eixos.
+##
+## A carga a granel (grãos, líquido, toras…) é um peso só, até carga_maxima,
+## que enche de carga_base para cima (Carreta.definir_peso_carga()); os carros
+## da cegonha contam à parte. Um bitrem são duas carretas: a da frente tem uma
+## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
 ## traseira no chão e a seção de trás do andar de cima abaixada até o de
@@ -33,8 +38,9 @@ const NOMES_RAMPAS := {
 @export_multiline var descricao: String = ""
 ## Massa vazia, em kg.
 @export var massa: float = 8000.0
-## Força total de freio, em N. Não cresce com a carga: carregada, a carreta
-## freia mais longe.
+## Força total de freio, em N, carregada. Não cresce com a carga: cheia, a
+## carreta freia mais longe. Vazia, a válvula sensível à carga a limita
+## (Carreta.LIMITE_FREIO), para as rodas não travarem.
 @export var freio: float = 40000.0
 ## Arrasto do ar: força = arrasto × v², em N (v em m/s).
 @export var arrasto: float = 3.0
@@ -56,6 +62,13 @@ const NOMES_RAMPAS := {
 @export var rigidez_mola: float = 200000.0
 @export var amortecimento: float = 15000.0
 
+@export_group("Bitrem")
+## Centro da quinta roda de trás no corpo, em metros (zero = não tem): é onde
+## engata a segunda carreta de um bitrem.
+@export var quinta_roda: Vector3 = Vector3.ZERO
+## Pode ser a segunda carreta de um bitrem (engata na quinta roda de outra).
+@export var serve_de_segunda: bool = false
+
 @export_group("Pés de apoio")
 ## Distância do pino-rei aos pés (para trás), meia distância entre eles e a
 ## altura onde ficam presos, em metros. Desengatada, a frente da carreta fica
@@ -66,6 +79,8 @@ const NOMES_RAMPAS := {
 @export var pes_curso: float = 0.8
 
 @export_group("Rampas")
+## Tem rampas (K) e leva carros. Sem elas, os ângulos e os andares não contam.
+@export var tem_rampas: bool = true
 ## Ângulo em X (graus) de cada pivô em cada posição de Rampas: [recolhidas,
 ## cima, baixo].
 @export var angulos_rampa_traseira: PackedFloat32Array = PackedFloat32Array([-90.0, 20.5, 20.5])
@@ -73,6 +88,14 @@ const NOMES_RAMPAS := {
 
 ## Quanto aparece no mundo (estacionada): Frequencia.Nivel.
 @export var frequencia: Frequencia.Nivel = Frequencia.Nivel.COMUM
+
+@export_group("Carga a granel")
+## Peso máximo, em kg (0 = não leva).
+@export var carga_maxima: float = 0.0
+## Centro do fundo da carga no corpo, e a altura dela cheia, em metros: pela
+## metade, o centro de massa fica mais baixo.
+@export var carga_base: Vector3 = Vector3(0, 0.1, 5.5)
+@export var carga_altura: float = 1.6
 
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
@@ -102,6 +125,16 @@ func posicoes_rodas() -> Array[Vector3]:
 		lista.append(Vector3(-meia_bitola, altura_rodas, z))
 		lista.append(Vector3(meia_bitola, altura_rodas, z))
 	return lista
+
+
+func tem_quinta_roda() -> bool:
+	return quinta_roda != Vector3.ZERO
+
+
+## Centro de uma carga a granel deste peso (kg), no corpo.
+func centro_da_carga(kg: float) -> Vector3:
+	var cheia := clampf(kg / carga_maxima, 0.0, 1.0) if carga_maxima > 0.0 else 0.0
+	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
 
 
 func nome_rampas(estado: Rampas) -> String:

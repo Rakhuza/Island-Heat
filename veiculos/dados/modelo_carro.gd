@@ -128,6 +128,9 @@ const NOMES_ALIMENTACAO := {
 ## Centro da quinta roda no corpo, em metros (só cavalos mecânicos; zero = não
 ## puxa carreta). É onde o pino-rei da carreta encaixa (Carreta.engatar()).
 @export var quinta_roda: Vector3 = Vector3.ZERO
+## Eixos de trás que tracionam: 2 = 6x4. A física usa um eixo só, no meio dos
+## dois (o outro é visual); só um cavalo 6x4 puxa um bitrem.
+@export_range(1, 2) var eixos_motrizes: int = 1
 ## O que o caminhão traz atrás e se mexe (caçamba basculante…); vazio = nada.
 @export var implemento: ModeloImplemento
 
@@ -195,6 +198,10 @@ func entre_eixos() -> float:
 
 func tem_quinta_roda() -> bool:
 	return quinta_roda != Vector3.ZERO
+
+
+func eh_6x4() -> bool:
+	return eixos_motrizes >= 2
 
 
 ## Inércia do corpo com a massa dada, em kg·m² (a de uma caixa do comprimento

@@ -34,7 +34,9 @@ TOLERANCIA=1.0
 # Cada teste tem um limite de tempo, para um erro de script não travar tudo.
 LIMITE=240
 # Colunas: rota, carro, montagem, aerofólio (peça da linha Aerofólio), tempo e,
-# se houver, a carreta engatada e quantos carros ela leva (cegonha:4).
+# se houver, a carreta engatada e quantos carros ela leva (cegonha:4) ou
+# "cheia", com a carga a granel no máximo; "a+b" é um bitrem. As carretas de
+# caixas (simples_33t e as do bitrem) ficam em testes/dados/carretas/.
 REFERENCIAS=(
 	"asfalto vetra_sabia - - 51.95"
 	"terra vetra_sabia - - 58.77"
@@ -60,7 +62,7 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kame - - 66.99"
 	"terra tetsuyama_kame - - 71.68"
 	"asfalto norrvik_alg - - 87.09 cegonha:0"
-	"asfalto norrvik_alg - - 93.11 cegonha:4"
+	"asfalto norrvik_alg - - 93.13 cegonha:4"
 	"asfalto harlan_grizzly - - 63.64"
 	"terra harlan_grizzly - - 69.22"
 	"asfalto harlan_grizzly - - 87.05 cegonha:0"
@@ -68,11 +70,14 @@ REFERENCIAS=(
 	"asfalto eisenhardt_amboss - - 63.71"
 	"terra eisenhardt_amboss - - 68.68"
 	"asfalto eisenhardt_amboss - - 88.59 cegonha:0"
-	"asfalto eisenhardt_amboss - - 95.94 cegonha:4"
+	"asfalto eisenhardt_amboss - - 95.92 cegonha:4"
 	"asfalto tetsuyama_kabuto - - 63.00"
 	"terra tetsuyama_kabuto - - 69.07"
 	"asfalto tetsuyama_kabuto - - 87.14 cegonha:0"
-	"asfalto tetsuyama_kabuto - - 94.71 cegonha:4"
+	"asfalto tetsuyama_kabuto - - 94.16 cegonha:4"
+	"asfalto harlan_grizzly - - 117.21 simples_33t:cheia"
+	"asfalto tetsuyama_kabuto - - 122.56 simples_33t:cheia"
+	"asfalto harlan_grizzly - - 119.58 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
 	"asfalto imbuia_angico - - 71.60"
@@ -97,8 +102,16 @@ for linha in "${REFERENCIAS[@]}"; do
 		nome="$nome (com $aerofolio)"
 	fi
 	if [[ -n "$carreta" ]]; then
-		args+=(carreta="${carreta%%:*}" carga="${carreta##*:}")
-		nome="$nome com ${carreta%%:*} (${carreta##*:} carros)"
+		ids="${carreta%%:*}"
+		args+=(carreta="${ids%%+*}")
+		[[ "$ids" == *+* ]] && args+=(segunda="${ids##*+}")
+		if [[ "${carreta##*:}" == "cheia" ]]; then
+			args+=(cheia=1)
+			nome="$nome com $ids (cheia)"
+		else
+			args+=(carga="${carreta##*:}")
+			nome="$nome com $ids (${carreta##*:} carros)"
+		fi
 	fi
 	saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/autopiloto.tscn -- "${args[@]}" 2>&1)
 	tempo=$(grep -o "tempo=[0-9.]*" <<<"$saida" | cut -d= -f2)
@@ -221,6 +234,15 @@ if grep -q "CARGA OK" <<<"$saida"; then
 	echo "ok     carga na cegonha: travar, puxar, descer, assistido, save e garagem"
 else
 	echo "FALHA  carga na cegonha"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/peso.tscn 2>&1)
+if grep -q "PESO OK" <<<"$saida"; then
+	echo "ok     peso: os cavalos com 33,5 t, o bitrem de 49 t e as regras do engate dele"
+else
+	echo "FALHA  peso das carretas"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
