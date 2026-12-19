@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 6 feitas; a próxima é a prancha.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 6 feitas; na 7, o modelo da prancha espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -134,7 +134,12 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/conteiner.tscn`): o Grizzly vai da vaga ao pórtico, carrega, sai e, virado para o outro lado, devolve. Nele, nenhum contêiner some ou se repete.
 
    ![Porta-contêiner Portomar e os contêineres](imagens/carretas/porta_conteiner.png)
-7. **Prancha** (aproveita a rampa e a trava da cegonha).
+7. **Prancha rebaixada Transilha** (aproveita a rampa e a trava da cegonha). Modelo feito, à espera da aprovação:
+   - **Modelo:** azul da cegonha, com o assoalho de tábuas a 62 cm do chão, 6,5 m de comprimento e 2,6 m de largura. Na frente, o pescoço alto, mais estreito para livrar a cabine nas curvas, com o estepe, a caixa das correntes, dois giroflex, TRANSILHA e o emblema da ilha. Atrás, uma ladeira curta sobe à plataforma de chapa xadrez sobre as três rodas baixas. A placa CARGA ESPECIAL aparece com as rampas fechadas, e a frase é "LEVO ATÉ QUEM LEVA". 11,3 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_prancha.py`; a marca, comum ao baú, em `transilha.py`.
+   - **Rampas:** `rampa_traseira` é o mesmo pivô da cegonha, com duas rampas de 3,1 m: -90° fecha, 19,2° chega ao chão.
+   - **Vão livre:** 33 cm. Na Estrada antiga, vazia e com 34 t no total, ela completa a rota sem ficar presa.
+
+   ![Prancha rebaixada Transilha](imagens/carretas/prancha.png)
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
