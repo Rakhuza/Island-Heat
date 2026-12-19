@@ -78,6 +78,8 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 117.21 simples_33t:cheia"
 	"asfalto tetsuyama_kabuto - - 122.56 simples_33t:cheia"
 	"asfalto harlan_grizzly - - 115.11 graneleiro:cheia"
+	"asfalto harlan_grizzly - - 92.75 bau:0"
+	"asfalto harlan_grizzly - - 115.03 bau:cheia"
 	"asfalto harlan_grizzly - - 119.58 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
@@ -253,6 +255,15 @@ if grep -q "GRANELEIRO OK" <<<"$saida"; then
 	echo "ok     graneleiro: engatar, encher na tulha, esvaziar na moega, dirigindo, e reabrir com a carga"
 else
 	echo "FALHA  graneleiro e pátio de cargas"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/bau.tscn 2>&1)
+if grep -q "BAU OK" <<<"$saida"; then
+	echo "ok     baú: abrir as portas, encostar de ré na doca, embarcar e desembarcar paletes, e reabrir com a carga"
+else
+	echo "FALHA  baú e doca"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

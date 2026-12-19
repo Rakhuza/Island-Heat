@@ -42,7 +42,7 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
 - **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
 - **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra), espaço para despejar a caçamba do basculante e as caçambas de entulho, junto da mureta norte.
-- **Pátio de cargas**, a noroeste da garagem, no fim da rua ao norte dela e de uma rua de acesso própria: a tulha de soja com quatro bicas, três silos, a moega coberta e o graneleiro, que espera numa vaga.
+- **Pátio de cargas**, a noroeste da garagem, no fim da rua ao norte dela e de uma rua de acesso própria: a tulha de soja com quatro bicas, três silos, a moega coberta, o armazém com a doca de duas baias, e o graneleiro e o baú, que esperam nas vagas deles.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
@@ -104,6 +104,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 ![Graneleiro Araponga na tulha e na moega](docs/imagens/patio-cargas.jpg)
 
+**Baú e doca:** o baú Transilha leva 22 paletes de uma tonelada. Ele espera no pátio de cargas já alinhado com a baia de embarque do armazém. Engate-o (T), abra as portas (K, parado) e dê ré até encostar: o sinal fica verde e os paletes entram, duas toneladas por vez, em uns 17 segundos. Dá para sair antes. Na baia de desembarque eles saem. As portas precisam de uns 2 m livres atrás para girar, então abra antes de encostar; saindo, elas fecham sozinhas. A carreta também carrega e descarrega solta do cavalo. Alto e fechado, o baú é a carreta que o ar mais segura. Um save antigo ganha o baú na vaga dele.
+
+![Baú Transilha na doca](docs/imagens/doca-bau.jpg)
+
 **Poliguindaste e caçambas de entulho:** o Imbuia Angico pega caçambas de entulho do chão e as larga onde você quiser. Um jogo novo tem três no pátio de obras, uma vazia e duas com entulho. Dê ré até a caçamba ficar sob os braços e aperte K: o aviso diz quanto falta e para que lado. Com o **Engate** assistido (menu inicial), basta parar perto, e ela se alinha. A manobra leva uns 12 segundos, com o caminhão travado nas sapatas. K de novo larga a caçamba, se houver espaço atrás. Com ela cheia, o caminhão pesa quase o dobro. As caçambas ficam salvas onde você as deixar.
 
 ![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
@@ -144,7 +148,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)

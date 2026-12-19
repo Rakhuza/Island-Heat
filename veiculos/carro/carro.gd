@@ -586,6 +586,8 @@ func _alternar_engate() -> void:
 func _dica_k(m: ModeloCarreta) -> String:
 	if m.tem_rampas:
 		return "; K abre as rampas (parado)"
+	if m.tem_portas():
+		return "; K abre as portas (antes de encostar na doca)"
 	return "; K abre as bocas do fundo (em cima da moega)" if m.tem_bocas() else ""
 
 
@@ -613,7 +615,7 @@ func _alternar_segunda() -> void:
 		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
 
 
-## Muda as rampas (ou as bocas do fundo) da carreta engatada ou da que está
+## Muda as rampas (ou as bocas do fundo, ou as portas) da carreta engatada ou da que está
 ## parada perto.
 func _mudar_rampas() -> void:
 	var alvo := carreta
@@ -623,6 +625,9 @@ func _mudar_rampas() -> void:
 		return
 	if alvo.modelo.tem_bocas():
 		Eventos.aviso.emit(alvo.usar_bocas())
+		return
+	if alvo.modelo.tem_portas():
+		Eventos.aviso.emit(alvo.usar_portas())
 		return
 	if not alvo.modelo.tem_rampas:
 		return
