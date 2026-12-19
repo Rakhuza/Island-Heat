@@ -23,7 +23,9 @@ extends Resource
 ## cada fileira, da frente para trás (ver CargaPaletes). Num tanque, tampa_1,
 ## tampa_2… são as tampas das bocas de cima, com a origem na dobradiça. Numa
 ## florestal, feixe_1, feixe_2… são os feixes de toras e cinta_1… as cintas de
-## cada baia (ver CargaFeixes). Um bitrem são duas carretas: a da frente tem uma
+## cada baia (ver CargaFeixes). Um porta-contêiner tem trava_1…, que giram 90
+## graus em Y para soltar, e leva um ModeloConteiner inteiro, com o centro do
+## fundo em carga_base. Um bitrem são duas carretas: a da frente tem uma
 ## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
@@ -53,6 +55,10 @@ const NOMES_RAMPAS := {
 @export var arrasto: float = 3.0
 ## Centro de massa no corpo, em metros.
 @export var centro_massa: Vector3 = Vector3(0, -0.1, 6.5)
+## Inércia (kg·m², nos eixos do corpo), para quando a colisão não representa a
+## massa: o esqueleto do porta-contêiner é estreito, mas as rodas pesam longe do
+## meio. Zero = calculada da colisão, como também com um contêiner em cima.
+@export var inercia: Vector3 = Vector3.ZERO
 ## Onde a carreta termina atrás (+Z), em metros: afasta a câmera do cavalo.
 @export var traseira: float = 13.5
 
@@ -138,6 +144,12 @@ const NOMES_RAMPAS := {
 @export var passo_baia: float = 3.0
 @export var altura_camada: float = 1.0
 
+@export_group("Porta-contêiner")
+## Leva um contêiner de 40 pés, que assenta em carga_base e prende nas travas.
+@export var leva_conteiner: bool = false
+## Arrasto do ar que o contêiner soma ao da carreta vazia.
+@export var arrasto_conteiner: float = 0.0
+
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
 ## termina em Z). Os carros travados ficam um atrás do outro; quantos cabem
@@ -184,9 +196,9 @@ func tem_mangueira() -> bool:
 	return engate_descarga != Vector3.ZERO
 
 
-## Tem algo que o K mexe: rampas, bocas, portas ou a mangueira.
+## Tem algo que o K mexe: rampas, bocas, portas, a mangueira ou o pórtico.
 func tem_comando() -> bool:
-	return tem_rampas or tem_bocas() or tem_portas() or tem_mangueira()
+	return tem_rampas or tem_bocas() or tem_portas() or tem_mangueira() or leva_conteiner
 
 
 ## Meio da fileira de paletes `i` (a partir de 0), em Z.
@@ -218,6 +230,9 @@ func centro_da_carga(kg: float) -> Vector3:
 		for i in postos:
 			soma += lugar_do_feixe(i)
 		return soma / postos + Vector3.UP * altura_camada * 0.5
+	if leva_conteiner:
+		# A caixa é sempre da mesma altura, com a carga mais para baixo.
+		return carga_base + Vector3.UP * carga_altura * 0.5
 	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
 
 

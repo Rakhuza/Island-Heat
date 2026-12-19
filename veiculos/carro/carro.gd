@@ -590,6 +590,8 @@ func _dica_k(m: ModeloCarreta) -> String:
 		return "; K abre as portas (antes de encostar na doca)"
 	if m.tem_mangueira():
 		return "; K liga a mangueira (na descarga de um posto)"
+	if m.leva_conteiner:
+		return "; K chama o pórtico (parado embaixo dele)"
 	return "; K abre as bocas do fundo (em cima da moega)" if m.tem_bocas() else ""
 
 
@@ -617,8 +619,8 @@ func _alternar_segunda() -> void:
 		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
 
 
-## Muda as rampas (ou as bocas, a mangueira ou as portas) da carreta engatada ou da que está
-## parada perto.
+## Muda as rampas (ou as bocas, a mangueira ou as portas, ou chama o pórtico) da
+## carreta engatada ou da que está parada perto.
 func _mudar_rampas() -> void:
 	var alvo := carreta
 	if alvo == null:
@@ -630,6 +632,9 @@ func _mudar_rampas() -> void:
 		return
 	if alvo.modelo.tem_portas():
 		Eventos.aviso.emit(alvo.usar_portas())
+		return
+	if alvo.modelo.leva_conteiner:
+		Eventos.aviso.emit(alvo.usar_portico())
 		return
 	if not alvo.modelo.tem_rampas:
 		return

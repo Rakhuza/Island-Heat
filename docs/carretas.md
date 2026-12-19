@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 5 feitas; a próxima é o porta-contêiner.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 6 feitas; a próxima é a prancha.
 
 ## Decidido por Thomas
 
@@ -116,11 +116,24 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Gruas** (`mundo/cargas/grua_toras.gd`), na pista entre a tulha e a moega: a do **depósito** carrega e a da **serraria** descarrega. Parada ao lado (até 1,5 m ao longo, 1,4 m de lado e 10°), virada para qualquer lado, com ou sem cavalo, a carreta recebe um feixe a cada 3,5 s, uns 30 s para encher. Uma mesa de roletes traz ou leva os feixes. Se a carreta sai no meio, a grua devolve o que tem na garra.
    - **Peso:** entra quando a garra solta. A camada de cima sobe o centro de massa: o fator de estabilidade cai de 0,85 vazia para 0,48 cheia.
    - **Save:** a carga, na seção `carretas`. Um save de antes ganha a florestal na vaga dela.
-   - **Medido, Estrada antiga** (vazia e cheia): Älg 84,75 e 119,53 s; Amboss 86,38 e 123,46 s; Kabuto 83,59 e 123,31 s; Grizzly 85,23 e 118,06 s. Vazia é a mais rápida e cheia a mais lenta: a IA alivia nas curvas para não tombar.
+   - **Medido, Estrada antiga** (vazia e cheia): Älg 84,75 e 119,53 s; Amboss 86,38 e 123,46 s; Kabuto 83,59 e 123,31 s; Grizzly 85,23 e 118,06 s. Cheia, é a mais lenta: a IA alivia nas curvas para não tombar.
    - **Teste novo** (`testes/florestal.tscn`): o Grizzly para nas duas gruas dirigindo.
 
    ![Florestal Araponga, cheia e vazia](imagens/carretas/florestal.png)
-6. **Porta-contêiner,** o contêiner e o pórtico.
+6. ✅ **Porta-contêiner Portomar,** o contêiner e o pórtico (19 de dezembro de 2026), com a prévia aprovada por Thomas:
+   - **Carreta:** só o esqueleto, de longarinas cor de zarcão com reforços soldados e mesas azul-marinho, a 1,43 m do chão. Quatro travas giratórias de punho amarelo, guias na frente, PORTOMAR em estêncil com a âncora nos protetores laterais e a frase "MAR CALMO NÃO FAZ MARINHEIRO". 11,1 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_porta_conteiner.py`; a marca, comum ao tanque, em `portomar.py`.
+   - **Contêiner:** um objeto à parte, de 40 pés (12,19 × 2,44 × 2,59 m), com as ondas da chapa em geometria, cantoneiras furadas e duas portas com varões. Quatro armadores inventados, cada um com a sua cor: Portomar (zarcão), Alísios (azul), Salinas (mostarda) e Maranta (verde). 6,3 mil triângulos. Gerador em `gerar_conteiner.py`.
+   - **Um de cada:** Portomar, 24 t; Alísios, 18,5 t; Salinas, 12 t; Maranta, vazio, 3,8 t. Cada um é um `ModeloConteiner` (`veiculos/dados/conteineres/`): o jogo tinge os materiais `pintura_*` e mostra um dos `armador_1` a `armador_4`. Na carreta, ele soma o peso, a caixa de colisão e o arrasto (de 2,2 para 4,8).
+   - **Terminal** (`mundo/cargas/portico_conteineres.gd`): um terreno novo, colado ao norte do pátio de cargas, com a pista do pórtico, a pilha de três colunas e dois andares e a vaga da carreta.
+   - **K embaixo do pórtico:** até 1,5 m ao longo, 1 m de lado e 8°, virada para qualquer lado, com ou sem cavalo; o sinal da perna fica verde. As travas (`trava_1` a `trava_4`) giram 90°, o quadro de garras se alinha com a carreta e o contêiner assenta em 12 s. As travas fecham sozinhas. Com um na carreta, K o devolve em 18 s.
+   - **Qual sai:** o que está na pilha há mais tempo, entre os de cima. O que chega vai para a coluna mais baixa, sem enterrar o próximo.
+   - **Saindo no meio,** o pórtico desiste e o contêiner volta para a pilha. Ele não tem corpo enquanto está na garra.
+   - **Estabilidade:** 1,10 vazia, 0,65 com o Maranta e 0,46 com o Portomar, parecida com a florestal cheia.
+   - **Save:** o da carreta, na seção `carretas`; a pilha, na seção `conteineres`. O da garra conta na pilha. Um save de antes ganha a carreta na vaga dela e a pilha inicial.
+   - **Medido, Estrada antiga** (vazio e com 24 t): Älg 84,05 e 117,76 s; Amboss 85,46 e 121,68 s; Kabuto 82,92 e 121,21 s; Grizzly 84,77 e 116,54 s. Vazia, é a mais rápida das simples.
+   - **Teste novo** (`testes/conteiner.tscn`): o Grizzly vai da vaga ao pórtico, carrega, sai e, virado para o outro lado, devolve. Nele, nenhum contêiner some ou se repete.
+
+   ![Porta-contêiner Portomar e os contêineres](imagens/carretas/porta_conteiner.png)
 7. **Prancha** (aproveita a rampa e a trava da cegonha).
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.

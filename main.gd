@@ -20,6 +20,9 @@ const SECAO_OPCOES := "opcoes"
 ## Seção com os montes despejados e as caçambas de entulho no chão:
 ## {"montes": MontesMundo.para_lista(), "cacambas": CacambasMundo.para_lista()}.
 const SECAO_OBRAS := "obras"
+## Seção com os contêineres do terminal: {"pilha": PorticoConteineres.para_lista()}.
+## O que está na carreta fica na seção dela.
+const SECAO_CONTEINERES := "conteineres"
 const CARRETA_INICIAL := preload("res://veiculos/dados/carretas/cegonha.tres")
 
 ## Desligue para jogar (ou testar) sem rivais.
@@ -190,11 +193,15 @@ func _gravar_carretas() -> void:
 	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 
-## Os pátios carregam o carro do jogador (ou a carreta dele), o que ele despeja vira monte, e
-## as caçambas de entulho ficam onde ele as larga (de início, no pátio).
+## Os pátios carregam o carro do jogador (ou a carreta dele), o que ele despeja
+## vira monte, as caçambas de entulho ficam onde ele as larga (de início, no
+## pátio) e os contêineres, na pilha do terminal ou na carreta.
 func _montar_obras() -> void:
 	trecho.patio_obras.carro = carro
 	trecho.patio_cargas.carro = carro
+	var portico := trecho.patio_cargas.portico
+	portico.restaurar(Salvamento.ler(SECAO_CONTEINERES).get("pilha", portico.iniciais()))
+	portico.mudou.connect(func() -> void: Salvamento.gravar(SECAO_CONTEINERES, {"pilha": portico.para_lista()}))
 	montes = MontesMundo.new()
 	montes.name = "Montes"
 	montes.veiculos = func() -> Array: return [carro] + frota.veiculos

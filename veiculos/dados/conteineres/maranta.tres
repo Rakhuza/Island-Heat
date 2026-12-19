@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeloConteiner" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_conteiner.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+armador = "Maranta"
+marca = 4
+cor = Color(0.203, 0.481, 0.381, 1)
+peso = 3800.0

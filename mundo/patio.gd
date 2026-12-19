@@ -12,13 +12,16 @@ var luzes: Array[Light3D] = []
 
 
 ## Blocos de concreto em volta de um terreno desse tamanho (X, Z), em três
-## lados; a leste (+X) fica a entrada.
-func _mureta(tamanho: Vector2) -> void:
+## lados; a leste (+X) fica a entrada. Ao norte (-Z), só no trecho `norte` (do
+## menor ao maior X): o resto fica aberto para outro terreno.
+func _mureta(tamanho: Vector2, norte := Vector2(-INF, INF)) -> void:
 	var mx := tamanho.x * 0.5
 	var mz := tamanho.y * 0.5
 	var x := -mx + 1.5
 	while x < mx:
 		for z: float in [-mz + 0.4, mz - 0.4]:
+			if z < 0.0 and (x < norte.x or x > norte.y):
+				continue
 			_caixa(Vector3(x, 0.45, z), Vector3(2.8, 0.9, 0.6), COR_CONCRETO, true)
 		x += 3.0
 	var zz := -mz + 1.5

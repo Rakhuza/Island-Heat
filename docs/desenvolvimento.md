@@ -96,6 +96,7 @@ res://
       braco_enchimento.gd  BracoEnchimento: os braços que enchem o tanque no pátio de cargas
       descarga_posto.gd    DescargaPosto: as bocas do posto e a mangueira do tanque
       grua_toras.gd        GruaToras: a grua que põe (ou tira) os feixes da florestal, um a um
+      portico_conteineres.gd  PorticoConteineres: o terminal, a pilha e o pórtico que põe e tira o contêiner
     obras/
       patio_obras.gd       PatioObras: os silos que carregam a caçamba do jogador
       monte_carga.gd       MonteCarga: um monte de material no chão, que cresce e fica sólido
@@ -188,6 +189,7 @@ res://
     bau.*                  baú e doca: portas, encostar de ré, embarcar e desembarcar paletes, e o save
     tanque.*               tanque: encher no braço, descarregar no posto, a via de serviço, dirigindo, e o save
     florestal.*            florestal: as gruas que carregam e descarregam feixes, dirigindo, e o save
+    conteiner.*            porta-contêiner: o pórtico que põe e tira, dirigindo, a pilha e o save
     peso.*                 carretas cheias e bitrem, com caixas no lugar dos modelos
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
@@ -307,7 +309,7 @@ Falta:
 
 - Ajustar as fichas dos carros pelo que os jogadores sentirem.
 - Tunagem: cada carro sai de fábrica com desempenho próprio e o jogador o adapta com peças de desempenho (níveis e marcas) e ajustes. Plano completo em [tunagem.md](tunagem.md), desenvolvido na branch `fase2/tunagem`. Primeira leva feita (etapas 1 a 4): acerto de fábrica por carro, saíram as preparações Asfalto e Terra e a tecla T; 47 peças de desempenho e 25 marcas como dados, aplicadas pela `Montagem`; peças de desempenho no menu da garagem, com estoque e montagem salvos por carro; ajustes destravados pelas peças, com a ficha antes e depois. Da segunda leva (física nova), já entraram a aerodinâmica (pressão por eixo, arrasto extra, as peças da linha Aerofólio contando na física, a categoria de peças de aerodinâmica e o ajuste do ângulo da asa), a massa girante (rodas leves, embreagem e volante, e o peso dos aros), o autoblocante, as barras estabilizadoras (com o equilíbrio entre os eixos) e o nitro (garrafa que enche na garagem e um pouco dirigindo bem, barra no HUD, chama, proibido em prova legal). Por último, a largada (a roda motriz patina saindo parado com força demais) e o controle de largada, com o giro de largada; a segunda leva está concluída. Depois dela, turbo ou compressor (pressão que enche com atraso) e redução de peso. O ar passou a segurar o carro de fábrica na velocidade da ficha (o arrasto extra tira final), e o save foi para a versão 3.
-- Caminhões e carretas: cinco marcas de caminhão (Imbuia, Harlan, Norrvik, Tetsuyama, Eisenhardt), quatro cavalos mecânicos (Norrvik Älg, Harlan Grizzly, Eisenhardt Amboss e Tetsuyama Kabuto), física de caminhão realista, carreta que engata e desengata, cegonha que leva carros, graneleiro que carrega e descarrega soja, baú que carrega e descarrega paletes na doca, tanque que leva gasolina do pátio ao posto, florestal que as gruas carregam de toras (as carretas, em [carretas.md](carretas.md)), e caminhões e carretas no mundo. Plano completo em [caminhoes.md](caminhoes.md), desenvolvido na branch `fase2/caminhoes`.
+- Caminhões e carretas: cinco marcas de caminhão (Imbuia, Harlan, Norrvik, Tetsuyama, Eisenhardt), quatro cavalos mecânicos (Norrvik Älg, Harlan Grizzly, Eisenhardt Amboss e Tetsuyama Kabuto), física de caminhão realista, carreta que engata e desengata, cegonha que leva carros, graneleiro que carrega e descarrega soja, baú que carrega e descarrega paletes na doca, tanque que leva gasolina do pátio ao posto, florestal que as gruas carregam de toras, porta-contêiner que o pórtico do terminal carrega (as carretas, em [carretas.md](carretas.md)), e caminhões e carretas no mundo. Plano completo em [caminhoes.md](caminhoes.md), desenvolvido na branch `fase2/caminhoes`.
 - Dinheiro, prêmio por corrida e uma loja simples. Comprar carros e pintura passa a custar (hoje está tudo liberado).
 - Mais itens de personalização: vidros, altura, adesivos.
 - Dano mecânico básico (pneus, suspensão) e reparo em oficina.
