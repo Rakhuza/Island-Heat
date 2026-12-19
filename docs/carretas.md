@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 e 2 feitas; a próxima é o baú.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 e 2 feitas; na 3, o modelo do baú espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -77,7 +77,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
 | Grizzly + bitrem | 57,6 t | 22,0 s | 58,2 m | 30 km/h |
 
    Na Estrada antiga, com 33,5 t, os cavalos fazem de 117,21 s (Grizzly) a 122,83 s (Amboss), e o bitrem cheio faz 119,58 s. Ele **passa nos grampos** e dobra menos que a cegonha (36°, contra até 75°), porque as carretas são curtas. Os tempos da cegonha com quatro carros mudaram pouco (Kabuto, de 94,71 para 94,16 s); os outros são os de antes.
-2. ✅ **Graneleiro Araponga e o pátio de cargas** (19 de dezembro de 2026), com a prévia aprovada por Thomas:
+2. ✅ **Graneleiro Araponga e o pátio de cargas** (19 de dezembro de 2026, PR #130), com a prévia aprovada por Thomas:
    - **Modelo:** tábuas creme com faixas verdes entre fueiros de aço, ARAPONGA pintado dos dois lados, emblema do pássaro na frente, lona sobre arcos amarrada com corda, caixa de cozinha, barril d'água, estepe e a frase "DEVAGAR TAMBÉM É LONGE". 21,7 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_graneleiro.py`; as peças comuns às próximas carretas (chassi, eixos, para-lamas, pés, traseira, colisão) ficam em `carreta.py`.
    - **Pátio de cargas** (`mundo/cargas/patio_cargas.gd`), a noroeste da garagem, com uma rua de acesso que não passa pela cegonha. Divide com o pátio de obras a base `Patio`.
    - **Carregar:** parado embaixo da tulha (até 1,6 m ao longo e 1 m de lado), a lona enrola em 1,4 s e as quatro bicas enchem as 26 t em 15 s, sem ele andar. A lona fecha sozinha acima de 5 km/h.
@@ -88,7 +88,11 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/graneleiro.tscn`): o Grizzly faz o circuito inteiro dirigindo (engata, tulha, volta pelo fundo do pátio, moega), dobrando no máximo 60°.
 
    ![Graneleiro Araponga](imagens/carretas/graneleiro.png)
-3. **Baú** e a doca.
+3. **Baú Transilha** e a doca. Modelo feito, à espera da aprovação:
+   - **Modelo:** furgão branco de chapas rebitadas, 4,1 m de altura, cantos arredondados na frente, saia de alumínio frisado e chassi no azul da cegonha. As faixas azul-escura, azul e laranja contornam a frente, correm a lateral e sobem em diagonal; TRANSILHA dos dois lados e o emblema da ilha. 21,3 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bau.py`.
+   - **Para a doca:** assoalho a 1,50 m do chão; as portas (`porta_e`, `porta_d`) giram 267° e encostam na lateral; a carga são 22 paletes de 1 t, em 11 fileiras (`paletes_1` a `paletes_11`), de papelão, sacos, engradados e tambores.
+
+   ![Baú Transilha](imagens/carretas/bau.png)
 4. **Tanque** e o abastecimento do posto.
 5. **Florestal** e a grua.
 6. **Porta-contêiner,** o contêiner e o pórtico.
