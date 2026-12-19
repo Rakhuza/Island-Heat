@@ -73,6 +73,29 @@ def mola_de_ar(nome, x, y, z0, z1, m, raio=0.055, voltas=6, grossura=0.013):
     return comum.tubo(nome, pontos, grossura, m, 4)
 
 
+def cinta_cabine(x, y0, y1, raio, z, m, sobe=0.020, desce=0.022, largura=0.065):
+    """Cinta em volta da cabine (cantos redondos, planta X, Y), que cobre o vão
+    entre a metade de baixo e a de cima, na altura z."""
+    def volta(x, y0, y1, raio, n=5):
+        pts = []
+        for cx, cy, g0 in ((x - raio, y1 - raio, 0), (-x + raio, y1 - raio, 90), (-x + raio, y0 + raio, 180), (x - raio, y0 + raio, 270)):
+            for k in range(n):
+                g = math.radians(g0 + 90 * k / (n - 1))
+                pts.append((cx + raio * math.cos(g), cy + raio * math.sin(g)))
+        return pts
+    cinta = comum.Malha("cinta_cabine")
+    fora = volta(x, y0, y1, raio)
+    miolo = volta(x - largura, y0 + largura, y1 - largura - 0.003, max(raio - 0.04, 0.01))
+    z0, z1 = z - desce, z + sobe
+    for i in range(len(fora)):
+        (xa, ya), (xb, yb) = fora[i], fora[(i + 1) % len(fora)]
+        (xc, yc), (xd, yd) = miolo[i], miolo[(i + 1) % len(fora)]
+        cinta.face([(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)], m)
+        cinta.face([(xa, ya, z1), (xb, yb, z1), (xd, yd, z1 + 0.012), (xc, yc, z1 + 0.012)], m)
+        cinta.face([(xb, yb, z0), (xa, ya, z0), (xc, yc, z0 - 0.012), (xd, yd, z0 - 0.012)], m)
+    return cinta.objeto(40)
+
+
 def cinta_tanque(det, x0, x1, z0, z1, raio, y, m, meia=0.025, sai=0.008):
     """Cinta que abraça um tanque de cantos redondos (seção X, Z), na altura y."""
     contorno = []
