@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 4 feitas; a próxima é a florestal.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 4 feitas; na 5, o modelo da florestal espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -100,7 +100,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/bau.tscn`): o Grizzly engata o baú e dá ré até a doca dirigindo.
 
    ![Baú Transilha](imagens/carretas/bau.png)
-4. ✅ **Tanque Portomar** e o abastecimento do posto (19 de dezembro de 2026), com a prévia aprovada por Thomas:
+4. ✅ **Tanque Portomar** e o abastecimento do posto (19 de dezembro de 2026, PR #132), com a prévia aprovada por Thomas:
    - **Modelo:** tanque oval de aço com cordões de solda, pintado como casco de navio: zarcão embaixo da linha-d'água e aço claro em cima. PORTOMAR em letras de estêncil e a âncora da marca. Em cima, quatro bocas de visita, passarela com corrimão e escada; embaixo, os tubos dos mangotes, a descarga com quatro engates (à direita), extintores, e o losango e o painel 33/1203 de gasolina. 17 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_tanque.py`.
    - **Encher:** o braço de enchimento (`mundo/cargas/braco_enchimento.gd`), na pista ao sul da moega. Parado embaixo dele (até 1,2 m ao longo, 0,8 m de lado e 8°), virado para qualquer lado, as tampas (`tampa_1` a `tampa_4`) abrem, cada braço vai à sua boca e desce, e as 25 t entram em 15 s. Andando, as tampas fecham.
    - **Via de serviço:** nova, de 7,5 m, entre a parada de caminhões e o posto (`Trecho.VIA_SERVICO`). Passa pela descarga, contorna a parada por trás e volta à avenida. O pátio da frente do posto ficou livre, porque é onde param os carros do encontro.
@@ -110,7 +110,11 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/tanque.tscn`): o Grizzly enche no pátio, descarrega no posto e dá a volta na via de serviço dirigindo; do pátio à avenida ele é posto no lugar.
 
    ![Tanque Portomar](imagens/carretas/tanque.png)
-5. **Florestal** e a grua.
+5. **Florestal Araponga** e a grua. Modelo feito, à espera da aprovação:
+   - **Modelo:** esqueleto verde sem assoalho, com oito mesas de fueiros de ponta amarela (3,7 m do chão), painel de tela atrás da cabine com o emblema do pássaro, ARAPONGA em tábuas de proteção dos dois lados e a frase "SÓ PARO NA SERRARIA". 307 toras de eucalipto, assentadas uma a uma, presas por cintas. 21,7 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_florestal.py`; a marca, comum ao graneleiro, em `araponga.py`.
+   - **Para a grua:** a carga são oito feixes (`feixe_1` a `feixe_8`) de umas 3 t, em quatro baias de duas camadas: 1 a 4 embaixo, 5 a 8 em cima. As cintas (`cinta_1` a `cinta_4`) são à parte.
+
+   ![Florestal Araponga, cheia e vazia](imagens/carretas/florestal.png)
 6. **Porta-contêiner,** o contêiner e o pórtico.
 7. **Prancha** (aproveita a rampa e a trava da cegonha).
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
