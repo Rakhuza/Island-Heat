@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1, 2 e 3 feitas; a próxima é o tanque.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1, 2 e 3 feitas; na 4, o modelo do tanque espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -88,7 +88,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/graneleiro.tscn`): o Grizzly faz o circuito inteiro dirigindo (engata, tulha, volta pelo fundo do pátio, moega), dobrando no máximo 60°.
 
    ![Graneleiro Araponga](imagens/carretas/graneleiro.png)
-3. ✅ **Baú Transilha** e a doca (19 de dezembro de 2026), com a prévia aprovada por Thomas:
+3. ✅ **Baú Transilha** e a doca (19 de dezembro de 2026, PR #131), com a prévia aprovada por Thomas:
    - **Modelo:** furgão branco de chapas rebitadas, 4,1 m de altura, cantos arredondados na frente, saia de alumínio frisado e chassi no azul da cegonha. As faixas azul-escura, azul e laranja contornam a frente, correm a lateral e sobem em diagonal; TRANSILHA dos dois lados e o emblema da ilha. 21,3 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bau.py`.
    - **Portas e paletes:** o assoalho fica a 1,50 m do chão; as portas (`porta_e`, `porta_d`) giram 267° e encostam na lateral; a carga são 22 paletes de 1 t, em 11 fileiras (`paletes_1` a `paletes_11`), de papelão, sacos, engradados e tambores. Quem os move é a `CargaPaletes` (`veiculos/carreta/`).
    - **A doca:** um armazém no sudoeste do pátio de cargas, com uma baia de **embarque** e outra de **desembarque**. A vaga do baú já fica alinhada com a de embarque.
@@ -100,7 +100,11 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/bau.tscn`): o Grizzly engata o baú e dá ré até a doca dirigindo.
 
    ![Baú Transilha](imagens/carretas/bau.png)
-4. **Tanque** e o abastecimento do posto.
+4. **Tanque Portomar** e o abastecimento do posto. Modelo feito, à espera da aprovação:
+   - **Modelo:** tanque oval de aço com cordões de solda, pintado como casco de navio: zarcão embaixo da linha-d'água e aço claro em cima. PORTOMAR em letras de estêncil e a âncora da marca. Em cima, quatro bocas de visita, passarela com corrimão e escada; embaixo, os tubos dos mangotes, a descarga com quatro engates (à direita), extintores, e o losango e o painel 33/1203 de gasolina. 17 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_tanque.py`.
+   - **Para o abastecimento:** as tampas (`tampa_1` a `tampa_4`) têm a origem na dobradiça e giram em Z.
+
+   ![Tanque Portomar](imagens/carretas/tanque.png)
 5. **Florestal** e a grua.
 6. **Porta-contêiner,** o contêiner e o pórtico.
 7. **Prancha** (aproveita a rampa e a trava da cegonha).

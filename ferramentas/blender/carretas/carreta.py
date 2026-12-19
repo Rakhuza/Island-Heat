@@ -2,7 +2,8 @@
 
 Chassi de duas longarinas com pescoço, eixos com rodado duplo, feixes de
 molas, para-lamas, pés de apoio, traseira (para-choque zebrado, lanternas,
-placa e para-barros) e a cena de colisão para a Godot.
+placa e para-barros), o nome da marca em letras grandes e a cena de colisão
+para a Godot.
 
 Coordenadas: as medidas estão no corpo da carreta, como a Godot usa (x para a
 direita, y para cima, z para trás, origem no pino-rei, a ALTURA_PINO do chão).
@@ -23,7 +24,7 @@ sys.path.insert(0, os.path.join(AQUI, "..", "carros"))  # caminhao.py
 
 import comum  # noqa: E402
 import caminhao  # noqa: E402
-from comum import Malha, aro_retangular, caixa, cilindro, solido_extrudado, tubo  # noqa: E402
+from comum import np, Malha, aro_retangular, caixa, cilindro, solido_extrudado, tubo  # noqa: E402
 
 ALTURA_PINO = 1.30
 RODA_X = 0.95       # centro do pneu de fora
@@ -79,6 +80,75 @@ def tubo_corpo(nome, pontos, raio, m, lados=6, plano=None):
 def cilindro_corpo(nome, centro, raio, comprimento, eixo, m, lados=16):
     """Cilindro redondo, com o eixo no corpo ("X", "Y" para cima ou "Z")."""
     return cilindro(nome, bl(*centro), raio, comprimento, {"X": "X", "Y": "Z", "Z": "Y"}[eixo], m, lados, suave=True)
+
+
+def srgb(c):
+    """Cor de material (linear) → cor de textura (sRGB)."""
+    return tuple(v ** (1 / 2.2) for v in c)
+
+
+def tex_nome(txt, cor, inclina=0.0, estencil=False, h=256):
+    """Um nome em letras de fôrma grossas, cada uma na sua largura, para o
+    tamanho da carreta inteira (a fonte em pixels do comum.py só serve para
+    letreiro pequeno). `inclina` deita as letras; `estencil` abre nelas os
+    cortes de molde. Devolve a imagem e a proporção largura ÷ altura."""
+    def arco(cx, cy, rx, ry, g0, g1):
+        return [(cx + rx * math.cos(math.radians(g)), cy + ry * math.sin(math.radians(g))) for g in np.linspace(g0, g1, 17)]
+    e = 0.105                        # meia grossura do traço, em alturas de letra
+    tigela = [(e, 1 - e), (0.48, 1 - e)] + arco(0.46, 0.685, 0.23, 0.21, 90, -90) + [(e, 0.475)]
+    tracos = {                       # largura e linhas, da base (0) ao topo (1)
+        "T": (0.78, [[(e, 1 - e), (0.78 - e, 1 - e)], [(0.39, e), (0.39, 1 - e)]]),
+        "R": (0.80, [[(e, e), (e, 1 - e)], tigela, [(0.46, 0.40), (0.70, -0.1)]]),
+        "P": (0.80, [[(e, e), (e, 1 - e)], tigela]),
+        "A": (0.90, [[(e, -0.1), (0.45, 1.05), (0.90 - e, -0.1)], [(0.27, 0.30), (0.63, 0.30)]]),
+        "N": (0.82, [[(e, e), (e, 1 - e)], [(e * 0.9, 1.03), (0.82 - e * 0.9, -0.03)], [(0.82 - e, e), (0.82 - e, 1 - e)]]),
+        "M": (0.98, [[(e, e), (e, 1 - e)], [(e * 0.9, 1.05), (0.49, 0.28), (0.98 - e * 0.9, 1.05)], [(0.98 - e, e), (0.98 - e, 1 - e)]]),
+        "O": (0.84, [[(0.735, 0.5)] + arco(0.42, 1 - e - 0.315, 0.315, 0.315, 0, 180) + arco(0.42, e + 0.315, 0.315, 0.315, 180, 360) + [(0.735, 0.5)]]),
+        "S": (0.76, [[(0.64, 0.80)] + arco(0.38, 0.70, 0.265, 0.195, 35, 270) + arco(0.38, 0.30, 0.265, 0.195, 90, -145)]),
+        "I": (0.21, [[(e, e), (e, 1 - e)]]),
+        "L": (0.64, [[(e, 1 - e), (e, e)], [(e, e), (0.64 - e, e)]]),
+        "H": (0.80, [[(e, e), (e, 1 - e)], [(0.80 - e, e), (0.80 - e, 1 - e)], [(e, 0.5), (0.80 - e, 0.5)]]),
+    }
+    cortes = {"O": 0.42, "P": 2 * e + 0.035, "R": 2 * e + 0.035, "A": 0.45} if estencil else {}
+    folga, margem = 0.135, 0.06
+    largura = sum(tracos[c][0] for c in txt) + folga * (len(txt) - 1) + inclina + 2 * margem
+    altura = 1 + 2 * margem
+    q = 2                            # amostras por pixel, para a borda sair lisa
+    H = h * q
+    L = int(round(H * largura / altura))
+    yy, xx = np.mgrid[0:H, 0:L].astype(np.float32)
+    y = 1 + margem - (yy + 0.5) / H * altura
+    x = (xx + 0.5) / L * largura - margem - inclina * y
+    cobre = np.zeros((H, L), dtype=bool)
+    x0 = 0.0
+    for c in txt:
+        larg, linhas = tracos[c]
+        letra = np.zeros((H, L), dtype=bool)
+        for linha in linhas:
+            trechos = list(zip(linha, linha[1:]))
+            for k, ((xa, ya), (xb, yb)) in enumerate(trechos):
+                vx, vy = xb - xa, yb - ya
+                comp = math.hypot(vx, vy)
+                if comp < 1e-9:
+                    continue
+                vx, vy = vx / comp, vy / comp
+                ao_longo = (x - x0 - xa) * vx + (y - ya) * vy
+                lado = (x - x0 - xa) * -vy + (y - ya) * vx
+                # Pontas retas, meio traço além do ponto; as juntas, redondas.
+                antes, depois = e if k == 0 else 0.0, e if k == len(trechos) - 1 else 0.0
+                traco = (np.abs(lado) < e) & (ao_longo > -antes) & (ao_longo < comp + depois)
+                if k:
+                    traco |= np.hypot(x - x0 - xa, y - ya) < e
+                letra |= traco & (y > 0) & (y < 1) & (x > x0) & (x < x0 + larg)
+        if c in cortes:
+            letra &= np.abs(x - x0 - cortes[c]) > 0.035
+        cobre |= letra
+        x0 += larg + folga
+    alfa = cobre[: H // q * q, : L // q * q].reshape(H // q, q, L // q, q).mean(axis=(1, 3))
+    img = np.zeros((*alfa.shape, 4), dtype=np.float32)
+    img[..., :3] = srgb(cor)
+    img[..., 3] = alfa
+    return img, largura / altura
 
 
 def longarinas(M, z_f, z_t, y_topo, y_pescoco, y_fundo, z_pescoco=1.3, z_baixo=1.9):

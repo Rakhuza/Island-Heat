@@ -33,7 +33,7 @@ comum.geometria(raio_roda=0.5)
 from comum import *  # noqa: E402,F403
 from comum import np  # noqa: E402
 import carreta  # noqa: E402
-from carreta import W, bl, caixa_corpo, cilindro_corpo, dos_dois_lados, tubo_corpo  # noqa: E402
+from carreta import W, bl, caixa_corpo, cilindro_corpo, dos_dois_lados, srgb, tubo_corpo  # noqa: E402
 import caminhao  # noqa: E402
 
 import bpy  # noqa: E402
@@ -59,11 +59,6 @@ ABERTURA = 267.0
 FILEIRAS = 11
 PASSO_PALETE = 1.115
 PAINEL = 1.2                        # largura de cada chapa
-
-
-def srgb(c):
-    """Cor de material (linear) → cor de textura (sRGB)."""
-    return tuple(v ** (1 / 2.2) for v in c)
 
 
 # ================================================================ texturas
@@ -115,58 +110,6 @@ def tex_forro():
     for y in (0.62, 0.80):
         ret(img, 0, int(h * y), w, int(h * y) + 12, (0.50, 0.36, 0.22))
     return np.clip(img, 0, 1)
-
-
-def tex_nome(txt="TRANSILHA", h=256):
-    """O nome em letras de fôrma grossas e inclinadas, cada uma na sua largura
-    (a fonte em pixels do comum.py só serve para letreiro pequeno). Devolve a
-    imagem e a proporção largura ÷ altura."""
-    def arco(cx, cy, rx, ry, g0, g1):
-        return [(cx + rx * math.cos(math.radians(g)), cy + ry * math.sin(math.radians(g))) for g in np.linspace(g0, g1, 17)]
-    e = 0.105                        # meia grossura do traço, em alturas de letra
-    tracos = {                       # largura e linhas, da base (0) ao topo (1)
-        "T": (0.78, [[(e, 1 - e), (0.78 - e, 1 - e)], [(0.39, e), (0.39, 1 - e)]]),
-        "R": (0.80, [[(e, e), (e, 1 - e)], [(e, 1 - e), (0.48, 1 - e)] + arco(0.46, 0.685, 0.23, 0.21, 90, -90) + [(e, 0.475)], [(0.46, 0.40), (0.70, -0.1)]]),
-        "A": (0.90, [[(e, -0.1), (0.45, 1.05), (0.90 - e, -0.1)], [(0.27, 0.30), (0.63, 0.30)]]),
-        "N": (0.82, [[(e, e), (e, 1 - e)], [(e * 0.9, 1.03), (0.82 - e * 0.9, -0.03)], [(0.82 - e, e), (0.82 - e, 1 - e)]]),
-        "S": (0.76, [[(0.64, 0.80)] + arco(0.38, 0.70, 0.265, 0.195, 35, 270) + arco(0.38, 0.30, 0.265, 0.195, 90, -145)]),
-        "I": (0.21, [[(e, e), (e, 1 - e)]]),
-        "L": (0.64, [[(e, 1 - e), (e, e)], [(e, e), (0.64 - e, e)]]),
-        "H": (0.80, [[(e, e), (e, 1 - e)], [(0.80 - e, e), (0.80 - e, 1 - e)], [(e, 0.5), (0.80 - e, 0.5)]]),
-    }
-    folga, inclina, margem = 0.135, 0.20, 0.06
-    largura = sum(tracos[c][0] for c in txt) + folga * (len(txt) - 1) + inclina + 2 * margem
-    altura = 1 + 2 * margem
-    q = 2                            # amostras por pixel, para a borda sair lisa
-    H = h * q
-    L = int(round(H * largura / altura))
-    yy, xx = np.mgrid[0:H, 0:L].astype(np.float32)
-    y = 1 + margem - (yy + 0.5) / H * altura
-    x = (xx + 0.5) / L * largura - margem - inclina * y
-    cobre = np.zeros((H, L), dtype=bool)
-    x0 = 0.0
-    for c in txt:
-        larg, linhas = tracos[c]
-        for linha in linhas:
-            trechos = list(zip(linha, linha[1:]))
-            for k, ((xa, ya), (xb, yb)) in enumerate(trechos):
-                vx, vy = xb - xa, yb - ya
-                comp = math.hypot(vx, vy)
-                vx, vy = vx / comp, vy / comp
-                ao_longo = (x - x0 - xa) * vx + (y - ya) * vy
-                lado = (x - x0 - xa) * -vy + (y - ya) * vx
-                # Pontas retas, meio traço além do ponto; as juntas, redondas.
-                antes, depois = e if k == 0 else 0.0, e if k == len(trechos) - 1 else 0.0
-                traco = (np.abs(lado) < e) & (ao_longo > -antes) & (ao_longo < comp + depois)
-                if k:
-                    traco |= np.hypot(x - x0 - xa, y - ya) < e
-                cobre |= traco & (y > 0) & (y < 1) & (x > x0) & (x < x0 + larg)
-        x0 += larg + folga
-    alfa = cobre[: H // q * q, : L // q * q].reshape(H // q, q, L // q, q).mean(axis=(1, 3))
-    img = np.zeros((*alfa.shape, 4), dtype=np.float32)
-    img[..., :3] = srgb(AZUL_ESCURO)
-    img[..., 3] = alfa
-    return img, largura / altura
 
 
 def tex_emblema(n=512):
@@ -259,7 +202,7 @@ def materiais():
     pasta = pasta_temporaria()
     png = lambda n, t: salvar_png("bau_" + n, t, pasta)
     M = materiais_basicos(AZUL, metal_pintura=0.08, aspereza_pintura=0.40)
-    nome, proporcao = tex_nome()
+    nome, proporcao = carreta.tex_nome("TRANSILHA", AZUL_ESCURO, inclina=0.20)
     M["proporcao_nome"] = proporcao
     M.update({
         "chassi_pintado": material("chassi_azul", tuple(c * 0.45 for c in AZUL), 0.05, 0.60),
