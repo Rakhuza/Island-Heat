@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Velocímetro, carga da caçamba, piso (e se o carro derrapa, patina ou larga com o controle de
+## Velocímetro, carga da caçamba ou da carreta, piso (e se o carro derrapa, patina ou larga com o controle de
 ## largada), nitro (só com nitro instalado), cronômetro, avisos, ajuda de
 ## controles e, onde houver mapa, o mini mapa (mostrar_mapa()).
 ## Só lê o estado do carro e da corrida; avisos chegam por Eventos.aviso.
@@ -89,10 +89,12 @@ func _process(delta: float) -> void:
 		_msg.text = ""
 
 
-## O que o caminhão leva na caçamba.
+## O que o caminhão leva na caçamba ou na carreta.
 func _carga() -> String:
 	var i := carro.implemento
 	var texto := i.descrever_carga() if i != null else ""
+	if carro.carreta != null:
+		texto = carro.carreta.descrever_carga()
 	return "Carga: %s   " % texto if texto != "" else ""
 
 

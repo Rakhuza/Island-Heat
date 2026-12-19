@@ -6,7 +6,7 @@ extends Node3D
 ## Tudo é gerado em código para ser fácil de ajustar: mude os pontos das rotas abaixo.
 ##
 ## Contrato: oferece estradas com piso, transform_largada() e marcadores nomeados
-## (marcador("mirante")), transform_patio_carreta(), vagas_parada() (a parada
+## (marcador("mirante")), transform_patio_carreta(), carretas_iniciais(), vagas_parada() (a parada
 ## de caminhões ao lado do posto) e faixas_rodovia() (o tráfego). Não sabe nada de corrida: largada, chegada e
 ## checkpoints são montados pelo GerenciadorCorrida a partir desses marcadores.
 
@@ -25,6 +25,10 @@ const PARADA_CAMINHOES := Vector3(60, 0, -124)
 ## Pátio de obras, no fim das ruas a oeste da garagem (a entrada, a leste,
 ## encosta na ponta delas).
 const PATIO_OBRAS := Vector3(-162, 0.07, 90)
+## Pátio de cargas, a noroeste da garagem: a entrada, a leste, encosta na
+## ponta da rua z = -60 e na da rua de acesso dele (z = -100), que não passa
+## pela cegonha.
+const PATIO_CARGAS := Vector3(-165, 0.07, -97)
 ## Afastamento (m) das faixas do tráfego do eixo da rodovia.
 const FAIXA_RODOVIA := 4.0
 
@@ -72,6 +76,8 @@ var marcadores: Dictionary = {}
 ## Luz do sol e ambiente, para o ciclo de dia e noite.
 ## Onde os basculantes carregam e despejam.
 var patio_obras: PatioObras
+## Onde as carretas carregam e descarregam.
+var patio_cargas: PatioCargas
 var sol: DirectionalLight3D
 var ambiente: Environment
 ## Luzes que acendem à noite (postes, cobertura do posto).
@@ -104,6 +110,7 @@ func _ready() -> void:
 	_posto()
 	_parada()
 	_patio_obras()
+	_patio_cargas()
 	_viaduto()
 	_mirante()
 	_terreno()
@@ -201,6 +208,7 @@ func _bairro() -> void:
 		[Vector3(-60, 0, -100), Vector3(-60, 0, 150), 10.0],
 		[Vector3(60, 0, -100), Vector3(60, 0, 120), 10.0],
 		[Vector3(90, 0, -60), Vector3(90, 0, 60), 10.0],
+		[Vector3(-121, 0, -100), Vector3(-55, 0, -100), 10.0], # acesso ao pátio de cargas
 	]
 	for i in ruas.size():
 		var r: Array = ruas[i]
@@ -419,6 +427,14 @@ func _patio_obras() -> void:
 	luzes_noturnas.append_array(patio_obras.luzes)
 
 
+func _patio_cargas() -> void:
+	patio_cargas = PatioCargas.new()
+	patio_cargas.name = "PatioCargas"
+	patio_cargas.position = PATIO_CARGAS
+	add_child(patio_cargas)
+	luzes_noturnas.append_array(patio_cargas.luzes)
+
+
 # ------------------------------------------------------------ mirante
 
 func _mirante() -> void:
@@ -591,6 +607,7 @@ func _marcadores() -> void:
 		"meio_atalho_terra": pontos_terra[int(pontos_terra.size() * 0.5)],
 		"posto_trevo": POSTO,
 		"patio_carreta": PATIO_CARRETA,
+		"patio_cargas": PATIO_CARGAS,
 		"parada_caminhoes": PARADA_CAMINHOES,
 		"trevo": ALCA_TREVO[1],
 	}
@@ -615,6 +632,14 @@ func transform_largada(vaga := 0) -> Transform3D:
 ## roda (1,30 m), a frente para leste.
 func transform_patio_carreta() -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), PATIO_CARRETA + Vector3(0, 1.32, 0))
+
+
+## Onde cada carreta começa num jogo novo (id do modelo → lugar do pino-rei).
+func carretas_iniciais() -> Dictionary:
+	return {
+		"cegonha": transform_patio_carreta(),
+		"graneleiro": patio_cargas.vaga("graneleiro"),
+	}
 
 
 ## Vagas da parada de caminhões, viradas para leste: "carreta" (o pino-rei

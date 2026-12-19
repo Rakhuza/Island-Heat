@@ -580,7 +580,13 @@ func _alternar_engate() -> void:
 		Eventos.aviso.emit(str(achou["motivo"]))
 		return
 	alvo.engatar(self)
-	Eventos.aviso.emit("Carreta engatada. T desengata (parado)%s." % ("; K abre as rampas (parado)" if alvo.modelo.tem_rampas else ""))
+	Eventos.aviso.emit("Carreta engatada. T desengata (parado)%s." % _dica_k(alvo.modelo))
+
+
+func _dica_k(m: ModeloCarreta) -> String:
+	if m.tem_rampas:
+		return "; K abre as rampas (parado)"
+	return "; K abre as bocas do fundo (em cima da moega)" if m.tem_bocas() else ""
 
 
 ## Com carreta: engata a segunda, se a primeira tem quinta roda e há uma logo
@@ -607,12 +613,18 @@ func _alternar_segunda() -> void:
 		Eventos.aviso.emit("Carreta desengatada: os pés de apoio desceram.")
 
 
-## Muda as rampas da carreta engatada ou da que está parada perto.
+## Muda as rampas (ou as bocas do fundo) da carreta engatada ou da que está
+## parada perto.
 func _mudar_rampas() -> void:
 	var alvo := carreta
 	if alvo == null:
 		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS, true)
-	if alvo == null or not alvo.modelo.tem_rampas:
+	if alvo == null:
+		return
+	if alvo.modelo.tem_bocas():
+		Eventos.aviso.emit(alvo.usar_bocas())
+		return
+	if not alvo.modelo.tem_rampas:
 		return
 	if absf(velocidade_kmh()) > Carreta.VELOCIDADE_MANOBRA:
 		Eventos.aviso.emit("Pare para mexer nas rampas da carreta.")

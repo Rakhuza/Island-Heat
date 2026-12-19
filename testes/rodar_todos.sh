@@ -77,6 +77,7 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kabuto - - 94.16 cegonha:4"
 	"asfalto harlan_grizzly - - 117.21 simples_33t:cheia"
 	"asfalto tetsuyama_kabuto - - 122.56 simples_33t:cheia"
+	"asfalto harlan_grizzly - - 115.11 graneleiro:cheia"
 	"asfalto harlan_grizzly - - 119.58 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
@@ -243,6 +244,15 @@ if grep -q "PESO OK" <<<"$saida"; then
 	echo "ok     peso: os cavalos com 33,5 t, o bitrem de 49 t e as regras do engate dele"
 else
 	echo "FALHA  peso das carretas"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/graneleiro.tscn 2>&1)
+if grep -q "GRANELEIRO OK" <<<"$saida"; then
+	echo "ok     graneleiro: engatar, encher na tulha, esvaziar na moega, dirigindo, e reabrir com a carga"
+else
+	echo "FALHA  graneleiro e pátio de cargas"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
