@@ -78,7 +78,7 @@ func _reciclar(v: Carro, f: PackedVector3Array) -> void:
 	var c := v.carreta
 	var entrada := 0.0
 	if c != null:
-		entrada = v.modelo.quinta_roda.z + c.modelo.traseira + 6.0
+		entrada = v.modelo.quinta_roda.z + c.comprimento_do_conjunto() + 6.0
 	var dados := _na_faixa(f, entrada)
 	var t: Transform3D = dados["transform"]
 	var livre := _livre(v, t.origin)

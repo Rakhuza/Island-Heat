@@ -49,6 +49,7 @@ marchas = 10
 centro_massa = Vector3(0, 0.28, -0.33)
 freio_motor = 0.3
 comprimento_inercia = 6.8
+eixos_motrizes = 2
 implemento = SubResource("cacamba")
 cena_modelo = ExtResource("3")
 altura_modelo = -0.84

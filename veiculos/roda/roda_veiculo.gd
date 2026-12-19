@@ -79,6 +79,9 @@ var posicao := Vector3.ZERO
 var raio := 0.33
 ## Roda da frente: esterça e não tem freio de mão.
 var dianteira := false
+## Rigidez a mais da mola desta roda, em N/m (a suspensão a ar do cavalo com a
+## carreta carregada). O amortecedor acompanha.
+var reforco_mola := 0.0
 
 ## A roda tocou o chão no último quadro.
 var no_chao := false
@@ -146,7 +149,11 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 		# Chão que se move: o que conta é a velocidade em relação a ele.
 		vel_ponto -= corpo_chao.linear_velocity + corpo_chao.angular_velocity.cross(ponto - corpo_chao.global_position)
 	var vel_mola := vel_ponto.dot(up)
-	var f_mola := p.rigidez_mola * compressao - p.amortecimento * vel_mola
+	var rigidez := p.rigidez_mola + reforco_mola
+	var amortecimento := p.amortecimento
+	if reforco_mola > 0.0:
+		amortecimento *= sqrt(rigidez / p.rigidez_mola)
+	var f_mola := rigidez * compressao - amortecimento * vel_mola
 	f_mola = clampf(f_mola, 0.0, q.massa * GRAVIDADE * MOLA_MAXIMA)
 	corpo.apply_force(up * f_mola, offset)
 	if corpo_chao != null:

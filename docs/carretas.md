@@ -1,0 +1,91 @@
+# Island Heat — plano das carretas
+
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapa 1 feita; a próxima é o graneleiro.
+
+## Decidido por Thomas
+
+- Seis tipos novos, além da cegonha: **baú, graneleiro, tanque, prancha rebaixada, porta-contêiner e florestal**.
+- **Carregar e descarregar já nesta leva**, com pontos de carga no mapa, antes dos fretes.
+- **Bitrem já nesta leva**, para graneleiro, tanque, baú e florestal.
+- **Só cavalos 6x4 puxam bitrem**: hoje o Harlan Grizzly, e os 6x4 que vierem.
+- Tanque: só o peso. Sem líquido balançando, vazamento ou fogo.
+
+## Marcas
+
+| Marca | Perfil | Carretas |
+|---|---|---|
+| **Transilha** (já existe) | transporte em geral | cegonha, baú, prancha |
+| **Araponga** (nova) | do interior, robusta e simples | graneleiro, florestal |
+| **Portomar** (nova) | do litoral, aço e solda | tanque, porta-contêiner |
+
+## Carretas simples
+
+Fichas para calibrar na física.
+
+| Carreta | Eixos | Vazia | Carga até | Peculiaridade |
+|---|---|---|---|---|
+| Baú | 3 | 7,0 t | 22 t | alta e fechada: a que mais segura no ar e a que mais inclina |
+| Graneleiro | 3 | 7,5 t | 26 t | a mais pesada cheia; lona por cima |
+| Tanque | 3 | 7,5 t | 25 t | cilíndrico, pouco arrasto; pesado e previsível |
+| Prancha | 3 | 9,0 t | 25 t | centro de massa baixo; passa perto do chão em lombadas e cristas |
+| Porta-contêiner | 3 | 5,5 t | 24 t, com o contêiner | a mais leve vazia; o contêiner é um objeto à parte |
+| Florestal | 3 | 6,5 t | 25 t | carga alta, tomba fácil; vazia, leve e arisca |
+
+## Carregar e descarregar
+
+Um **pátio de cargas** perto da garagem, como o pátio de obras. Porto, zona rural e serraria entram quando a ilha for o mundo do jogo.
+
+| Carreta | Carrega | Descarrega |
+|---|---|---|
+| Baú | de ré na doca, portas abertas; os paletes aparecem | na doca |
+| Graneleiro | embaixo do silo, como o Jatobá | K abre as bocas do fundo, sobre a moega |
+| Tanque | embaixo do braço de enchimento | no posto do trevo |
+| Prancha | o veículo sobe dirigindo pela rampa e trava (F), como na cegonha; leva também um caminhão | desce dirigindo |
+| Porta-contêiner | parada embaixo do pórtico, K | K no pórtico |
+| Florestal | ao lado da grua, que põe os feixes | na grua |
+
+A carga é visual, com peso, sem simular cada item (a simplificação do Jatobá). O contêiner fica onde foi deixado e entra no save, como a caçamba de entulho.
+
+## Bitrem
+
+- Duas carretas mais curtas, de dois eixos cada. A da frente tem uma **quinta roda atrás**, onde a outra engata. Cada uma é uma `Carreta` própria, com a mesma articulação do engate de sempre.
+- Versões: graneleiro, tanque, baú e florestal. Conjunto de uns 11 t vazio e até 38 t de carga; com o Grizzly, uns 57 t.
+- **Engate (T):** com a primeira engatada, dê ré até a segunda e T a engata; T de novo a solta. Para soltar a primeira, avance uns metros antes. No assistido, a segunda se alinha sozinha.
+- Um cavalo 4x2 que tente puxar o conjunto recebe o aviso "Este conjunto pede um cavalo 6x4". A primeira carreta sozinha, qualquer cavalo puxa.
+
+## Ordem de entrega
+
+Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovada por Thomas antes do próximo.
+
+1. ✅ **Base e teste de peso** (19 de dezembro de 2026), com caixas no lugar dos modelos:
+   - **Carga a granel:** `ModeloCarreta.carga_maxima`, `carga_base` e `carga_altura`; `Carreta.definir_peso_carga(kg)` soma a massa e sobe o centro de massa conforme enche. Fica no save (`peso_carga`).
+   - **Freio por carreta, com válvula sensível à carga:** a força da ficha vale cheia e, vazia, não passa de 0,55 do peso, para as rodas não travarem. A cegonha freia igual.
+   - **Bitrem:** `ModeloCarreta.quinta_roda` e `serve_de_segunda`; `Carreta.engatar_na_carreta()`, `dianteira`, `segunda` e as medidas do conjunto (massa, freio, estabilidade, ângulo, comprimento), que a IA, o tráfego e a câmera usam. O conjunto engatado fica no save (`segunda`).
+   - **6x4:** `ModeloCarro.eixos_motrizes` (2 no Grizzly e no Jatobá).
+   - **Sem rampas:** `ModeloCarreta.tem_rampas` desliga K e F nas carretas que não levam carros.
+   - **Dois defeitos que só o peso mostrou,** corrigidos no `Carro`:
+     - As rodas do cavalo tentavam segurar de lado massa demais, e ele tremia: o Kabuto com 33 t não chegava a 60 km/h em 40 s. Agora há um teto (`MASSA_NAS_RODAS_MAXIMA`, 1,8 vez a massa do cavalo).
+     - A traseira do cavalo abaixava 24 cm com a carreta cheia. A mola de trás endurece com o peso (`AFUNDA_MAXIMO`), como uma suspensão a ar: 5 a 7 cm.
+   - **Teste novo** (`testes/peso.tscn`): os quatro cavalos com 33,5 t e o Grizzly com o bitrem, e as regras do engate.
+
+| Conjunto | Total | 60 km/h em | Para de 60 km/h em | Subida de 8% |
+|---|---|---|---|---|
+| Älg + 33,5 t | 40,7 t | 17,6 s | 47,6 m | 36 km/h |
+| Amboss + 33,5 t | 40,3 t | 19,2 s | 41,2 m | 33 km/h |
+| Kabuto + 33,5 t | 39,7 t | 19,7 s | 48,2 m | 32 km/h |
+| Grizzly + 33,5 t | 42,1 t | 16,2 s | 51,1 m | 38 km/h |
+| Grizzly + bitrem | 57,6 t | 22,0 s | 58,2 m | 30 km/h |
+
+   Na Estrada antiga, com 33,5 t, os cavalos fazem de 117,21 s (Grizzly) a 122,83 s (Amboss), e o bitrem cheio faz 119,58 s. Ele **passa nos grampos** e dobra menos que a cegonha (36°, contra até 75°), porque as carretas são curtas. Os tempos da cegonha com quatro carros mudaram pouco (Kabuto, de 94,71 para 94,16 s); os outros são os de antes.
+2. **Graneleiro** e o pátio de cargas (aproveita o silo do pátio de obras).
+3. **Baú** e a doca.
+4. **Tanque** e o abastecimento do posto.
+5. **Florestal** e a grua.
+6. **Porta-contêiner,** o contêiner e o pórtico.
+7. **Prancha** (aproveita a rampa e a trava da cegonha).
+8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
+9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
+
+## Fica para depois
+
+Fretes e pagamento (com a economia), peças da carreta, líquido e fogo no tanque, e o próximo cavalo 6x4.

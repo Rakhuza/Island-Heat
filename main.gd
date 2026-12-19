@@ -12,7 +12,8 @@ const PALETA := preload("res://veiculos/dados/paletas/pintura.tres")
 const ENCONTROS: Array[Encontro] = [preload("res://encontros/dados/posto_do_trevo.tres")]
 ## Seção do salvamento com o progresso: {"rivais": [ids dos pilotos desafiados]}.
 const SECAO_PROGRESSO := "progresso"
-## Seção com as carretas deixadas no mundo: {"lista": [Carreta.para_dicionario()]}.
+## Seção com as carretas deixadas no mundo: {"lista": [Carreta.para_dicionario()]},
+## com "segunda" (o índice nesta lista) na que puxa outra, num bitrem.
 const SECAO_CARRETAS := "carretas"
 ## Seção com as opções do jogador: {"engate_assistido": bool}.
 const SECAO_OPCOES := "opcoes"
@@ -157,6 +158,7 @@ func _montar_carretas() -> void:
 	if lista.is_empty():
 		var t := trecho.transform_patio_carreta()
 		lista = [{"modelo": CARRETA_INICIAL.id(), "posicao": [t.origin.x, t.origin.y, t.origin.z], "angulo": deg_to_rad(-90.0), "rampas": 0}]
+	var segundas: Array[int] = []
 	for dados: Dictionary in lista:
 		var caminho := "res://veiculos/dados/carretas/%s.tres" % str(dados.get("modelo", ""))
 		if not ResourceLoader.exists(caminho):
@@ -164,14 +166,23 @@ func _montar_carretas() -> void:
 		var c := Carreta.criar(load(caminho) as ModeloCarreta)
 		add_child(c)
 		c.restaurar(dados)
-		c.estado_mudou.connect(_gravar_carretas)
 		carretas.append(c)
+		segundas.append(int(dados.get("segunda", -1)))
+	# Os bitrens deixados engatados, depois que todas estão no lugar.
+	for i in carretas.size():
+		if segundas[i] >= 0 and segundas[i] < carretas.size() and segundas[i] != i:
+			carretas[segundas[i]].engatar_na_carreta(carretas[i], false)
+	for c in carretas:
+		c.estado_mudou.connect(_gravar_carretas)
 
 
 func _gravar_carretas() -> void:
 	var lista: Array = []
 	for c in carretas:
-		lista.append(c.para_dicionario())
+		var dados := c.para_dicionario()
+		if is_instance_valid(c.segunda):
+			dados["segunda"] = carretas.find(c.segunda)
+		lista.append(dados)
 	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 

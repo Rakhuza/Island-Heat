@@ -121,14 +121,14 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var desaceleracao := mu * GRAVIDADE * FATOR_FRENAGEM
 	if carreta != null:
 		# O cavalo freia na proporção da massa dele; a carreta, com força fixa.
-		var total := carro.mass + carreta.mass
-		desaceleracao = minf(desaceleracao, (desaceleracao * carro.mass + carreta.modelo.freio * FATOR_FRENAGEM) / total) * FRENAGEM_COM_CARRETA
+		var total := carro.mass + carreta.massa_do_conjunto()
+		desaceleracao = minf(desaceleracao, (desaceleracao * carro.mass + carreta.freio_do_conjunto() * FATOR_FRENAGEM) / total) * FRENAGEM_COM_CARRETA
 	# Tombamento: só caminhões (os carros têm a força lateral alta dos pneus).
 	var a_tombamento := INF
 	if carro.modelo.eh_caminhao() or carreta != null:
 		var estab := carro.estabilidade()
 		if carreta != null:
-			estab = minf(estab, carreta.estabilidade())
+			estab = minf(estab, carreta.estabilidade_do_conjunto())
 		_estabilidade = estab if _estabilidade < 0.0 else lerpf(_estabilidade, estab, 0.05)
 		a_tombamento = _estabilidade * GRAVIDADE * fator_tombamento
 	var pressao := carro.preparacao_final.pressao_dianteira + carro.preparacao_final.pressao_traseira
@@ -165,14 +165,15 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 		# ...mas, com o volante virado, freia menos: a freada forte em curva
 		# leva ao L. Se a carreta já está dobrando, solta o freio.
 		comando.frear *= lerpf(1.0, FREIO_EM_CURVA, minf(absf(dir), 1.0))
-		if carreta.angulo_articulacao() > ARTICULACAO_MAX and kmh > 15.0:
+		if carreta.articulacao_maxima() > ARTICULACAO_MAX and kmh > 15.0:
 			comando.frear = 0.0
 			comando.acelerar = 0.0
 		comando.nitro = false
 
 
 ## Quanto deslocar o ponto de mira para fora da curva: a carreta corta por
-## dentro (L² ÷ 2R, onde L vai do pino-rei ao eixo do meio dela).
+## dentro (L² ÷ 2R, onde L vai do pino-rei ao eixo do meio dela; num bitrem,
+## somam-se os L² das duas).
 func _abrir_curva(k: int, carreta: Carreta) -> Vector3:
 	if k <= 0 or k >= caminho.size() - 1 or _raios[k] > 300.0:
 		return Vector3.ZERO
@@ -185,9 +186,12 @@ func _abrir_curva(k: int, carreta: Carreta) -> Vector3:
 	var dentro := d2.normalized() - d1.normalized()
 	if dentro.length() < 0.001:
 		return Vector3.ZERO
-	var eixos := carreta.modelo.eixos
-	var l := eixos[eixos.size() / 2] if not eixos.is_empty() else 10.0
-	return -dentro.normalized() * minf(l * l / (2.0 * _raios[k]), ABRIR_MAX)
+	var l2 := 0.0
+	for u in carreta.unidades():
+		var eixos := u.modelo.eixos
+		var l := eixos[eixos.size() / 2] if not eixos.is_empty() else 10.0
+		l2 += l * l
+	return -dentro.normalized() * minf(l2 / (2.0 * _raios[k]), ABRIR_MAX)
 
 
 ## Velocidade máxima numa curva de raio r com o atrito mu. Com pressão

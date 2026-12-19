@@ -138,6 +138,6 @@ func _folga() -> Vector2:
 	var traseira := m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5
 	if alvo.carreta != null:
 		# Com carreta, a traseira é a dela (a partir da quinta roda).
-		traseira = maxf(traseira, m.quinta_roda.z + alvo.carreta.modelo.traseira * FOLGA_CARRETA)
+		traseira = maxf(traseira, m.quinta_roda.z + alvo.carreta.comprimento_do_conjunto() * FOLGA_CARRETA)
 	var teto := maxf(m.posicao_cabine.y + m.tamanho_cabine.y * 0.5, m.posicao_carroceria.y + m.tamanho_carroceria.y * 0.5)
 	return Vector2(maxf(traseira - TRASEIRA_CARRO, 0.0), maxf(teto - TETO_CARRO, 0.0))
