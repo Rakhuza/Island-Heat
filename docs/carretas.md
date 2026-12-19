@@ -57,7 +57,7 @@ A carga é visual, com peso, sem simular cada item (a simplificação do Jatobá
 
 Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovada por Thomas antes do próximo.
 
-1. ✅ **Base e teste de peso** (19 de dezembro de 2026), com caixas no lugar dos modelos:
+1. ✅ **Base e teste de peso** (19 de dezembro de 2026, PR #128), com caixas no lugar dos modelos:
    - **Carga a granel:** `ModeloCarreta.carga_maxima`, `carga_base` e `carga_altura`; `Carreta.definir_peso_carga(kg)` soma a massa e sobe o centro de massa conforme enche. Fica no save (`peso_carga`).
    - **Freio por carreta, com válvula sensível à carga:** a força da ficha vale cheia e, vazia, não passa de 0,55 do peso, para as rodas não travarem. A cegonha freia igual.
    - **Bitrem:** `ModeloCarreta.quinta_roda` e `serve_de_segunda`; `Carreta.engatar_na_carreta()`, `dianteira`, `segunda` e as medidas do conjunto (massa, freio, estabilidade, ângulo, comprimento), que a IA, o tráfego e a câmera usam. O conjunto engatado fica no save (`segunda`).
