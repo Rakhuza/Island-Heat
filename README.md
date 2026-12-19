@@ -42,7 +42,7 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
 - **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
 - **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra), espaço para despejar a caçamba do basculante e as caçambas de entulho, junto da mureta norte.
-- **Pátio de cargas**, a noroeste da garagem, no fim da rua ao norte dela e de uma rua de acesso própria: a tulha de soja com quatro bicas, três silos, a moega coberta, o armazém com a doca de duas baias, o braço de enchimento de combustível com dois tanques de armazenagem, e o graneleiro, o baú e o tanque, que esperam nas vagas deles.
+- **Pátio de cargas**, a noroeste da garagem, no fim da rua ao norte dela e de uma rua de acesso própria: a tulha de soja com quatro bicas, três silos, a moega coberta, o armazém com a doca de duas baias, o braço de enchimento de combustível com dois tanques de armazenagem, as duas gruas de toras, e o graneleiro, o baú, o tanque e a florestal, que esperam nas vagas deles.
 - **Via de serviço e descarga do Posto do Trevo:** sai da avenida entre a parada de caminhões e o posto, passa pelas bocas dos tanques dele e contorna a parada, de volta à avenida.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
@@ -113,6 +113,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 ![Tanque Portomar no braço de enchimento e no posto](docs/imagens/tanque-posto.jpg)
 
+**Florestal e gruas:** a florestal Araponga leva 25 t de toras de eucalipto, em oito feixes. Pare ao lado da grua do depósito, no pátio de cargas, virado para qualquer lado: ela pega os feixes na mesa de roletes e os põe um a um, em uns 30 segundos. A grua da serraria, na mesma pista, tira. Elas trabalham sozinhas, com ou sem o cavalo, e dá para sair antes: a carreta fica com os feixes que entraram. Cheia, a carga é alta e ela é a carreta que tomba mais fácil, então alivie antes da curva. Um save antigo ganha a florestal na vaga dela.
+
+![Florestal Araponga nas gruas de toras](docs/imagens/gruas-toras.jpg)
+
 **Poliguindaste e caçambas de entulho:** o Imbuia Angico pega caçambas de entulho do chão e as larga onde você quiser. Um jogo novo tem três no pátio de obras, uma vazia e duas com entulho. Dê ré até a caçamba ficar sob os braços e aperte K: o aviso diz quanto falta e para que lado. Com o **Engate** assistido (menu inicial), basta parar perto, e ela se alinha. A manobra leva uns 12 segundos, com o caminhão travado nas sapatas. K de novo larga a caçamba, se houver espaço atrás. Com ela cheia, o caminhão pesa quase o dobro. As caçambas ficam salvas onde você as deixar.
 
 ![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
@@ -153,7 +157,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, florestal e gruas de toras, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)

@@ -1,21 +1,24 @@
 class_name PatioCargas
 extends Patio
 ## O pátio de cargas (docs/carretas.md), onde as carretas carregam e
-## descarregam. Os grãos: a tulha, uma caixa comprida com quatro bicas sobre a pista do norte, que enche o graneleiro de soja de ponta a
-## ponta sem ele andar; e a moega, a grade no chão da pista do meio, coberta,
-## em que ele abre as bocas do fundo. As duas pistas correm ao longo do eixo X
+## descarregam. Os grãos: a tulha, uma caixa comprida com quatro bicas sobre a
+## pista do norte, que enche o graneleiro de soja de ponta a ponta sem ele
+## andar; e a moega, a grade no chão da pista do meio, coberta, em que ele abre
+## as bocas do fundo. As duas pistas correm ao longo do eixo X
 ## e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
 ## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
 ## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
 ## por vez, e a carreta pode ficar lá sem o cavalo. O combustível: o braço de
 ## enchimento (BracoEnchimento), na pista ao sul da moega, que enche o tanque.
+## As toras: na pista entre a tulha e a moega, a grua que carrega a florestal e
+## a que a descarrega (GruaToras).
 ## A entrada fica a leste (+X).
 ##
 ## Contrato:
 ##   recebe   carro (o do jogador; só a carreta dele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), tulha e moega (o meio de
-##            cada uma no chão, no mundo), braco, doca(baia) (onde a traseira do baú
-##            encosta), carregando e vaga(id) (onde a carreta começa num jogo
+##            cada uma no chão, no mundo), braco, gruas, doca(baia) (onde a
+##            traseira do baú encosta), carregando e vaga(id) (onde a carreta começa num jogo
 ##            novo)
 ##   faz      enche a carreta embaixo da tulha, passa os paletes na doca e diz
 ##            às carretas se as bocas delas estão na moega
@@ -27,9 +30,11 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41)}
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42)}
 ## O meio do braço de enchimento do tanque.
 const BRACO := Vector3(-8, 0, 14)
+## O meio da pista em cada grua de toras: a que carrega e a que descarrega.
+const GRUAS: Array[Vector3] = [Vector3(13, 0, -12), Vector3(-15, 0, -12)]
 
 ## As bicas ao longo da tulha: os montes do graneleiro.glb caem embaixo delas.
 const BICAS := [-4.15, -1.35, 1.45, 4.25]
@@ -73,6 +78,8 @@ var carregando := ""
 var tulha := Vector3.ZERO
 var moega := Vector3.ZERO
 var braco: BracoEnchimento
+## A que carrega e a que descarrega, nessa ordem.
+var gruas: Array[GruaToras] = []
 
 var _caindo: Array[CPUParticles3D] = []
 var _aberta: Carreta
@@ -101,6 +108,14 @@ func _ready() -> void:
 	braco.position = BRACO
 	add_child(braco)
 	luzes.append_array(braco.luzes)
+	for i in GRUAS.size():
+		var grua := GruaToras.new()
+		grua.name = "Grua%d" % (i + 1)
+		grua.poe = i == 0
+		grua.position = GRUAS[i]
+		add_child(grua)
+		luzes.append_array(grua.luzes)
+		gruas.append(grua)
 	_vagas()
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 8.0, 18), "PÁTIO DE CARGAS", Color(1, 0.75, 0.35), 110)
 	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 19), Vector3(-32, 0, -16), Vector3(-32, 0, 24)]:
@@ -265,8 +280,10 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
 		elif carro.carreta != null and carro.carreta.modelo.tem_mangueira():
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo do braço de enchimento para carregar gasolina. Ela é entregue no Posto do Trevo.")
+		elif carro.carreta != null and carro.carreta.modelo.feixes > 0:
+			Eventos.aviso.emit("Pátio de cargas: pare ao lado da grua do depósito para carregar toras; a da serraria descarrega.")
 		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
-			Eventos.aviso.emit("Pátio de cargas: o graneleiro, o baú e o tanque esperam aqui um cavalo mecânico, se ninguém os levou.")
+			Eventos.aviso.emit("Pátio de cargas: as carretas esperam aqui um cavalo mecânico, se ninguém as levou.")
 	_dentro = dentro
 
 

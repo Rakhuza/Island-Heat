@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carretas/florestal.glb" id="2"]
+[ext_resource type="PackedScene" path="res://veiculos/dados/carretas/florestal_colisao.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Florestal"
+fabricante = "Araponga"
+descricao = "Esqueleto de três eixos com fueiros, para toras de eucalipto. A grua põe oito feixes, um por vez, ao lado da pista. Vazia, é leve e arisca; cheia, a carga fica alta e ela é a que tomba mais fácil: alivie antes da curva."
+massa = 6500.0
+freio = 120000.0
+arrasto = 3.4
+centro_massa = Vector3(0, 0.05, 6.2)
+traseira = 12.1
+eixos = PackedFloat32Array(8.3, 9.55, 10.8)
+meia_bitola = 0.95
+altura_forca_lateral = 0.25
+raio_roda = 0.5
+altura_rodas = -0.6
+curso = 0.25
+rigidez_mola = 430000.0
+amortecimento = 30000.0
+pes_z = 2.2
+pes_x = 0.9
+pes_altura = -0.45
+pes_curso = 0.8
+tem_rampas = false
+carga_maxima = 25000.0
+materiais = PackedStringArray("toras")
+carga_base = Vector3(0, 0.22, 5.86)
+carga_altura = 2.1
+feixes = 8
+baias = 4
+passo_baia = 3.07
+altura_camada = 1.02
+cena_modelo = ExtResource("2")
+cena_colisao = ExtResource("3")
+cor = Color(0.2, 0.39, 0.28, 1)
