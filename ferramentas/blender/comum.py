@@ -408,7 +408,9 @@ def caixa_lados(nome, x_dentro, x_fora, y0, y1, z0, z1, m, chanfro=0.01):
     return pecas
 
 
-def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10):
+def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10, suave=False):
+    """Cilindro no eixo "X", "Y" ou "Z". Com `suave`, o lado é arredondado (as
+    tampas continuam retas), sem as facetas."""
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=raio,
                           radius2=raio, depth=comprimento)
@@ -416,6 +418,9 @@ def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10):
     bm.to_mesh(me)
     bm.free()
     me.materials.append(m)
+    if suave:
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(50))
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     if eixo == "Y":
@@ -424,6 +429,48 @@ def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10):
         ob.rotation_euler = (0, math.radians(90), 0)
     ob.location = centro
     return ob
+
+
+def tubo(nome, pontos, raio, m, lados=6):
+    """Tubo ou mangueira redonda ao longo de uma polilinha de pontos (X, Y, Z)."""
+    pontos = [Vector(p) for p in pontos]
+    bm = bmesh.new()
+    aneis = []
+    for i, p in enumerate(pontos):
+        eixo = (pontos[min(i + 1, len(pontos) - 1)] - pontos[max(i - 1, 0)]).normalized()
+        u = eixo.cross(Vector((0, 0, 1)) if abs(eixo.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        v = eixo.cross(u)
+        aneis.append([bm.verts.new(p + raio * (math.cos(2 * math.pi * k / lados) * u + math.sin(2 * math.pi * k / lados) * v))
+                      for k in range(lados)])
+    for a, b in zip(aneis, aneis[1:]):
+        for k in range(lados):
+            j = (k + 1) % lados
+            bm.faces.new((a[k], a[j], b[j], b[k]))
+    bm.faces.new(aneis[0][::-1])
+    bm.faces.new(aneis[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(60))
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def curva(pontos, passos=3):
+    """Passa uma curva macia (Catmull-Rom) pelos pontos (Y, Z) de um perfil."""
+    pts = [pontos[0]] + list(pontos) + [pontos[-1]]
+    saida = []
+    for i in range(1, len(pts) - 2):
+        a, b, c, d = pts[i - 1:i + 3]
+        for k in range(passos):
+            t = k / passos
+            saida.append(tuple(0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                      + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(2)))
+    return saida + [tuple(pontos[-1])]
 
 
 def arco_caixa(yc, raio, z_base, pontos=9, expoente=3.2):
