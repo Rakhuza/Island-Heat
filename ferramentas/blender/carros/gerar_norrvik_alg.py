@@ -5,7 +5,8 @@ espírito dos V8 suecos que dominaram as estradas brasileiras: capô comprido e
 quadrado com grade cromada alta e NORRVIK no alto, para-lamas largos e
 quadrados, faróis retangulares no para-choque, cabine leito alta com pala de
 sol sobre o para-brisa e buzinas a ar no teto, chaminé de escape cromada atrás
-da cabine, filtro de ar, tanques dos dois lados, quinta roda sobre o eixo de
+da cabine, filtro de ar, tanques dos dois lados, passarela e tanques de ar
+entre a cabine e a quinta roda, que fica sobre o eixo de
 trás, para-lamas de quarto nas rodas de trás e a barra de luzes no fim do
 chassi. Rodado duplo atrás (só visual). Estilo PS2.
 
@@ -21,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # comum.py
 import comum  # noqa: E402
 
-comum.geometria(eixo_diant=2.20, eixo_tras=-1.70, raio_roda=0.53)
+comum.geometria(eixo_diant=2.20, eixo_tras=-2.45, raio_roda=0.53)
 from comum import *  # noqa: E402,F403
 from comum import np  # noqa: E402
 import caminhao  # noqa: E402
@@ -37,8 +38,8 @@ Y_FRENTE = 3.55
 Z_CAB_B = 1.00
 Z_CINT = 1.95
 Z_TETO = 3.05
-Y_FIM = -2.80
-Y_QUINTA = -1.55
+Y_FIM = -3.55
+Y_QUINTA = -2.30                    # longe da cabine: a quina da carreta gira a 1,39 m do pino
 Z_QUINTA = 1.28
 CROMO_TEX = (0.82, 0.83, 0.85)
 
@@ -107,7 +108,7 @@ def construir():
 
     # ---------------------------------------------- chassi e eixos
     partes += caixa_lados("longarina", 0.42, 0.50, Y_FIM + 0.05, Y_FRENTE - 0.10, 0.76, 1.06, M["chassi"], 0.0)
-    for y in (-2.6, -1.0, 0.4, 1.6, 3.2):
+    for y in (-3.35, -1.75, -0.8, 0.4, 1.6, 3.2):
         partes.append(caixa("travessa", (-0.42, y - 0.05, 0.80), (0.42, y + 0.05, 1.02), M["chassi"], 0.0))
     partes.append(cilindro("eixo_t", (0, EIXO_TRAS, RAIO_RODA), 0.09, 2 * RODA_X - 0.25, "X", M["chassi"], 8))
     partes.append(cilindro("diferencial", (0, EIXO_TRAS, RAIO_RODA), 0.26, 0.34, "Y", M["chassi"], 12))
@@ -202,6 +203,15 @@ def construir():
         for y in (-0.90, 0.20):
             a, b = sorted((lado * 0.50, lado * 1.10))
             partes.append(caixa("cinta_tanque", (a, y - 0.025, 0.50), (b, y + 0.025, 1.10), M["chassi"], 0.004))
+    # Passarela entre as longarinas e os tanques de ar, no vão até a quinta roda.
+    partes.append(caixa("passarela", (-0.52, Y_QUINTA + 0.52, 1.06), (0.52, Y_CAB_T - 0.06, 1.09), M["aco"], 0.006))
+    for k in range(5):
+        y = Y_QUINTA + 0.62 + k * 0.16
+        partes.append(caixa("friso_passarela", (-0.46, y - 0.02, 1.088), (0.46, y + 0.02, 1.098), M["chassi"], 0.0))
+    for lado in (1, -1):
+        partes.append(cilindro("tanque_ar", (lado * 0.72, -1.48, 0.84), 0.14, 0.62, "Y", M["chassi"], 16, suave=True))
+        for y in (-1.66, -1.30):
+            partes.append(caixa("cinta_ar", (lado * 0.72 - 0.15, y - 0.018, 0.69), (lado * 0.72 + 0.15, y + 0.018, 0.99), M["aco"], 0.004))
     # Quinta roda.
     partes.append(caixa("base_quinta", (-0.48, Y_QUINTA - 0.35, 1.06), (0.48, Y_QUINTA + 0.35, Z_QUINTA - 0.06), M["chassi"], 0.01))
     partes.append(cilindro("quinta_roda", (0, Y_QUINTA, Z_QUINTA - 0.03), 0.48, 0.06, "Z", M["aco"], 24))
