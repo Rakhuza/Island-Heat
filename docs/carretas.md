@@ -70,7 +70,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
 
 | Conjunto | Total | 60 km/h em | Para de 60 km/h em | Subida de 8% |
 |---|---|---|---|---|
-| Älg + 33,5 t | 40,7 t | 17,6 s | 47,6 m | 36 km/h |
+| Älg + 33,5 t | 40,7 t | 17,3 s | 46,1 m | 36 km/h |
 | Amboss + 33,5 t | 40,3 t | 19,2 s | 41,2 m | 33 km/h |
 | Kabuto + 33,5 t | 39,7 t | 19,7 s | 48,2 m | 32 km/h |
 | Grizzly + 33,5 t | 42,1 t | 16,2 s | 51,1 m | 38 km/h |
