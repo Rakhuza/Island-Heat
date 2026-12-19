@@ -333,13 +333,15 @@ def _triangular_tampas_iguais(bm, x0, x1, tol=1e-5):
 
 
 def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
-                     ajuste=None, tampas_retas=False):
+                     ajuste=None, tampas_retas=False, limitar=True):
     """Extruda um perfil lateral (Y, Z) entre x0 e x1, com arestas chanfradas.
     `ajuste(co)` pode deformar cada vértice depois do chanfro. Com
     `tampas_retas`, a borda das tampas (as laterais) fica sempre marcada como
     aresta viva: com o chanfro de vários segmentos, o primeiro degrau é raso e
     a suavização entortava as normais da borda, que os triângulos compridos da
-    tampa espalhavam em listras pela lateral."""
+    tampa espalhavam em listras pela lateral. O chanfro encolhe, no corpo todo,
+    até caber no trecho mais curto do perfil; `limitar=False` o mantém (para um
+    perfil com uma curva macia de pontos próximos)."""
     bm = bmesh.new()
     a = [bm.verts.new((x0, y, z)) for y, z in perfil_yz]
     b = [bm.verts.new((x1, y, z)) for y, z in perfil_yz]
@@ -354,7 +356,7 @@ def solido_extrudado(nome, perfil_yz, x0, x1, m, chanfro=0.03, segmentos=2,
     if chanfro > 0:
         arestas = [e for e in bm.edges if e.calc_face_angle(0) > math.radians(20)]
         bmesh.ops.bevel(bm, geom=arestas, offset=chanfro, segments=segmentos,
-                        profile=0.5, affect="EDGES", clamp_overlap=True)
+                        profile=0.5, affect="EDGES", clamp_overlap=limitar)
     # Triangula as tampas (polígonos côncavos) para exportar sem surpresas.
     # As duas tampas recebem a mesma triangulação (a de x1 é copiada na de
     # x0): triangulada cada uma por si, a do outro lado sai com outras
@@ -527,9 +529,9 @@ class Cabine:
         co.x *= self.meia(co.z) / self.meia_base
         return co
 
-    def solido(self, perfil, m, chanfro=0.03):
+    def solido(self, perfil, m, chanfro=0.03, limitar=True):
         return solido_extrudado("cabine", perfil, -self.meia_base, self.meia_base, m,
-                                chanfro=chanfro, segmentos=2, ajuste=self.ajuste)
+                                chanfro=chanfro, segmentos=2, ajuste=self.ajuste, limitar=limitar)
 
     def janela_lateral(self, malha, pts_yz, m, desloc):
         """Polígono (Y, Z) colado no flanco, dos dois lados. Os pontos vão no
