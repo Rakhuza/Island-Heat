@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carretas/tanque.glb" id="2"]
+[ext_resource type="PackedScene" path="res://veiculos/dados/carretas/tanque_colisao.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Tanque"
+fabricante = "Portomar"
+descricao = "Tanque de aço de três eixos para combustível. Enche por cima, embaixo do braço de enchimento, e esvazia pela mangueira, do lado direito, na descarga de um posto. Redondo, fura bem o ar; com 25 t de gasolina, é pesado e previsível."
+massa = 7500.0
+freio = 125000.0
+arrasto = 2.6
+centro_massa = Vector3(0, 0.05, 6.1)
+traseira = 12.2
+eixos = PackedFloat32Array(8.3, 9.55, 10.8)
+meia_bitola = 0.95
+altura_forca_lateral = 0.25
+raio_roda = 0.5
+altura_rodas = -0.6
+curso = 0.25
+rigidez_mola = 435000.0
+amortecimento = 30000.0
+pes_z = 2.2
+pes_x = 0.9
+pes_altura = -0.45
+pes_curso = 0.8
+tem_rampas = false
+carga_maxima = 25000.0
+materiais = PackedStringArray("gasolina")
+vazao = 1700.0
+carga_base = Vector3(0, 0.17, 5.75)
+carga_altura = 1.4
+tampas = PackedVector3Array(0.16, 1.91, 1.25, 0.16, 1.91, 4.25, 0.16, 1.91, 7.25, 0.16, 1.91, 10.25)
+abertura_tampas = 110.0
+engate_descarga = Vector3(1.13, -0.34, 5.22)
+cena_modelo = ExtResource("2")
+cena_colisao = ExtResource("3")
+cor = Color(0.56, 0.58, 0.59, 1)

@@ -7,17 +7,19 @@ extends Patio
 ## e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
 ## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
 ## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
-## por vez, e a carreta pode ficar lá sem o cavalo. A entrada fica a leste (+X).
+## por vez, e a carreta pode ficar lá sem o cavalo. O combustível: o braço de
+## enchimento (BracoEnchimento), na pista ao sul da moega, que enche o tanque.
+## A entrada fica a leste (+X).
 ##
 ## Contrato:
 ##   recebe   carro (o do jogador; só a carreta dele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), tulha e moega (o meio de
-##            cada uma no chão, no mundo), doca(baia) (onde a traseira do baú
+##            cada uma no chão, no mundo), braco, doca(baia) (onde a traseira do baú
 ##            encosta), carregando e vaga(id) (onde a carreta começa num jogo
 ##            novo)
 ##   faz      enche a carreta embaixo da tulha, passa os paletes na doca e diz
 ##            às carretas se as bocas delas estão na moega
-##            (Carreta.sobre_moega) e se encostaram na doca (Carreta.na_doca)
+##            (Carreta.no_descarregador) e se encostaram na doca (Carreta.na_doca)
 
 ## Tamanho do terreno (X, Z), em metros.
 const TAMANHO := Vector2(90, 96)
@@ -25,7 +27,9 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33)}
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41)}
+## O meio do braço de enchimento do tanque.
+const BRACO := Vector3(-8, 0, 14)
 
 ## As bicas ao longo da tulha: os montes do graneleiro.glb caem embaixo delas.
 const BICAS := [-4.15, -1.35, 1.45, 4.25]
@@ -68,6 +72,7 @@ var carregando := ""
 ## O meio da tulha e o da moega, no chão, no mundo.
 var tulha := Vector3.ZERO
 var moega := Vector3.ZERO
+var braco: BracoEnchimento
 
 var _caindo: Array[CPUParticles3D] = []
 var _aberta: Carreta
@@ -91,9 +96,14 @@ func _ready() -> void:
 	_montar_silos()
 	_montar_moega()
 	_montar_armazem()
+	braco = BracoEnchimento.new()
+	braco.name = "BracoEnchimento"
+	braco.position = BRACO
+	add_child(braco)
+	luzes.append_array(braco.luzes)
 	_vagas()
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 8.0, 18), "PÁTIO DE CARGAS", Color(1, 0.75, 0.35), 110)
-	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 14), Vector3(-32, 0, -16), Vector3(-32, 0, 24)]:
+	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 19), Vector3(-32, 0, -16), Vector3(-32, 0, 24)]:
 		_poste(p)
 
 
@@ -110,11 +120,12 @@ func doca(baia: Baia) -> Vector3:
 # ------------------------------------------------------------------ carga
 
 func _physics_process(delta: float) -> void:
+	braco.carro = carro
 	_usar_doca(delta)
 	for no in get_tree().get_nodes_in_group(Carreta.GRUPO):
 		var c := no as Carreta
 		if c != null and c.modelo.tem_bocas():
-			c.sobre_moega = _na_moega(c)
+			c.no_descarregador = _na_moega(c)
 	var antes := carregando
 	carregando = ""
 	if carro != null and not carro.freeze:
@@ -252,8 +263,10 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
 		elif carro.carreta != null and carro.carreta.ultima().modelo.tem_portas():
 			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
+		elif carro.carreta != null and carro.carreta.modelo.tem_mangueira():
+			Eventos.aviso.emit("Pátio de cargas: pare embaixo do braço de enchimento para carregar gasolina. Ela é entregue no Posto do Trevo.")
 		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
-			Eventos.aviso.emit("Pátio de cargas: o graneleiro e o baú esperam aqui um cavalo mecânico, se ninguém os levou.")
+			Eventos.aviso.emit("Pátio de cargas: o graneleiro, o baú e o tanque esperam aqui um cavalo mecânico, se ninguém os levou.")
 	_dentro = dentro
 
 
@@ -431,44 +444,3 @@ func _vagas() -> void:
 func _faixas(p: Vector3, comprimento: float) -> void:
 	for dz: float in [-1.75, 1.75]:
 		_caixa(p + Vector3(0, 0.012, dz), Vector3(comprimento, 0.02, 0.16), Color(0.95, 0.85, 0.3), false)
-
-
-func _tronco(p: Vector3, raio_topo: float, raio_base: float, altura: float, lados: int, cor: Color) -> MeshInstance3D:
-	var no := MeshInstance3D.new()
-	var malha := CylinderMesh.new()
-	malha.top_radius = raio_topo
-	malha.bottom_radius = raio_base
-	malha.height = altura
-	malha.radial_segments = lados
-	malha.rings = 1
-	no.mesh = malha
-	no.position = p
-	no.material_override = _cor(cor)
-	add_child(no)
-	return no
-
-
-func _colisao_cilindro(p: Vector3, raio: float, altura: float) -> void:
-	var corpo := StaticBody3D.new()
-	corpo.collision_layer = 1
-	corpo.collision_mask = 0
-	corpo.position = p
-	var forma := CollisionShape3D.new()
-	var cilindro := CylinderShape3D.new()
-	cilindro.radius = raio
-	cilindro.height = altura
-	forma.shape = cilindro
-	corpo.add_child(forma)
-	add_child(corpo)
-
-
-func _letreiro(p: Vector3, texto: String, tamanho: int, giro: float) -> void:
-	var l := Label3D.new()
-	l.text = texto
-	l.position = p
-	l.rotation.y = giro
-	l.font_size = tamanho
-	l.pixel_size = 0.012
-	l.outline_size = 14
-	l.double_sided = false
-	add_child(l)

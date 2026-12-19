@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1, 2 e 3 feitas; na 4, o modelo do tanque espera a aprovação de Thomas.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 4 feitas; a próxima é a florestal.
 
 ## Decidido por Thomas
 
@@ -39,7 +39,7 @@ Um **pátio de cargas** perto da garagem, como o pátio de obras. Porto, zona ru
 |---|---|---|
 | Baú | de ré na baia de embarque da doca, com as portas abertas (K) | na baia de desembarque |
 | Graneleiro | embaixo do silo, como o Jatobá | K abre as bocas do fundo, sobre a moega |
-| Tanque | embaixo do braço de enchimento | no posto do trevo |
+| Tanque | embaixo do braço de enchimento | K liga a mangueira, na descarga do Posto do Trevo |
 | Prancha | o veículo sobe dirigindo pela rampa e trava (F), como na cegonha; leva também um caminhão | desce dirigindo |
 | Porta-contêiner | parada embaixo do pórtico, K | K no pórtico |
 | Florestal | ao lado da grua, que põe os feixes | na grua |
@@ -100,9 +100,14 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/bau.tscn`): o Grizzly engata o baú e dá ré até a doca dirigindo.
 
    ![Baú Transilha](imagens/carretas/bau.png)
-4. **Tanque Portomar** e o abastecimento do posto. Modelo feito, à espera da aprovação:
+4. ✅ **Tanque Portomar** e o abastecimento do posto (19 de dezembro de 2026), com a prévia aprovada por Thomas:
    - **Modelo:** tanque oval de aço com cordões de solda, pintado como casco de navio: zarcão embaixo da linha-d'água e aço claro em cima. PORTOMAR em letras de estêncil e a âncora da marca. Em cima, quatro bocas de visita, passarela com corrimão e escada; embaixo, os tubos dos mangotes, a descarga com quatro engates (à direita), extintores, e o losango e o painel 33/1203 de gasolina. 17 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_tanque.py`.
-   - **Para o abastecimento:** as tampas (`tampa_1` a `tampa_4`) têm a origem na dobradiça e giram em Z.
+   - **Encher:** o braço de enchimento (`mundo/cargas/braco_enchimento.gd`), na pista ao sul da moega. Parado embaixo dele (até 1,2 m ao longo, 0,8 m de lado e 8°), virado para qualquer lado, as tampas (`tampa_1` a `tampa_4`) abrem, cada braço vai à sua boca e desce, e as 25 t entram em 15 s. Andando, as tampas fecham.
+   - **Via de serviço:** nova, de 7,5 m, entre a parada de caminhões e o posto (`Trecho.VIA_SERVICO`). Passa pela descarga, contorna a parada por trás e volta à avenida. O pátio da frente do posto ficou livre, porque é onde param os carros do encontro.
+   - **Descarregar:** a descarga (`mundo/cargas/descarga_posto.gd`) fica à direita da via. Com os engates a até 5 m das bocas e 3 m da linha vermelha, K liga a mangueira em 2 s e o tanque esvazia em 15 s. Saindo com ela ligada, ela é recolhida.
+   - **Save:** a carga, na seção `carretas`. Um save de antes ganha o tanque na vaga dele.
+   - **Medido, Estrada antiga** (vazio e cheio): Älg 85,10 e 114,59 s; Amboss 86,76 e 118,73 s; Kabuto 84,37 e 117,63 s; Grizzly 85,57 e 113,22 s. É a mais rápida das simples (`arrasto` 2,6 e centro de massa baixo).
+   - **Teste novo** (`testes/tanque.tscn`): o Grizzly enche no pátio, descarrega no posto e dá a volta na via de serviço dirigindo; do pátio à avenida ele é posto no lugar.
 
    ![Tanque Portomar](imagens/carretas/tanque.png)
 5. **Florestal** e a grua.

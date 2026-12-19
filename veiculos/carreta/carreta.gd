@@ -14,9 +14,10 @@ extends RigidBody3D
 ## dela. Descarregado, volta a ser um carro normal. A carga a granel é só um
 ## peso (definir_peso_carga()), que sobe o centro de massa conforme enche.
 ##
-## Um ponto de carga enche com encher() e abre a lona antes (abrir_lona()), que
-## fecha sozinha quando a carreta anda. As bocas do fundo (usar_bocas()) só
-## abrem em cima de uma moega (sobre_moega, dito pelo pátio) e fecham ao sair.
+## Um ponto de carga enche com encher() e abre a lona (ou as tampas do tanque)
+## antes (abrir_lona()), que fecha sozinha quando a carreta anda. As bocas do
+## fundo, ou a mangueira do tanque (usar_bocas()), só abrem num ponto de descarga
+## (no_descarregador, dito pela moega ou pelo posto) e fecham ao sair dele.
 ## O baú carrega de ré na doca (na_doca, dito pelo pátio), com as portas abertas
 ## (usar_portas()), que precisam de espaço atrás para girar e fecham sozinhas
 ## andando para a frente; quem mexe as portas e os paletes é a CargaPaletes.
@@ -36,7 +37,8 @@ extends RigidBody3D
 ##            comprimento_do_conjunto(), peso_carga, material_carga,
 ##            definir_peso_carga(kg, material), aceita(material), encher(kg,
 ##            material), descrever_carga(), abrir_lona(), lona_livre(),
-##            usar_bocas(), bocas_abertas, sobre_moega, usar_portas(),
+##            usar_bocas(), bocas_abertas, no_descarregador,
+##            mangueira_ligada() (de 0 a 1), usar_portas(),
 ##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
@@ -97,6 +99,8 @@ const MASSA_SEGUNDA_NAS_RODAS := 0.5
 ## Segundos para a lona enrolar ou fechar e para as gavetas correrem.
 const DURACAO_LONA := 1.4
 const DURACAO_BOCAS := 0.5
+## Segundos para ligar ou recolher a mangueira do tanque.
+const DURACAO_MANGUEIRA := 2.0
 ## Para que lado (X) a lona enrola.
 const X_LONA := -1.2
 ## Espaço atrás (m) para as portas do baú girarem, e a velocidade para a frente
@@ -119,8 +123,9 @@ var segunda: Carreta
 var peso_carga := 0.0
 var material_carga := ""
 var bocas_abertas := false
-## As bocas estão em cima de uma moega (o pátio de cargas diz).
-var sobre_moega := false
+## Está num ponto de descarga: as bocas em cima da moega (o pátio de cargas diz)
+## ou o engate da mangueira ao lado das bocas do posto (a DescargaPosto diz).
+var no_descarregador := false
 var portas_abertas := false
 ## Encostada de ré numa doca (o pátio de cargas diz).
 var na_doca := false
@@ -146,7 +151,8 @@ var _rodas_visuais: Array[Node3D] = []
 var _bases_rodas: Array[Vector3] = []
 var _no_pes: Node3D
 var _lona_aberta := false
-## 0 = lona fechada, 1 = enrolada; 0 = bocas fechadas, 1 = abertas.
+## 0 = lona (ou tampas) fechada, 1 = aberta; 0 = bocas fechadas (ou mangueira
+## guardada), 1 = abertas.
 var _lona := 0.0
 var _bocas := 0.0
 ## Nós do modelo que a carga mexe, e o lugar de repouso de cada um.
@@ -157,6 +163,7 @@ var _nos_bocas: Array[Node3D] = []
 var _repouso: Dictionary = {}
 var _caindo: Array[CPUParticles3D] = []
 var _paletes: CargaPaletes
+var _nos_tampas: Array[Node3D] = []
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 
@@ -732,18 +739,26 @@ func _por_peso(kg: float, material := "") -> bool:
 	return true
 
 
-## Enrola a lona para carregar; andando, ela fecha sozinha.
+## Enrola a lona, ou abre as tampas, para carregar; andando, fecha sozinha.
 func abrir_lona() -> void:
 	_lona_aberta = true
 
 
-## A lona acabou de enrolar: pode cair carga.
+## A lona acabou de enrolar (ou as tampas, de abrir): pode cair carga.
 func lona_livre() -> bool:
-	return _no_lona == null or _lona >= 1.0
+	return (_no_lona == null and _nos_tampas.is_empty()) or _lona >= 1.0
 
 
-## Abre ou fecha as bocas do fundo. Devolve o texto para o jogador.
+## Quanto da mangueira do tanque já está esticado, de 0 a 1.
+func mangueira_ligada() -> float:
+	return _bocas if modelo.tem_mangueira() else 0.0
+
+
+## Abre ou fecha as bocas do fundo, ou liga e recolhe a mangueira do tanque.
+## Devolve o texto para o jogador.
 func usar_bocas() -> String:
+	if modelo.tem_mangueira():
+		return _usar_mangueira()
 	if bocas_abertas:
 		bocas_abertas = false
 		estado_mudou.emit()
@@ -752,10 +767,25 @@ func usar_bocas() -> String:
 		return "Pare para abrir as bocas da carreta."
 	if peso_carga <= 0.0:
 		return "A carreta está vazia."
-	if not sobre_moega:
+	if not no_descarregador:
 		return "Pare com as bocas do fundo em cima da moega para descarregar."
 	bocas_abertas = true
 	return "Descarregando %s." % descrever_carga()
+
+
+func _usar_mangueira() -> String:
+	if bocas_abertas:
+		bocas_abertas = false
+		estado_mudou.emit()
+		return "Recolhendo a mangueira."
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para ligar a mangueira do tanque."
+	if peso_carga <= 0.0:
+		return "O tanque está vazio."
+	if not no_descarregador:
+		return "Pare com os engates do tanque, do lado direito, junto da descarga de um posto."
+	bocas_abertas = true
+	return "Ligando a mangueira para descarregar %s." % descrever_carga()
 
 
 ## Abre ou fecha as portas do baú. Devolve o texto para o jogador.
@@ -792,23 +822,26 @@ func _espaco_atras() -> bool:
 	return true
 
 
-## Com as bocas abertas, a carga desce para a moega.
+## Com as bocas abertas, a carga desce para a moega; com a mangueira ligada, para
+## o posto.
 func _escoar(delta: float) -> void:
 	if not bocas_abertas:
 		return
-	if not sobre_moega or velocidade_kmh() > VELOCIDADE_MANOBRA:
+	if not no_descarregador or velocidade_kmh() > VELOCIDADE_MANOBRA:
 		bocas_abertas = false
 		estado_mudou.emit()
-		Eventos.aviso.emit("As bocas da carreta fecharam: ela saiu da moega.")
+		Eventos.aviso.emit("A mangueira foi recolhida: o tanque saiu do lugar." if modelo.tem_mangueira() else "As bocas da carreta fecharam: ela saiu da moega.")
+		return
+	if modelo.tem_mangueira() and _bocas < 1.0:
 		return
 	_por_peso(peso_carga - modelo.vazao * delta)
 	if peso_carga <= 0.0:
 		bocas_abertas = false
 		estado_mudou.emit()
-		Eventos.aviso.emit("Carreta vazia.")
+		Eventos.aviso.emit("Tanque vazio. Pode sair." if modelo.tem_mangueira() else "Carreta vazia.")
 
 
-## A superfície da carga, a lona e as gavetas seguem o estado.
+## A superfície da carga, a lona, as tampas e as gavetas seguem o estado.
 func _mover_granel(delta: float) -> void:
 	if _no_carga != null:
 		_no_carga.visible = peso_carga > 0.0
@@ -822,6 +855,12 @@ func _mover_granel(delta: float) -> void:
 		_no_lona.transform = Transform3D(Basis.from_scale(Vector3(s, 1.0, 1.0)), Vector3(X_LONA * (1.0 - s), 0.0, 0.0)) * (_repouso[_no_lona] as Transform3D)
 		_no_lona.visible = _lona < 1.0
 		_no_lona_enrolada.visible = _lona > 0.6
+	if not _nos_tampas.is_empty():
+		_lona = move_toward(_lona, alvo, delta / DURACAO_LONA)
+		for no in _nos_tampas:
+			no.rotation.z = -deg_to_rad(modelo.abertura_tampas) * smoothstep(0.0, 1.0, _lona)
+	if modelo.tem_mangueira():
+		_bocas = move_toward(_bocas, 1.0 if bocas_abertas else 0.0, delta / DURACAO_MANGUEIRA)
 	if _nos_bocas.is_empty():
 		return
 	_bocas = move_toward(_bocas, 1.0 if bocas_abertas else 0.0, delta / DURACAO_BOCAS)
@@ -1054,6 +1093,10 @@ func _montar_visual() -> void:
 	_no_carga = visual.find_child("carga", true, false) as Node3D
 	_no_lona = visual.find_child("lona", true, false) as Node3D
 	_no_lona_enrolada = visual.find_child("lona_enrolada", true, false) as Node3D
+	for i in modelo.tampas.size():
+		var tampa := visual.find_child("tampa_%d" % (i + 1), true, false) as Node3D
+		if tampa != null:
+			_nos_tampas.append(tampa)
 	for i in modelo.bocas.size():
 		var gaveta := visual.find_child("boca_%d" % (i + 1), true, false) as Node3D
 		if gaveta != null:

@@ -86,7 +86,7 @@ func _rodar() -> void:
 	var carro: Carro = _main.carro
 	var patio: PatioCargas = _main.trecho.patio_cargas
 	var g: Carreta = _main.carretas[1]
-	_conferir(_main.carretas.size() == 3 and g.modelo.id() == "graneleiro" and _main.carretas[0].global_position.z > 100.0, "o save antigo fica como estava e ganha o graneleiro")
+	_conferir(_main.carretas.size() == 4 and g.modelo.id() == "graneleiro" and _main.carretas[0].global_position.z > 100.0, "o save antigo fica como estava e ganha o graneleiro")
 	_conferir(g.rodas_no_chao == 6 and g.velocidade_kmh() < 0.5 and g.global_basis.y.y > 0.999, "ele espera na vaga, parado sobre os pés")
 	_conferir(g.peso_carga == 0.0 and g.descrever_carga() == "", "vazio")
 
@@ -126,7 +126,7 @@ func _rodar() -> void:
 	_medidas.append("maior dobra na volta: %.0f°" % _max_dobra)
 	_conferir(g.peso_carga == 26000.0, "sem perder carga")
 	await _quadros(60)
-	_conferir(g.sobre_moega, "as bocas param em cima da grade")
+	_conferir(g.no_descarregador, "as bocas param em cima da grade")
 	await _apertar()
 	_conferir(g.bocas_abertas, "K abre as bocas (%s)" % _avisos[-1])
 	await _quadros(120 * 5)

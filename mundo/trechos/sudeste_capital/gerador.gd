@@ -22,6 +22,17 @@ const POSTO := Vector3(100, 0, -121)
 const PATIO_CARRETA := Vector3(-85, 0, -60)
 ## Parada de caminhões a oeste do posto, ao sul da avenida do trevo.
 const PARADA_CAMINHOES := Vector3(60, 0, -124)
+## Via de serviço dos caminhões: sai da avenida do trevo entre a parada e o
+## posto, passa pela descarga de combustível e contorna a parada por trás, de
+## volta à avenida. De mão única, para o norte na descarga.
+const VIA_SERVICO := [
+	Vector3(82.5, 0, -104), Vector3(82.5, 0, -124), Vector3(82.5, 0, -144),
+	Vector3(78.7, 0, -153.2), Vector3(69.5, 0, -157), Vector3(58, 0, -157),
+	Vector3(46, 0, -157), Vector3(36.8, 0, -153.2), Vector3(33, 0, -144),
+	Vector3(33, 0, -124), Vector3(33, 0, -104),
+]
+## As bocas dos tanques do posto, na beira do pátio dele, à direita da via.
+const DESCARGA_POSTO := Vector3(87.2, 0.075, -125)
 ## Pátio de obras, no fim das ruas a oeste da garagem (a entrada, a leste,
 ## encosta na ponta delas).
 const PATIO_OBRAS := Vector3(-162, 0.07, 90)
@@ -78,6 +89,8 @@ var marcadores: Dictionary = {}
 var patio_obras: PatioObras
 ## Onde as carretas carregam e descarregam.
 var patio_cargas: PatioCargas
+## Onde o tanque esvazia.
+var descarga_posto: DescargaPosto
 var sol: DirectionalLight3D
 var ambiente: Environment
 ## Luzes que acendem à noite (postes, cobertura do posto).
@@ -109,6 +122,7 @@ func _ready() -> void:
 	_trevo()
 	_posto()
 	_parada()
+	_via_servico()
 	_patio_obras()
 	_patio_cargas()
 	_viaduto()
@@ -419,6 +433,16 @@ func _parada() -> void:
 		_caixa(p + Vector3(x, 0.08, -1.0), Vector3(0.15, 0.02, 26.0), Color(0.86, 0.86, 0.83), Pisos.ASFALTO, false)
 
 
+## A via de serviço e a descarga de combustível do posto, ao lado dela.
+func _via_servico() -> void:
+	_estrada(VIA_SERVICO, 7.5, Pisos.ASFALTO, COR_ASFALTO, 0.1)
+	descarga_posto = DescargaPosto.new()
+	descarga_posto.name = "DescargaPosto"
+	descarga_posto.position = DESCARGA_POSTO
+	add_child(descarga_posto)
+	luzes_noturnas.append_array(descarga_posto.luzes)
+
+
 func _patio_obras() -> void:
 	patio_obras = PatioObras.new()
 	patio_obras.name = "PatioObras"
@@ -640,6 +664,7 @@ func carretas_iniciais() -> Dictionary:
 		"cegonha": transform_patio_carreta(),
 		"graneleiro": patio_cargas.vaga("graneleiro"),
 		"bau": patio_cargas.vaga("bau"),
+		"tanque": patio_cargas.vaga("tanque"),
 	}
 
 
