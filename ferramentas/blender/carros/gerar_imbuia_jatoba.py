@@ -139,16 +139,6 @@ def fechar(malha):
     return malha.objeto()
 
 
-def contorno_cabine(x, y0, y1, raio, n=5):
-    """Planta da cabine (X, Y), com os quatro cantos redondos."""
-    pts = []
-    for cx, cy, g0 in ((x - raio, y1 - raio, 0), (-x + raio, y1 - raio, 90), (-x + raio, y0 + raio, 180), (x - raio, y0 + raio, 270)):
-        for k in range(n):
-            g = math.radians(g0 + 90 * k / (n - 1))
-            pts.append((cx + raio * math.cos(g), cy + raio * math.sin(g)))
-    return pts
-
-
 def perfil_u(folga=0.0, n=20):
     """Seção da meia-cana (X, Z), da borda direita à esquerda; `folga` para dentro."""
     w, fundo = W_CAC - folga, Z_FUNDO + folga
@@ -315,17 +305,7 @@ def construir():
     partes.append(alta)
     sup_alta = Superficie(alta)
     # cinta creme que cobre o vão entre as metades da cabine, pela volta toda
-    cinta = Malha("cinta_cabine")
-    volta = contorno_cabine(W + 0.005, Y_TRAS - 0.005, Y_FRENTE - 0.012, 0.10)
-    miolo = contorno_cabine(W - 0.06, Y_TRAS + 0.06, Y_FRENTE - 0.08, 0.06)
-    for i in range(len(volta)):
-        (xa, ya), (xb, yb) = volta[i], volta[(i + 1) % len(volta)]
-        (xc, yc), (xd, yd) = miolo[i], miolo[(i + 1) % len(volta)]
-        z0, z1 = Z_CINT - 0.022, Z_CINT + 0.020
-        cinta.face([(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)], M["creme"])
-        cinta.face([(xa, ya, z1), (xb, yb, z1), (xd, yd, z1 + 0.012), (xc, yc, z1 + 0.012)], M["creme"])
-        cinta.face([(xb, yb, z0), (xa, ya, z0), (xc, yc, z0 - 0.012), (xd, yd, z0 - 0.012)], M["creme"])
-    partes.append(cinta.objeto(40))
+    partes.append(caminhao.cinta_cabine(W + 0.005, Y_TRAS - 0.005, Y_FRENTE - 0.012, 0.10, Z_CINT, M["creme"]))
     partes += sup_alta.peca_lateral("calha", 2.12, 3.15, 2.640, 2.664, 0.026, M["creme"], 0.004)
     for k in range(5):
         partes += sup_alta.peca_lateral("respiro", 1.985, 2.095, 2.20 + 0.065 * k, 2.23 + 0.065 * k, 0.004, M["vedacao"], 0.0)
@@ -405,7 +385,7 @@ def construir():
         partes.append(caixa("fenda_escape", (1.054, 1.660, 1.47 + 0.14 * k), (1.064, 1.710, 1.55 + 0.14 * k), M["vedacao"], 0.0))
     for z in (1.42, 2.28):
         partes.append(cilindro("cinta_escape", (0.98, 1.685, z), 0.085, 0.03, "Z", M["aco"], 18))
-    partes.append(tubo("ponta_escape", [(0.98, 1.685, 2.53), (0.98, 1.685, 2.58), (0.990, 1.685, 2.63), (1.025, 1.685, 2.68), (1.075, 1.685, 2.71), (1.12, 1.685, 2.72)], 0.054, M["aco"], 14))
+    partes.append(tubo("ponta_escape", [(0.98, 1.685, 2.53), (0.98, 1.685, 2.58), (0.990, 1.685, 2.63), (1.025, 1.685, 2.68), (1.075, 1.685, 2.71), (1.12, 1.685, 2.72)], 0.054, M["aco"], 14, plano=(0, 1, 0)))
 
     # ---------------------------------------------- traseira do chassi
     for lado in (1, -1):

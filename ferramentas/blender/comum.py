@@ -433,14 +433,16 @@ def cilindro(nome, centro, raio, comprimento, eixo, m, lados=10, suave=False):
     return ob
 
 
-def tubo(nome, pontos, raio, m, lados=6):
-    """Tubo ou mangueira redonda ao longo de uma polilinha de pontos (X, Y, Z)."""
+def tubo(nome, pontos, raio, m, lados=6, plano=None):
+    """Tubo ou mangueira redonda ao longo de uma polilinha de pontos (X, Y, Z).
+    Numa curva que sai da vertical, passe em `plano` a normal do plano dela:
+    sem isso, os anéis giram no meio da curva e o tubo estrangula."""
     pontos = [Vector(p) for p in pontos]
     bm = bmesh.new()
     aneis = []
     for i, p in enumerate(pontos):
         eixo = (pontos[min(i + 1, len(pontos) - 1)] - pontos[max(i - 1, 0)]).normalized()
-        u = eixo.cross(Vector((0, 0, 1)) if abs(eixo.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        u = eixo.cross(Vector(plano) if plano else Vector((0, 0, 1)) if abs(eixo.z) < 0.9 else Vector((1, 0, 0))).normalized()
         v = eixo.cross(u)
         aneis.append([bm.verts.new(p + raio * (math.cos(2 * math.pi * k / lados) * u + math.sin(2 * math.pi * k / lados) * v))
                       for k in range(lados)])
