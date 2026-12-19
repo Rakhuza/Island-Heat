@@ -1,19 +1,23 @@
 class_name PatioCargas
 extends Patio
 ## O pátio de cargas (docs/carretas.md), onde as carretas carregam e
-## descarregam. Por enquanto, os grãos: a tulha, uma caixa comprida com quatro
-## bicas sobre a pista do norte, que enche o graneleiro de soja de ponta a
+## descarregam. Os grãos: a tulha, uma caixa comprida com quatro bicas sobre a pista do norte, que enche o graneleiro de soja de ponta a
 ## ponta sem ele andar; e a moega, a grade no chão da pista do meio, coberta,
 ## em que ele abre as bocas do fundo. As duas pistas correm ao longo do eixo X
-## e se atravessam nos dois sentidos. A entrada fica a leste (+X).
+## e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
+## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
+## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
+## por vez, e a carreta pode ficar lá sem o cavalo. A entrada fica a leste (+X).
 ##
 ## Contrato:
 ##   recebe   carro (o do jogador; só a carreta dele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), tulha e moega (o meio de
-##            cada uma no chão, no mundo), carregando e vaga(id) (onde a
-##            carreta começa num jogo novo)
-##   faz      enche a carreta embaixo da tulha e diz às carretas se as bocas
-##            delas estão na moega (Carreta.sobre_moega)
+##            cada uma no chão, no mundo), doca(baia) (onde a traseira do baú
+##            encosta), carregando e vaga(id) (onde a carreta começa num jogo
+##            novo)
+##   faz      enche a carreta embaixo da tulha, passa os paletes na doca e diz
+##            às carretas se as bocas delas estão na moega
+##            (Carreta.sobre_moega) e se encostaram na doca (Carreta.na_doca)
 
 ## Tamanho do terreno (X, Z), em metros.
 const TAMANHO := Vector2(90, 96)
@@ -21,7 +25,7 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25)}
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33)}
 
 ## As bicas ao longo da tulha: os montes do graneleiro.glb caem embaixo delas.
 const BICAS := [-4.15, -1.35, 1.45, 4.25]
@@ -36,10 +40,27 @@ const VELOCIDADE := 2.0
 ## Segundos para encher uma carreta vazia.
 const SEGUNDOS_CHEIA := 15.0
 
+## As baias da doca: o ponto do chão em que a traseira encosta, no para-choque
+## de borracha. A carreta fica virada para leste.
+enum Baia { EMBARQUE, DESEMBARQUE }
+const DOCAS := {Baia.EMBARQUE: Vector3(-34, 0, 33), Baia.DESEMBARQUE: Vector3(-34, 0, 41)}
+const NOMES_DOCA := {Baia.EMBARQUE: "EMBARQUE", Baia.DESEMBARQUE: "DESEMBARQUE"}
+const CARGA_DOCA := "carga_geral"
+## O que falta para encostar, o desvio de lado (m) e de ângulo (graus) que a
+## doca aceita; a segunda conta é a do engate assistido.
+const FOLGA_DOCA: Array[Vector3] = [Vector3(0.7, 0.5, 6.0), Vector3(1.5, 0.9, 12.0)]
+## Altura do piso da doca: a do assoalho do baú.
+const ALTURA_DOCA := 1.48
+## Segundos para passar uma fileira de paletes.
+const SEGUNDOS_FILEIRA := 1.5
+
 const COR_PISO := Color(0.34, 0.34, 0.335)
 const COR_ZINCO := Color(0.68, 0.71, 0.73)
 const COR_VERDE := Color(0.16, 0.36, 0.22)
 const COR_AMARELO := Color(0.95, 0.75, 0.1)
+const COR_AZUL := Color(0.16, 0.28, 0.52)
+const COR_PAREDE := Color(0.8, 0.79, 0.74)
+const COR_BORRACHA := Color(0.06, 0.06, 0.065)
 
 var carro: Carro
 ## Material que está caindo agora ("" = nenhum).
@@ -51,6 +72,14 @@ var moega := Vector3.ZERO
 var _caindo: Array[CPUParticles3D] = []
 var _aberta: Carreta
 var _dentro := false
+## Por baia: a carreta encostada, o que o jogador já ouviu sobre ela, o tempo da
+## fileira que está passando, a niveladora (a chapa que vai até o assoalho) e o
+## sinal (verde = encostou direito).
+var _encostada := {Baia.EMBARQUE: null, Baia.DESEMBARQUE: null}
+var _dito := {Baia.EMBARQUE: "", Baia.DESEMBARQUE: ""}
+var _tempo := {Baia.EMBARQUE: 0.0, Baia.DESEMBARQUE: 0.0}
+var _niveladoras: Dictionary = {}
+var _sinais: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,9 +90,10 @@ func _ready() -> void:
 	_montar_tulha()
 	_montar_silos()
 	_montar_moega()
+	_montar_armazem()
 	_vagas()
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 8.0, 18), "PÁTIO DE CARGAS", Color(1, 0.75, 0.35), 110)
-	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 14), Vector3(-32, 0, -16), Vector3(-32, 0, 30)]:
+	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 14), Vector3(-32, 0, -16), Vector3(-32, 0, 24)]:
 		_poste(p)
 
 
@@ -72,9 +102,15 @@ func vaga(id: String) -> Transform3D:
 	return global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), VAGAS[id])
 
 
+## Onde a traseira da carreta encosta na baia, no chão, no mundo.
+func doca(baia: Baia) -> Vector3:
+	return global_transform * (DOCAS[baia] as Vector3)
+
+
 # ------------------------------------------------------------------ carga
 
 func _physics_process(delta: float) -> void:
+	_usar_doca(delta)
 	for no in get_tree().get_nodes_in_group(Carreta.GRUPO):
 		var c := no as Carreta
 		if c != null and c.modelo.tem_bocas():
@@ -127,14 +163,97 @@ func _carregar(c: Carreta, delta: float) -> String:
 	return MATERIAL
 
 
+## Em cada baia, passa os paletes da carreta que encostou (com ou sem cavalo).
+func _usar_doca(delta: float) -> void:
+	var antes := _encostada.duplicate()
+	for baia: Baia in DOCAS:
+		_encostada[baia] = null
+	for no in get_tree().get_nodes_in_group(Carreta.GRUPO):
+		var c := no as Carreta
+		if c == null or not c.modelo.tem_portas():
+			continue
+		c.na_doca = false
+		for baia: Baia in DOCAS:
+			if _encostou(c, baia):
+				c.na_doca = true
+				_encostada[baia] = c
+	for baia: Baia in DOCAS:
+		var c := _encostada[baia] as Carreta
+		if c != antes[baia]:
+			_dito[baia] = ""
+			_tempo[baia] = 0.0
+			(_sinais[baia] as StandardMaterial3D).emission = Color(0.1, 0.9, 0.2) if c != null else Color(0.9, 0.08, 0.05)
+		var pronta := c != null and c.portas_livres()
+		# A chapa corre sobre o piso da doca até entrar meio metro no baú.
+		var sai := 0.0
+		if pronta:
+			sai = clampf(_ate_a_doca(c, baia).x, 0.0, 1.5) + 0.5
+		var chapa := _niveladoras[baia] as Node3D
+		chapa.position.x = move_toward(chapa.position.x, (DOCAS[baia] as Vector3).x - 0.95 + sai, delta * 2.0)
+		if c != null:
+			_passar_paletes(c, baia, delta)
+
+
+## Da doca à traseira da carreta, no pátio: quanto falta (X) e o desvio (Z).
+func _ate_a_doca(c: Carreta, baia: Baia) -> Vector3:
+	return global_transform.affine_inverse() * (c.global_transform * Vector3(0, 0, c.modelo.traseira)) - (DOCAS[baia] as Vector3)
+
+
+func _encostou(c: Carreta, baia: Baia) -> bool:
+	var folga := FOLGA_DOCA[1 if Carreta.engate_assistido else 0]
+	var d := _ate_a_doca(c, baia)
+	if d.x < -0.6 or d.x > folga.x or absf(d.z) > folga.y or absf(d.y) > 2.5:
+		return false
+	var tras := global_basis.inverse() * c.global_basis.z
+	return tras.x < 0.0 and absf(rad_to_deg(atan2(tras.z, -tras.x))) < folga.z
+
+
+func _passar_paletes(c: Carreta, baia: Baia, delta: float) -> void:
+	if c.velocidade_kmh() > VELOCIDADE:
+		_tempo[baia] = 0.0
+		return
+	if not c.portas_abertas:
+		_dizer(baia, "Encostou com as portas fechadas. Avance uns 2 m, pare e aperte K para abrir.")
+		return
+	if not c.portas_livres():
+		return
+	var entra := baia == Baia.EMBARQUE
+	var fileira := c.modelo.carga_maxima / c.modelo.fileiras
+	var acabou := c.peso_carga >= c.modelo.carga_maxima if entra else c.peso_carga <= 0.0
+	if acabou:
+		if not c.paletes_parados():
+			return
+		if _dito[baia] == "":
+			_dizer(baia, "O baú já está cheio. Para descarregar, encoste na baia de desembarque." if entra else "O baú está vazio. Para carregar, encoste na baia de embarque.")
+		elif not str(_dito[baia]).begins_with("O baú") and not str(_dito[baia]).begins_with("Baú"):
+			_dizer(baia, "Baú cheio: %s. Pode sair; as portas fecham andando." % c.descrever_carga() if entra else "Baú vazio. Pode sair; as portas fecham andando.")
+		return
+	if _tempo[baia] <= 0.0:
+		_dizer(baia, "Na doca: carregando os paletes. Dá para sair antes de encher." if entra else "Na doca: descarregando %s." % c.descrever_carga())
+	_tempo[baia] += delta
+	if _tempo[baia] >= SEGUNDOS_FILEIRA:
+		_tempo[baia] = 0.001
+		c.definir_peso_carga(c.peso_carga + (fileira if entra else -fileira), CARGA_DOCA)
+
+
+## Avisa uma vez só por encostada (a mesma frase não repete).
+func _dizer(baia: Baia, texto: String) -> void:
+	if _dito[baia] == texto:
+		return
+	_dito[baia] = texto
+	Eventos.aviso.emit(texto)
+
+
 func _avisar_entrada() -> void:
 	var p := global_transform.affine_inverse() * carro.global_position
 	var dentro := absf(p.x) < TAMANHO.x * 0.5 and absf(p.z) < TAMANHO.y * 0.5 and absf(p.y) < 6.0
 	if dentro and not _dentro:
 		if carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
+		elif carro.carreta != null and carro.carreta.ultima().modelo.tem_portas():
+			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
 		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
-			Eventos.aviso.emit("Pátio de cargas: o graneleiro espera aqui um cavalo mecânico, se ninguém o levou.")
+			Eventos.aviso.emit("Pátio de cargas: o graneleiro e o baú esperam aqui um cavalo mecânico, se ninguém os levou.")
 	_dentro = dentro
 
 
@@ -216,6 +335,87 @@ func _montar_moega() -> void:
 	var fim := TULHA.z - 9.3
 	_caixa(Vector3(torre.x, 13.0, (torre.z + fim) * 0.5), Vector3(1.1, 0.8, torre.z - fim), COR_VERDE, false)
 	_caixa(Vector3(torre.x, 6.3, -18.0), Vector3(0.4, 12.6, 0.4), COR_ACO, true)
+
+
+## O armazém: o piso na altura do assoalho do baú, uma abertura por baia, a
+## marquise, os para-choques de borracha, o sinal e as faixas até a doca.
+func _montar_armazem() -> void:
+	var x := (DOCAS[Baia.EMBARQUE] as Vector3).x - 0.13
+	var fundo := x - 10.0
+	var z0 := (DOCAS[Baia.EMBARQUE] as Vector3).z - 4.6
+	var z1 := (DOCAS[Baia.DESEMBARQUE] as Vector3).z + 4.6
+	var zm := (z0 + z1) * 0.5
+	var alto := 7.2
+	_caixa(Vector3((x + fundo) * 0.5, ALTURA_DOCA * 0.5, zm), Vector3(10.0, ALTURA_DOCA, z1 - z0), COR_CONCRETO, true)
+	# Paredes do fundo e dos lados, telhado e platibanda.
+	var h := alto - ALTURA_DOCA
+	var y := ALTURA_DOCA + h * 0.5
+	_caixa(Vector3(fundo + 0.1, y, zm), Vector3(0.2, h, z1 - z0), COR_PAREDE, true)
+	for z: float in [z0 + 0.1, z1 - 0.1]:
+		_caixa(Vector3((x + fundo) * 0.5, y, z), Vector3(9.6, h, 0.2), COR_PAREDE, true)
+	_caixa(Vector3((x + fundo) * 0.5, alto + 0.1, zm), Vector3(10.4, 0.2, z1 - z0 + 0.4), COR_ZINCO, true)
+	# Frente: pilares entre as aberturas (3 m de largura por 3 m de altura) e a verga.
+	var meia := 1.5
+	var topo := ALTURA_DOCA + 3.0
+	var borda := z0
+	for baia: Baia in DOCAS:
+		var z := (DOCAS[baia] as Vector3).z
+		_caixa(Vector3(x - 0.1, (ALTURA_DOCA + topo) * 0.5, (borda + z - meia) * 0.5), Vector3(0.2, 3.0, z - meia - borda), COR_PAREDE, true)
+		borda = z + meia
+	_caixa(Vector3(x - 0.1, (ALTURA_DOCA + topo) * 0.5, (borda + z1) * 0.5), Vector3(0.2, 3.0, z1 - borda), COR_PAREDE, true)
+	_caixa(Vector3(x - 0.1, (topo + alto) * 0.5, zm), Vector3(0.2, alto - topo, z1 - z0), COR_PAREDE, true)
+	_caixa(Vector3(x + 0.02, alto - 0.35, zm), Vector3(0.1, 0.7, z1 - z0 + 0.4), COR_AZUL, false)
+	_caixa(Vector3(x + 1.1, 5.0, zm), Vector3(2.4, 0.16, z1 - z0), COR_AZUL, false)
+	_caixa(Vector3(x + 2.3, 5.02, zm), Vector3(0.1, 0.62, z1 - z0), COR_AZUL, false)
+	_letreiro(Vector3(x + 0.09, 5.95, zm), "TRANSILHA CARGAS", 84, PI / 2.0)
+	for baia: Baia in DOCAS:
+		_montar_baia(baia, x, meia, topo)
+	# Paletes esperando lá dentro, os mesmos do baú.
+	var bau := (load("res://assets/modelos/carretas/bau.glb") as PackedScene).instantiate()
+	var fila := 1
+	for z: float in [z0 + 1.8, zm, z1 - 1.8]:
+		for k in 3:
+			var de := bau.find_child("paletes_%d" % fila, true, false) as Node3D
+			fila += 1
+			if de == null:
+				continue
+			var no := de.duplicate() as Node3D
+			# No modelo, a fileira fica no lugar dela no baú: centra na origem.
+			var caixa := (no as MeshInstance3D).get_aabb()
+			var c := caixa.get_center()
+			no.position = Vector3(fundo + 1.6 + k * 1.3, ALTURA_DOCA, z) - Basis(Vector3.UP, PI / 2.0) * Vector3(c.x, caixa.position.y, c.z)
+			no.rotation.y = PI / 2.0
+			add_child(no)
+	bau.free()
+	var luz := OmniLight3D.new()
+	luz.position = Vector3((x + fundo) * 0.5, 6.0, zm)
+	luz.light_color = Color(1.0, 0.92, 0.78)
+	luz.light_energy = 1.6
+	luz.omni_range = 11.0
+	add_child(luz)
+
+
+func _montar_baia(baia: Baia, x: float, meia: float, topo: float) -> void:
+	var p := DOCAS[baia] as Vector3
+	# Moldura da abertura e os dois para-choques em que o baú encosta.
+	for lado: float in [-1.0, 1.0]:
+		_caixa(Vector3(x + 0.03, (ALTURA_DOCA + topo) * 0.5, p.z + lado * (meia + 0.12)), Vector3(0.1, 3.0, 0.24), COR_BORRACHA, false)
+		_caixa(Vector3(x + 0.065, ALTURA_DOCA - 0.22, p.z + lado * 0.88), Vector3(0.13, 0.4, 0.34), COR_BORRACHA, true)
+		# Balizas, para entrar reto.
+		_caixa(Vector3(x + 1.9, 0.45, p.z + lado * 1.95), Vector3(3.4, 0.16, 0.16), COR_AMARELO, false)
+		for dx: float in [0.5, 1.9, 3.3]:
+			_caixa(Vector3(x + dx, 0.22, p.z + lado * 1.95), Vector3(0.12, 0.44, 0.12), COR_AMARELO, false)
+	_caixa(Vector3(x + 0.03, topo + 0.12, p.z), Vector3(0.1, 0.24, meia * 2.0 + 0.48), COR_BORRACHA, false)
+	_letreiro(Vector3(x + 2.36, 5.02, p.z), NOMES_DOCA[baia], 52, PI / 2.0)
+	_niveladoras[baia] = _caixa(Vector3(p.x - 0.95, ALTURA_DOCA + 0.03, p.z), Vector3(1.7, 0.03, 1.9), COR_ACO, false)
+	var sinal := _caixa(Vector3(x + 0.1, 3.4, p.z - meia - 0.55), Vector3(0.16, 0.3, 0.3), COR_BORRACHA, false) as MeshInstance3D
+	var m := sinal.material_override as StandardMaterial3D
+	m.emission_enabled = true
+	m.emission = Color(0.9, 0.08, 0.05)
+	m.emission_energy_multiplier = 1.5
+	_sinais[baia] = m
+	for dz: float in [-1.75, 1.75]:
+		_caixa(Vector3(p.x + 13.0, 0.012, p.z + dz), Vector3(19.0, 0.02, 0.16), Color(0.95, 0.85, 0.3), false)
 
 
 ## As vagas das carretas, pintadas no chão.

@@ -639,6 +639,7 @@ func carretas_iniciais() -> Dictionary:
 	return {
 		"cegonha": transform_patio_carreta(),
 		"graneleiro": patio_cargas.vaga("graneleiro"),
+		"bau": patio_cargas.vaga("bau"),
 	}
 
 

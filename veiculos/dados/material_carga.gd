@@ -1,7 +1,7 @@
 class_name MaterialCarga
 extends Resource
-## Um material a granel que um caminhão leva (terra, areia, pedra): o peso por
-## metro cúbico e a aparência. Um arquivo por material em
+## Um material que um caminhão leva, a granel (terra, areia, pedra, soja) ou em
+## paletes (carga geral): o peso por metro cúbico e a aparência. Um arquivo por material em
 ## veiculos/dados/materiais/; o id é o nome do arquivo.
 
 const PASTA := "res://veiculos/dados/materiais/"

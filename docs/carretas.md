@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 e 2 feitas; na 3, o modelo do baú espera a aprovação de Thomas.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1, 2 e 3 feitas; a próxima é o tanque.
 
 ## Decidido por Thomas
 
@@ -37,7 +37,7 @@ Um **pátio de cargas** perto da garagem, como o pátio de obras. Porto, zona ru
 
 | Carreta | Carrega | Descarrega |
 |---|---|---|
-| Baú | de ré na doca, portas abertas; os paletes aparecem | na doca |
+| Baú | de ré na baia de embarque da doca, com as portas abertas (K) | na baia de desembarque |
 | Graneleiro | embaixo do silo, como o Jatobá | K abre as bocas do fundo, sobre a moega |
 | Tanque | embaixo do braço de enchimento | no posto do trevo |
 | Prancha | o veículo sobe dirigindo pela rampa e trava (F), como na cegonha; leva também um caminhão | desce dirigindo |
@@ -88,9 +88,16 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/graneleiro.tscn`): o Grizzly faz o circuito inteiro dirigindo (engata, tulha, volta pelo fundo do pátio, moega), dobrando no máximo 60°.
 
    ![Graneleiro Araponga](imagens/carretas/graneleiro.png)
-3. **Baú Transilha** e a doca. Modelo feito, à espera da aprovação:
+3. ✅ **Baú Transilha** e a doca (19 de dezembro de 2026), com a prévia aprovada por Thomas:
    - **Modelo:** furgão branco de chapas rebitadas, 4,1 m de altura, cantos arredondados na frente, saia de alumínio frisado e chassi no azul da cegonha. As faixas azul-escura, azul e laranja contornam a frente, correm a lateral e sobem em diagonal; TRANSILHA dos dois lados e o emblema da ilha. 21,3 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bau.py`.
-   - **Para a doca:** assoalho a 1,50 m do chão; as portas (`porta_e`, `porta_d`) giram 267° e encostam na lateral; a carga são 22 paletes de 1 t, em 11 fileiras (`paletes_1` a `paletes_11`), de papelão, sacos, engradados e tambores.
+   - **Portas e paletes:** o assoalho fica a 1,50 m do chão; as portas (`porta_e`, `porta_d`) giram 267° e encostam na lateral; a carga são 22 paletes de 1 t, em 11 fileiras (`paletes_1` a `paletes_11`), de papelão, sacos, engradados e tambores. Quem os move é a `CargaPaletes` (`veiculos/carreta/`).
+   - **A doca:** um armazém no sudoeste do pátio de cargas, com uma baia de **embarque** e outra de **desembarque**. A vaga do baú já fica alinhada com a de embarque.
+   - **Encostar:** até 0,7 m da doca, 0,5 m de lado e 6° (no engate assistido, 1,5 m, 0,9 m e 12°). O sinal da baia fica verde e a chapa niveladora sai. Uma fileira passa a cada 1,5 s: 17 s para encher. Funciona com a carreta solta do cavalo.
+   - **K abre e fecha as portas,** parado e com uns 2 m livres atrás; encostado, elas não giram. Andando para a frente a mais de 8 km/h, fecham sozinhas.
+   - **Peso:** carrega da frente para trás, e o centro de massa acompanha: pela metade, o peso fica sobre o cavalo.
+   - **Save:** a carga e as portas, na seção `carretas`. Um save de antes ganha o baú na vaga dele.
+   - **Medido, Estrada antiga** (vazio e cheio): Älg 92,16 e 116,29 s; Amboss 93,77 e 120,04 s; Kabuto 91,65 e 119,33 s; Grizzly 92,75 e 115,03 s. Vazio, é uns 5 a 6 s mais lento que o graneleiro, por causa do ar (`arrasto` 5,0 contra 3,6).
+   - **Teste novo** (`testes/bau.tscn`): o Grizzly engata o baú e dá ré até a doca dirigindo.
 
    ![Baú Transilha](imagens/carretas/bau.png)
 4. **Tanque** e o abastecimento do posto.

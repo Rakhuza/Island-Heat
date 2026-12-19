@@ -17,6 +17,9 @@ extends RigidBody3D
 ## Um ponto de carga enche com encher() e abre a lona antes (abrir_lona()), que
 ## fecha sozinha quando a carreta anda. As bocas do fundo (usar_bocas()) só
 ## abrem em cima de uma moega (sobre_moega, dito pelo pátio) e fecham ao sair.
+## O baú carrega de ré na doca (na_doca, dito pelo pátio), com as portas abertas
+## (usar_portas()), que precisam de espaço atrás para girar e fecham sozinhas
+## andando para a frente; quem mexe as portas e os paletes é a CargaPaletes.
 ##
 ## Bitrem: a carreta com quinta roda atrás (ModeloCarreta.quinta_roda) puxa uma
 ## segunda, pela mesma articulação. O conjunto é freado pelo cavalo da frente,
@@ -33,7 +36,8 @@ extends RigidBody3D
 ##            comprimento_do_conjunto(), peso_carga, material_carga,
 ##            definir_peso_carga(kg, material), aceita(material), encher(kg,
 ##            material), descrever_carga(), abrir_lona(), lona_livre(),
-##            usar_bocas(), bocas_abertas, sobre_moega,
+##            usar_bocas(), bocas_abertas, sobre_moega, usar_portas(),
+##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
 ##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
@@ -95,6 +99,10 @@ const DURACAO_LONA := 1.4
 const DURACAO_BOCAS := 0.5
 ## Para que lado (X) a lona enrola.
 const X_LONA := -1.2
+## Espaço atrás (m) para as portas do baú girarem, e a velocidade para a frente
+## (km/h) em que elas fecham sozinhas.
+const ESPACO_PORTAS := 1.45
+const VELOCIDADE_FECHA_PORTAS := 8.0
 const AVISO_6X4 := "Este conjunto pede um cavalo 6x4."
 
 ## Engate assistido (opção do jogador, em Salvamento "opcoes").
@@ -113,6 +121,9 @@ var material_carga := ""
 var bocas_abertas := false
 ## As bocas estão em cima de uma moega (o pátio de cargas diz).
 var sobre_moega := false
+var portas_abertas := false
+## Encostada de ré numa doca (o pátio de cargas diz).
+var na_doca := false
 var rampas: ModeloCarreta.Rampas = ModeloCarreta.Rampas.RECOLHIDAS
 var rodas: Array[RodaVeiculo] = []
 var pes: Array[RodaVeiculo] = []
@@ -145,6 +156,7 @@ var _no_lona_enrolada: Node3D
 var _nos_bocas: Array[Node3D] = []
 var _repouso: Dictionary = {}
 var _caindo: Array[CPUParticles3D] = []
+var _paletes: CargaPaletes
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 
@@ -367,6 +379,7 @@ func para_dicionario() -> Dictionary:
 		"rampas": int(rampas),
 		"peso_carga": peso_carga,
 		"material": material_carga,
+		"portas": portas_abertas,
 	}
 
 
@@ -376,6 +389,9 @@ func restaurar(dados: Dictionary) -> void:
 	var base := Basis(Vector3.UP, float(dados.get("angulo", 0.0)))
 	teleportar(Transform3D(base, Vector3(float(p[0]), float(p[1]), float(p[2]))))
 	definir_peso_carga(float(dados.get("peso_carga", 0.0)), str(dados.get("material", "")))
+	# Um baú deixado na doca reabre com as portas como estavam: encostado, ele não
+	# teria espaço para abri-las.
+	portas_abertas = modelo.tem_portas() and bool(dados.get("portas", false))
 	definir_rampas(clampi(int(dados.get("rampas", 0)), 0, ModeloCarreta.Rampas.size() - 1) as ModeloCarreta.Rampas, true)
 
 
@@ -441,14 +457,14 @@ static func _procurar(resposta: Dictionary, puxador: RigidBody3D, quinta_local: 
 
 
 ## A carreta mais perto da posição (pelo pino-rei), até o raio; null se não há.
-## Com `so_com_comando`, só conta a que tem rampas ou bocas (o K mexe nela).
+## Com `so_com_comando`, só conta a que tem o que o K mexe.
 static func mais_proxima(posicao: Vector3, raio: float, so_com_comando := false) -> Carreta:
 	var arvore := Engine.get_main_loop() as SceneTree
 	var melhor: Carreta = null
 	var menor := raio
 	for no in arvore.get_nodes_in_group(GRUPO):
 		var c := no as Carreta
-		if c == null or (so_com_comando and not c.modelo.tem_rampas and not c.modelo.tem_bocas()):
+		if c == null or (so_com_comando and not c.modelo.tem_comando()):
 			continue
 		var d := c.pino_rei().distance_to(posicao)
 		# Mede também até a traseira, onde ficam as rampas.
@@ -633,6 +649,10 @@ func _physics_process(delta: float) -> void:
 		_lona_aberta = false
 		estado_mudou.emit()
 	_escoar(delta)
+	if portas_abertas and linear_velocity.dot(-global_basis.z) * 3.6 > VELOCIDADE_FECHA_PORTAS and _espaco_atras():
+		portas_abertas = false
+		estado_mudou.emit()
+		Eventos.aviso.emit("As portas do baú fecharam.")
 	var mudou := false
 	_atualizar_carga(delta)
 	for nome: String in PIVOS:
@@ -664,6 +684,9 @@ func _process(delta: float) -> void:
 	if _no_pes != null:
 		_no_pes.visible = not engatada()
 	_mover_granel(delta)
+	if _paletes != null:
+		var cheias := ceili(peso_carga / modelo.carga_maxima * modelo.fileiras - 0.001)
+		_paletes.atualizar(delta, portas_abertas, cheias, na_doca and portas_abertas)
 
 
 # ------------------------------------------------------------------ carga
@@ -733,6 +756,40 @@ func usar_bocas() -> String:
 		return "Pare com as bocas do fundo em cima da moega para descarregar."
 	bocas_abertas = true
 	return "Descarregando %s." % descrever_carga()
+
+
+## Abre ou fecha as portas do baú. Devolve o texto para o jogador.
+func usar_portas() -> String:
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para mexer nas portas do baú."
+	if not _espaco_atras():
+		return "Avance uns 2 m: as portas do baú precisam de espaço para girar."
+	portas_abertas = not portas_abertas
+	estado_mudou.emit()
+	return "Portas do baú abertas." if portas_abertas else "Portas do baú fechadas."
+
+
+## As portas acabaram de abrir: a carga passa.
+func portas_livres() -> bool:
+	return portas_abertas and (_paletes == null or _paletes.abertura >= 1.0)
+
+
+## Nenhum palete está entrando ou saindo.
+func paletes_parados() -> bool:
+	return _paletes == null or _paletes.parada()
+
+
+## Nada logo atrás do baú, na altura do assoalho da doca e acima dele.
+func _espaco_atras() -> bool:
+	var excluir: Array[RID] = [get_rid()]
+	var espaco := get_world_3d().direct_space_state
+	for x: float in [-1.15, 0.0, 1.15]:
+		for y: float in [-0.1, 1.2]:
+			var de := global_transform * Vector3(x, y, modelo.traseira - 0.2)
+			var q := PhysicsRayQueryParameters3D.create(de, de + global_basis.z * (ESPACO_PORTAS + 0.2), MASCARA_CARRO, excluir)
+			if not espaco.intersect_ray(q).is_empty():
+				return false
+	return true
 
 
 ## Com as bocas abertas, a carga desce para a moega.
@@ -993,6 +1050,7 @@ func _montar_visual() -> void:
 				_rodas_visuais.append(no)
 				_bases_rodas.append(no.position)
 	_no_pes = visual.find_child("pes", true, false) as Node3D
+	_paletes = CargaPaletes.criar(visual, modelo)
 	_no_carga = visual.find_child("carga", true, false) as Node3D
 	_no_lona = visual.find_child("lona", true, false) as Node3D
 	_no_lona_enrolada = visual.find_child("lona_enrolada", true, false) as Node3D

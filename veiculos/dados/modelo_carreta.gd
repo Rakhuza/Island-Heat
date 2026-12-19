@@ -18,7 +18,9 @@ extends Resource
 ## que enche de carga_base para cima (Carreta.definir_peso_carga()); os carros
 ## da cegonha contam à parte. No .glb, "carga" é a superfície dela (sobe até
 ## carga_altura), "lona" e "lona_enrolada" a cobertura, e boca_1, boca_2… as
-## gavetas das bocas. Um bitrem são duas carretas: a da frente tem uma
+## gavetas das bocas. Num baú, a carga são fileiras de paletes: "porta_e" e
+## "porta_d" são as portas, com a origem na dobradiça, e paletes_1, paletes_2…
+## cada fileira, da frente para trás (ver CargaPaletes). Um bitrem são duas carretas: a da frente tem uma
 ## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
@@ -109,6 +111,14 @@ const NOMES_RAMPAS := {
 @export var carga_base: Vector3 = Vector3(0, 0.1, 5.5)
 @export var carga_altura: float = 1.6
 
+@export_group("Baú")
+## Quanto cada porta de trás gira para abrir, em graus (0 = não tem portas).
+@export var abertura_portas: float = 0.0
+## Fileiras de paletes que cabem, carregadas da frente para trás, e a distância
+## entre elas, em metros. Cheias, o meio delas fica em carga_base.
+@export var fileiras: int = 0
+@export var passo_fileira: float = 1.1
+
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
 ## termina em Z). Os carros travados ficam um atrás do outro; quantos cabem
@@ -147,9 +157,27 @@ func tem_bocas() -> bool:
 	return not bocas.is_empty()
 
 
-## Centro de uma carga a granel deste peso (kg), no corpo.
+func tem_portas() -> bool:
+	return abertura_portas != 0.0
+
+
+## Tem algo que o K mexe: rampas, bocas ou portas.
+func tem_comando() -> bool:
+	return tem_rampas or tem_bocas() or tem_portas()
+
+
+## Meio da fileira de paletes `i` (a partir de 0), em Z.
+func lugar_da_fileira(i: int) -> float:
+	return carga_base.z + passo_fileira * (i - (fileiras - 1) * 0.5)
+
+
+## Centro de uma carga deste peso (kg), no corpo. A granel ela enche por igual,
+## de baixo para cima; os paletes têm sempre a mesma altura e, pela metade,
+## ficam na frente.
 func centro_da_carga(kg: float) -> Vector3:
 	var cheia := clampf(kg / carga_maxima, 0.0, 1.0) if carga_maxima > 0.0 else 0.0
+	if fileiras > 0:
+		return carga_base + Vector3(0.0, carga_altura * 0.5, -passo_fileira * fileiras * (1.0 - cheia) * 0.5)
 	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
 
 

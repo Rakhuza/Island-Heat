@@ -103,7 +103,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	match _fase:
 		0:
-			_conferir(main.carretas.size() == 2 and main.carretas[0].modelo.id() == "cegonha", "o jogo põe a cegonha no pátio (e o graneleiro no dele)")
+			_conferir(main.carretas.size() == 3 and main.carretas[0].modelo.id() == "cegonha", "o jogo põe a cegonha no pátio (e o graneleiro e o baú no deles)")
 			carreta = main.carretas[0]
 			carro.definir_controlador(_piloto)
 			_proxima()
