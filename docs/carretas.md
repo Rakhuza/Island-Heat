@@ -134,6 +134,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/conteiner.tscn`): o Grizzly vai da vaga ao pórtico, carrega, sai e, virado para o outro lado, devolve. Nele, nenhum contêiner some ou se repete.
 
    ![Porta-contêiner Portomar e os contêineres](imagens/carretas/porta_conteiner.png)
+   **Corrigido depois da etapa 6:** solta do cavalo e carregada, a carreta andava sozinha uns 10 cm por minuto, porque o pneu só respondia à velocidade e o corpo fica um pouco inclinado sobre os pés; e todas balançavam sem parar, pouco para se ver. Agora, parada, cada roda e cada pé se agarram ao ponto do chão em que estão (`RodaVeiculo`, `Quadro.parado`). Em 5 minutos, a que mais anda muda 1 cm. Teste: `testes/parada.tscn`.
 7. **Prancha** (aproveita a rampa e a trava da cegonha).
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.

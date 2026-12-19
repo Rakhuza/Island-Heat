@@ -161,7 +161,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, florestal e gruas de toras, porta-contêiner e pórtico, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, florestal e gruas de toras, porta-contêiner e pórtico, carretas paradas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)

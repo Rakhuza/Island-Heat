@@ -189,6 +189,7 @@ res://
     bau.*                  baú e doca: portas, encostar de ré, embarcar e desembarcar paletes, e o save
     tanque.*               tanque: encher no braço, descarregar no posto, a via de serviço, dirigindo, e o save
     florestal.*            florestal: as gruas que carregam e descarregam feixes, dirigindo, e o save
+    parada.*               carretas soltas, cheias e vazias, que ficam onde foram deixadas
     conteiner.*            porta-contêiner: o pórtico que põe e tira, dirigindo, a pilha e o save
     peso.*                 carretas cheias e bitrem, com caixas no lugar dos modelos
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares

@@ -11,6 +11,9 @@ extends RefCounted
 ## Sobre um corpo que se move (a cegonha), a roda mede o deslizamento em
 ## relação a ele e devolve a ele as forças que faz: o carro anda junto com a
 ## carreta e pesa sobre ela.
+## Num veículo parado (Quadro.parado), o pneu também se agarra ao ponto do chão
+## em que está: sem isso, só responde à velocidade, e uma força pequena e
+## constante (o peso, com o corpo um pouco inclinado) o faz andar devagar.
 ##
 ## Contrato:
 ##   recebe   posicao (no corpo, frente = -Z), raio, dianteira (esterça e não
@@ -47,6 +50,10 @@ const CORRECAO_LATERAL := 0.85
 ## Acima deste deslizamento lateral (m/s), a roda no limite conta como derrapando.
 const DESLIZE_DERRAPANDO := 2.0
 const GRAVIDADE := 9.8
+## Parado, a força que puxa a roda de volta ao ponto em que agarrou: aceleração
+## (m/s²) por metro de distância. Mais longe que a folga (m), agarra de novo.
+const AGARRE_PARADO := 20.0
+const FOLGA_PARADO := 0.1
 
 
 ## O que vale para todas as rodas de um veículo num quadro de física.
@@ -73,6 +80,8 @@ class Quadro:
 	var freio_motor := 0.0
 	## Altura acima do chão onde a força lateral dos pneus é aplicada.
 	var altura_forca_lateral := ALTURA_FORCA_LATERAL
+	## Parado e freado: as rodas se agarram ao ponto do chão em que estão.
+	var parado := false
 
 
 var posicao := Vector3.ZERO
@@ -98,6 +107,9 @@ var excesso_motor := 0.0
 var derrapando := false
 ## A roda motriz patinou na largada (sem controle de largada).
 var patinando := false
+
+## O ponto do chão em que a roda parada se agarrou (INF = nenhum).
+var _agarrada := Vector3.INF
 
 
 func _init(nova_posicao := Vector3.ZERO, novo_raio := 0.33, eh_dianteira := false) -> void:
@@ -125,6 +137,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 		no_chao = false
 		distancia = comprimento
 		excesso_motor = 0.0
+		_agarrada = Vector3.INF
 		return
 	var ponto: Vector3 = hit["position"]
 	var dist := origem.distance_to(ponto)
@@ -203,6 +216,16 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	f_long -= v_long * ROLAMENTO
 	if q.freio_motor > 0.0:
 		f_long -= signf(v_long) * minf(q.freio_motor, absf(v_long) * q.massa_roda / delta)
+
+	if q.parado and corpo_chao == null:
+		var falta := _agarrada - ponto
+		if not _agarrada.is_finite() or falta.length() > FOLGA_PARADO:
+			_agarrada = ponto
+		else:
+			f_long += falta.dot(frente_roda) * AGARRE_PARADO * q.massa_roda
+			f_lat += falta.dot(lado) * AGARRE_PARADO * q.massa_roda
+	else:
+		_agarrada = Vector3.INF
 
 	# Círculo de atrito: a soma não passa do limite do pneu
 	var f := Vector2(f_long, f_lat)
