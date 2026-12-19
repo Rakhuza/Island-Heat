@@ -80,6 +80,8 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 115.11 graneleiro:cheia"
 	"asfalto harlan_grizzly - - 92.75 bau:0"
 	"asfalto harlan_grizzly - - 115.03 bau:cheia"
+	"asfalto harlan_grizzly - - 85.57 tanque:0"
+	"asfalto harlan_grizzly - - 113.22 tanque:cheia"
 	"asfalto harlan_grizzly - - 119.58 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
@@ -264,6 +266,15 @@ if grep -q "BAU OK" <<<"$saida"; then
 	echo "ok     baú: abrir as portas, encostar de ré na doca, embarcar e desembarcar paletes, e reabrir com a carga"
 else
 	echo "FALHA  baú e doca"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/tanque.tscn 2>&1)
+if grep -q "TANQUE OK" <<<"$saida"; then
+	echo "ok     tanque: encher no braço, descarregar no posto pela mangueira, a via de serviço e reabrir com a carga"
+else
+	echo "FALHA  tanque, braço de enchimento e posto"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

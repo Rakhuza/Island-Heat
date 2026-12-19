@@ -85,3 +85,50 @@ func _placa(p: Vector3, texto: String, cor: Color, tamanho: int, lado := 0.0) ->
 	else:
 		l.rotation.y = lado * PI / 2.0
 	add_child(l)
+
+
+## Cilindro em pé, só para ver.
+func _cilindro(p: Vector3, raio: float, altura: float, cor: Color, lados := 14) -> MeshInstance3D:
+	return _tronco(p, raio, raio, altura, lados, cor)
+
+
+func _tronco(p: Vector3, raio_topo: float, raio_base: float, altura: float, lados: int, cor: Color) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	var malha := CylinderMesh.new()
+	malha.top_radius = raio_topo
+	malha.bottom_radius = raio_base
+	malha.height = altura
+	malha.radial_segments = lados
+	malha.rings = 1
+	no.mesh = malha
+	no.position = p
+	no.material_override = _cor(cor)
+	add_child(no)
+	return no
+
+
+func _colisao_cilindro(p: Vector3, raio: float, altura: float) -> void:
+	var corpo := StaticBody3D.new()
+	corpo.collision_layer = 1
+	corpo.collision_mask = 0
+	corpo.position = p
+	var forma := CollisionShape3D.new()
+	var cilindro := CylinderShape3D.new()
+	cilindro.radius = raio
+	cilindro.height = altura
+	forma.shape = cilindro
+	corpo.add_child(forma)
+	add_child(corpo)
+
+
+## Texto plano numa parede, virado para onde `giro` (em Y) aponta.
+func _letreiro(p: Vector3, texto: String, tamanho: int, giro: float) -> void:
+	var l := Label3D.new()
+	l.text = texto
+	l.position = p
+	l.rotation.y = giro
+	l.font_size = tamanho
+	l.pixel_size = 0.012
+	l.outline_size = 14
+	l.double_sided = false
+	add_child(l)

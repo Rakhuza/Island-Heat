@@ -20,8 +20,10 @@ extends Resource
 ## carga_altura), "lona" e "lona_enrolada" a cobertura, e boca_1, boca_2… as
 ## gavetas das bocas. Num baú, a carga são fileiras de paletes: "porta_e" e
 ## "porta_d" são as portas, com a origem na dobradiça, e paletes_1, paletes_2…
-## cada fileira, da frente para trás (ver CargaPaletes). Um bitrem são duas carretas: a da frente tem uma
-## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
+## cada fileira, da frente para trás (ver CargaPaletes). Num tanque, tampa_1,
+## tampa_2… são as tampas das bocas de cima, com a origem na dobradiça. Um
+## bitrem são duas carretas: a da frente tem uma quinta roda atrás (quinta_roda)
+## e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
 ## traseira no chão e a seção de trás do andar de cima abaixada até o de
@@ -104,7 +106,7 @@ const NOMES_RAMPAS := {
 @export var bocas: PackedFloat32Array = PackedFloat32Array()
 @export var altura_bocas: float = -0.42
 @export var curso_bocas: float = 0.42
-## Quilos por segundo com as bocas abertas.
+## Quilos por segundo com as bocas abertas (ou a mangueira ligada).
 @export var vazao: float = 1600.0
 ## Centro do fundo da carga no corpo, e a altura dela cheia, em metros: pela
 ## metade, o centro de massa fica mais baixo.
@@ -118,6 +120,13 @@ const NOMES_RAMPAS := {
 ## entre elas, em metros. Cheias, o meio delas fica em carga_base.
 @export var fileiras: int = 0
 @export var passo_fileira: float = 1.1
+
+@export_group("Tanque")
+## O meio de cada boca de cima, por onde enche, e quanto as tampas giram (graus).
+@export var tampas: PackedVector3Array = PackedVector3Array()
+@export var abertura_tampas: float = 110.0
+## Onde a mangueira da descarga engata, do lado direito (zero = não tem).
+@export var engate_descarga: Vector3 = Vector3.ZERO
 
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
@@ -161,9 +170,13 @@ func tem_portas() -> bool:
 	return abertura_portas != 0.0
 
 
-## Tem algo que o K mexe: rampas, bocas ou portas.
+func tem_mangueira() -> bool:
+	return engate_descarga != Vector3.ZERO
+
+
+## Tem algo que o K mexe: rampas, bocas, portas ou a mangueira.
 func tem_comando() -> bool:
-	return tem_rampas or tem_bocas() or tem_portas()
+	return tem_rampas or tem_bocas() or tem_portas() or tem_mangueira()
 
 
 ## Meio da fileira de paletes `i` (a partir de 0), em Z.
