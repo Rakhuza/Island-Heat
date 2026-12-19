@@ -360,6 +360,9 @@ O alvo de referência é o PC de desenvolvimento: FX-8300 e RX 580 8 GB, a 60 fp
 
 - A física roda a 120 Hz e o FX-8300 é fraco por núcleo. Cada carro com IA custa quatro raycasts e um corpo rígido por quadro, então rivais distantes devem usar uma simulação simplificada.
 - Medir com o profiler da Godot ao fim de cada fase, antes de adicionar mais carros ou região.
+- `testes/ferramentas/medir_desenho.tscn` conta triângulos e chamadas de desenho (cada modelo a várias distâncias, o trecho da garagem e a ilha), para comparar antes e depois de mexer nos modelos. Não mede fps.
+- **Caminhões refinados** (19 de dezembro de 2026): os cinco novos têm de 9 a 15 mil triângulos (antes, 6 a 10 mil). No trecho da garagem, com os oito caminhões do mundo trocados por eles, a tela vai de 56,5 para 64,7 mil triângulos na parada de caminhões e de 80,3 para 85 mil vista do alto, com 8 a 15 chamadas de desenho a mais. Na ilha nada muda, porque o tráfego de lá só tem carros (uns 600 a 660 mil triângulos e 840 a 940 chamadas). O fps no PC de referência ainda não foi medido.
+- A versão de longe do `VeiculoSimples` junta as superfícies, mas guarda todos os triângulos do modelo: antes de pôr caminhões no tráfego da ilha, vale simplificar essa malha.
 - Para a ilha inteira: carregamento por região, níveis de detalhe e iluminação planejada para a noite, que é onde o jogo passa mais tempo.
 
 # 10. Decisões tomadas
