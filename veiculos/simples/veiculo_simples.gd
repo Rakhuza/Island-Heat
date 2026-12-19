@@ -1,17 +1,36 @@
 class_name VeiculoSimples
-extends AnimatableBody3D
+extends RigidBody3D
 ## Um carro do tráfego comum: só o modelo 3D, pintado, com uma caixa de
 ## colisão, movido por quem o controla (sem rodas simuladas, suspensão, pneus
-## nem motor). Custa quase nada: o jogador bate nele como num obstáculo que
-## anda, e ele não é empurrado. As rodas giram pela distância andada; à noite,
-## acendem as lentes dos faróis e as lanternas (sem luz de verdade, que custa
-## caro). A partir de DISTANCIA_LONGE da câmera, vira uma malha só (duas
-## chamadas de desenho em vez de umas 37).
+## nem motor). As rodas giram pela distância andada; à noite, acendem as
+## lentes dos faróis e as lanternas (sem luz de verdade, que custa caro). A
+## partir de DISTANCIA_LONGE da câmera, vira uma malha só (duas chamadas de
+## desenho em vez de umas 37).
+##
+## A física da batida tem quatro modos (Modo), e só os carros perto de quem
+## pode bater neles saem do primeiro:
+## - CONDUZIDO: congelado (cinemático), posto na rota a cada quadro; não custa
+##   nada na física.
+## - SOLTO: um corpo com a massa do modelo, que o motorista empurra até a
+##   velocidade e o rumo pedidos (conduzir()) com a aceleração, a freada e a
+##   virada que um carro tem. Quem bate nele sente a massa dele, e ele sente a
+##   batida: o motorista só corrige aos poucos.
+## - BATIDO: quando a batida o tira do que o motorista pedia além de
+##   PERDE_MS / PERDE_GIRO (ou o inclina), ele perde o controle e desliza: os
+##   pneus seguram muito de lado e pouco na frente (motorista no freio), com a
+##   gravidade e uma sapata rente ao chão.
+## - DESTROCO: parado onde a batida o deixou, congelado de novo (um obstáculo
+##   que não custa nada), até alguém bater outra vez ou ele voltar a nascer.
 ##
 ## Contrato: montar(modelo, cor); posicionar(no_chao, frente, metros) põe o
 ## carro com as rodas no ponto `no_chao`, olhando para `frente` (com a rampa),
-## e gira as rodas pelos metros andados; luzes(farois, freio). Oferece modelo,
+## e gira as rodas pelos metros andados (só no modo CONDUZIDO);
+## girar_rodas(metros); luzes(farois, freio); soltar(velocidade, batido),
+## conduzir(alvo, frente, velocidade), bater(), congelar(destroco) e
+## assentado() para quem o controla trocar de modo. Oferece modelo, modo,
 ## comprimento e largura.
+
+enum Modo { CONDUZIDO, SOLTO, BATIDO, DESTROCO }
 
 ## As rodas do modelo; as duas últimas só existem nos caminhões 6x4.
 const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td", "roda_te2", "roda_td2"]
@@ -21,6 +40,32 @@ const RODAS := ["roda_de", "roda_dd", "roda_te", "roda_td", "roda_te2", "roda_td
 ## cada material nos vértices). Quem troca é a própria Godot (visibility range).
 const DISTANCIA_LONGE := 70.0
 const MATERIAIS_FAROL := ["farol", "neblina", "assinatura_clara"]
+## Aceleração, freada e aceleração lateral (m/s²) e aceleração de giro
+## (rad/s²) com que o motorista corrige o carro solto.
+const ACEL_SOLTO := 3.0
+const FREIO_SOLTO := 8.0
+const LATERAL_SOLTO := 6.0
+const GIRO_SOLTO := 3.0
+## Rigidez (1/s) com que o motorista puxa o carro solto para o ponto da rota.
+const MOLA_ROTA := 2.5
+## Desvio do que o motorista pedia (m/s no plano, rad/s no giro) e inclinação
+## (y da base) a partir dos quais ele perde o controle.
+const PERDE_MS := 3.5
+const PERDE_GIRO := 1.2
+const PERDE_INCLINACAO := 0.9
+## Batido, no chão: o quanto os pneus seguram de lado e na frente (m/s²) e o
+## giro que se perde por segundo (rad/s²).
+const ATRITO_LADO := 7.0
+const ATRITO_FRENTE := 5.0
+const ATRITO_GIRO := 1.5
+## Altura (m) do centro de massa acima do chão: baixa, como num carro (a caixa
+## inteira teria o centro alto demais e capotaria à toa).
+const ALTURA_CENTRO := 0.5
+## Batido, abaixo destas velocidades (m/s, rad/s) por TEMPO_ASSENTAR s, ele
+## está assentado (parou de deslizar).
+const ASSENTADO_MS := 0.7
+const ASSENTADO_GIRO := 0.3
+const TEMPO_ASSENTAR := 1.2
 
 ## Medidas do modelo 3D (chão e caixa) por id do modelo, calculadas uma vez.
 static var _medidas := {}
@@ -30,6 +75,7 @@ static var _cores := {}
 static var _material_resto: StandardMaterial3D
 
 var modelo: ModeloCarro
+var modo := Modo.CONDUZIDO
 var comprimento := 4.0
 var largura := 1.7
 
@@ -41,12 +87,24 @@ var _lanterna: StandardMaterial3D
 var _raio := 0.33
 var _farois := false
 var _freio := false
+var _sapata: CollisionShape3D
+## O que o motorista pede no modo SOLTO: o ponto da rota, a direção e a
+## velocidade (m/s) ao longo dela.
+var _alvo := Vector3.ZERO
+var _frente_alvo := Vector3.FORWARD
+var _velocidade_alvo := 0.0
+var _parado := 0.0
 
 
 func _init() -> void:
 	collision_layer = 2 # como os carros: o jogador bate nele
-	collision_mask = 0 # ele não reage a nada
-	sync_to_physics = true
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	var material := PhysicsMaterial.new()
+	material.friction = 0.3 # quem segura o carro batido são os pneus (_pneus())
+	physics_material_override = material
+	max_contacts_reported = 4
+	_aplicar_modo(Modo.CONDUZIDO)
 
 
 func montar(m: ModeloCarro, cor: Color) -> void:
@@ -82,6 +140,18 @@ func montar(m: ModeloCarro, cor: Color) -> void:
 	forma.shape = box
 	forma.position = caixa.get_center() - Vector3(0, float(med["chao"]) - 0.125, 0)
 	add_child(forma)
+	# A caixa fica acima do meio-fio, para o carro conduzido não tropeçar; a
+	# sapata, rente ao chão, só existe no carro batido (que cai sobre ela).
+	_sapata = CollisionShape3D.new()
+	_sapata.name = "Sapata"
+	var base_sapata := BoxShape3D.new()
+	base_sapata.size = Vector3(caixa.size.x * 0.9, 0.24, caixa.size.z * 0.9)
+	_sapata.shape = base_sapata
+	_sapata.position = Vector3(forma.position.x, 0.15, forma.position.z)
+	_sapata.disabled = modo != Modo.BATIDO
+	add_child(_sapata)
+	mass = m.massa
+	center_of_mass = Vector3(forma.position.x, ALTURA_CENTRO, forma.position.z)
 	for nome: String in RODAS:
 		var roda := visual.find_child(nome, true, false) as Node3D
 		if roda != null:
@@ -96,11 +166,149 @@ func posicionar(no_chao: Vector3, frente: Vector3, metros: float) -> void:
 	if frente.length_squared() > 0.0001:
 		base = Basis.looking_at(frente.normalized(), Vector3.UP)
 	global_transform = Transform3D(base, no_chao)
+	girar_rodas(metros)
+
+
+func girar_rodas(metros: float) -> void:
 	if metros != 0.0:
 		_angulo = fmod(_angulo - metros / _raio, TAU)
 		var giro := Basis(Vector3.RIGHT, _angulo)
 		for i in _rodas.size():
 			_rodas[i].basis = _giro_base[i] * giro
+
+
+## Vira um corpo com massa, andando a `velocidade` (m/s, no mundo): SOLTO,
+## com o motorista no controle, ou já BATIDO (um destroço em que vão bater).
+func soltar(velocidade: Vector3, batido := false) -> void:
+	_aplicar_modo(Modo.BATIDO if batido else Modo.SOLTO)
+	linear_velocity = velocidade
+	angular_velocity = Vector3.ZERO
+	_alvo = global_position
+	_frente_alvo = -global_basis.z
+	_velocidade_alvo = velocidade.length()
+
+
+## O que o motorista quer no modo SOLTO: chegar ao ponto `alvo` da rota,
+## olhando para `frente`, a `velocidade` m/s.
+func conduzir(alvo: Vector3, frente: Vector3, velocidade: float) -> void:
+	_alvo = alvo
+	_frente_alvo = frente
+	_velocidade_alvo = velocidade
+
+
+## Perde o controle (desliza com os pneus segurando de lado).
+func bater() -> void:
+	if modo != Modo.BATIDO:
+		_aplicar_modo(Modo.BATIDO)
+
+
+## Congela de novo: na rota (CONDUZIDO) ou parado onde está (DESTROCO).
+func congelar(destroco: bool) -> void:
+	_aplicar_modo(Modo.DESTROCO if destroco else Modo.CONDUZIDO)
+
+
+## Batido e parado (já não desliza nem gira) há TEMPO_ASSENTAR s.
+func assentado() -> bool:
+	return modo == Modo.BATIDO and _parado > TEMPO_ASSENTAR
+
+
+func _aplicar_modo(novo: Modo) -> void:
+	modo = novo
+	var congelado := novo == Modo.CONDUZIDO or novo == Modo.DESTROCO
+	if congelado:
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+	freeze = congelado
+	collision_mask = 0 if congelado else 1 | 2 # cenário e carros
+	gravity_scale = 1.0 if novo == Modo.BATIDO else 0.0
+	contact_monitor = novo == Modo.BATIDO # os pneus precisam saber se tocam o chão
+	can_sleep = false
+	_parado = 0.0
+	if _sapata != null:
+		_sapata.set_deferred("disabled", novo != Modo.BATIDO)
+
+
+func _integrate_forces(estado: PhysicsDirectBodyState3D) -> void:
+	if modo == Modo.SOLTO:
+		_motorista(estado)
+	elif modo == Modo.BATIDO:
+		_pneus(estado)
+
+
+## O motorista corrige o carro solto, com os limites de um carro: acelera e
+## freia na direção em que o carro aponta, vira o carro para onde quer ir e os
+## pneus seguram o resto (o carro não anda de lado). Se a batida o tirou demais
+## do que ele queria, perde o controle.
+func _motorista(estado: PhysicsDirectBodyState3D) -> void:
+	var dt := estado.step
+	var v := estado.linear_velocity
+	var base := estado.transform.basis
+	var frente := Vector3(_frente_alvo.x, 0.0, _frente_alvo.z).normalized()
+	if frente == Vector3.ZERO:
+		frente = -base.z
+	var ate := _alvo - estado.transform.origin
+	var desejada := frente * _velocidade_alvo + Vector3(ate.x, 0.0, ate.z) * MOLA_ROTA
+	desejada = desejada.limit_length(_velocidade_alvo + 3.0)
+	var plano := Vector3(v.x, 0.0, v.z)
+	var corpo_frente := Vector3(-base.z.x, 0.0, -base.z.z).normalized()
+	# Aponta para onde quer ir (quase parado, para o rumo da faixa).
+	var rumo := desejada.normalized() if desejada.length() > 1.0 else frente
+	if rumo.dot(frente) < 0.0:
+		rumo = frente # não dá meia-volta para voltar à faixa
+	var erro_rumo := corpo_frente.signed_angle_to(rumo, Vector3.UP)
+	var giro_desejado := clampf(erro_rumo * 3.0, -1.2, 1.2) * clampf(plano.length() / 3.0, 0.25, 1.0)
+	var v_frente := plano.dot(corpo_frente)
+	var v_lado := plano - corpo_frente * v_frente
+	var quer := desejada.dot(corpo_frente)
+	if absf(quer - v_frente) > PERDE_MS or v_lado.length() > PERDE_MS \
+			or absf(estado.angular_velocity.y - giro_desejado) > PERDE_GIRO or base.y.y < PERDE_INCLINACAO:
+		_aplicar_modo(Modo.BATIDO)
+		return
+	# Na frente do carro: acelera ou freia; de lado: os pneus seguram.
+	var dif := quer - v_frente
+	if v_frente >= 0.0:
+		v_frente += clampf(dif, -FREIO_SOLTO * dt, ACEL_SOLTO * dt)
+	else:
+		v_frente += clampf(dif, -ACEL_SOLTO * dt, FREIO_SOLTO * dt)
+	v_lado = v_lado.move_toward(Vector3.ZERO, LATERAL_SOLTO * dt)
+	plano = corpo_frente * v_frente + v_lado
+	# Na altura, segue o chão da rota (sem gravidade: a caixa não toca o chão).
+	var vy := clampf(ate.y * 8.0, -4.0, 4.0)
+	estado.linear_velocity = Vector3(plano.x, vy, plano.z)
+	var w := estado.angular_velocity
+	w.y = move_toward(w.y, giro_desejado, GIRO_SOLTO * dt)
+	# Rolagem e arfagem: a caixa volta a ficar alinhada com o chão.
+	w.x = move_toward(w.x, 0.0, GIRO_SOLTO * dt)
+	w.z = move_toward(w.z, 0.0, GIRO_SOLTO * dt)
+	estado.angular_velocity = w
+
+
+## Batido: no chão, os pneus seguram muito de lado e pouco na frente.
+func _pneus(estado: PhysicsDirectBodyState3D) -> void:
+	var dt := estado.step
+	var v := estado.linear_velocity
+	var w := estado.angular_velocity
+	var base := estado.transform.basis
+	var no_chao := false
+	if base.y.y > 0.7:
+		for k in estado.get_contact_count():
+			if estado.get_contact_local_normal(k).y > 0.7:
+				no_chao = true
+				break
+	if no_chao:
+		var lado := Vector3(base.x.x, 0.0, base.x.z).normalized()
+		var frente := Vector3(-base.z.x, 0.0, -base.z.z).normalized()
+		var v_lado := v.dot(lado)
+		var v_frente := v.dot(frente)
+		v -= lado * (v_lado - move_toward(v_lado, 0.0, ATRITO_LADO * dt))
+		v -= frente * (v_frente - move_toward(v_frente, 0.0, ATRITO_FRENTE * dt))
+		w.y = move_toward(w.y, 0.0, ATRITO_GIRO * dt)
+		estado.linear_velocity = v
+		estado.angular_velocity = w
+	if v.length() < ASSENTADO_MS and w.length() < ASSENTADO_GIRO:
+		_parado += dt
+	else:
+		_parado = 0.0
 
 
 func luzes(farois: bool, freio: bool) -> void:
