@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 5 feitas; a próxima é o porta-contêiner.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 5 feitas; na 6, o modelo do porta-contêiner espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -120,7 +120,12 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Teste novo** (`testes/florestal.tscn`): o Grizzly para nas duas gruas dirigindo.
 
    ![Florestal Araponga, cheia e vazia](imagens/carretas/florestal.png)
-6. **Porta-contêiner,** o contêiner e o pórtico.
+6. **Porta-contêiner Portomar,** o contêiner e o pórtico. Modelos feitos, à espera da aprovação:
+   - **Carreta:** só o esqueleto, de longarinas cor de zarcão com reforços soldados e mesas azul-marinho, a 1,43 m do chão. Quatro travas giratórias de punho amarelo, guias na frente, PORTOMAR em estêncil com a âncora nos protetores laterais e a frase "MAR CALMO NÃO FAZ MARINHEIRO". 11,1 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_porta_conteiner.py`; a marca, comum ao tanque, em `portomar.py`.
+   - **Contêiner:** um objeto à parte, de 40 pés (12,19 × 2,44 × 2,59 m), com as ondas da chapa em geometria, cantoneiras furadas e duas portas com varões. Quatro armadores inventados, cada um com a sua cor: Portomar (zarcão), Alísios (azul), Salinas (mostarda) e Maranta (verde). 6,3 mil triângulos. Gerador em `gerar_conteiner.py`.
+   - **Para o pórtico:** `trava_1` a `trava_4` giram 90° em torno do próprio eixo. No contêiner, o jogo tinge os materiais `pintura_*` e mostra um dos `armador_1` a `armador_4`.
+
+   ![Porta-contêiner Portomar e os contêineres](imagens/carretas/porta_conteiner.png)
 7. **Prancha** (aproveita a rampa e a trava da cegonha).
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
