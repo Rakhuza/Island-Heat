@@ -14,10 +14,11 @@ extends RigidBody3D
 ## dela. Descarregado, volta a ser um carro normal. A carga a granel é só um
 ## peso (definir_peso_carga()), que sobe o centro de massa conforme enche.
 ##
-## Um ponto de carga enche com encher() e abre a lona (ou as tampas do tanque)
-## antes (abrir_lona()), que fecha sozinha quando a carreta anda. As bocas do
-## fundo, ou a mangueira do tanque (usar_bocas()), só abrem num ponto de descarga
-## (no_descarregador, dito pela moega ou pelo posto) e fecham ao sair dele.
+## Um ponto de carga enche com encher() e antes abre a lona, ou as tampas do
+## tanque, ou solta as cintas das toras (abrir_lona()), que fecham sozinhas
+## quando a carreta anda. As bocas do fundo, ou a mangueira do tanque
+## (usar_bocas()), só abrem num ponto de descarga (no_descarregador, dito pela
+## moega ou pelo posto) e fecham ao sair dele.
 ## O baú carrega de ré na doca (na_doca, dito pelo pátio), com as portas abertas
 ## (usar_portas()), que precisam de espaço atrás para girar e fecham sozinhas
 ## andando para a frente; quem mexe as portas e os paletes é a CargaPaletes.
@@ -36,7 +37,8 @@ extends RigidBody3D
 ##            articulacao_maxima(),
 ##            comprimento_do_conjunto(), peso_carga, material_carga,
 ##            definir_peso_carga(kg, material), aceita(material), encher(kg,
-##            material), descrever_carga(), abrir_lona(), lona_livre(),
+##            material), descrever_carga(), feixes_postos(), abrir_lona(),
+##            lona_livre(),
 ##            usar_bocas(), bocas_abertas, no_descarregador,
 ##            mangueira_ligada() (de 0 a 1), usar_portas(),
 ##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
@@ -164,6 +166,7 @@ var _repouso: Dictionary = {}
 var _caindo: Array[CPUParticles3D] = []
 var _paletes: CargaPaletes
 var _nos_tampas: Array[Node3D] = []
+var _feixes: CargaFeixes
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 
@@ -694,6 +697,9 @@ func _process(delta: float) -> void:
 	if _paletes != null:
 		var cheias := ceili(peso_carga / modelo.carga_maxima * modelo.fileiras - 0.001)
 		_paletes.atualizar(delta, portas_abertas, cheias, na_doca and portas_abertas)
+	if _feixes != null:
+		_lona = move_toward(_lona, 1.0 if _lona_aberta else 0.0, delta / DURACAO_LONA)
+		_feixes.atualizar(feixes_postos(), _lona > 0.5)
 
 
 # ------------------------------------------------------------------ carga
@@ -739,14 +745,20 @@ func _por_peso(kg: float, material := "") -> bool:
 	return true
 
 
-## Enrola a lona, ou abre as tampas, para carregar; andando, fecha sozinha.
+## Quantos feixes de toras a florestal leva.
+func feixes_postos() -> int:
+	return roundi(peso_carga / modelo.peso_do_feixe()) if modelo.feixes > 0 else 0
+
+
+## Enrola a lona, abre as tampas ou solta as cintas, para carregar; andando,
+## fecha sozinha.
 func abrir_lona() -> void:
 	_lona_aberta = true
 
 
 ## A lona acabou de enrolar (ou as tampas, de abrir): pode cair carga.
 func lona_livre() -> bool:
-	return (_no_lona == null and _nos_tampas.is_empty()) or _lona >= 1.0
+	return (_no_lona == null and _nos_tampas.is_empty() and _feixes == null) or _lona >= 1.0
 
 
 ## Quanto da mangueira do tanque já está esticado, de 0 a 1.
@@ -1090,6 +1102,7 @@ func _montar_visual() -> void:
 				_bases_rodas.append(no.position)
 	_no_pes = visual.find_child("pes", true, false) as Node3D
 	_paletes = CargaPaletes.criar(visual, modelo)
+	_feixes = CargaFeixes.criar(visual, modelo)
 	_no_carga = visual.find_child("carga", true, false) as Node3D
 	_no_lona = visual.find_child("lona", true, false) as Node3D
 	_no_lona_enrolada = visual.find_child("lona_enrolada", true, false) as Node3D

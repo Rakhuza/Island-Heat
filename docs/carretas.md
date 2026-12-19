@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 4 feitas; na 5, o modelo da florestal espera a aprovação de Thomas.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 5 feitas; a próxima é o porta-contêiner.
 
 ## Decidido por Thomas
 
@@ -42,7 +42,7 @@ Um **pátio de cargas** perto da garagem, como o pátio de obras. Porto, zona ru
 | Tanque | embaixo do braço de enchimento | K liga a mangueira, na descarga do Posto do Trevo |
 | Prancha | o veículo sobe dirigindo pela rampa e trava (F), como na cegonha; leva também um caminhão | desce dirigindo |
 | Porta-contêiner | parada embaixo do pórtico, K | K no pórtico |
-| Florestal | ao lado da grua, que põe os feixes | na grua |
+| Florestal | ao lado da grua do depósito, que põe os feixes | ao lado da grua da serraria, que os tira |
 
 A carga é visual, com peso, sem simular cada item (a simplificação do Jatobá). O contêiner fica onde foi deixado e entra no save, como a caçamba de entulho.
 
@@ -106,13 +106,18 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    - **Via de serviço:** nova, de 7,5 m, entre a parada de caminhões e o posto (`Trecho.VIA_SERVICO`). Passa pela descarga, contorna a parada por trás e volta à avenida. O pátio da frente do posto ficou livre, porque é onde param os carros do encontro.
    - **Descarregar:** a descarga (`mundo/cargas/descarga_posto.gd`) fica à direita da via. Com os engates a até 5 m das bocas e 3 m da linha vermelha, K liga a mangueira em 2 s e o tanque esvazia em 15 s. Saindo com ela ligada, ela é recolhida.
    - **Save:** a carga, na seção `carretas`. Um save de antes ganha o tanque na vaga dele.
-   - **Medido, Estrada antiga** (vazio e cheio): Älg 85,10 e 114,59 s; Amboss 86,76 e 118,73 s; Kabuto 84,37 e 117,63 s; Grizzly 85,57 e 113,22 s. É a mais rápida das simples (`arrasto` 2,6 e centro de massa baixo).
+   - **Medido, Estrada antiga** (vazio e cheio): Älg 85,10 e 114,59 s; Amboss 86,76 e 118,73 s; Kabuto 84,37 e 117,63 s; Grizzly 85,57 e 113,22 s. Cheia, é a mais rápida das simples (`arrasto` 2,6 e centro de massa baixo).
    - **Teste novo** (`testes/tanque.tscn`): o Grizzly enche no pátio, descarrega no posto e dá a volta na via de serviço dirigindo; do pátio à avenida ele é posto no lugar.
 
    ![Tanque Portomar](imagens/carretas/tanque.png)
-5. **Florestal Araponga** e a grua. Modelo feito, à espera da aprovação:
+5. ✅ **Florestal Araponga** e as gruas (19 de dezembro de 2026), com a prévia aprovada por Thomas:
    - **Modelo:** esqueleto verde sem assoalho, com oito mesas de fueiros de ponta amarela (3,7 m do chão), painel de tela atrás da cabine com o emblema do pássaro, ARAPONGA em tábuas de proteção dos dois lados e a frase "SÓ PARO NA SERRARIA". 307 toras de eucalipto, assentadas uma a uma, presas por cintas. 21,7 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_florestal.py`; a marca, comum ao graneleiro, em `araponga.py`.
-   - **Para a grua:** a carga são oito feixes (`feixe_1` a `feixe_8`) de umas 3 t, em quatro baias de duas camadas: 1 a 4 embaixo, 5 a 8 em cima. As cintas (`cinta_1` a `cinta_4`) são à parte.
+   - **Carga:** oito feixes (`feixe_1` a `feixe_8`) de 3.125 kg, em quatro baias de duas camadas: 1 a 4 embaixo, 5 a 8 em cima. As cintas (`cinta_1` a `cinta_4`) prendem só as baias cheias, e soltam para a grua trabalhar. Quem os mostra é a `CargaFeixes` (`veiculos/carreta/`).
+   - **Gruas** (`mundo/cargas/grua_toras.gd`), na pista entre a tulha e a moega: a do **depósito** carrega e a da **serraria** descarrega. Parada ao lado (até 1,5 m ao longo, 1,4 m de lado e 10°), virada para qualquer lado, com ou sem cavalo, a carreta recebe um feixe a cada 3,5 s, uns 30 s para encher. Uma mesa de roletes traz ou leva os feixes. Se a carreta sai no meio, a grua devolve o que tem na garra.
+   - **Peso:** entra quando a garra solta. A camada de cima sobe o centro de massa: o fator de estabilidade cai de 0,85 vazia para 0,48 cheia.
+   - **Save:** a carga, na seção `carretas`. Um save de antes ganha a florestal na vaga dela.
+   - **Medido, Estrada antiga** (vazia e cheia): Älg 84,75 e 119,53 s; Amboss 86,38 e 123,46 s; Kabuto 83,59 e 123,31 s; Grizzly 85,23 e 118,06 s. Vazia é a mais rápida e cheia a mais lenta: a IA alivia nas curvas para não tombar.
+   - **Teste novo** (`testes/florestal.tscn`): o Grizzly para nas duas gruas dirigindo.
 
    ![Florestal Araponga, cheia e vazia](imagens/carretas/florestal.png)
 6. **Porta-contêiner,** o contêiner e o pórtico.

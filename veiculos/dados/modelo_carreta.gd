@@ -21,9 +21,10 @@ extends Resource
 ## gavetas das bocas. Num baú, a carga são fileiras de paletes: "porta_e" e
 ## "porta_d" são as portas, com a origem na dobradiça, e paletes_1, paletes_2…
 ## cada fileira, da frente para trás (ver CargaPaletes). Num tanque, tampa_1,
-## tampa_2… são as tampas das bocas de cima, com a origem na dobradiça. Um
-## bitrem são duas carretas: a da frente tem uma quinta roda atrás (quinta_roda)
-## e a de trás engata nela (serve_de_segunda).
+## tampa_2… são as tampas das bocas de cima, com a origem na dobradiça. Numa
+## florestal, feixe_1, feixe_2… são os feixes de toras e cinta_1… as cintas de
+## cada baia (ver CargaFeixes). Um bitrem são duas carretas: a da frente tem uma
+## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
 ## traseira no chão e a seção de trás do andar de cima abaixada até o de
@@ -128,6 +129,15 @@ const NOMES_RAMPAS := {
 ## Onde a mangueira da descarga engata, do lado direito (zero = não tem).
 @export var engate_descarga: Vector3 = Vector3.ZERO
 
+@export_group("Florestal")
+## Feixes de toras que cabem: primeiro a camada de baixo, da frente para trás,
+## depois a de cima. Quantas baias há, a distância entre elas e a altura de uma
+## camada, em metros. O meio do fundo da carga fica em carga_base.
+@export var feixes: int = 0
+@export var baias: int = 4
+@export var passo_baia: float = 3.0
+@export var altura_camada: float = 1.0
+
 @export_group("Carga")
 ## Piso de cada andar, no corpo: (altura do piso, onde começa em Z, onde
 ## termina em Z). Os carros travados ficam um atrás do outro; quantos cabem
@@ -184,6 +194,17 @@ func lugar_da_fileira(i: int) -> float:
 	return carga_base.z + passo_fileira * (i - (fileiras - 1) * 0.5)
 
 
+## O fundo do feixe `i` (a partir de 0), no meio dele.
+func lugar_do_feixe(i: int) -> Vector3:
+	@warning_ignore("integer_division")
+	var camada := i / baias
+	return carga_base + Vector3(0.0, altura_camada * camada, passo_baia * (i % baias - (baias - 1) * 0.5))
+
+
+func peso_do_feixe() -> float:
+	return carga_maxima / feixes
+
+
 ## Centro de uma carga deste peso (kg), no corpo. A granel ela enche por igual,
 ## de baixo para cima; os paletes têm sempre a mesma altura e, pela metade,
 ## ficam na frente.
@@ -191,6 +212,12 @@ func centro_da_carga(kg: float) -> Vector3:
 	var cheia := clampf(kg / carga_maxima, 0.0, 1.0) if carga_maxima > 0.0 else 0.0
 	if fileiras > 0:
 		return carga_base + Vector3(0.0, carga_altura * 0.5, -passo_fileira * fileiras * (1.0 - cheia) * 0.5)
+	if feixes > 0:
+		var postos := clampi(roundi(feixes * cheia), 1, feixes)
+		var soma := Vector3.ZERO
+		for i in postos:
+			soma += lugar_do_feixe(i)
+		return soma / postos + Vector3.UP * altura_camada * 0.5
 	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
 
 
