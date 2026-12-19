@@ -359,16 +359,7 @@ def construir():
 
     # ---------------------------------------------- quinta roda
     partes.append(caixa("base_quinta", (-0.48, Y_QUINTA - 0.40, 1.06), (0.48, Y_QUINTA + 0.40, Z_QUINTA - 0.06), M["chassi"], 0.01))
-    partes.append(cilindro("quinta_roda", (0, Y_QUINTA, Z_QUINTA - 0.03), 0.48, 0.06, "Z", M["aco"], 36))
-    # as duas rampas descem do prato e deixam no meio a boca em V do pino-rei
-    for lado in (1, -1):
-        a, b = sorted((lado * 0.10, lado * 0.36))
-        partes.append(solido_extrudado("rampa_quinta", [(Y_QUINTA - 0.20, Z_QUINTA - 0.055), (Y_QUINTA - 0.20, Z_QUINTA - 0.002), (Y_QUINTA - 0.44, Z_QUINTA - 0.002),
-                                       (Y_QUINTA - 0.76, Z_QUINTA - 0.115), (Y_QUINTA - 0.76, Z_QUINTA - 0.145), (Y_QUINTA - 0.42, Z_QUINTA - 0.065)], a, b, M["aco"], chanfro=0.0))
-        a, b = sorted((lado * 0.40, lado * 0.50))
-        partes.append(caixa("mancal_quinta", (a, Y_QUINTA - 0.12, 1.05), (b, Y_QUINTA + 0.12, Z_QUINTA - 0.05), M["chassi"], 0.008))
-    boca = [(-0.11, Y_QUINTA - 0.465), (0.11, Y_QUINTA - 0.465), (0.045, Y_QUINTA - 0.05), (0.045, Y_QUINTA + 0.03), (-0.045, Y_QUINTA + 0.03), (-0.045, Y_QUINTA - 0.05)]
-    det.face([(x, y, Z_QUINTA + 0.002) for x, y in boca], M["chassi"])
+    partes += caminhao.quinta_roda(M, det, Y_QUINTA, Z_QUINTA)
     # mangueiras de ar e luz, do painel atrás do leito até o chassi
     partes.append(caixa("painel_ar", (-0.20, Y_LEITO_T - 0.05, 1.42), (0.20, Y_LEITO_T + 0.01, 1.54), M["chassi"], 0.006))
     for x, mat in ((-0.12, "mangueira_r"), (0.0, "chassi"), (0.12, "mangueira_a")):
