@@ -675,7 +675,7 @@ for nome, desenho in (("blocos",kame_blocos),("redondas",kame_redondas)):
 for nome, desenho in (("fileira",kabuto_fileira),("blocos",kabuto_blocos)):
     gerar("tetsuyama_kabuto_"+nome, desenho, (.84,-2.226,.82),.456,.196)
 for nome, desenho in (("redondas",alg_redondas),("barra",alg_barra)):
-    gerar("norrvik_alg_"+nome, desenho, (.88,-2.806,.84),.376,.196)
+    gerar("norrvik_alg_"+nome, desenho, (.88,-3.556,.84),.376,.196)
 for nome, desenho in (("redondas",huashan_redondas),("fume",huashan_fume)):
     gerar("hongxing_huashan_"+nome, desenho, (.685,-2.127,.65),.216,.306)
 for nome, desenho in (("blecaute",kunlun_blecaute),("quadradas",kunlun_quadradas)):
