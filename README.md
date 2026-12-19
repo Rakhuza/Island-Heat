@@ -42,6 +42,7 @@ O trecho fica na borda sudeste da capital, em blocos simples (graybox):
 - **Parada de caminhões**, a oeste do posto: uma cegonha com três carros dos outros e dois caminhões estacionados, sorteados a cada sessão (as marcas mais comuns aparecem mais: Imbuia, depois Harlan, Norrvik e, rara, a Tetsuyama). Dá para engatar essa cegonha com o Älg, mas os carros nela não são seus.
 - **Caminhões na rodovia:** seis caminhões sem carreta andam no viaduto, três em cada sentido (a oeste para o norte, na mão da alça do trevo), freiam para quem está à frente e, no fim da rodovia, dão lugar a outros.
 - **Pátio de obras**, no fim das ruas a oeste da garagem: chão de terra, três silos (terra, areia e pedra), espaço para despejar a caçamba do basculante e as caçambas de entulho, junto da mureta norte.
+- **Pátio de cargas**, a noroeste da garagem, no fim da rua ao norte dela e de uma rua de acesso própria: a tulha de soja com quatro bicas, três silos, a moega coberta e o graneleiro, que espera numa vaga.
 - **Estrada antiga** (asfalto): segue em frente pela rua da garagem, passa sob a rodovia e sobe a serra em curvas, com um cotovelo fechado perto do fim.
 - **Atalho de terra**: desce pela avenida ao sul, vira terra, passa sob a rodovia e sobe por um caminho mais direto.
 - **Mirante**: o ponto de chegada das duas rotas.
@@ -99,6 +100,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 ![Imbuia Jatobá despejando areia no pátio de obras](docs/imagens/patio-obras.jpg)
 
+**Graneleiro e pátio de cargas:** o graneleiro Araponga leva até 26 t de soja. Engate-o no pátio de cargas (T, com um cavalo mecânico), vá para o oeste pela pista do norte e pare com ele embaixo da tulha: a lona enrola e ele enche em 15 segundos, de ponta a ponta, e dá para sair antes. Andando, a lona fecha. Cheio, o conjunto passa de 40 t: demora a embalar, sobe a serra devagar e freia longe. Para descarregar, pare com as bocas do fundo em cima da grade da moega, na pista do meio, e aperte K. Se você sair com elas abertas, elas fecham. A carga aparece no painel e fica salva. Um save antigo ganha o graneleiro na vaga dele.
+
+![Graneleiro Araponga na tulha e na moega](docs/imagens/patio-cargas.jpg)
+
 **Poliguindaste e caçambas de entulho:** o Imbuia Angico pega caçambas de entulho do chão e as larga onde você quiser. Um jogo novo tem três no pátio de obras, uma vazia e duas com entulho. Dê ré até a caçamba ficar sob os braços e aperte K: o aviso diz quanto falta e para que lado. Com o **Engate** assistido (menu inicial), basta parar perto, e ela se alinha. A manobra leva uns 12 segundos, com o caminhão travado nas sapatas. K de novo larga a caçamba, se houver espaço atrás. Com ela cheia, o caminhão pesa quase o dobro. As caçambas ficam salvas onde você as deixar.
 
 ![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
@@ -131,7 +136,7 @@ veiculos/controladores/       quem dirige: jogador (teclado/controle) e IA
 veiculos/simples/             VeiculoSimples: carro do tráfego comum, só modelo e colisão, sem física de carro
 veiculos/dados/               ModeloCarro, ModeloCarreta, Frequencia, CompostoPneu, PecaDesempenho, MarcaPeca, Montagem, Preparacao, Personalizacao, PaletaPintura, PecaVisual e os .tres
 garagem/                      GaragemJogador: carro em uso e personalização de cada carro (salvas); FrotaJogador: veículos deixados no mundo e a troca de veículo
-mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias, o tráfego comum e os corredores), VeiculosMundo (veículos dos outros), Trafego e obras/ (pátio de obras e os montes despejados)
+mundo/                        pisos, ciclo de dia e noite, trechos (sudeste_capital: graybox gerado em código), ilha/ (Terrain3D, com a RedeVias, o tráfego comum e os corredores), VeiculosMundo (veículos dos outros), Trafego, Patio (a base dos pátios), obras/ (pátio de obras e os montes despejados) e cargas/ (pátio de cargas)
 corridas/                     gerenciador, checkpoints, recordes e eventos/*.tres
 pilotos/                      Piloto e elenco/*.tres (rivais)
 encontros/                    Encontro, PontoEncontro e dados/*.tres
@@ -139,7 +144,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)

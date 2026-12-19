@@ -14,6 +14,10 @@ extends RigidBody3D
 ## dela. Descarregado, volta a ser um carro normal. A carga a granel é só um
 ## peso (definir_peso_carga()), que sobe o centro de massa conforme enche.
 ##
+## Um ponto de carga enche com encher() e abre a lona antes (abrir_lona()), que
+## fecha sozinha quando a carreta anda. As bocas do fundo (usar_bocas()) só
+## abrem em cima de uma moega (sobre_moega, dito pelo pátio) e fecham ao sair.
+##
 ## Bitrem: a carreta com quinta roda atrás (ModeloCarreta.quinta_roda) puxa uma
 ## segunda, pela mesma articulação. O conjunto é freado pelo cavalo da frente,
 ## se move junto ao engatar ou teleportar, e só um cavalo 6x4 o puxa.
@@ -26,7 +30,10 @@ extends RigidBody3D
 ##            cavalo_do_conjunto(), massa_do_conjunto(), freio_do_conjunto(),
 ##            peso_na_quinta_roda(), estabilidade_do_conjunto(),
 ##            articulacao_maxima(),
-##            comprimento_do_conjunto(), peso_carga, definir_peso_carga(kg),
+##            comprimento_do_conjunto(), peso_carga, material_carga,
+##            definir_peso_carga(kg, material), aceita(material), encher(kg,
+##            material), descrever_carga(), abrir_lona(), lona_livre(),
+##            usar_bocas(), bocas_abertas, sobre_moega,
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
 ##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
@@ -34,7 +41,8 @@ extends RigidBody3D
 ##            andar_aberto(), vaga_livre(modelo, andar, altura),
 ##            carro_mais_atras(andar), para_dicionario() e restaurar(dados)
 ##            (o save, seção "carretas"; a carga é salva por quem a põe)
-##   emite    estado_mudou (engatou, desengatou, mudou as rampas ou a carga)
+##   emite    estado_mudou (engatou, desengatou, mudou as rampas ou a carga;
+##            enchendo ou escoando, só no começo e no fim)
 
 signal estado_mudou
 
@@ -82,6 +90,11 @@ const LIMITE_FREIO := 0.55
 ## Fração da massa da segunda carreta que conta nas rodas da primeira, para
 ## segurá-la de lado (como Carro.MASSA_CARRETA_NAS_RODAS no cavalo).
 const MASSA_SEGUNDA_NAS_RODAS := 0.5
+## Segundos para a lona enrolar ou fechar e para as gavetas correrem.
+const DURACAO_LONA := 1.4
+const DURACAO_BOCAS := 0.5
+## Para que lado (X) a lona enrola.
+const X_LONA := -1.2
 const AVISO_6X4 := "Este conjunto pede um cavalo 6x4."
 
 ## Engate assistido (opção do jogador, em Salvamento "opcoes").
@@ -94,8 +107,12 @@ var trator: Carro
 ## Bitrem: a carreta em que esta engata, e a que engata nesta (null = nenhuma).
 var dianteira: Carreta
 var segunda: Carreta
-## Carga a granel, em kg (definir_peso_carga()).
+## Carga a granel, em kg, e o id do material ("" = vazia ou sem material).
 var peso_carga := 0.0
+var material_carga := ""
+var bocas_abertas := false
+## As bocas estão em cima de uma moega (o pátio de cargas diz).
+var sobre_moega := false
 var rampas: ModeloCarreta.Rampas = ModeloCarreta.Rampas.RECOLHIDAS
 var rodas: Array[RodaVeiculo] = []
 var pes: Array[RodaVeiculo] = []
@@ -117,6 +134,17 @@ var _pivos_visuais: Dictionary = {}
 var _rodas_visuais: Array[Node3D] = []
 var _bases_rodas: Array[Vector3] = []
 var _no_pes: Node3D
+var _lona_aberta := false
+## 0 = lona fechada, 1 = enrolada; 0 = bocas fechadas, 1 = abertas.
+var _lona := 0.0
+var _bocas := 0.0
+## Nós do modelo que a carga mexe, e o lugar de repouso de cada um.
+var _no_carga: Node3D
+var _no_lona: Node3D
+var _no_lona_enrolada: Node3D
+var _nos_bocas: Array[Node3D] = []
+var _repouso: Dictionary = {}
+var _caindo: Array[CPUParticles3D] = []
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 
@@ -338,6 +366,7 @@ func para_dicionario() -> Dictionary:
 		"angulo": atan2(-frente.x, -frente.z),
 		"rampas": int(rampas),
 		"peso_carga": peso_carga,
+		"material": material_carga,
 	}
 
 
@@ -346,7 +375,7 @@ func restaurar(dados: Dictionary) -> void:
 	var p: Array = dados.get("posicao", [0.0, 0.0, 0.0])
 	var base := Basis(Vector3.UP, float(dados.get("angulo", 0.0)))
 	teleportar(Transform3D(base, Vector3(float(p[0]), float(p[1]), float(p[2]))))
-	definir_peso_carga(float(dados.get("peso_carga", 0.0)))
+	definir_peso_carga(float(dados.get("peso_carga", 0.0)), str(dados.get("material", "")))
 	definir_rampas(clampi(int(dados.get("rampas", 0)), 0, ModeloCarreta.Rampas.size() - 1) as ModeloCarreta.Rampas, true)
 
 
@@ -412,13 +441,14 @@ static func _procurar(resposta: Dictionary, puxador: RigidBody3D, quinta_local: 
 
 
 ## A carreta mais perto da posição (pelo pino-rei), até o raio; null se não há.
-static func mais_proxima(posicao: Vector3, raio: float, so_com_rampas := false) -> Carreta:
+## Com `so_com_comando`, só conta a que tem rampas ou bocas (o K mexe nela).
+static func mais_proxima(posicao: Vector3, raio: float, so_com_comando := false) -> Carreta:
 	var arvore := Engine.get_main_loop() as SceneTree
 	var melhor: Carreta = null
 	var menor := raio
 	for no in arvore.get_nodes_in_group(GRUPO):
 		var c := no as Carreta
-		if c == null or (so_com_rampas and not c.modelo.tem_rampas):
+		if c == null or (so_com_comando and not c.modelo.tem_rampas and not c.modelo.tem_bocas()):
 			continue
 		var d := c.pino_rei().distance_to(posicao)
 		# Mede também até a traseira, onde ficam as rampas.
@@ -598,6 +628,11 @@ func _physics_process(delta: float) -> void:
 	if rampas != ModeloCarreta.Rampas.RECOLHIDAS and velocidade_kmh() > VELOCIDADE_RECOLHE:
 		definir_rampas(ModeloCarreta.Rampas.RECOLHIDAS)
 		Eventos.aviso.emit("As rampas da carreta recolheram.")
+	if _lona_aberta and velocidade_kmh() > VELOCIDADE_RECOLHE:
+		# Saiu do ponto de carga, talvez sem encher: o save guarda o que entrou.
+		_lona_aberta = false
+		estado_mudou.emit()
+	_escoar(delta)
 	var mudou := false
 	_atualizar_carga(delta)
 	for nome: String in PIVOS:
@@ -619,7 +654,7 @@ func _angulo_extremo(nome: String) -> float:
 	return maior
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	for i in mini(_rodas_visuais.size(), rodas.size()):
 		var roda := rodas[i]
 		var no := _rodas_visuais[i]
@@ -628,18 +663,115 @@ func _process(_delta: float) -> void:
 		no.rotation.x = -roda.giro
 	if _no_pes != null:
 		_no_pes.visible = not engatada()
+	_mover_granel(delta)
 
 
 # ------------------------------------------------------------------ carga
 
-## Põe este peso de carga a granel (kg, até o máximo do modelo).
-func definir_peso_carga(kg: float) -> void:
+## Põe este peso de carga a granel (kg, até o máximo do modelo), do material
+## (vazio = o que já está nela ou o primeiro que ela aceita).
+func definir_peso_carga(kg: float, material := "") -> void:
+	if _por_peso(kg, material):
+		estado_mudou.emit()
+
+
+func aceita(material: String) -> bool:
+	return material in modelo.materiais and (material_carga == "" or material_carga == material)
+
+
+## Enche mais `kg` (o ponto de carga, a cada quadro). Devolve se ainda cabe.
+func encher(kg: float, material: String) -> bool:
+	var vazia := peso_carga <= 0.0
+	_por_peso(peso_carga + kg, material)
+	var cheia := peso_carga >= modelo.carga_maxima
+	if vazia or cheia:
+		estado_mudou.emit()
+	return not cheia
+
+
+## "26,0 t de soja", ou "" vazia.
+func descrever_carga() -> String:
+	return MaterialCarga.descrever(peso_carga, material_carga) if peso_carga > 0.0 and material_carga != "" else ""
+
+
+func _por_peso(kg: float, material := "") -> bool:
 	var novo := clampf(kg, 0.0, modelo.carga_maxima)
-	if is_equal_approx(novo, peso_carga):
-		return
+	if novo == peso_carga:
+		return false
 	peso_carga = novo
+	if novo <= 0.0:
+		material_carga = ""
+	elif material in modelo.materiais:
+		material_carga = material
+	elif material_carga == "" and not modelo.materiais.is_empty():
+		material_carga = modelo.materiais[0]
 	_atualizar_massa()
-	estado_mudou.emit()
+	return true
+
+
+## Enrola a lona para carregar; andando, ela fecha sozinha.
+func abrir_lona() -> void:
+	_lona_aberta = true
+
+
+## A lona acabou de enrolar: pode cair carga.
+func lona_livre() -> bool:
+	return _no_lona == null or _lona >= 1.0
+
+
+## Abre ou fecha as bocas do fundo. Devolve o texto para o jogador.
+func usar_bocas() -> String:
+	if bocas_abertas:
+		bocas_abertas = false
+		estado_mudou.emit()
+		return "Bocas fechadas."
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para abrir as bocas da carreta."
+	if peso_carga <= 0.0:
+		return "A carreta está vazia."
+	if not sobre_moega:
+		return "Pare com as bocas do fundo em cima da moega para descarregar."
+	bocas_abertas = true
+	return "Descarregando %s." % descrever_carga()
+
+
+## Com as bocas abertas, a carga desce para a moega.
+func _escoar(delta: float) -> void:
+	if not bocas_abertas:
+		return
+	if not sobre_moega or velocidade_kmh() > VELOCIDADE_MANOBRA:
+		bocas_abertas = false
+		estado_mudou.emit()
+		Eventos.aviso.emit("As bocas da carreta fecharam: ela saiu da moega.")
+		return
+	_por_peso(peso_carga - modelo.vazao * delta)
+	if peso_carga <= 0.0:
+		bocas_abertas = false
+		estado_mudou.emit()
+		Eventos.aviso.emit("Carreta vazia.")
+
+
+## A superfície da carga, a lona e as gavetas seguem o estado.
+func _mover_granel(delta: float) -> void:
+	if _no_carga != null:
+		_no_carga.visible = peso_carga > 0.0
+		var cheia := peso_carga / modelo.carga_maxima if modelo.carga_maxima > 0.0 else 0.0
+		_no_carga.position = (_repouso[_no_carga] as Transform3D).origin + Vector3.UP * modelo.carga_altura * cheia
+	var alvo := 1.0 if _lona_aberta else 0.0
+	if _no_lona != null and (_lona != alvo or _no_lona_enrolada.visible != (_lona > 0.6)):
+		_lona = move_toward(_lona, alvo, delta / DURACAO_LONA)
+		# O pano encolhe para o lado em que enrola.
+		var s := maxf(1.0 - _lona, 0.04)
+		_no_lona.transform = Transform3D(Basis.from_scale(Vector3(s, 1.0, 1.0)), Vector3(X_LONA * (1.0 - s), 0.0, 0.0)) * (_repouso[_no_lona] as Transform3D)
+		_no_lona.visible = _lona < 1.0
+		_no_lona_enrolada.visible = _lona > 0.6
+	if _nos_bocas.is_empty():
+		return
+	_bocas = move_toward(_bocas, 1.0 if bocas_abertas else 0.0, delta / DURACAO_BOCAS)
+	for no in _nos_bocas:
+		no.position = (_repouso[no] as Transform3D).origin + Vector3(0.0, 0.0, modelo.curso_bocas * _bocas)
+	for p in _caindo:
+		p.emitting = bocas_abertas and peso_carga > 0.0
 
 
 ## Carreta sob o carro (o carro em cima de um dos andares ou das rampas), ou null.
@@ -861,3 +993,22 @@ func _montar_visual() -> void:
 				_rodas_visuais.append(no)
 				_bases_rodas.append(no.position)
 	_no_pes = visual.find_child("pes", true, false) as Node3D
+	_no_carga = visual.find_child("carga", true, false) as Node3D
+	_no_lona = visual.find_child("lona", true, false) as Node3D
+	_no_lona_enrolada = visual.find_child("lona_enrolada", true, false) as Node3D
+	for i in modelo.bocas.size():
+		var gaveta := visual.find_child("boca_%d" % (i + 1), true, false) as Node3D
+		if gaveta != null:
+			_nos_bocas.append(gaveta)
+		var p := MaterialCaindo.criar(Vector3(0.16, 0.02, 0.16), 0.36)
+		p.position = Vector3(0.0, modelo.altura_bocas, modelo.bocas[i])
+		var dele := MaterialCarga.buscar(modelo.materiais[0]) if not modelo.materiais.is_empty() else null
+		if dele != null:
+			p.color = dele.cor
+		add_child(p)
+		_caindo.append(p)
+	for no: Node3D in [_no_carga, _no_lona, _no_lona_enrolada] + _nos_bocas:
+		if no != null:
+			_repouso[no] = no.transform
+	if _no_lona_enrolada != null:
+		_no_lona_enrolada.visible = false

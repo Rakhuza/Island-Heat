@@ -16,7 +16,9 @@ extends Resource
 ##
 ## A carga a granel (grãos, líquido, toras…) é um peso só, até carga_maxima,
 ## que enche de carga_base para cima (Carreta.definir_peso_carga()); os carros
-## da cegonha contam à parte. Um bitrem são duas carretas: a da frente tem uma
+## da cegonha contam à parte. No .glb, "carga" é a superfície dela (sobe até
+## carga_altura), "lona" e "lona_enrolada" a cobertura, e boca_1, boca_2… as
+## gavetas das bocas. Um bitrem são duas carretas: a da frente tem uma
 ## quinta roda atrás (quinta_roda) e a de trás engata nela (serve_de_segunda).
 
 ## Posições das rampas. RECOLHIDAS: para andar na estrada. CIMA: rampa
@@ -92,6 +94,16 @@ const NOMES_RAMPAS := {
 @export_group("Carga a granel")
 ## Peso máximo, em kg (0 = não leva).
 @export var carga_maxima: float = 0.0
+## Materiais que ela aceita (ids de MaterialCarga); vazio = qualquer peso, sem
+## material (as carretas de teste).
+@export var materiais: PackedStringArray = PackedStringArray()
+## Bocas de descarga no fundo: o meio de cada uma em Z, a altura da saída e
+## quanto a gaveta corre para trás, em metros. Vazio = não tem.
+@export var bocas: PackedFloat32Array = PackedFloat32Array()
+@export var altura_bocas: float = -0.42
+@export var curso_bocas: float = 0.42
+## Quilos por segundo com as bocas abertas.
+@export var vazao: float = 1600.0
 ## Centro do fundo da carga no corpo, e a altura dela cheia, em metros: pela
 ## metade, o centro de massa fica mais baixo.
 @export var carga_base: Vector3 = Vector3(0, 0.1, 5.5)
@@ -129,6 +141,10 @@ func posicoes_rodas() -> Array[Vector3]:
 
 func tem_quinta_roda() -> bool:
 	return quinta_roda != Vector3.ZERO
+
+
+func tem_bocas() -> bool:
+	return not bocas.is_empty()
 
 
 ## Centro de uma carga a granel deste peso (kg), no corpo.

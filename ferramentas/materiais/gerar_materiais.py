@@ -1,4 +1,4 @@
-"""Gera as texturas dos materiais de carga (terra, areia e pedra), que se
+"""Gera as texturas dos materiais de carga (terra, areia, pedra e soja), que se
 repetem sem emenda: assets/materiais/<id>.png.
 
     python3 ferramentas/materiais/gerar_materiais.py
@@ -49,3 +49,4 @@ rng = np.random.default_rng(5)
 salvar("terra", (0.52, 0.32, 0.19), 0.62 + 0.38 * ruido(rng, 16) + 0.24 * ruido(rng, 4) + 0.10 * rng.random((N, N)))
 salvar("areia", (0.86, 0.74, 0.53), 0.84 + 0.14 * ruido(rng, 16) + 0.10 * rng.random((N, N)))
 salvar("pedra", (0.60, 0.60, 0.62), pedras(rng, 190))
+salvar("soja", (0.80, 0.64, 0.36), pedras(rng, 620))

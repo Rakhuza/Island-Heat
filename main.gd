@@ -51,7 +51,7 @@ var hud: Hud
 var ciclo: CicloDiaNoite
 var painel: PainelResultado
 var menu: MenuGaragem
-## Carretas no mundo (a cegonha, de início no pátio).
+## Carretas no mundo (de início, cada uma em Trecho.carretas_iniciais()).
 var carretas: Array[Carreta] = []
 ## Os veículos do jogador deixados no mundo (estacionados ou na cegonha).
 var frota: FrotaJogador
@@ -150,14 +150,18 @@ func _ready() -> void:
 		Eventos.aviso.emit("O Dimas espera ao lado. Saia da garagem: a corrida começa ao sair.")
 
 
-## Põe as carretas onde o save diz (ou a cegonha no pátio) e grava quando
+## Põe as carretas onde o save diz (ou no lugar inicial) e grava quando
 ## alguma engata, desengata ou mexe nas rampas.
 func _montar_carretas() -> void:
 	Carreta.engate_assistido = bool(Salvamento.ler(SECAO_OPCOES).get("engate_assistido", false))
 	var lista: Array = Salvamento.ler(SECAO_CARRETAS).get("lista", [])
-	if lista.is_empty():
-		var t := trecho.transform_patio_carreta()
-		lista = [{"modelo": CARRETA_INICIAL.id(), "posicao": [t.origin.x, t.origin.y, t.origin.z], "angulo": deg_to_rad(-90.0), "rampas": 0}]
+	# As que o save não tem (jogo novo, ou carreta que entrou depois) começam no
+	# lugar delas, no fim da lista: a frota guarda o índice das outras.
+	var iniciais := trecho.carretas_iniciais()
+	for id: String in iniciais:
+		if not lista.any(func(d: Dictionary) -> bool: return d.get("modelo", "") == id):
+			var t: Transform3D = iniciais[id]
+			lista.append({"modelo": id, "posicao": [t.origin.x, t.origin.y, t.origin.z], "angulo": t.basis.get_euler().y})
 	var segundas: Array[int] = []
 	for dados: Dictionary in lista:
 		var caminho := "res://veiculos/dados/carretas/%s.tres" % str(dados.get("modelo", ""))
@@ -186,10 +190,11 @@ func _gravar_carretas() -> void:
 	Salvamento.gravar(SECAO_CARRETAS, {"lista": lista})
 
 
-## O pátio de obras carrega o carro do jogador, o que ele despeja vira monte, e
+## Os pátios carregam o carro do jogador (ou a carreta dele), o que ele despeja vira monte, e
 ## as caçambas de entulho ficam onde ele as larga (de início, no pátio).
 func _montar_obras() -> void:
 	trecho.patio_obras.carro = carro
+	trecho.patio_cargas.carro = carro
 	montes = MontesMundo.new()
 	montes.name = "Montes"
 	montes.veiculos = func() -> Array: return [carro] + frota.veiculos

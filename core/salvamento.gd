@@ -83,6 +83,7 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# saves anteriores carregam com as caçambas vazias e nenhum monte.
 	# Na seção "obras", "cacambas" (as de entulho no chão) entrou sem mudar a
 	# versão: sem a chave, o jogo põe as iniciais no pátio.
-	# Na seção "carretas", "peso_carga" (a carga a granel) e "segunda" (a que
-	# ela puxa, num bitrem) também: sem as chaves, vazia e sem outra atrás.
+	# Na seção "carretas", "peso_carga" e "material" (a carga a granel) e
+	# "segunda" (a que ela puxa, num bitrem) também: sem as chaves, vazia e sem
+	# outra atrás. A carreta que falta na lista começa no lugar inicial dela.
 	return arquivo
