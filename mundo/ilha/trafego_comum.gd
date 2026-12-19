@@ -6,7 +6,15 @@ extends Node
 ## rota na RedeVias: acelera e freia até a velocidade que o motorista
 ## planejaria (limite da via e curvas, ControladorRota.planejar()) e segura a
 ## distância de quem está à frente na mesma faixa (outro carro do tráfego, um
-## corredor ou o jogador). O jogador bate nele como num obstáculo que anda.
+## corredor ou o jogador).
+##
+## Batidas: o carro anda congelado (sem custo na física) e só ganha massa
+## (VeiculoSimples, modo SOLTO) quando um corpo que pode bater nele (o
+## jogador, um corredor ou outro carro do tráfego que está deslizando) chega
+## perto o bastante para encostar em ACORDAR_S. Solto, ele segue a rota pelo
+## motorista; batido, desliza; assentado, volta para a faixa se ficou perto
+## dela e no rumo certo, ou vira destroço, que só volta a nascer fora da vista.
+## Quem ficou solto sem ninguém perto por TEMPO_ADORMECER s congela de novo.
 ##
 ## Os carros nascem entre RAIO_NASCER_MIN e RAIO_NASCER_MAX do alvo, fora da
 ## vista da câmera; quem passa de RAIO_SUMIR, chega a um beco sem saída ou
@@ -22,8 +30,9 @@ extends Node
 ##
 ## Contrato: recebe rede, mundo (VeiculosMundo: sorteio do modelo e da
 ## pintura), alvo e quantidade; outros (os corpos que também contam como
-## obstáculo, como os corredores); iniciar() põe os carros; oferece
-## veiculos, velocidade_de(i), reciclados.
+## obstáculo e podem bater, como os corredores); iniciar() põe os carros;
+## oferece veiculos, velocidade_de(i), reciclados, batidas (quantos perderam
+## o controle) e retomadas (quantos voltaram para a faixa depois).
 
 const ROTA_A_FRENTE_M := 160.0
 const RAIO_NASCER_MIN := 80.0
@@ -61,6 +70,24 @@ const QUADROS_PLANO := 8
 const QUADROS_FRENTE := 4
 ## Quantos voltam a nascer, no máximo, por quadro.
 const RECICLAR_POR_QUADRO := 1
+## Um carro ganha massa quando alguém que pode bater nele chegaria a encostar
+## em ACORDAR_S s (no ritmo em que se aproximam), com MARGEM_ACORDAR m de folga.
+const ACORDAR_S := 0.4
+const MARGEM_ACORDAR := 2.5
+## Solto sem ninguém por perto por este tempo (s), e perto do ponto da rota,
+## congela de novo.
+const TEMPO_ADORMECER := 1.0
+const PERTO_DA_ROTA := 0.4
+## Assentado depois da batida: volta para a faixa se ficou a menos disto (m)
+## dela, com o rumo a menos de RUMO_RETOMAR (cosseno) do dela, e se ainda não
+## tentou TENTATIVAS vezes (batendo de novo no caminho).
+const RETOMAR_M := 8.0
+const RUMO_RETOMAR := 0.3
+const TENTATIVAS := 2
+## Um destroço volta a nascer depois disto (s), se estiver fora da vista.
+const TEMPO_DESTROCO := 12.0
+## Quem desliza mais rápido que isto (m/s) acorda os carros em que pode bater.
+const DESLIZANDO_MS := 1.5
 
 var rede: RedeVias
 var mundo: VeiculosMundo
@@ -70,10 +97,13 @@ var quantidade := 120
 var outros: Array[Node3D] = []
 var veiculos: Array[VeiculoSimples] = []
 var reciclados := 0
+var batidas := 0
+var retomadas := 0
 
 ## Por carro (mesmo índice de veiculos): {"piloto", "rota" (estado do
-## NavegadorRede), "chao" (ponto na rota), "frente", "v" (m/s), "plano" (m/s),
-## "livre" (m/s), "parado" (s)}.
+## NavegadorRede), "chao" (ponto na rota; batido, onde ele está), "frente",
+## "v" (m/s), "plano" (m/s), "livre" (m/s), "parado" (s), "sossego" (s solto
+## sem ninguém perto), "perigo" (alguém perto neste quadro)}.
 var _estado: Array[Dictionary] = []
 var _navegador: NavegadorRede
 var _quadro := 0
@@ -120,15 +150,21 @@ func _process(delta: float) -> void:
 	var alvo_pos := alvo.global_position
 	var camera := get_viewport().get_camera_3d()
 	var camera_pos := camera.global_position if camera != null else alvo_pos
+	_acordar_perto()
 	for i in veiculos.size():
 		var c := veiculos[i]
 		var e := _estado[i]
 		var piloto: ControladorRota = e["piloto"]
 		var chao: Vector3 = e["chao"]
 		var vel := float(e["v"])
+		if c.modo == VeiculoSimples.Modo.BATIDO or c.modo == VeiculoSimples.Modo.DESTROCO:
+			if _depois_da_batida(i, delta, camera) and a_reciclar < RECICLAR_POR_QUADRO:
+				if _reciclar(i):
+					a_reciclar += 1
+			continue
 		# Longe, anda só nos quadros da sua vez, com o dobro do passo.
 		var passo := delta
-		if _no_plano(chao, alvo_pos) > RAIO_MEIO_PASSO:
+		if c.modo == VeiculoSimples.Modo.CONDUZIDO and _no_plano(chao, alvo_pos) > RAIO_MEIO_PASSO:
 			if (i + _quadro) % 2 != 0:
 				continue
 			passo = delta * 2.0
@@ -161,7 +197,14 @@ func _process(delta: float) -> void:
 		if mira.length_squared() > 0.25:
 			frente = frente.lerp(mira.normalized(), minf(passo * 8.0, 1.0)).normalized()
 			e["frente"] = frente
-		c.posicionar(chao, frente, anda if _no_plano(chao, camera_pos) < RAIO_RODAS else 0.0)
+		if c.modo == VeiculoSimples.Modo.SOLTO:
+			c.conduzir(chao, frente, vel)
+			c.girar_rodas(anda)
+			if _adormecer(i, passo):
+				c.congelar(false)
+				c.posicionar(chao, frente, 0.0)
+		else:
+			c.posicionar(chao, frente, anda if _no_plano(chao, camera_pos) < RAIO_RODAS else 0.0)
 		c.luzes(_farois, freando)
 
 
@@ -174,9 +217,141 @@ func _comecar(i: int, lugar: Dictionary) -> void:
 	var frente := -t.basis.z
 	var plano := piloto.planejar(chao, 0.0) / 3.6
 	_estado[i] = {"piloto": piloto, "rota": rota, "chao": chao, "frente": frente,
-			"v": plano * 0.8, "plano": plano, "livre": INF, "parado": 0.0}
+			"v": plano * 0.8, "plano": plano, "livre": INF, "parado": 0.0,
+			"sossego": 0.0, "perigo": false}
+	veiculos[i].congelar(false)
 	veiculos[i].posicionar(chao, frente, 0.0)
 	veiculos[i].reset_physics_interpolation()
+
+
+## Dá massa aos carros em que alguém pode bater logo: o jogador, os
+## corredores com física e os carros do tráfego que estão deslizando.
+func _acordar_perto() -> void:
+	for e in _estado:
+		if not e.is_empty():
+			e["perigo"] = false
+	var agentes: Array[RigidBody3D] = []
+	if alvo is RigidBody3D:
+		agentes.append(alvo as RigidBody3D)
+	for corpo in outros:
+		if corpo is RigidBody3D and not (corpo as RigidBody3D).freeze:
+			agentes.append(corpo as RigidBody3D)
+	for v in veiculos:
+		if v.modo == VeiculoSimples.Modo.BATIDO and v.linear_velocity.length() > DESLIZANDO_MS:
+			agentes.append(v)
+	for agente in agentes:
+		var p := agente.global_position
+		var meio := _meio_comprimento(agente)
+		var celula := _celula(p)
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for k: int in _grade.get(celula + Vector2i(dx, dz), []):
+					if veiculos[k] == agente:
+						continue
+					_talvez_acordar(k, agente, p, meio)
+
+
+func _talvez_acordar(k: int, agente: RigidBody3D, p: Vector3, meio_agente: float) -> void:
+	var c := veiculos[k]
+	var e := _estado[k]
+	var minha := c.global_position
+	var rel := minha - p
+	if absf(rel.y) > 4.0:
+		return
+	var minha_vel := c.linear_velocity if c.modo != VeiculoSimples.Modo.CONDUZIDO \
+			else Vector3(e["frente"]) * float(e["v"])
+	var rel_plano := Vector3(rel.x, 0.0, rel.z)
+	var dist := rel_plano.length()
+	var fechando := 0.0
+	if dist > 0.01:
+		fechando = maxf((agente.linear_velocity - minha_vel).dot(rel_plano / dist), 0.0)
+	var raio := meio_agente + c.comprimento * 0.5 + MARGEM_ACORDAR + fechando * ACORDAR_S
+	if dist > raio:
+		return
+	e["perigo"] = true
+	if c.modo == VeiculoSimples.Modo.CONDUZIDO:
+		c.soltar(minha_vel)
+		e["sossego"] = 0.0
+	elif c.modo == VeiculoSimples.Modo.DESTROCO:
+		c.soltar(Vector3.ZERO, true)
+
+
+## Solto sem ninguém perto há TEMPO_ADORMECER s e no ponto da rota: congela.
+func _adormecer(i: int, passo: float) -> bool:
+	var e := _estado[i]
+	if bool(e["perigo"]):
+		e["sossego"] = 0.0
+		return false
+	e["sossego"] = float(e["sossego"]) + passo
+	var longe := _no_plano(veiculos[i].global_position, e["chao"])
+	return float(e["sossego"]) > TEMPO_ADORMECER and longe < PERTO_DA_ROTA
+
+
+## Batido ou destroço: os outros veem onde ele está; assentado, volta para a
+## faixa ou vira destroço. Devolve se deve voltar a nascer.
+func _depois_da_batida(i: int, delta: float, camera: Camera3D) -> bool:
+	var c := veiculos[i]
+	var e := _estado[i]
+	var piloto: ControladorRota = e["piloto"]
+	var pos := c.global_position
+	var frente_corpo := -c.global_basis.z
+	e["chao"] = pos
+	e["frente"] = Vector3(frente_corpo.x, 0.0, frente_corpo.z).normalized()
+	e["v"] = 0.0
+	if c.modo == VeiculoSimples.Modo.BATIDO:
+		if not bool(e.get("contado", false)):
+			e["contado"] = true
+			batidas += 1
+		c.luzes(_farois, true)
+		_acompanhar_rota(i, pos)
+		if c.assentado():
+			_navegador.garantir(piloto, pos, e["rota"], ROTA_A_FRENTE_M)
+			_acompanhar_rota(i, pos)
+			var na_rota := piloto.avancar_sem_fisica(pos, 0.0)
+			var mira := piloto.faixa[clampi(piloto.indice, 0, piloto.faixa.size() - 1)] - na_rota
+			var rumo := Vector3(mira.x, 0.0, mira.z).normalized()
+			if _no_plano(pos, na_rota) < RETOMAR_M and absf(pos.y - na_rota.y) < 1.5 \
+					and rumo.dot(e["frente"]) > RUMO_RETOMAR and c.global_basis.y.y > 0.9 \
+					and int(e.get("tentativas", 0)) < TENTATIVAS:
+				# Volta para a faixa: solto, o motorista o leva até ela.
+				c.soltar(Vector3.ZERO)
+				e["chao"] = na_rota
+				e["frente"] = rumo
+				e["sossego"] = 0.0
+				e["parado"] = 0.0
+				e["contado"] = false
+				e["tentativas"] = int(e.get("tentativas", 0)) + 1
+				retomadas += 1
+			else:
+				c.congelar(true)
+				e["parado"] = 0.0
+		return false
+	# Destroço: volta a nascer depois de um tempo, sem ninguém ver.
+	e["parado"] = float(e["parado"]) + delta
+	var longe := _no_plano(pos, alvo.global_position) > RAIO_SUMIR
+	var visto := camera != null and pos.distance_to(camera.global_position) < RAIO_SEM_VER \
+			and camera.is_position_in_frustum(pos + Vector3.UP)
+	return longe or (float(e["parado"]) > TEMPO_DESTROCO and not visto)
+
+
+## Enquanto o carro batido desliza, o ponto mirado da rota vai junto (para
+## ele saber onde fica a faixa quando parar).
+func _acompanhar_rota(i: int, pos: Vector3) -> void:
+	var piloto: ControladorRota = _estado[i]["piloto"]
+	while piloto.indice < piloto.faixa.size() - 1:
+		var a := piloto.faixa[piloto.indice - 1]
+		var b := piloto.faixa[piloto.indice]
+		if (pos - b).dot(b - a) <= 0.0:
+			break
+		piloto.indice += 1
+
+
+static func _meio_comprimento(corpo: Node3D) -> float:
+	if corpo is VeiculoSimples:
+		return (corpo as VeiculoSimples).comprimento * 0.5
+	if corpo is Carro and (corpo as Carro).modelo != null and (corpo as Carro).modelo.comprimento_inercia > 0.0:
+		return (corpo as Carro).modelo.comprimento_inercia * 0.5
+	return 2.2
 
 
 ## A velocidade (m/s) que dá para ter com quem está à frente na faixa: a dele
