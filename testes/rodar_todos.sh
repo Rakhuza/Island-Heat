@@ -84,6 +84,8 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 113.22 tanque:cheia"
 	"asfalto harlan_grizzly - - 85.23 florestal:0"
 	"asfalto harlan_grizzly - - 118.06 florestal:cheia"
+	"asfalto harlan_grizzly - - 84.77 porta_conteiner:0"
+	"asfalto harlan_grizzly - - 116.54 porta_conteiner:cheia"
 	"asfalto harlan_grizzly - - 119.58 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
@@ -286,6 +288,15 @@ if grep -q "FLORESTAL OK" <<<"$saida"; then
 	echo "ok     florestal: a grua põe os oito feixes, a da serraria tira, sair no meio e reabrir com a carga"
 else
 	echo "FALHA  florestal e gruas de toras"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/conteiner.tscn 2>&1)
+if grep -q "CONTEINER OK" <<<"$saida"; then
+	echo "ok     porta-contêiner: o pórtico põe e tira, sair no meio, a pilha e reabrir com a carga"
+else
+	echo "FALHA  porta-contêiner e pórtico"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

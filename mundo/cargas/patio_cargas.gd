@@ -4,22 +4,23 @@ extends Patio
 ## descarregam. Os grãos: a tulha, uma caixa comprida com quatro bicas sobre a
 ## pista do norte, que enche o graneleiro de soja de ponta a ponta sem ele
 ## andar; e a moega, a grade no chão da pista do meio, coberta, em que ele abre
-## as bocas do fundo. As duas pistas correm ao longo do eixo X
-## e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
+## as bocas do fundo. As duas pistas correm ao longo do eixo X e se atravessam
+## nos dois sentidos. A carga geral: o armazém, a oeste, com
 ## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
 ## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
 ## por vez, e a carreta pode ficar lá sem o cavalo. O combustível: o braço de
 ## enchimento (BracoEnchimento), na pista ao sul da moega, que enche o tanque.
 ## As toras: na pista entre a tulha e a moega, a grua que carrega a florestal e
-## a que a descarrega (GruaToras).
+## a que a descarrega (GruaToras). Os contêineres: o terminal, colado ao norte,
+## em que o pórtico (PorticoConteineres) os passa da pilha para a carreta.
 ## A entrada fica a leste (+X).
 ##
 ## Contrato:
 ##   recebe   carro (o do jogador; só a carreta dele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), tulha e moega (o meio de
-##            cada uma no chão, no mundo), braco, gruas, doca(baia) (onde a
-##            traseira do baú encosta), carregando e vaga(id) (onde a carreta começa num jogo
-##            novo)
+##            cada uma no chão, no mundo), braco, gruas, portico, doca(baia)
+##            (onde a traseira do baú encosta), carregando e vaga(id) (onde a
+##            carreta começa num jogo novo)
 ##   faz      enche a carreta embaixo da tulha, passa os paletes na doca e diz
 ##            às carretas se as bocas delas estão na moega
 ##            (Carreta.no_descarregador) e se encostaram na doca (Carreta.na_doca)
@@ -30,11 +31,14 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42)}
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53)}
 ## O meio do braço de enchimento do tanque.
 const BRACO := Vector3(-8, 0, 14)
 ## O meio da pista em cada grua de toras: a que carrega e a que descarrega.
 const GRUAS: Array[Vector3] = [Vector3(13, 0, -12), Vector3(-15, 0, -12)]
+## O terminal de contêineres: o meio da pista embaixo do pórtico. O terreno dele
+## vai da beira norte do pátio a PorticoConteineres.FUNDO.
+const PORTICO := Vector3(0, 0, -82)
 
 ## As bicas ao longo da tulha: os montes do graneleiro.glb caem embaixo delas.
 const BICAS := [-4.15, -1.35, 1.45, 4.25]
@@ -80,6 +84,7 @@ var moega := Vector3.ZERO
 var braco: BracoEnchimento
 ## A que carrega e a que descarrega, nessa ordem.
 var gruas: Array[GruaToras] = []
+var portico: PorticoConteineres
 
 var _caindo: Array[CPUParticles3D] = []
 var _aberta: Carreta
@@ -98,7 +103,8 @@ func _ready() -> void:
 	tulha = global_transform * TULHA
 	moega = global_transform * MOEGA
 	_caixa(Vector3(0, -0.5, 0), Vector3(TAMANHO.x, 1.0, TAMANHO.y), COR_PISO, true)
-	_mureta(TAMANHO)
+	# Ao norte, os blocos ficam só atrás dos silos: o resto abre para o terminal.
+	_mureta(TAMANHO, Vector2(-21.0, 15.0))
 	_montar_tulha()
 	_montar_silos()
 	_montar_moega()
@@ -116,6 +122,12 @@ func _ready() -> void:
 		add_child(grua)
 		luzes.append_array(grua.luzes)
 		gruas.append(grua)
+	portico = PorticoConteineres.new()
+	portico.name = "PorticoConteineres"
+	portico.position = PORTICO
+	portico.terreno = Vector2(TAMANHO.x, -TAMANHO.y * 0.5 - PORTICO.z)
+	add_child(portico)
+	luzes.append_array(portico.luzes)
 	_vagas()
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 8.0, 18), "PÁTIO DE CARGAS", Color(1, 0.75, 0.35), 110)
 	for p: Vector3 in [Vector3(30, 0, -16), Vector3(30, 0, 19), Vector3(-32, 0, -16), Vector3(-32, 0, 24)]:
@@ -136,6 +148,7 @@ func doca(baia: Baia) -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	braco.carro = carro
+	portico.carro = carro
 	_usar_doca(delta)
 	for no in get_tree().get_nodes_in_group(Carreta.GRUPO):
 		var c := no as Carreta
@@ -272,7 +285,8 @@ func _dizer(baia: Baia, texto: String) -> void:
 
 func _avisar_entrada() -> void:
 	var p := global_transform.affine_inverse() * carro.global_position
-	var dentro := absf(p.x) < TAMANHO.x * 0.5 and absf(p.z) < TAMANHO.y * 0.5 and absf(p.y) < 6.0
+	var norte := PORTICO.z - PorticoConteineres.FUNDO
+	var dentro := absf(p.x) < TAMANHO.x * 0.5 and p.z < TAMANHO.y * 0.5 and p.z > norte and absf(p.y) < 6.0
 	if dentro and not _dentro:
 		if carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
@@ -282,6 +296,8 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo do braço de enchimento para carregar gasolina. Ela é entregue no Posto do Trevo.")
 		elif carro.carreta != null and carro.carreta.modelo.feixes > 0:
 			Eventos.aviso.emit("Pátio de cargas: pare ao lado da grua do depósito para carregar toras; a da serraria descarrega.")
+		elif carro.carreta != null and carro.carreta.modelo.leva_conteiner:
+			Eventos.aviso.emit("Pátio de cargas: o terminal de contêineres fica ao norte. Pare embaixo do pórtico e aperte K.")
 		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
 			Eventos.aviso.emit("Pátio de cargas: as carretas esperam aqui um cavalo mecânico, se ninguém as levou.")
 	_dentro = dentro

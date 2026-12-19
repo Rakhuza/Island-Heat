@@ -22,6 +22,9 @@ extends RigidBody3D
 ## O baú carrega de ré na doca (na_doca, dito pelo pátio), com as portas abertas
 ## (usar_portas()), que precisam de espaço atrás para girar e fecham sozinhas
 ## andando para a frente; quem mexe as portas e os paletes é a CargaPaletes.
+## O porta-contêiner leva um ModeloConteiner inteiro (conteiner, o id dele), que
+## só o pórtico do terminal põe e tira (definir_conteiner()): o jogador o pede
+## com usar_portico(), parado embaixo dele (no_portico, dito pelo pórtico).
 ##
 ## Bitrem: a carreta com quinta roda atrás (ModeloCarreta.quinta_roda) puxa uma
 ## segunda, pela mesma articulação. O conjunto é freado pelo cavalo da frente,
@@ -42,6 +45,9 @@ extends RigidBody3D
 ##            usar_bocas(), bocas_abertas, no_descarregador,
 ##            mangueira_ligada() (de 0 a 1), usar_portas(),
 ##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
+##            conteiner, conteiner_virado, definir_conteiner(id, virado),
+##            lugar_do_conteiner(), usar_portico(), no_portico, pediu_portico,
+##            fechar_lona(),
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
 ##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
@@ -131,6 +137,14 @@ var no_descarregador := false
 var portas_abertas := false
 ## Encostada de ré numa doca (o pátio de cargas diz).
 var na_doca := false
+## O contêiner que ela leva ("" = nenhum), e se as portas dele estão para a
+## frente dela.
+var conteiner := ""
+var conteiner_virado := false
+## Parada embaixo do pórtico, e o jogador o chamou (o PorticoConteineres diz o
+## primeiro e apaga o segundo quando acaba ou desiste).
+var no_portico := false
+var pediu_portico := false
 var rampas: ModeloCarreta.Rampas = ModeloCarreta.Rampas.RECOLHIDAS
 var rodas: Array[RodaVeiculo] = []
 var pes: Array[RodaVeiculo] = []
@@ -167,6 +181,9 @@ var _caindo: Array[CPUParticles3D] = []
 var _paletes: CargaPaletes
 var _nos_tampas: Array[Node3D] = []
 var _feixes: CargaFeixes
+var _nos_travas: Array[Node3D] = []
+var _no_conteiner: Node3D
+var _forma_conteiner: CollisionShape3D
 var _teleporte_pendente := false
 var _teleporte_destino := Transform3D()
 
@@ -176,6 +193,7 @@ func _ready() -> void:
 	mass = modelo.massa
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = modelo.centro_massa
+	inertia = modelo.inercia
 	can_sleep = false
 	angular_damp = 0.6
 	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
@@ -390,6 +408,8 @@ func para_dicionario() -> Dictionary:
 		"peso_carga": peso_carga,
 		"material": material_carga,
 		"portas": portas_abertas,
+		"conteiner": conteiner,
+		"conteiner_virado": conteiner_virado,
 	}
 
 
@@ -398,7 +418,10 @@ func restaurar(dados: Dictionary) -> void:
 	var p: Array = dados.get("posicao", [0.0, 0.0, 0.0])
 	var base := Basis(Vector3.UP, float(dados.get("angulo", 0.0)))
 	teleportar(Transform3D(base, Vector3(float(p[0]), float(p[1]), float(p[2]))))
-	definir_peso_carga(float(dados.get("peso_carga", 0.0)), str(dados.get("material", "")))
+	if modelo.leva_conteiner:
+		definir_conteiner(str(dados.get("conteiner", "")), bool(dados.get("conteiner_virado", false)))
+	else:
+		definir_peso_carga(float(dados.get("peso_carga", 0.0)), str(dados.get("material", "")))
 	# Um baú deixado na doca reabre com as portas como estavam: encostado, ele não
 	# teria espaço para abri-las.
 	portas_abertas = modelo.tem_portas() and bool(dados.get("portas", false))
@@ -648,7 +671,8 @@ func _physics_process(delta: float) -> void:
 		for pe in pes:
 			pe.simular(q, 0.0, mass * RodaVeiculo.GRAVIDADE, 0.0)
 	var v := linear_velocity
-	apply_central_force(-v * v.length() * modelo.arrasto)
+	var arrasto := modelo.arrasto + (modelo.arrasto_conteiner if conteiner != "" else 0.0)
+	apply_central_force(-v * v.length() * arrasto)
 
 	# Andando, as rampas recolhem; e cada pivô anda até a posição pedida.
 	if rampas != ModeloCarreta.Rampas.RECOLHIDAS and velocidade_kmh() > VELOCIDADE_RECOLHE:
@@ -725,8 +749,10 @@ func encher(kg: float, material: String) -> bool:
 	return not cheia
 
 
-## "26,0 t de soja", ou "" vazia.
+## "26,0 t de soja", "contêiner da Portomar, 24,0 t", ou "" vazia.
 func descrever_carga() -> String:
+	if conteiner != "":
+		return ModeloConteiner.buscar(conteiner).descrever()
 	return MaterialCarga.descrever(peso_carga, material_carga) if peso_carga > 0.0 and material_carga != "" else ""
 
 
@@ -750,15 +776,64 @@ func feixes_postos() -> int:
 	return roundi(peso_carga / modelo.peso_do_feixe()) if modelo.feixes > 0 else 0
 
 
-## Enrola a lona, abre as tampas ou solta as cintas, para carregar; andando,
-## fecha sozinha.
+## Põe este contêiner (o id; "" = tira), com as portas para trás ou, virado,
+## para a frente. Ele soma o peso, o arrasto e a caixa de colisão.
+func definir_conteiner(id_conteiner: String, virado := false) -> void:
+	if not modelo.leva_conteiner:
+		return
+	var novo := ModeloConteiner.buscar(id_conteiner)
+	conteiner = id_conteiner if novo != null else ""
+	conteiner_virado = virado and novo != null
+	if _no_conteiner != null:
+		_no_conteiner.queue_free()
+		_no_conteiner = null
+		_forma_conteiner.queue_free()
+		_forma_conteiner = null
+	if novo != null:
+		_no_conteiner = novo.visual()
+		_no_conteiner.transform = lugar_do_conteiner(virado)
+		add_child(_no_conteiner)
+		_forma_conteiner = CollisionShape3D.new()
+		_forma_conteiner.shape = ModeloConteiner.colisao()
+		_forma_conteiner.position = modelo.carga_base + Vector3.UP * ModeloConteiner.TAMANHO.y * 0.5
+		add_child(_forma_conteiner)
+	peso_carga = novo.peso if novo != null else 0.0
+	_atualizar_massa()
+	estado_mudou.emit()
+
+
+## Onde o contêiner assenta, no corpo: o centro do fundo dele.
+func lugar_do_conteiner(virado := conteiner_virado) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, PI if virado else 0.0), modelo.carga_base)
+
+
+## Chama o pórtico para pôr ou tirar o contêiner. Devolve o texto para o jogador.
+func usar_portico() -> String:
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para usar o pórtico."
+	if pediu_portico:
+		return "O pórtico já está trabalhando. Espere parado."
+	if not no_portico:
+		return "Pare com a carreta embaixo do pórtico, no terminal de contêineres do pátio de cargas."
+	pediu_portico = true
+	if conteiner == "":
+		return "O pórtico vai pôr um contêiner. Espere parado."
+	return "O pórtico vai tirar o contêiner da %s. Espere parado." % ModeloConteiner.buscar(conteiner).armador
+
+
+## Enrola a lona, abre as tampas, solta as cintas ou abre as travas, para
+## carregar; andando, fecha sozinha.
 func abrir_lona() -> void:
 	_lona_aberta = true
 
 
-## A lona acabou de enrolar (ou as tampas, de abrir): pode cair carga.
+func fechar_lona() -> void:
+	_lona_aberta = false
+
+
+## A lona acabou de enrolar (ou as tampas ou as travas, de abrir): pode vir carga.
 func lona_livre() -> bool:
-	return (_no_lona == null and _nos_tampas.is_empty() and _feixes == null) or _lona >= 1.0
+	return (_no_lona == null and _nos_tampas.is_empty() and _feixes == null and _nos_travas.is_empty()) or _lona >= 1.0
 
 
 ## Quanto da mangueira do tanque já está esticado, de 0 a 1.
@@ -871,6 +946,10 @@ func _mover_granel(delta: float) -> void:
 		_lona = move_toward(_lona, alvo, delta / DURACAO_LONA)
 		for no in _nos_tampas:
 			no.rotation.z = -deg_to_rad(modelo.abertura_tampas) * smoothstep(0.0, 1.0, _lona)
+	if not _nos_travas.is_empty():
+		_lona = move_toward(_lona, alvo, delta / DURACAO_LONA)
+		for no in _nos_travas:
+			no.rotation.y = PI * 0.5 * smoothstep(0.0, 1.0, _lona)
 	if modelo.tem_mangueira():
 		_bocas = move_toward(_bocas, 1.0 if bocas_abertas else 0.0, delta / DURACAO_MANGUEIRA)
 	if _nos_bocas.is_empty():
@@ -1043,6 +1122,7 @@ func _atualizar_massa() -> void:
 		momento += _local_da_carga(item).origin * carro.mass
 	mass = total
 	center_of_mass = momento / total
+	inertia = modelo.inercia if conteiner == "" else Vector3.ZERO
 
 
 ## Leva os carros travados junto, já onde a carreta vai estar no fim do
@@ -1110,6 +1190,10 @@ func _montar_visual() -> void:
 		var tampa := visual.find_child("tampa_%d" % (i + 1), true, false) as Node3D
 		if tampa != null:
 			_nos_tampas.append(tampa)
+	for i in (4 if modelo.leva_conteiner else 0):
+		var trava := visual.find_child("trava_%d" % (i + 1), true, false) as Node3D
+		if trava != null:
+			_nos_travas.append(trava)
 	for i in modelo.bocas.size():
 		var gaveta := visual.find_child("boca_%d" % (i + 1), true, false) as Node3D
 		if gaveta != null:

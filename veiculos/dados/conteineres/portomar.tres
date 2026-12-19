@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeloConteiner" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_conteiner.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+armador = "Portomar"
+marca = 1
+cor = Color(0.63, 0.267, 0.197, 1)
+peso = 24000.0

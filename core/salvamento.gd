@@ -85,5 +85,9 @@ func _migrar(arquivo: Dictionary) -> Dictionary:
 	# versão: sem a chave, o jogo põe as iniciais no pátio.
 	# Na seção "carretas", "peso_carga" e "material" (a carga) e
 	# "segunda" (a que ela puxa, num bitrem) também: sem as chaves, vazia e sem
-	# outra atrás. E "portas" (as do baú): sem a chave, fechadas. A carreta que falta na lista começa no lugar inicial dela.
+	# outra atrás. E "portas" (as do baú): sem a chave, fechadas. A carreta que falta na
+	# lista começa no lugar inicial dela. "conteiner" e "conteiner_virado" (o
+	# que o porta-contêiner leva): sem as chaves, nenhum. A seção "conteineres"
+	# (a pilha do terminal) também entrou sem mudar a versão: sem ela, o jogo
+	# põe os iniciais.
 	return arquivo

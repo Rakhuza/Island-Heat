@@ -122,7 +122,10 @@ func _montar_carreta(carro: Carro) -> void:
 		_segunda = mundo.estacionar_carreta(_modelo_carreta(segunda_id), Transform3D(t.basis, pino))
 	if cheia:
 		for u: Carreta in mundo.carretas:
-			u.definir_peso_carga(u.modelo.carga_maxima)
+			if u.modelo.leva_conteiner:
+				u.definir_conteiner("portomar") # o mais pesado
+			else:
+				u.definir_peso_carga(u.modelo.carga_maxima)
 	_espera = 240
 
 

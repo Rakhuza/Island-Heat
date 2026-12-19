@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ModeloConteiner" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_conteiner.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+armador = "Salinas"
+marca = 3
+cor = Color(0.805, 0.604, 0.203, 1)
+peso = 12000.0
