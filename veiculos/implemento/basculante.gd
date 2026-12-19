@@ -90,6 +90,10 @@ func parado() -> bool:
 	return not despejando and is_equal_approx(angulo, _modelo().angulo_maximo if subindo else 0.0)
 
 
+func recolhido() -> bool:
+	return parado() and not subindo
+
+
 func para_dicionario() -> Dictionary:
 	var d := super.para_dicionario()
 	d["erguida"] = subindo

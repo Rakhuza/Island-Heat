@@ -2,7 +2,7 @@ class_name FrotaJogador
 extends Node
 ## Os veículos do jogador que ficaram no mundo: estacionados onde ele os
 ## deixou (com o freio de mão e, num cavalo, a carreta engatada) ou travados
-## na cegonha como carga. O jogador dirige um de cada vez: trocar() passa para
+## na cegonha ou na prancha como carga. O jogador dirige um de cada vez: trocar() passa para
 ## o veículo seu mais perto, e o que ele deixa fica estacionado ou, se estiver
 ## em cima de uma carreta, travado nela. Cada modelo é um carro só: a
 ## aparência e as peças são as da garagem (GaragemJogador), e o carro em uso
@@ -11,8 +11,11 @@ extends Node
 ## A troca não recria o carro do jogador (a câmera, o HUD e a corrida seguem
 ## presos a ele): os dois veículos trocam de modelo e de lugar.
 ##
-## Engate assistido (Carreta.engate_assistido): parado perto da cegonha com as
-## rampas abertas, o carro vai direto para a primeira vaga livre do andar
+## Na cegonha só vão carros; na prancha (ModeloCarreta.leva_caminhoes), também
+## caminhões, com a carga que tiverem na caçamba.
+##
+## Engate assistido (Carreta.engate_assistido): parado perto da carreta com as
+## rampas abertas, o veículo vai direto para a primeira vaga livre do andar
 ## aberto; e, ao entrar num carro travado, ele desce sozinho e fica atrás da
 ## carreta. No realista, sobe e desce dirigindo.
 ##
@@ -116,14 +119,13 @@ func _trocar() -> String:
 	var local_carga := Transform3D()
 	var embaixo := Carreta.embaixo_de(a)
 	var perto := Carreta.mais_proxima(a.global_position, Carreta.RAIO_RAMPAS)
-	if embaixo != null and embaixo.modelo.tem_rampas and not a.modelo.eh_caminhao():
+	if embaixo != null and _aceita(embaixo, a):
 		destino_carga = embaixo
 		local_carga = embaixo.global_transform.affine_inverse() * a.global_transform
-	elif Carreta.engate_assistido and perto != null and a.carreta == null and perto.trator != a \
-			and not a.modelo.eh_caminhao() and perto.andar_aberto() >= 0:
+	elif Carreta.engate_assistido and perto != null and perto.trator != a and _aceita(perto, a) and perto.andar_aberto() >= 0:
 		var vaga: Variant = perto.vaga_livre(a.modelo, perto.andar_aberto(), _altura_repouso(a))
 		if vaga == null:
-			return "Não cabe mais nenhum carro nesse andar da cegonha."
+			return "Não cabe mais nenhum carro nesse andar da cegonha." if perto.modelo.tem_andar_de_cima else "Não cabe na %s." % _nome(perto)
 		destino_carga = perto
 		local_carga = vaga as Transform3D
 
@@ -153,12 +155,21 @@ func _trocar() -> String:
 			alvo = estacionado
 		if alvo == null:
 			if de_outro:
-				return "O carro mais atrás nessa cegonha não é seu."
+				return "O veículo mais atrás nessa %s não é seu." % _nome(c)
 			if c != null and not c.carga.is_empty() and c.andar_aberto() < 0:
-				return "Abra as rampas (K) para tirar um carro da cegonha."
+				return "Abra as rampas (K) para tirar um veículo da %s." % _nome(c)
 			return "Não há outro veículo seu por perto."
 	_executar(a, alvo, destino_carga, local_carga)
 	return ""
+
+
+## Este veículo pode subir e travar nesta carreta.
+static func _aceita(c: Carreta, v: Carro) -> bool:
+	return c.modelo.tem_rampas and v.carreta == null and (c.modelo.leva_caminhoes or not v.modelo.eh_caminhao())
+
+
+static func _nome(c: Carreta) -> String:
+	return c.modelo.nome.to_lower()
 
 
 ## O jogador (a) passa para o veículo b; b fica com o que o jogador deixou,
@@ -208,9 +219,9 @@ func _executar(a: Carro, b: Carro, destino_carga: Carreta, local_carga: Transfor
 	if carreta_b != null:
 		carreta_b.engatar(a, false)
 	if destino_carga != null:
-		Eventos.aviso.emit("%s travado na cegonha. Você está no %s." % [modelo_a.nome_completo(), modelo_b.nome_completo()])
+		Eventos.aviso.emit("%s travado na %s. Você está no %s." % [modelo_a.nome_completo(), _nome(destino_carga), modelo_b.nome_completo()])
 	elif carga_b != null:
-		Eventos.aviso.emit("%s solto da cegonha. Você está nele." % modelo_b.nome_completo())
+		Eventos.aviso.emit("%s solto da %s. Você está nele." % [modelo_b.nome_completo(), _nome(carga_b)])
 	else:
 		Eventos.aviso.emit("Você está no %s. O %s ficou estacionado." % [modelo_b.nome_completo(), modelo_a.nome_completo()])
 	trocou.emit()
@@ -271,12 +282,12 @@ func _physics_process(delta: float) -> void:
 	if not carro.controlador is ControladorJogador:
 		return
 	var embaixo := Carreta.embaixo_de(carro)
-	if embaixo == null or carro.modelo.eh_caminhao():
+	if embaixo == null or not _aceita(embaixo, carro):
 		_avisado_em = null
 		return
 	if embaixo != _avisado_em and absf(carro.velocidade_kmh()) < VELOCIDADE_TROCA:
 		_avisado_em = embaixo
-		Eventos.aviso.emit("Em cima da cegonha. F trava o carro aqui e passa para o caminhão.")
+		Eventos.aviso.emit("Em cima da %s. F trava o %s aqui e passa para o caminhão que a puxa." % [_nome(embaixo), "caminhão" if carro.modelo.eh_caminhao() else "carro"])
 
 
 # ------------------------------------------------------------------ save
@@ -301,6 +312,7 @@ func guardar_implemento(v: Carro) -> void:
 func devolver_implemento(v: Carro) -> void:
 	if v.implemento != null and implementos.has(v.modelo.id()):
 		v.implemento.restaurar(implementos[v.modelo.id()])
+		v.contar_implemento()
 
 
 func gravar() -> void:

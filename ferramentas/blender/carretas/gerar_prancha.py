@@ -382,13 +382,15 @@ def colisoes():
     carreta.colisao("pescoco", (-X_N, 0.0, Z_F), (X_N, Y_PESCOCO, Z_PESCOCO))
     carreta.colisao("baixo", (-W, Y_FUNDO, Z_BAIXO_F - 0.14), (W, Y_BAIXO, Z_BAIXO_T))
     carreta.colisao("tras", (-W, -0.46, Z_TRAS), (W, Y_TRAS, Z_T))
-    # A descida do pescoço e a ladeira, caixas giradas com a face de cima no piso.
-    for nome, x, (za, ya), (zb, yb), g in (("descida", X_N, TOPO[1], TOPO[2], 0.30), ("ladeira", W, TOPO[3], TOPO[4], 0.18)):
-        L = math.hypot(zb - za, yb - ya)
-        giro = -math.atan2(yb - ya, zb - za)      # em X: +Z desce para -Y
-        n = ((yb - ya) / L, (zb - za) / L)        # normal (z, y), para cima: (-dy, dz)
-        zc, yc = (za + zb) / 2 + n[0] * g / 2, (ya + yb) / 2 - n[1] * g / 2
-        carreta.colisao(nome, (-x, yc - g / 2, zc - L / 2), (x, yc + g / 2, zc + L / 2), giro=math.degrees(giro))
+    # A descida do pescoço é uma parede em pé, na beira do assoalho: num plano
+    # inclinado, o para-choque de quem encosta subia e o veículo entalava.
+    carreta.colisao("descida", (-X_N, Y_BAIXO, Z_PESCOCO), (X_N, Y_PESCOCO, Z_BAIXO_F + 0.02))
+    # A ladeira, uma caixa girada com a face de cima no piso.
+    (za, ya), (zb, yb), g = TOPO[3], TOPO[4], 0.18
+    L = math.hypot(zb - za, yb - ya)
+    giro = -math.atan2(yb - ya, zb - za)          # em X: +Z desce para -Y
+    zc, yc = (za + zb) / 2 + (yb - ya) / L * g / 2, (ya + yb) / 2 - (zb - za) / L * g / 2
+    carreta.colisao("ladeira", (-W, yc - g / 2, zc - L / 2), (W, yc + g / 2, zc + L / 2), giro=math.degrees(giro))
     carreta.colisao("rampas", (-RAMPA_X[1], Y_TRAS - 0.06, Z_T), (RAMPA_X[1], Y_TRAS, Z_T + RAMPA), "rampa_traseira")
 
 

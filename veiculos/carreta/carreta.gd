@@ -50,7 +50,8 @@ extends RigidBody3D
 ##            fechar_lona(),
 ##            proximas_rampas() (devolve o motivo de não poder, ou ""),
 ##            velocidade_kmh(), teleportar(), procurar_engate(cavalo) e
-##            mais_proxima(posicao, raio) e embaixo_de(carro) (estáticos),
+##            mais_proxima(posicao, raio), embaixo_de(carro) e
+##            prancha_perto(carro) (estáticos),
 ##            carga, carregar(carro, local), descarregar(carro),
 ##            andar_aberto(), vaga_livre(modelo, andar, altura),
 ##            carro_mais_atras(andar), para_dicionario() e restaurar(dados)
@@ -95,6 +96,8 @@ const RAIO_RAMPAS := 20.0
 const RAIO_DICA := 10.0
 ## Espaço entre os carros travados num andar, em metros.
 const FOLGA_CARGA := 0.2
+## Do meio da quinta roda ao fim do chassi de um cavalo, em metros.
+const CHASSI_ATRAS_DA_QUINTA := 1.65
 ## Seção basculante do andar de cima (pivô onde a carga pode ficar).
 const PIVO_SECAO := "secao_superior"
 ## Máscara de colisão de um carro solto (cenário e outros carros, como no Carro).
@@ -510,6 +513,20 @@ static func mais_proxima(posicao: Vector3, raio: float, so_com_comando := false)
 	return melhor
 
 
+## A carreta que leva caminhões com a traseira (ou ela embaixo) a até RAIO_DICA
+## deste veículo, solta dele; null se não há.
+static func prancha_perto(carro: Carro) -> Carreta:
+	for no in carro.get_tree().get_nodes_in_group(GRUPO):
+		var c := no as Carreta
+		if c == null or not c.modelo.leva_caminhoes or c.trator == carro:
+			continue
+		var p := c.global_transform.affine_inverse() * carro.global_position
+		var falta := Vector3(maxf(absf(p.x) - 1.5, 0.0), 0.0, maxf(p.z - c.modelo.traseira, 0.0) + maxf(-p.z, 0.0))
+		if falta.length() < RAIO_DICA and absf(p.y) < 4.0:
+			return c
+	return null
+
+
 static func _yaw(base: Basis) -> Vector2:
 	var frente := -base.z
 	return Vector2(frente.x, frente.z).normalized()
@@ -587,13 +604,15 @@ func desengatar() -> void:
 # ------------------------------------------------------------------ rampas
 
 ## Passa para a próxima posição das rampas (recolhidas → andar de cima →
-## andar de baixo → recolhidas). Só parada, e a seção do andar de cima só
+## andar de baixo → recolhidas; sem andar de cima, só abre e fecha). Só parada, e a seção do andar de cima só
 ## desce se não houver carro travado embaixo dela. Devolve o motivo de não
 ## poder (vazio = mudou).
 func proximas_rampas() -> String:
 	if velocidade_kmh() > VELOCIDADE_MANOBRA:
 		return "Pare para mexer nas rampas da carreta."
 	var proxima := ((rampas + 1) % ModeloCarreta.Rampas.size()) as ModeloCarreta.Rampas
+	if not modelo.tem_andar_de_cima:
+		proxima = ModeloCarreta.Rampas.BAIXO if rampas == ModeloCarreta.Rampas.RECOLHIDAS else ModeloCarreta.Rampas.RECOLHIDAS
 	if proxima == ModeloCarreta.Rampas.CIMA and _carga_sob_a_secao():
 		return "Há um carro no andar de baixo, sob a seção: tire-o antes de abrir o andar de cima."
 	definir_rampas(proxima)
@@ -998,6 +1017,9 @@ func carregar(carro: Carro, local: Transform3D) -> void:
 	item["congelar"] = true
 	carga.append(item)
 	carro.global_transform = global_transform * _local_da_carga(item)
+	# O lugar novo chega à física já: se esperasse, o carro podia congelar antes
+	# e o salto viraria o movimento que se quer evitar.
+	carro.force_update_transform()
 	carro.teleportar(carro.global_transform)
 	_atualizar_massa()
 	estado_mudou.emit()
@@ -1079,14 +1101,23 @@ func vaga_livre(modelo_carro: ModeloCarro, andar: int, altura: float) -> Variant
 	if inclinada and z >= modelo.inicio_secao:
 		# Na seção: a posição vale ao longo dela, a partir da dobradiça.
 		return _quadro_pivo(PIVO_SECAO) * Transform3D(Basis.IDENTITY, Vector3(0, altura, z - corpo.x - modelo.inicio_secao))
-	return Transform3D(Basis.IDENTITY, Vector3(0, piso.x + altura, z - corpo.x))
+	# Com as rodas no piso: numa ladeira, o veículo inclina com ela.
+	var meio := z - corpo.x
+	var atras := meio + modelo_carro.eixo_traseiro
+	var y_frente := modelo.altura_do_piso(andar as ModeloCarreta.Andar, meio - modelo_carro.eixo_dianteiro)
+	var y_atras := modelo.altura_do_piso(andar as ModeloCarreta.Andar, atras)
+	var sobe := (y_frente - y_atras) / modelo_carro.entre_eixos()
+	var base := Basis(Vector3.RIGHT, atan(sobe))
+	return Transform3D(base, Vector3(0, y_atras + sobe * modelo_carro.eixo_traseiro, meio) + base.y * altura)
 
 
-## Frente e traseira da carroceria (com a cabine) no corpo do carro, em Z.
+## Frente e traseira da carroceria (com a cabine) no corpo do carro, em Z. Num
+## cavalo mecânico, a traseira é a do chassi, atrás da quinta roda.
 static func corpo_do_modelo(m: ModeloCarro) -> Vector2:
-	return Vector2(
-		minf(m.posicao_carroceria.z - m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z - m.tamanho_cabine.z * 0.5),
-		maxf(m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z + m.tamanho_cabine.z * 0.5))
+	var tras := maxf(m.posicao_carroceria.z + m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z + m.tamanho_cabine.z * 0.5)
+	if m.tem_quinta_roda():
+		tras = maxf(tras, m.quinta_roda.z + CHASSI_ATRAS_DA_QUINTA)
+	return Vector2(minf(m.posicao_carroceria.z - m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z - m.tamanho_cabine.z * 0.5), tras)
 
 
 func _local_da_carga(item: Dictionary) -> Transform3D:
@@ -1096,6 +1127,8 @@ func _local_da_carga(item: Dictionary) -> Transform3D:
 
 
 func _andar_da_carga(item: Dictionary) -> int:
+	if not modelo.tem_andar_de_cima:
+		return ModeloCarreta.Andar.BAIXO
 	if str(item["pivo"]) == PIVO_SECAO:
 		return ModeloCarreta.Andar.CIMA
 	var meio := (modelo.andar_baixo.x + modelo.andar_cima.x) * 0.5
@@ -1127,7 +1160,7 @@ func _atualizar_massa() -> void:
 		if not is_instance_valid(carro):
 			continue
 		total += carro.mass
-		momento += _local_da_carga(item).origin * carro.mass
+		momento += _local_da_carga(item) * carro.center_of_mass * carro.mass
 	mass = total
 	center_of_mass = momento / total
 	inertia = modelo.inercia if conteiner == "" else Vector3.ZERO

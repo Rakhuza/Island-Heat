@@ -21,7 +21,7 @@ extends RefCounted
 ##            de freio desta roda e o que a outra roda do eixo deixou de passar
 ##            ao chão no quadro anterior (autoblocante)
 ##   faz      aplica as forças no Quadro.corpo
-##   oferece  no_chao, distancia, piso, giro, excesso_motor, derrapando, patinando
+##   oferece  no_chao, em_carreta, distancia, piso, giro, excesso_motor, derrapando, patinando
 
 ## Resistência ao rolamento da roda no chão, em N por m/s.
 const ROLAMENTO := 1.5
@@ -96,6 +96,8 @@ var reforco_mola := 0.0
 var no_chao := false
 ## Distância do ponto de fixação até o chão (o curso inteiro, no ar).
 var distancia := 0.0
+## O chão dela é uma carreta (o piso ou a rampa).
+var em_carreta := false
 ## Piso sob a roda (Pisos), no último quadro em que tocou o chão.
 var piso := Pisos.ASFALTO
 ## Ângulo de giro acumulado, em radianos.
@@ -138,6 +140,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 		distancia = comprimento
 		excesso_motor = 0.0
 		_agarrada = Vector3.INF
+		em_carreta = false
 		return
 	var ponto: Vector3 = hit["position"]
 	var dist := origem.distance_to(ponto)
@@ -147,6 +150,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	piso = Pisos.ASFALTO
 	var chao: Object = hit["collider"]
 	var corpo_chao := chao as RigidBody3D
+	em_carreta = corpo_chao is Carreta
 	if chao != null:
 		# Terrenos grandes (TerrenoIlha) dizem o piso de cada ponto.
 		if chao.has_method("piso_em"):
