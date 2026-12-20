@@ -185,6 +185,13 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem tanque Portomar](imagens/carretas/bitrem_tanque.png)
 
    ![Bitrem tanque no pátio e no posto](imagens/bitrem-tanque-posto.jpg)
+   - **Baú Transilha** (modelo pronto, esperando a aprovação de Thomas): as faixas do baú simples correm as duas carretas e sobem no fim da de trás, que dali em diante é toda azul-escura, com as portas. O nome se parte em TRANS e ILHA, nos dois lados, e só se completa com as duas engatadas; o emblema vai depois de ILHA. Atrás, a placa VEÍCULO LONGO.
+   - **Medidas:** baús de 5,4 m (o da frente) e 7,0 m, da altura do simples (4,1 m do chão). Cabem 10 paletes em 5 fileiras no da frente e 12 em 6 no de trás: 22, como no simples, mas pesados, perto de 1,75 t cada, para as 17 e 21 t do plano.
+   - **Proposta para a doca, a passagem:** o da frente nunca encostaria nela, porque tem 3 m de chassi atrás do baú. Então ele tem uma porta de enrolar atrás, o de trás tem outra na frente, e uma chapa desce entre os dois assoalhos. O conjunto reto encosta uma vez só, K abre tudo, e os paletes atravessam o de trás: primeiro enche o da frente, depois o de trás; para descarregar, o contrário. O da frente sozinho não usa a doca; o de trás sozinho usa, como um baú curto.
+   - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual ao baú simples: só as mangueiras, a partir de 53°.
+   - 10,6 e 12,9 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_bau.py`, com as peças do `gerar_bau.py`.
+
+   ![Bitrem baú Transilha](imagens/carretas/bitrem_bau.png)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
