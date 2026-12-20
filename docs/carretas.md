@@ -153,7 +153,7 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Prancha rebaixada Transilha](imagens/carretas/prancha.png)
 
    ![Jatobá com areia subindo na prancha](imagens/prancha-embarque.jpg)
-8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
+8. ✅ **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
    - ✅ **Graneleiro Araponga** (20 de dezembro de 2026), com a prévia aprovada por Thomas: o contrário do simples, de tábuas verdes com faixas e fueiros creme. O nome só se lê inteiro com as duas engatadas: ARA e PONGA à esquerda, ARAPO e NGA à direita. O pássaro vai no primeiro vão. Atrás, a placa VEÍCULO LONGO e a frase "QUEM MANDA É A DA FRENTE".
    - **Medidas:** caixas de 5,4 m (a da frente) e 7,0 m, mais altas que a do simples (4,0 m do chão, contra 3,7). Cabem 17 t na da frente e 21 t na de trás, as 38 t do plano. Atrás da caixa, o chassi da frente desce e leva a quinta roda entre os dois eixos.
    - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual ao graneleiro simples: só as mangueiras, a partir de 54°.
@@ -201,6 +201,19 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem baú Transilha](imagens/carretas/bitrem_bau.png)
 
    ![Bitrem baú na doca, com a passagem aberta](imagens/bitrem-bau-doca.jpg)
+   - ✅ **Florestal Araponga** (20 de dezembro de 2026), com a prévia aprovada por Thomas: o contrário da simples, de fueiros creme e tábuas verdes embaixo das toras. O nome só se lê inteiro com as duas engatadas, partido como no graneleiro: ARA e PONGA à esquerda, ARAPO e NGA à direita, com o pássaro na ponta da frente. Atrás, a placa VEÍCULO LONGO e a frase "UMA PUXA A OUTRA".
+   - **Medidas:** 5,4 m de mesas na da frente e 7,0 m na de trás, com fueiros a 3,8 m do chão (os da simples, 3,7). Cada uma leva quatro feixes, em duas baias de duas camadas: 4,25 t cada na da frente e 5,25 t na de trás, para as 17 e 21 t do plano. 326 toras.
+   - **As gruas:** com o meio do conjunto ao lado dela (até 1,5 m), a mesma grua atende as duas sem ele andar. No depósito, enche primeiro a da frente e depois a de trás, oito feixes em 29 s; na serraria, esvazia primeiro a de trás. Com o meio de uma delas ao lado, atende só essa. A garra e a mesa levam o feixe do comprimento da carreta da vez; se o que espera na mesa não serve, ele volta para dentro e vem o certo.
+   - **Vagas:** no canto oeste do terminal, ao lado do bitrem graneleiro, com 4,5 m entre as duas. Um save de antes ganha as duas nelas.
+   - **Estabilidade:** 0,72 vazio e 0,39 com 38 t: cheio, é o bitrem que mais pede calma nas curvas.
+   - **Medido, Estrada antiga** (vazio e cheio): Grizzly com as duas, 84,18 e 127,42 s. Só com a da frente: Grizzly 82,16 e 112,28 s; Älg 80,82 e 112,40 s; Amboss 81,30 e 114,07 s; Kabuto 80,01 e 112,85 s. Vazio, é o mais rápido dos quatro bitrens; cheio, o mais lento, porque a IA alivia para não tombar.
+   - **Teste novo** (`testes/bitrem_florestal.tscn`): o Grizzly forma o bitrem de ré, dá a volta pelo lado de fora do pátio e para nas duas gruas, dirigindo. Saindo no meio, ficam os feixes que entraram, também no save.
+   - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual à florestal simples: só as mangueiras, a partir de 56°. Na simples, dois esquadros da primeira mesa atravessavam a quinta roda do cavalo; saíram do modelo.
+   - 14,1 mil triângulos cada. Gerador em `ferramentas/blender/carretas/gerar_bitrem_florestal.py`, com as peças do `gerar_florestal.py`.
+
+   ![Bitrem florestal Araponga](imagens/carretas/bitrem_florestal.png)
+
+   ![Bitrem florestal na grua do depósito](imagens/bitrem-florestal-grua.jpg)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
