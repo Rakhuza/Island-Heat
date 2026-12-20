@@ -3,7 +3,8 @@ extends Patio
 ## O braço de enchimento do pátio de cargas (docs/carretas.md): uma plataforma
 ## ao lado da pista, coberta, com um braço para cada boca do tanque. Parado
 ## embaixo dela, em qualquer dos dois sentidos, o tanque abre as tampas, os
-## braços giram até as bocas e descem, e só então a gasolina entra. Atrás ficam
+## braços giram até as bocas e descem, e só então a gasolina entra. O bitrem
+## enche as duas carretas juntas, com o meio dele no meio da pista. Atrás ficam
 ## os tanques de armazenagem, dentro do dique. A pista corre ao longo do eixo X
 ## e a origem é o meio dela, no chão.
 ##
@@ -45,13 +46,18 @@ var _bracos: Array[MeshInstance3D] = []
 var _canos: Array[MeshInstance3D] = []
 ## A boca de cada braço, no nó da plataforma.
 var _alvos: Array[Vector3] = []
-## O tanque que já ouviu o aviso das tampas.
-var _avisado: Carreta
+## Os braços que têm boca para ir; os outros ficam recolhidos.
+var _em_uso: Array[bool] = []
+## Os tanques que os braços estão enchendo, escolhidos com eles recolhidos.
+var _atendidos: Array[Carreta] = []
+## O jogador já ouviu o aviso das tampas.
+var _avisou := false
 
 
 func _ready() -> void:
 	for x: float in PIVOS_X:
 		_alvos.append(Vector3(x, 3.2, 0.0))
+		_em_uso.append(true)
 	_montar_plataforma()
 	_montar_tanques()
 	_mover_bracos()
@@ -59,63 +65,106 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	carregando = false
-	var c := _embaixo()
-	if c == null:
-		_avisado = null
-	var cabe := c != null and c.velocidade_kmh() <= VELOCIDADE and c.aceita(MATERIAL) and c.peso_carga < c.modelo.carga_maxima
-	if cabe:
-		if not c.lona_livre() and descidos == 0.0:
-			_abrir(c)
-		elif c.lona_livre():
-			_mirar(c)
-	var alvo := 1.0 if cabe and c.lona_livre() else 0.0
+	var embaixo := _embaixo()
+	if embaixo.is_empty():
+		_avisou = false
+	if descidos == 0.0:
+		_atendidos = embaixo.filter(_cabe)
+	var serve := not _atendidos.is_empty() and _atendidos.any(_cabe) \
+			and _atendidos.all(func(c: Carreta) -> bool: return c in embaixo and c.velocidade_kmh() <= VELOCIDADE)
+	var livres := serve and _atendidos.all(func(c: Carreta) -> bool: return c.lona_livre())
+	if livres:
+		_mirar()
+	elif serve and descidos == 0.0:
+		_abrir()
+	var alvo := 1.0 if livres else 0.0
 	if descidos != alvo:
 		descidos = move_toward(descidos, alvo, delta / DURACAO_BRACOS)
 		_mover_bracos()
-	if cabe and descidos >= 1.0:
+	if livres and descidos >= 1.0:
 		carregando = true
-		if not c.encher(c.modelo.carga_maxima / SEGUNDOS_CHEIO * delta, MATERIAL):
-			Eventos.aviso.emit("Tanque cheio: %s. As tampas fecham quando você andar." % c.descrever_carga())
+		for c in _atendidos:
+			if _cabe(c):
+				c.encher(c.modelo.carga_maxima / SEGUNDOS_CHEIO * delta, MATERIAL)
+		if not _atendidos.any(_cabe):
+			_avisar_cheio(embaixo)
 
 
-## O tanque do jogador parado embaixo da plataforma, ou null.
-func _embaixo() -> Carreta:
+func _cabe(c: Carreta) -> bool:
+	return c.velocidade_kmh() <= VELOCIDADE and c.aceita(MATERIAL) and c.peso_carga < c.modelo.carga_maxima
+
+
+func _avisar_cheio(embaixo: Array[Carreta]) -> void:
+	var primeira := carro.carreta
+	if primeira.unidades().size() == 1:
+		Eventos.aviso.emit("Tanque cheio: %s. As tampas fecham quando você andar." % primeira.descrever_carga())
+	elif embaixo.size() > 1:
+		Eventos.aviso.emit("Bitrem cheio: %s. As tampas fecham quando você andar." % primeira.descrever_carga_do_conjunto())
+	else:
+		Eventos.aviso.emit("Tanque %s cheio: %s. Pare com o meio do outro embaixo dos braços." % ["da frente" if embaixo[0] == primeira else "de trás", embaixo[0].descrever_carga()])
+
+
+## Os tanques do jogador que os braços alcançam onde ele está: os dois do
+## bitrem, com o meio dele no meio da pista, ou o que estiver com o meio lá.
+func _embaixo() -> Array[Carreta]:
+	var tanques: Array[Carreta] = []
 	if carro == null or carro.freeze or carro.carreta == null:
-		return null
+		return tanques
 	for c in carro.carreta.unidades():
-		if c.modelo.tampas.is_empty() or not MATERIAL in c.modelo.materiais:
-			continue
-		var d := to_local(c.global_transform * c.modelo.carga_base)
-		var frente := global_basis.inverse() * c.global_basis.z
-		if absf(d.x) < FOLGA_AO_LONGO and absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0 \
-				and absf(rad_to_deg(atan2(frente.z, absf(frente.x)))) < ANGULO:
-			return c
-	return null
+		if not c.modelo.tampas.is_empty() and MATERIAL in c.modelo.materiais:
+			tanques.append(c)
+	if tanques.size() > 1:
+		var a := tanques[0]
+		var b := tanques[-1]
+		var meio := (a.global_transform * a.modelo.tampas[0] + b.global_transform * b.modelo.tampas[-1]) * 0.5
+		if absf(to_local(meio).x) < FOLGA_AO_LONGO and tanques.all(_alinhado):
+			return tanques
+	return tanques.filter(func(c: Carreta) -> bool: return _alinhado(c) and absf(to_local(c.global_transform * c.modelo.carga_base).x) < FOLGA_AO_LONGO)
 
 
-func _abrir(c: Carreta) -> void:
-	c.abrir_lona()
-	if _avisado != c:
-		_avisado = c
+## Na pista e no rumo dela.
+func _alinhado(c: Carreta) -> bool:
+	var d := to_local(c.global_transform * c.modelo.carga_base)
+	var frente := global_basis.inverse() * c.global_basis.z
+	return absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0 and absf(rad_to_deg(atan2(frente.z, absf(frente.x)))) < ANGULO
+
+
+func _abrir() -> void:
+	for c in _atendidos:
+		c.abrir_lona()
+	if not _avisou:
+		_avisou = true
 		Eventos.aviso.emit("Abrindo as tampas para carregar %s. Dá para sair antes de encher." % MaterialCarga.buscar(MATERIAL).nome)
 
 
 ## Cada braço vai à boca que está na frente dele, para qualquer lado que o
-## caminhão esteja virado.
-func _mirar(c: Carreta) -> void:
+## caminhão esteja virado. Com menos bocas que braços, vão os mais perto.
+func _mirar() -> void:
 	var bocas: Array[Vector3] = []
-	for b in c.modelo.tampas:
-		bocas.append(to_local(c.global_transform * b))
+	for c in _atendidos:
+		for b in c.modelo.tampas:
+			bocas.append(to_local(c.global_transform * b))
 	bocas.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
-	for i in mini(bocas.size(), _alvos.size()):
-		_alvos[i] = bocas[i]
+	var primeiro := 0
+	var menor := INF
+	for k in maxi(_alvos.size() - bocas.size(), 0) + 1:
+		var soma := 0.0
+		for i in mini(bocas.size(), _alvos.size()):
+			soma += absf(bocas[i].x - PIVOS_X[k + i])
+		if soma < menor:
+			menor = soma
+			primeiro = k
+	for i in _alvos.size():
+		_em_uso[i] = i >= primeiro and i < primeiro + bocas.size()
+		if _em_uso[i]:
+			_alvos[i] = bocas[i - primeiro]
 
 
 ## Primeiro o braço gira por cima até a boca; depois o cano desce.
 func _mover_bracos() -> void:
-	var gira := smoothstep(0.0, 0.55, descidos)
-	var desce := smoothstep(0.55, 1.0, descidos)
 	for i in _bracos.size():
+		var gira := smoothstep(0.0, 0.55, descidos) if _em_uso[i] else 0.0
+		var desce := smoothstep(0.55, 1.0, descidos) if _em_uso[i] else 0.0
 		var pivo := Vector3(PIVOS_X[i], ALTURA_BRACO, PIVO_Z)
 		var dobrado := pivo + Vector3(2.3, 0.0, 0.0)
 		var boca := Vector3(_alvos[i].x, ALTURA_BRACO, _alvos[i].z)

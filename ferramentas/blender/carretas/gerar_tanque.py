@@ -17,6 +17,9 @@ Gera também a colisão (veiculos/dados/carretas/tanque_colisao.tscn).
     blender --background --python ferramentas/blender/carretas/gerar_tanque.py [-- --previa]
 
 Saída: assets/modelos/carretas/tanque.glb e a colisão.
+
+As peças servem também ao bitrem (gerar_bitrem_tanque.py), que muda as medidas
+com medir() antes de usá-las.
 """
 
 import math
@@ -49,11 +52,30 @@ A, B, EXP = 1.22, 0.82, 2.4         # meia largura, meia altura e expoente do ov
 Y_MEIO = 0.97                       # centro do oval
 Y_LINHA = 0.70                      # a linha-d'água
 CALOTA = 0.30                       # quanto cada ponta é abaulada
-Z0, Z1 = Z_F + CALOTA, Z_T - CALOTA
-ANEIS = [Z0 + (Z1 - Z0) * i / 4 for i in range(5)]
-BOCAS = [(a + b) / 2 for a, b in zip(ANEIS, ANEIS[1:])]
+COMPARTIMENTOS = 4                  # entre anéis, cada um com a sua boca
+CHAPAS = 8                          # emendas de solda ao longo do casco
+VAOS_PASSARELA, VAOS_CORRIMAO = 9, 8
+ALTURA_CORRIMAO = 0.62
 X_BOCA = 0.16
-SOLDA = (Z1 - Z0) / 8               # largura de cada chapa
+
+
+def medir(**novas):
+    """Troca as medidas acima, pelo nome, e refaz as que saem delas: as pontas
+    do casco (Z0, Z1), os anéis, as bocas, as chapas e as alturas dos vértices."""
+    g = globals()
+    for nome, valor in novas.items():
+        assert nome in g, nome
+        g[nome] = valor
+    g["Z0"], g["Z1"] = Z_F + CALOTA, Z_T - CALOTA
+    g["ANEIS"] = [Z0 + (Z1 - Z0) * i / COMPARTIMENTOS for i in range(COMPARTIMENTOS + 1)]
+    g["BOCAS"] = [(a + b) / 2 for a, b in zip(ANEIS, ANEIS[1:])]
+    g["SOLDA"] = (Z1 - Z0) / CHAPAS
+    # Os vértices do oval passam exatamente pela linha-d'água.
+    g["YS"] = sorted({Y_LINHA} | {Y_MEIO + B * math.copysign(abs(math.sin(a)) ** (2 / EXP), math.sin(a))
+                                  for a in np.linspace(-math.pi / 2, math.pi / 2, 17)})
+
+
+medir()
 
 
 def meia_largura(y):
@@ -132,7 +154,7 @@ def tex_grade():
     return img
 
 
-def materiais():
+def materiais(placa="IHT-1985"):
     pasta = pasta_temporaria()
     png = lambda n, t: salvar_png("tanque_" + n, t, pasta)
     M = materiais_basicos(ZARCAO, metal_pintura=0.05, aspereza_pintura=0.45)
@@ -156,7 +178,7 @@ def materiais():
         "lanterna": material("lanterna", (1, 1, 1), 0.1, 0.2, png("lanterna", caminhao.tex_lanterna()), emissao=0.3),
         "ambar": material("ambar", (0.92, 0.36, 0.03), 0.1, 0.2, emissao=0.4),
         "vermelho": material("luz_vermelha", (0.60, 0.02, 0.02), 0.1, 0.2, emissao=0.3),
-        "placa": material("placa", (1, 1, 1), 0.2, 0.6, png("placa", tex_placa("IHT-1985"))),
+        "placa": material("placa", (1, 1, 1), 0.2, 0.6, png("placa", tex_placa(placa))),
         "roda": material("roda", (1, 1, 1), 0.3, 0.45, png("roda", caminhao.tex_roda(srgb(BRANCO), 0.30, 6, fina=True))),
         "pneu": material("pneu", (1, 1, 1), 0.0, 0.9, png("pneu", tex_pneu())),
         "flanco": material("flanco", (1, 1, 1), 0.0, 0.8, png("flanco", tex_flanco("CAICARA CARGA 1100-22"))),
@@ -165,15 +187,13 @@ def materiais():
         "verde": material("tampao_verde", (0.03, 0.26, 0.09), 0.05, 0.45),
         "azul": material("tampao_azul", (0.03, 0.13, 0.40), 0.05, 0.45),
     })
+    M["zarcao_liso"] = M["pintura"]
+    M["vermelho_liso"] = M["extintor"]
+    M["anel"] = M["aco_claro"]      # os do meio, na parte clara do casco
     return M
 
 
 # ================================================================ o tanque
-
-# Alturas dos vértices do casco; passam exatamente pela linha-d'água.
-YS = sorted({Y_LINHA} | {Y_MEIO + B * math.copysign(abs(math.sin(g)) ** (2 / EXP), math.sin(g))
-                         for g in np.linspace(-math.pi / 2, math.pi / 2, 17)})
-
 
 def contorno():
     """O oval, de baixo para cima pela direita e de cima para baixo pela
@@ -274,19 +294,19 @@ def em_cima(M):
     # Passarela de grade, à esquerda das bocas.
     xa, xb, y = -0.68, -0.26, topo(0) + 0.075
     g = Malha("grade")
-    zs = np.linspace(Z0 + 0.25, Z1 - 0.25, 10)
+    zs = np.linspace(Z0 + 0.25, Z1 - 0.25, VAOS_PASSARELA + 1)
     for za, zb in zip(zs, zs[1:]):
         g.face([bl(*p) for p in ((xa, y, zb), (xb, y, zb), (xb, y, za), (xa, y, za))], M["grade"], [(0, 0), (1, 0), (1, 1), (0, 1)])
     partes.append(g.objeto())
     for x in (xa, xb):
         partes.append(caixa_corpo("longarina_passarela", (x - 0.015, y - 0.045, Z0 + 0.25), (x + 0.015, y + 0.006, Z1 - 0.25), M["aco"], 0.0))
-    for z in np.linspace(Z0 + 0.4, Z1 - 0.4, 10):
+    for z in np.linspace(Z0 + 0.4, Z1 - 0.4, VAOS_PASSARELA + 1):
         partes.append(caixa_corpo("pe_passarela", (xa, topo(xa) - 0.02, z - 0.015), (xb, y - 0.02, z + 0.015), M["aco"], 0.0))
     # Corrimão, do lado de fora da passarela.
-    x, h = xa - 0.03, 0.62
+    x, h = xa - 0.03, ALTURA_CORRIMAO
     partes.append(tubo_corpo("corrimao", [(x, y, Z1 - 0.28), (x, y + h - 0.08, Z1 - 0.28), (x, y + h, Z1 - 0.36), (x, y + h, Z0 + 0.36), (x, y + h - 0.08, Z0 + 0.28), (x, y, Z0 + 0.28)], 0.018, M["amarelo"], 6, plano=(1, 0, 0)))
     partes.append(tubo_corpo("corrimao_meio", [(x, y + h * 0.5, Z1 - 0.28), (x, y + h * 0.5, Z0 + 0.28)], 0.012, M["amarelo"], 6))
-    for z in np.linspace(Z0 + 0.28, Z1 - 0.28, 9)[1:-1]:
+    for z in np.linspace(Z0 + 0.28, Z1 - 0.28, VAOS_CORRIMAO + 1)[1:-1]:
         partes.append(tubo_corpo("montante", [(x, y - 0.06, z), (x, y + h, z)], 0.013, M["amarelo"], 6))
     # Gargalo de cada boca, com a válvula de alívio ao lado.
     for i, z in enumerate(BOCAS):
@@ -348,84 +368,165 @@ def tampa(M, i, z, y):
     return ob
 
 
-def embaixo(M, det):
-    """Berços do tanque, tubos dos mangotes, descarga, extintores e estepe."""
+def bercos(M, zs):
+    """Chapas que abraçam o fundo do casco."""
     partes = []
-    # Berços: chapas que abraçam o fundo do casco.
-    for z in (0.55, 2.45, 4.35, 6.25, 8.0, 9.55, 11.1):
+    for z in zs:
         xs = np.linspace(-0.92, 0.92, 11)
         fundo = [(x, 2 * Y_MEIO - topo(x) + 0.03) for x in xs]
         partes.append(solido_extrudado_z("berco", [(-0.55, Y_QUADRO - 0.06), (0.55, Y_QUADRO - 0.06)] + fundo[::-1], z - 0.035, z + 0.035, M["chassi_pintado"]))
-    # Tubos que guardam os mangotes, dos dois lados, com a tampa na ponta de trás.
+    return partes
+
+
+def tubos_de_mangote(M, za, zb, suportes):
+    """Tubos que guardam os mangotes, dos dois lados, com a tampa nas pontas."""
+    partes = []
     for lado in (1, -1):
         x = lado * 0.98
-        partes.append(cilindro_corpo("tubo_mangote", (x, 0.13, 4.55), 0.115, 5.4, "Z", M["aco_claro"], 16))
-        for z, mm in ((1.84, "zarcao_liso"), (7.26, "zarcao_liso")):
-            partes.append(cilindro_corpo("tampa_mangote", (x, 0.13, z), 0.125, 0.05, "Z", M[mm], 16))
-        for z in (2.45, 4.35, 6.25):
+        partes.append(cilindro_corpo("tubo_mangote", (x, 0.13, (za + zb) / 2), 0.115, zb - za, "Z", M["aco_claro"], 16))
+        for z in (za - 0.01, zb + 0.01):
+            partes.append(cilindro_corpo("tampa_mangote", (x, 0.13, z), 0.125, 0.05, "Z", M["zarcao_liso"], 16))
+        for z in suportes:
             a, b = sorted((lado * 0.50, lado * 1.02))
             partes.append(caixa_corpo("suporte_mangote", (a, -0.03, z - 0.03), (b, 0.03, z + 0.03), M["chassi_pintado"]))
-    # Descarga, à direita: a calha, quatro engates com tampão e os canos.
-    za, zb = 4.95, 6.75
+    return partes
+
+
+def descarga(M, za, cores):
+    """Descarga, à direita: a calha, um engate com tampão por cor e os canos."""
+    partes = []
+    zb = za + 0.12 + 0.42 * len(cores)
     partes.append(caixa_corpo("calha_descarga", (0.60, -0.62, za), (1.20, -0.585, zb), M["aco"], 0.006))
     partes.append(caixa_corpo("aba_descarga", (1.185, -0.62, za), (1.205, -0.53, zb), M["aco"], 0.003))
     for z in (za + 0.02, zb - 0.02):
         partes.append(caixa_corpo("lado_descarga", (0.60, -0.60, z - 0.015), (1.19, 0.0, z + 0.015), M["chassi_pintado"], 0.004))
-    for i, cor in enumerate(("vermelho_liso", "amarelo", "verde", "azul")):
+    for i, cor in enumerate(cores):
         z = za + 0.27 + i * 0.42
         partes.append(tubo_corpo("cano", [(0.30, 0.22, z), (0.62, -0.10, z), (0.72, -0.34, z), (0.96, -0.34, z)], 0.052, M["aco_claro"], 10, plano=(0, 0, 1)))
         partes.append(cilindro_corpo("valvula", (0.90, -0.34, z), 0.082, 0.10, "X", M["aco"], 12))
         partes.append(cilindro_corpo("engate", (1.02, -0.34, z), 0.066, 0.14, "X", M["aco"], 14))
         partes.append(cilindro_corpo("tampao", (1.105, -0.34, z), 0.078, 0.045, "X", M[cor], 14))
         partes.append(tubo_corpo("alavanca_valvula", [(0.90, -0.27, z), (0.90, -0.17, z), (0.98, -0.12, z)], 0.011, M[cor], 5, plano=(0, 0, 1)))
-    # Barras de proteção lateral, entre os pés e a descarga (e até as rodas, à esquerda).
-    for lado, z0, z1 in ((1, 2.75, 4.75), (-1, 2.75, 4.45)):
-        for y in (-0.36, -0.64):
-            a, b = sorted((lado * 1.17, lado * 1.205))
-            partes.append(caixa_corpo("barra_lateral", (a, y - 0.045, z0), (b, y + 0.045, z1), M["aco_claro"], 0.006))
-        for z in (z0 + 0.25, z1 - 0.25):
-            a, b = sorted((lado * 1.12, lado * 1.175))
-            partes.append(caixa_corpo("haste_barra", (a, -0.70, z - 0.035), (b, 0.02, z + 0.035), M["chassi_pintado"], 0.004))
-            a, b = sorted((lado * 0.50, lado * 1.17))
-            partes.append(caixa_corpo("mao_barra", (a, -0.03, z - 0.03), (b, 0.02, z + 0.03), M["chassi_pintado"]))
-    # Caixa de ferramentas e extintores, à esquerda.
-    partes.append(caixa_corpo("ferramentas", (-1.18, -0.60, 4.70), (-0.66, -0.04, 5.60), M["pintura"], 0.02, 2))
-    partes.append(caixa_corpo("tampa_ferramentas", (-1.195, -0.55, 4.75), (-1.175, -0.09, 5.55), M["pintura"], 0.006, 2))
-    partes.append(caixa_corpo("fecho", (-1.212, -0.35, 5.10), (-1.19, -0.29, 5.20), M["aco"], 0.004))
-    partes.append(caixa_corpo("suporte_ferramentas", (-1.10, -0.06, 4.80), (-0.52, 0.02, 5.50), M["chassi_pintado"]))
-    for z in (5.92, 6.30):
+    return partes
+
+
+def barra_lateral(M, lado, z0, z1):
+    """Barras de proteção lateral."""
+    partes = []
+    for y in (-0.36, -0.64):
+        a, b = sorted((lado * 1.17, lado * 1.205))
+        partes.append(caixa_corpo("barra_lateral", (a, y - 0.045, z0), (b, y + 0.045, z1), M["aco_claro"], 0.006))
+    for z in (z0 + 0.25, z1 - 0.25):
+        a, b = sorted((lado * 1.12, lado * 1.175))
+        partes.append(caixa_corpo("haste_barra", (a, -0.70, z - 0.035), (b, 0.02, z + 0.035), M["chassi_pintado"], 0.004))
+        a, b = sorted((lado * 0.50, lado * 1.17))
+        partes.append(caixa_corpo("mao_barra", (a, -0.03, z - 0.03), (b, 0.02, z + 0.03), M["chassi_pintado"]))
+    return partes
+
+
+def ferramentas(M, za):
+    """Caixa de ferramentas, à esquerda."""
+    return [caixa_corpo("ferramentas", (-1.18, -0.60, za), (-0.66, -0.04, za + 0.90), M["pintura"], 0.02, 2),
+            caixa_corpo("tampa_ferramentas", (-1.195, -0.55, za + 0.05), (-1.175, -0.09, za + 0.85), M["pintura"], 0.006, 2),
+            caixa_corpo("fecho", (-1.212, -0.35, za + 0.40), (-1.19, -0.29, za + 0.50), M["aco"], 0.004),
+            caixa_corpo("suporte_ferramentas", (-1.10, -0.06, za + 0.10), (-0.52, 0.02, za + 0.80), M["chassi_pintado"])]
+
+
+def extintores(M, zs):
+    """Extintores em fila, à esquerda."""
+    partes = []
+    for z in zs:
         partes.append(cilindro_corpo("extintor", (-1.04, -0.33, z), 0.095, 0.46, "Y", M["extintor"], 14))
         partes.append(cilindro_corpo("gola_extintor", (-1.04, -0.08, z), 0.04, 0.07, "Y", M["aco_escuro"], 8))
         partes.append(caixa_corpo("cinta_extintor", (-1.14, -0.36, z - 0.10), (-0.94, -0.31, z + 0.10), M["aco"], 0.0))
-    partes.append(caixa_corpo("suporte_extintor", (-0.96, -0.60, 5.78), (-0.90, 0.0, 6.44), M["chassi_pintado"], 0.004))
-    partes.append(caixa_corpo("mao_extintor", (-0.94, -0.04, 5.80), (-0.50, 0.02, 6.42), M["chassi_pintado"]))
-    # Tanque de ar e o estepe, entre as longarinas e o lado.
-    partes.append(cilindro_corpo("tanque_ar", (-0.78, -0.22, 7.10), 0.125, 0.70, "Z", M["aco_escuro"], 18))
-    estepe = comum.roda("estepe", Vector((0, 0, 0)), 1, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
-                        mat_interno=M["chassi"], largura=0.24, raio_aro=0.30, lados=20, mat_flanco=M["flanco"])
-    estepe.rotation_euler = (0, math.radians(90), 0)
-    estepe.location = bl(0.0, -0.44, 3.55)
-    partes.append(estepe)
-    for dz in (-0.22, 0.22):
-        partes.append(tubo_corpo("berco_estepe", [(-0.46, Y_VIGA, 3.55 + dz), (-0.46, -0.585, 3.55 + dz), (0.46, -0.585, 3.55 + dz), (0.46, Y_VIGA, 3.55 + dz)], 0.016, M["aco_escuro"], 6, plano=(0, 1, 0)))
+    partes.append(caixa_corpo("suporte_extintor", (-0.96, -0.60, zs[0] - 0.14), (-0.90, 0.0, zs[-1] + 0.14), M["chassi_pintado"], 0.004))
+    partes.append(caixa_corpo("mao_extintor", (-0.94, -0.04, zs[0] - 0.12), (-0.50, 0.02, zs[-1] + 0.12), M["chassi_pintado"]))
     return partes
+
+
+def estepe(M, z):
+    """Estepe deitado entre as longarinas, num berço de tubo."""
+    roda = comum.roda("estepe", Vector((0, 0, 0)), 1, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
+                      mat_interno=M["chassi"], largura=0.24, raio_aro=0.30, lados=20, mat_flanco=M["flanco"])
+    roda.rotation_euler = (0, math.radians(90), 0)
+    roda.location = bl(0.0, -0.44, z)
+    partes = [roda]
+    for dz in (-0.22, 0.22):
+        partes.append(tubo_corpo("berco_estepe", [(-0.46, Y_VIGA, z + dz), (-0.46, -0.585, z + dz), (0.46, -0.585, z + dz), (0.46, Y_VIGA, z + dz)], 0.016, M["aco_escuro"], 6, plano=(0, 1, 0)))
+    return partes
+
+
+def embaixo(M):
+    """Berços do tanque, tubos dos mangotes, descarga, extintores e estepe."""
+    partes = bercos(M, (0.55, 2.45, 4.35, 6.25, 8.0, 9.55, 11.1))
+    partes += tubos_de_mangote(M, 1.85, 7.25, (2.45, 4.35, 6.25))
+    partes += descarga(M, 4.95, ("vermelho_liso", "amarelo", "verde", "azul"))
+    # Entre os pés e a descarga, e até as ferramentas, à esquerda.
+    partes += barra_lateral(M, 1, 2.75, 4.75) + barra_lateral(M, -1, 2.75, 4.45)
+    partes += ferramentas(M, 4.70) + extintores(M, (5.92, 6.30))
+    partes.append(cilindro_corpo("tanque_ar", (-0.78, -0.22, 7.10), 0.125, 0.70, "Z", M["aco_escuro"], 18))
+    return partes + estepe(M, 3.55)
+
+
+def aneis(M):
+    """Os anéis de reforço: grossos nas pontas, rentes no meio."""
+    partes = []
+    for z in ANEIS:
+        ponta = z in (ANEIS[0], ANEIS[-1])
+        partes.append(anel(M, z, 0.035 if ponta else 0.028, 0.012 if ponta else 0.0022, M["aco_claro"] if ponta else M["anel"], None if ponta else M["pintura"]))
+    return partes
+
+
+def travessa_de_tras(M, det, z_t):
+    """A travessa que segura as lanternas, a placa e o painel da ONU."""
+    partes = [caixa_corpo("travessa_tras", (-1.18, Y_QUADRO - 0.10, z_t - 0.16), (1.18, Y_QUADRO + 0.05, z_t - 0.03), M["chassi_pintado"], 0.012, 2)]
+    partes.append(caixa_corpo("suporte_placa", (-0.21, -0.30, z_t - 0.085), (0.21, -0.13, z_t - 0.065), M["chassi"], 0.004))
+    a, b = bl(-0.20, -0.285, z_t - 0.061), bl(0.20, -0.15, z_t - 0.061)
+    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["placa"])
+    partes.append(caixa_corpo("chapa_onu", (0.40, 0.125, z_t - 0.075), (0.90, 0.415, z_t - 0.055), M["aco_escuro"], 0.004))
+    a, b = bl(0.41, 0.135, z_t - 0.051), bl(0.89, 0.405, z_t - 0.051)
+    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["onu"])
+    partes.append(caixa_corpo("haste_onu", (0.62, 0.05, z_t - 0.095), (0.68, 0.30, z_t - 0.072), M["aco"]))
+    return partes
+
+
+def luzes(M, zs):
+    """Luzes âmbar nos lados e no alto da frente, vermelhas no alto de trás, e
+    as tomadas de ar e de luz na frente, num suporte."""
+    partes = []
+    for z in zs:
+        partes += dos_dois_lados("luz_lateral", meia_largura(0.45) - 0.02, meia_largura(0.45) + 0.022, 0.42, 0.48, z - 0.05, z + 0.05, M["ambar"], 0.006)
+    for x in (-0.45, 0.45):
+        y = topo(x)
+        partes.append(caixa_corpo("luz_frente", (x - 0.05, y - 0.005, Z0 - 0.035), (x + 0.05, y + 0.05, Z0 + 0.01), M["ambar"], 0.006))
+        partes.append(caixa_corpo("luz_tras", (x - 0.05, y - 0.005, Z1 - 0.01), (x + 0.05, y + 0.05, Z1 + 0.035), M["vermelho"], 0.006))
+    partes.append(caixa_corpo("suporte_tomadas", (-0.36, 0.0, Z_F + 0.13), (0.36, 0.17, Z_F + 0.15), M["chassi_pintado"], 0.006))
+    for x, m in ((-0.24, "vermelho"), (-0.10, "azul"), (0.22, "aco")):
+        partes.append(cilindro_corpo("tomada", (x, 0.10, Z_F + 0.11), 0.028, 0.05, "Z", M[m], 10))
+    return partes
+
+
+def travessas(M, z_t, n):
+    partes = []
+    for i in range(n):
+        z = Z_F + 0.35 + (z_t - Z_F - 0.55) * i / (n - 1)
+        partes.append(caixa_corpo("travessa", (-0.42, Y_QUADRO - 0.12, z - 0.035), (0.42, Y_QUADRO - 0.01, z + 0.035), M["chassi_pintado"]))
+    return partes
+
+
+def colisao_do_tanque():
+    carreta.colisao("tanque", (-A, 0.45, Z_F + 0.10), (A, Y_MEIO + 0.53 * B / 0.82, Z_T - 0.05))
+    carreta.colisao("tanque_meio", (-0.82, Y_QUADRO, Z_F + 0.15), (0.82, topo(0) + 0.06, Z_T - 0.10))
 
 
 def construir():
     M = materiais()
-    M["zarcao_liso"] = M["pintura"]
-    M["vermelho_liso"] = M["extintor"]
     det = Malha("detalhes")
     partes = []
     partes += carreta.longarinas(M, Z_F + 0.15, Z_T - 0.10, Y_QUADRO, 0.0, Y_VIGA)
     partes += carreta.pino_rei(M, Z_F + 0.16)
-    for i in range(10):
-        z = Z_F + 0.35 + (Z_T - Z_F - 0.55) * i / 9
-        partes.append(caixa_corpo("travessa", (-0.42, Y_QUADRO - 0.12, z - 0.035), (0.42, Y_QUADRO - 0.01, z + 0.035), M["chassi_pintado"]))
-    partes += casco(M)
-    for z in ANEIS:
-        ponta = z in (ANEIS[0], ANEIS[-1])
-        partes.append(anel(M, z, 0.035 if ponta else 0.028, 0.012 if ponta else 0.0022, M["aco_claro"], None if ponta else M["pintura"]))
+    partes += travessas(M, Z_T, 10)
+    partes += casco(M) + aneis(M)
     # A linha-d'água, o nome e a âncora.
     pinta = Malha("pintura_casco")
     for lado in (1, -1):
@@ -443,39 +544,19 @@ def construir():
     na_calota(pinta, 1, 0.83, 1.12, 0.19, M["fogo"], 0.006)
     partes.append(pinta.objeto(angulo_suave=48))
     partes += em_cima(M)
-    partes += embaixo(M, det)
+    partes += embaixo(M)
     partes += carreta.eixos(M, EIXOS, Y_RODA, Y_VIGA)
     partes += carreta.para_lamas(M, EIXOS, Y_RODA)
     partes += carreta.traseira(M, det, Z_T, Y_QUADRO - 0.02)
-    # Travessa de trás, que segura as lanternas, a placa e o painel da ONU.
-    partes.append(caixa_corpo("travessa_tras", (-1.18, Y_QUADRO - 0.10, Z_T - 0.16), (1.18, Y_QUADRO + 0.05, Z_T - 0.03), M["chassi_pintado"], 0.012, 2))
-    partes.append(caixa_corpo("suporte_placa", (-0.21, -0.30, Z_T - 0.085), (0.21, -0.13, Z_T - 0.065), M["chassi"], 0.004))
-    a, b = bl(-0.20, -0.285, Z_T - 0.061), bl(0.20, -0.15, Z_T - 0.061)
-    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["placa"])
-    partes.append(caixa_corpo("chapa_onu", (0.40, 0.125, Z_T - 0.075), (0.90, 0.415, Z_T - 0.055), M["aco_escuro"], 0.004))
-    a, b = bl(0.41, 0.135, Z_T - 0.051), bl(0.89, 0.405, Z_T - 0.051)
-    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["onu"])
-    partes.append(caixa_corpo("haste_onu", (0.62, 0.05, Z_T - 0.095), (0.68, 0.30, Z_T - 0.072), M["aco"]))
-
-    # Luzes: âmbar nos tubos dos mangotes e no alto das pontas.
-    for z in (1.0, 2.6, 7.6):
-        partes += dos_dois_lados("luz_lateral", meia_largura(0.45) - 0.02, meia_largura(0.45) + 0.022, 0.42, 0.48, z - 0.05, z + 0.05, M["ambar"], 0.006)
-    for x in (-0.45, 0.45):
-        y = topo(x)
-        partes.append(caixa_corpo("luz_frente", (x - 0.05, y - 0.005, Z0 - 0.035), (x + 0.05, y + 0.05, Z0 + 0.01), M["ambar"], 0.006))
-        partes.append(caixa_corpo("luz_tras", (x - 0.05, y - 0.005, Z1 - 0.01), (x + 0.05, y + 0.05, Z1 + 0.035), M["vermelho"], 0.006))
-    # Tomadas de ar e de luz na frente, num suporte.
-    partes.append(caixa_corpo("suporte_tomadas", (-0.36, 0.0, Z_F + 0.13), (0.36, 0.17, Z_F + 0.15), M["chassi_pintado"], 0.006))
-    for x, m in ((-0.24, "vermelho"), (-0.10, "azul"), (0.22, "aco")):
-        partes.append(cilindro_corpo("tomada", (x, 0.10, Z_F + 0.11), 0.028, 0.05, "Z", M[m], 10))
+    partes += travessa_de_tras(M, det, Z_T)
+    partes += luzes(M, (1.0, 2.6, 7.6))
 
     partes.append(det.objeto())
     unir("carroceria", partes)
     carreta.pes_de_apoio(M, 2.2, y_topo=0.02)
     carreta.rodas(M, EIXOS, Y_RODA)
 
-    carreta.colisao("tanque", (-A, 0.45, Z_F + 0.10), (A, 1.50, Z_T - 0.05))
-    carreta.colisao("tanque_meio", (-0.82, Y_QUADRO, Z_F + 0.15), (0.82, topo(0) + 0.06, Z_T - 0.10))
+    colisao_do_tanque()
     carreta.colisao("chassi", (-0.52, Y_VIGA, 1.9), (0.52, Y_QUADRO, Z_T - 0.1))
 
 
