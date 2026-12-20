@@ -9,7 +9,9 @@ extends Patio
 ## do eixo X e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
 ## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
 ## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
-## por vez, e a carreta pode ficar lá sem o cavalo. O combustível: o braço de
+## por vez, e a carreta pode ficar lá sem o cavalo. No bitrem baú, os da carreta
+## da frente atravessam a de trás: ela enche primeiro e esvazia por último. O
+## combustível: o braço de
 ## enchimento (BracoEnchimento), na pista ao sul da moega, que enche o tanque.
 ## As toras: na pista entre a tulha e a moega, a grua que carrega a florestal e
 ## a que a descarrega (GruaToras). Os contêineres: o terminal, colado ao norte,
@@ -32,9 +34,13 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53),
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(36, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53),
 	"bitrem_graneleiro_dianteira": Vector3(-8, 1.32, -60), "bitrem_graneleiro_traseira": Vector3(-19, 1.32, -60),
-	"bitrem_tanque_dianteira": Vector3(-2, 1.32, -67), "bitrem_tanque_traseira": Vector3(-13, 1.32, -67)}
+	"bitrem_tanque_dianteira": Vector3(-2, 1.32, -67), "bitrem_tanque_traseira": Vector3(-13, 1.32, -67),
+	"bitrem_bau_dianteira": Vector3(4, 1.32, -74), "bitrem_bau_traseira": Vector3(-7, 1.32, -74)}
+## Onde ficavam as vagas que mudaram: uma carreta salva nelas vai para a nova. A
+## do baú tomava a reta do bitrem até a doca.
+const VAGAS_ANTIGAS := {"bau": Vector3(4, 1.32, 33)}
 ## O meio do braço de enchimento do tanque.
 const BRACO := Vector3(-8, 0, 14)
 ## O meio da pista em cada grua de toras: a que carrega e a que descarrega.
@@ -144,6 +150,14 @@ func _ready() -> void:
 ## Onde a carreta começa: o pino-rei na altura da quinta roda, virada para leste.
 func vaga(id: String) -> Transform3D:
 	return global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), VAGAS[id])
+
+
+## Este ponto (o pino-rei de uma carreta salva) é a vaga antiga dela.
+func na_vaga_antiga(id: String, ponto: Vector3) -> bool:
+	if not VAGAS_ANTIGAS.has(id):
+		return false
+	var d := global_transform * (VAGAS_ANTIGAS[id] as Vector3) - ponto
+	return Vector2(d.x, d.z).length() < 0.3
 
 
 ## Onde a traseira da carreta encosta na baia, no chão, no mundo.
@@ -299,23 +313,56 @@ func _passar_paletes(c: Carreta, baia: Baia, delta: float) -> void:
 		return
 	if not c.portas_livres():
 		return
+	# No bitrem, c é a de trás; a da frente só se alcança pela passagem.
+	var frente: Carreta = c.dianteira if c.divide_passagem() else null
+	if frente != null and not c.reta_com_a_frente():
+		_dizer(baia, "O bitrem está dobrado, e a passagem entre os baús só abre com ele reto. Avance, endireite e encoste de novo.")
+		return
+	if frente != null and not c.passagem_livre():
+		return
 	var entra := baia == Baia.EMBARQUE
-	var fileira := c.modelo.carga_maxima / c.modelo.fileiras
-	var acabou := c.peso_carga >= c.modelo.carga_maxima if entra else c.peso_carga <= 0.0
-	if acabou:
-		if not c.paletes_parados():
-			return
-		if _dito[baia] == "":
-			_dizer(baia, "O baú já está cheio. Para descarregar, encoste na baia de desembarque." if entra else "O baú está vazio. Para carregar, encoste na baia de embarque.")
-		elif not str(_dito[baia]).begins_with("O baú") and not str(_dito[baia]).begins_with("Baú"):
-			_dizer(baia, "Baú cheio: %s. Pode sair; as portas fecham andando." % c.descrever_carga() if entra else "Baú vazio. Pode sair; as portas fecham andando.")
+	var alvo := _da_vez(c, frente, entra)
+	if alvo == null:
+		if c.paletes_parados() and (frente == null or frente.paletes_parados()):
+			_dizer_que_acabou(baia, c, frente, entra)
 		return
 	if _tempo[baia] <= 0.0:
-		_dizer(baia, "Na doca: carregando os paletes. Dá para sair antes de encher." if entra else "Na doca: descarregando %s." % c.descrever_carga())
+		_dizer(baia, "Na doca: carregando os paletes. Dá para sair antes de encher." if entra else "Na doca: descarregando %s." % (frente if frente != null else c).descrever_carga_do_conjunto())
 	_tempo[baia] += delta
 	if _tempo[baia] >= SEGUNDOS_FILEIRA:
 		_tempo[baia] = 0.001
-		c.definir_peso_carga(c.peso_carga + (fileira if entra else -fileira), CARGA_DOCA)
+		var fileira := alvo.modelo.carga_maxima / alvo.modelo.fileiras
+		alvo.definir_peso_carga(alvo.peso_carga + (fileira if entra else -fileira), CARGA_DOCA)
+
+
+## A carreta que recebe ou entrega a próxima fileira (null = acabou). Com uma
+## fileira na de trás, ninguém passa por ela: enche primeiro a da frente, e
+## esvazia primeiro a de trás.
+func _da_vez(c: Carreta, frente: Carreta, entra: bool) -> Carreta:
+	if entra:
+		if frente != null and c.peso_carga <= 0.0 and frente.peso_carga < frente.modelo.carga_maxima:
+			return frente
+		return c if c.peso_carga < c.modelo.carga_maxima else null
+	if c.peso_carga > 0.0:
+		return c
+	return frente if frente != null and frente.peso_carga > 0.0 else null
+
+
+func _dizer_que_acabou(baia: Baia, c: Carreta, frente: Carreta, entra: bool) -> void:
+	var qual := "baú" if frente == null else "bitrem"
+	if _dito[baia] == "":
+		_dizer(baia, "O %s já está cheio. Para descarregar, encoste na baia de desembarque." % qual if entra else "O %s está vazio. Para carregar, encoste na baia de embarque." % qual)
+		return
+	if str(_dito[baia]).begins_with("O %s" % qual) or str(_dito[baia]).begins_with(qual.capitalize()):
+		return
+	if not entra:
+		_dizer(baia, "%s vazio. Pode sair; as portas fecham andando." % qual.capitalize())
+	elif frente == null:
+		_dizer(baia, "Baú cheio: %s. Pode sair; as portas fecham andando." % c.descrever_carga())
+	elif frente.peso_carga < frente.modelo.carga_maxima:
+		_dizer(baia, "Bitrem com %s: os paletes do baú de trás fecham a passagem, e o da frente não encheu. Descarregue o de trás primeiro." % frente.descrever_carga_do_conjunto())
+	else:
+		_dizer(baia, "Bitrem cheio: %s. Pode sair; as portas fecham andando." % frente.descrever_carga_do_conjunto())
 
 
 ## Avisa uma vez só por encostada (a mesma frase não repete).
@@ -335,6 +382,10 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de cargas: pare com o meio do bitrem embaixo da tulha para carregar soja; na moega, K abre as bocas das duas.")
 		elif carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
+		elif carro.carreta != null and carro.carreta.ultima().divide_passagem():
+			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú de trás com K e encoste o bitrem de ré, reto, na doca do armazém.")
+		elif carro.carreta != null and carro.carreta.unidades().size() == 1 and carro.carreta.modelo.tem_passagem and not carro.carreta.modelo.tem_portas():
+			Eventos.aviso.emit("Pátio de cargas: o baú da frente só usa a doca com o de trás engatado. Ele espera no terminal, ao norte, se ninguém o levou.")
 		elif carro.carreta != null and carro.carreta.ultima().modelo.tem_portas():
 			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
 		elif carro.carreta != null and carro.carreta.unidades().size() > 1 and carro.carreta.modelo.tem_mangueira():

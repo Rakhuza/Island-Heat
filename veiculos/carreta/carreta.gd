@@ -22,13 +22,18 @@ extends RigidBody3D
 ## O baú carrega de ré na doca (na_doca, dito pelo pátio), com as portas abertas
 ## (usar_portas()), que precisam de espaço atrás para girar e fecham sozinhas
 ## andando para a frente; quem mexe as portas e os paletes é a CargaPaletes.
+## No bitrem baú, quem encosta é a de trás; com ela parada na doca, de portas
+## abertas e reta com a da frente, a passagem entre as duas abre (passagem_aberta,
+## na de trás) e os paletes da da frente atravessam a de trás.
 ## O porta-contêiner leva um ModeloConteiner inteiro (conteiner, o id dele), que
 ## só o pórtico do terminal põe e tira (definir_conteiner()): o jogador o pede
 ## com usar_portico(), parado embaixo dele (no_portico, dito pelo pórtico).
 ##
 ## Bitrem: a carreta com quinta roda atrás (ModeloCarreta.quinta_roda) puxa uma
 ## segunda, pela mesma articulação. O conjunto é freado pelo cavalo da frente,
-## se move junto ao engatar ou teleportar, e só um cavalo 6x4 o puxa.
+## se move junto ao engatar ou teleportar, e só um cavalo 6x4 o puxa. De ré, a
+## de trás endireita e fica firme com a da frente, e o conjunto se guia como uma
+## carreta só.
 ##
 ## Contrato:
 ##   recebe   um ModeloCarreta (antes de entrar na cena)
@@ -46,6 +51,8 @@ extends RigidBody3D
 ##            no_descarregador,
 ##            mangueira_ligada() (de 0 a 1), usar_portas(),
 ##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
+##            divide_passagem(), reta_com_a_frente(), passagem_aberta,
+##            passagem_livre(),
 ##            conteiner, conteiner_virado, definir_conteiner(id, virado),
 ##            lugar_do_conteiner(), usar_portico(), no_portico, pediu_portico,
 ##            fechar_lona(),
@@ -127,6 +134,17 @@ const X_LONA := -1.2
 ## (km/h) em que elas fecham sozinhas.
 const ESPACO_PORTAS := 1.45
 const VELOCIDADE_FECHA_PORTAS := 8.0
+## Até quantos graus o bitrem baú pode estar dobrado para a passagem abrir (a
+## segunda conta é a do engate assistido).
+const ANGULOS_PASSAGEM: Array[float] = [5.0, 10.0]
+## De ré: quanto a dobra do bitrem fecha por metro (graus), a
+## firmeza com que a de trás a segue (N·m por radiano, por kg dela) e o limite.
+const FECHA_DE_RE := 2.0
+const FIRMEZA_DE_RE := 90.0
+const TORQUE_DE_RE := 14.0
+## Solta, os pés seguram a frente mesmo com a carga toda nela: o centro de massa
+## conta pelo menos isto atrás deles.
+const ATRAS_DOS_PES := 0.3
 const AVISO_6X4 := "Este conjunto pede um cavalo 6x4."
 
 ## Engate assistido (opção do jogador, em Salvamento "opcoes").
@@ -149,6 +167,8 @@ var no_descarregador := false
 var portas_abertas := false
 ## Encostada de ré numa doca (o pátio de cargas diz).
 var na_doca := false
+## A chapa e as portas entre esta, a de trás de um bitrem baú, e a da frente.
+var passagem_aberta := false
 ## O contêiner que ela leva ("" = nenhum), e se as portas dele estão para a
 ## frente dela.
 var conteiner := ""
@@ -191,6 +211,9 @@ var _nos_bocas: Array[Node3D] = []
 var _repouso: Dictionary = {}
 var _caindo: Array[CPUParticles3D] = []
 var _paletes: CargaPaletes
+## De ré: a dobra que a de trás segue (radianos).
+var _de_re := false
+var _dobra_de_re := 0.0
 var _nos_tampas: Array[Node3D] = []
 var _feixes: CargaFeixes
 var _nos_travas: Array[Node3D] = []
@@ -557,6 +580,7 @@ func engatar(cavalo: Carro, assistido := engate_assistido) -> void:
 	_prender(cavalo, cavalo.modelo.quinta_roda, assistido)
 	trator = cavalo
 	cavalo.carreta = self
+	_atualizar_massa()
 	estado_mudou.emit()
 
 
@@ -567,6 +591,8 @@ func engatar_na_carreta(frente: Carreta, assistido := engate_assistido) -> void:
 	_prender(frente, frente.modelo.quinta_roda, assistido)
 	dianteira = frente
 	frente.segunda = self
+	_de_re = false
+	_atualizar_massa()
 	estado_mudou.emit()
 
 
@@ -615,6 +641,7 @@ func desengatar() -> void:
 	if dianteira != null and is_instance_valid(dianteira) and dianteira.segunda == self:
 		dianteira.segunda = null
 	dianteira = null
+	_atualizar_massa()
 	estado_mudou.emit()
 
 
@@ -716,6 +743,9 @@ func _physics_process(delta: float) -> void:
 			pe.simular(q, 0.0, mass * RodaVeiculo.GRAVIDADE, 0.0)
 	elif modelo.apoio_lateral > 0.0:
 		_apoiar_no_prato()
+	if preso and dianteira != null:
+		_firmar_de_re(delta)
+	passagem_aberta = na_doca and portas_livres() and velocidade_kmh() <= VELOCIDADE_MANOBRA and divide_passagem() and reta_com_a_frente()
 	var v := linear_velocity
 	var arrasto := modelo.arrasto + (modelo.arrasto_conteiner if conteiner != "" else 0.0)
 	apply_central_force(-v * v.length() * arrasto)
@@ -762,6 +792,28 @@ func _apoiar_no_prato() -> void:
 	puxador.apply_torque(-eixo * torque)
 
 
+## De ré, um bitrem dobra nas duas articulações, e ninguém o segura numa linha
+## (nem um piloto automático). Aqui a de trás fecha a dobra aos poucos e fica
+## firme, para o conjunto poder encostar numa doca.
+func _firmar_de_re(delta: float) -> void:
+	var puxador := dianteira.global_basis
+	var v := linear_velocity.dot(-global_basis.z)
+	if v > 0.3:
+		_de_re = false
+		return
+	var dobra := (-puxador.z).signed_angle_to(-global_basis.z, Vector3.UP)
+	if not _de_re:
+		if v > -0.1:
+			return
+		_de_re = true
+		_dobra_de_re = dobra
+	_dobra_de_re = move_toward(_dobra_de_re, 0.0, deg_to_rad(FECHA_DE_RE) * maxf(-v, 0.0) * delta)
+	var giro := angular_velocity.y - dianteira.angular_velocity.y
+	var torque := clampf((_dobra_de_re - dobra) * FIRMEZA_DE_RE - giro * FIRMEZA_DE_RE * 0.35, -TORQUE_DE_RE, TORQUE_DE_RE) * mass
+	apply_torque(Vector3.UP * torque)
+	dianteira.apply_torque(Vector3.DOWN * torque)
+
+
 func _angulo_extremo(nome: String) -> float:
 	var lista := modelo.angulos_rampa_traseira if nome == "rampa_traseira" else modelo.angulos_secao_superior
 	var maior := 0.0
@@ -782,7 +834,11 @@ func _process(delta: float) -> void:
 	_mover_granel(delta)
 	if _paletes != null:
 		var cheias := ceili(peso_carga / modelo.carga_maxima * modelo.fileiras - 0.001)
-		_paletes.atualizar(delta, portas_abertas, cheias, na_doca and portas_abertas)
+		var com_a_de_tras := is_instance_valid(segunda) and segunda.divide_passagem()
+		if com_a_de_tras:
+			_paletes.definir_fim(modelo.quinta_roda.z + segunda.modelo.traseira)
+		var passagem := passagem_aberta or (com_a_de_tras and segunda.passagem_aberta)
+		_paletes.atualizar(delta, portas_abertas, passagem, cheias, na_doca and portas_abertas or (com_a_de_tras and passagem))
 	if _feixes != null:
 		_lona = move_toward(_lona, 1.0 if _lona_aberta else 0.0, delta / DURACAO_LONA)
 		_feixes.atualizar(feixes_postos(), _lona > 0.5)
@@ -1002,6 +1058,21 @@ func usar_portas() -> String:
 ## As portas acabaram de abrir: a carga passa.
 func portas_livres() -> bool:
 	return portas_abertas and (_paletes == null or _paletes.abertura >= 1.0)
+
+
+## Esta é a de trás de um bitrem baú.
+func divide_passagem() -> bool:
+	return modelo.tem_passagem and is_instance_valid(dianteira) and dianteira.modelo.tem_passagem
+
+
+## Reta com a da frente o bastante para a chapa descer entre as duas.
+func reta_com_a_frente() -> bool:
+	return angulo_articulacao() < ANGULOS_PASSAGEM[1 if engate_assistido else 0]
+
+
+## A chapa desceu e as portas de enrolar subiram: a carga da da frente passa.
+func passagem_livre() -> bool:
+	return passagem_aberta and (_paletes == null or _paletes.passagem >= 1.0)
 
 
 ## Nenhum palete está entrando ou saindo.
@@ -1253,6 +1324,8 @@ func _atualizar_massa() -> void:
 		momento += _local_da_carga(item) * carro.center_of_mass * carro.mass
 	mass = total
 	center_of_mass = momento / total
+	if not engatada():
+		center_of_mass.z = maxf(center_of_mass.z, modelo.pes_z + ATRAS_DOS_PES)
 	inertia = modelo.inercia if conteiner == "" else Vector3.ZERO
 	var apoio := modelo.apoio_das_rodas()
 	var nos_pes := mass * RodaVeiculo.GRAVIDADE * clampf((apoio - center_of_mass.z) / maxf(apoio - modelo.pes_z, 0.1), 0.0, 1.0)

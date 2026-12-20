@@ -606,6 +606,8 @@ func _dica_k(m: ModeloCarreta) -> String:
 		return "; K abre as rampas (parado)"
 	if m.tem_portas():
 		return "; K abre as portas (antes de encostar na doca)"
+	if m.tem_passagem:
+		return "; para usar a doca, engate o baú de trás"
 	if m.tem_mangueira():
 		return "; K liga a mangueira (na descarga de um posto)"
 	if m.leva_conteiner:
@@ -648,8 +650,11 @@ func _mudar_rampas(esta: Carreta = null) -> void:
 	if alvo.modelo.tem_bocas() or alvo.modelo.tem_mangueira():
 		Eventos.aviso.emit(alvo.usar_bocas_do_conjunto())
 		return
-	if alvo.modelo.tem_portas():
-		Eventos.aviso.emit(alvo.usar_portas())
+	if alvo.ultima().modelo.tem_portas():
+		Eventos.aviso.emit(alvo.ultima().usar_portas())
+		return
+	if alvo.modelo.tem_passagem:
+		Eventos.aviso.emit("O baú da frente não encosta na doca: os paletes passam pelo de trás. Dê ré até ele e aperte T.")
 		return
 	if alvo.modelo.leva_conteiner:
 		Eventos.aviso.emit(alvo.usar_portico())

@@ -185,13 +185,22 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem tanque Portomar](imagens/carretas/bitrem_tanque.png)
 
    ![Bitrem tanque no pátio e no posto](imagens/bitrem-tanque-posto.jpg)
-   - **Baú Transilha** (modelo pronto, esperando a aprovação de Thomas): as faixas do baú simples correm as duas carretas e sobem no fim da de trás, que dali em diante é toda azul-escura, com as portas. O nome se parte em TRANS e ILHA, nos dois lados, e só se completa com as duas engatadas; o emblema vai depois de ILHA. Atrás, a placa VEÍCULO LONGO.
+   - ✅ **Baú Transilha** (20 de dezembro de 2026), com a prévia aprovada por Thomas: as faixas do baú simples correm as duas carretas e sobem no fim da de trás, que dali em diante é toda azul-escura, com as portas. O nome se parte em TRANS e ILHA, nos dois lados, e só se completa com as duas engatadas; o emblema vai depois de ILHA. Atrás, a placa VEÍCULO LONGO.
    - **Medidas:** baús de 5,4 m (o da frente) e 7,0 m, da altura do simples (4,1 m do chão). Cabem 10 paletes em 5 fileiras no da frente e 12 em 6 no de trás: 22, como no simples, mas pesados, perto de 1,75 t cada, para as 17 e 21 t do plano.
-   - **Proposta para a doca, a passagem:** o da frente nunca encostaria nela, porque tem 3 m de chassi atrás do baú. Então ele tem uma porta de enrolar atrás, o de trás tem outra na frente, e uma chapa desce entre os dois assoalhos. O conjunto reto encosta uma vez só, K abre tudo, e os paletes atravessam o de trás: primeiro enche o da frente, depois o de trás; para descarregar, o contrário. O da frente sozinho não usa a doca; o de trás sozinho usa, como um baú curto.
+   - **A passagem:** o da frente nunca encostaria na doca, porque tem 3 m de chassi atrás do baú. Então ele tem uma porta de enrolar atrás, o de trás tem outra na frente, e uma chapa desce entre os dois assoalhos. K abre as portas do de trás; encostado, parado e reto (até 5° entre os dois, 10° no engate assistido), a passagem abre sozinha em 2 s. Saindo, tudo fecha.
+   - **Na doca:** os paletes atravessam o de trás. Primeiro enche o da frente, depois o de trás, 38 t em uns 25 s; para descarregar, o contrário. Com paletes no de trás, o da frente não enche: a passagem está tomada, e o aviso diz. O da frente sozinho não usa a doca; o de trás sozinho usa, como um baú curto.
+   - **Ré firme:** de ré, um bitrem dobra nas duas articulações, e nem um piloto automático o mantinha na linha até a doca. Agora, andando de ré, a de trás endireita aos poucos e fica firme com a da frente, e o conjunto se guia como uma carreta só (`Carreta._firmar_de_re()`). Vale para os três bitrens, no realista e no assistido; para a frente, nada muda.
+   - **Vagas:** no terminal, ao norte do bitrem tanque, com 4,5 m entre os dois. A vaga do baú simples foi 32 m para leste, ainda alinhada com a baia de embarque, para o bitrem ter uma reta livre de 58 m até a doca. Um save de antes ganha os dois, e um baú parado na vaga antiga vai para a nova, com a carga.
+   - **Os pés seguram a frente:** solta com paletes só na frente, uma carreta curta tombaria para a frente sobre os pés; o centro de massa conta pelo menos 30 cm atrás deles.
+   - **Estabilidade:** 0,61 vazio e 0,42 com 38 t. Vazio, é o mais alto dos três.
+   - **Medido, Estrada antiga** (vazio e cheio): Grizzly com os dois, 91,25 e 126,25 s. Só com o da frente: Grizzly 88,88 e 110,01 s; Älg 87,48 e 110,13 s; Amboss 87,76 e 111,90 s; Kabuto 86,79 e 110,84 s. Vazio, é uns 5 s mais lento que os outros bitrens, por causa do ar.
+   - **Teste novo** (`testes/bitrem_bau.tscn`): o Grizzly forma o bitrem de ré, dá a volta pela pista da moega, endireita na linha do embarque e encosta de ré, dirigindo, a 40 cm do meio da baia. No desembarque, ele é posto na linha e dá ré 24 m.
    - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual ao baú simples: só as mangueiras, a partir de 53°.
    - 10,6 e 12,9 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_bau.py`, com as peças do `gerar_bau.py`.
 
    ![Bitrem baú Transilha](imagens/carretas/bitrem_bau.png)
+
+   ![Bitrem baú na doca, com a passagem aberta](imagens/bitrem-bau-doca.jpg)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
