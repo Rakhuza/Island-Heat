@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; a próxima é o bitrem.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o modelo do bitrem graneleiro espera a aprovação de Thomas.
 
 ## Decidido por Thomas
 
@@ -154,6 +154,12 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
 
    ![Jatobá com areia subindo na prancha](imagens/prancha-embarque.jpg)
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
+   - **Graneleiro Araponga, modelo feito, à espera da aprovação:** o contrário do simples, de tábuas verdes com faixas e fueiros creme. O nome só se lê inteiro com as duas engatadas: ARA e PONGA à esquerda, ARAPO e NGA à direita. O pássaro vai no primeiro vão. Atrás, a placa VEÍCULO LONGO e a frase "QUEM MANDA É A DA FRENTE".
+   - **Medidas:** caixas de 5,4 m (a da frente) e 7,0 m, mais altas que a do simples (4,0 m do chão, contra 3,7). Cabem 17 t na da frente e 21 t na de trás, as 38 t do plano. Atrás da caixa, o chassi da frente desce e leva a quinta roda entre os dois eixos.
+   - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual ao graneleiro simples: só as mangueiras, a partir de 54°.
+   - 15,8 e 16,6 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_graneleiro.py`, com as peças do `gerar_graneleiro.py`.
+
+   ![Bitrem graneleiro Araponga](imagens/carretas/bitrem_graneleiro.png)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
