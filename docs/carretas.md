@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o bitrem graneleiro está pronto; faltam o tanque, o baú e o florestal.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o bitrem graneleiro está pronto, e o modelo do bitrem tanque espera a aprovação de Thomas; faltam o baú e o florestal.
 
 ## Decidido por Thomas
 
@@ -171,6 +171,12 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem graneleiro Araponga](imagens/carretas/bitrem_graneleiro.png)
 
    ![Bitrem graneleiro no pátio de cargas](imagens/bitrem-graneleiro-patio.jpg)
+   - **Tanque Portomar, modelo feito, à espera da aprovação:** pintado como um cargueiro, azul-marinho em cima, zarcão embaixo e a linha-d'água branca. O nome se parte em PORTO e MAR, nos dois lados, e só se completa com as duas engatadas; a âncora vai do lado do MAR e nas pontas. Atrás, a placa VEÍCULO LONGO, o painel 33/1203 e a frase "DOIS CASCOS E UM CAPITÃO".
+   - **Medidas:** tanques de 5,5 m (o da frente) e 7,0 m, com o oval mais alto que o do simples (2,0 m, contra 1,64). Cabem 17 t de gasolina no da frente e 21 t no de trás. Cada um tem duas bocas de visita em cima e dois engates de descarga à direita; as quatro bocas, juntas, ficam perto dos quatro braços de enchimento.
+   - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, só encostam a partir de 80°, como o tanque simples.
+   - 12,8 e 11,8 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_tanque.py`, com as peças do `gerar_tanque.py`; o que é comum aos bitrens (quinta roda, chassi da frente, eixos) fica em `bitrem.py`.
+
+   ![Bitrem tanque Portomar](imagens/carretas/bitrem_tanque.png)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
