@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Florestal"
 fabricante = "Araponga"
 descricao = "Esqueleto de três eixos com fueiros, para toras de eucalipto. A grua põe oito feixes, um por vez, ao lado da pista. Vazia, é leve e arisca; cheia, a carga fica alta e ela tomba fácil: alivie antes da curva."
+frequencia = 1
 massa = 6500.0
 freio = 120000.0
 arrasto = 3.4

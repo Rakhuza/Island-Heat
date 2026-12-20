@@ -679,13 +679,13 @@ func carretas_iniciais() -> Dictionary:
 	}
 
 
-## Vagas da parada de caminhões, viradas para leste: "carreta" (o pino-rei
-## à altura da quinta roda) e "caminhoes" (dois).
+## Vagas da parada de caminhões, viradas para leste: "carretas" (duas, o
+## pino-rei à altura da quinta roda) e "caminhoes" (dois).
 func vagas_parada() -> Dictionary:
 	var base := Basis(Vector3.UP, deg_to_rad(-90.0))
 	var p := PARADA_CAMINHOES
 	return {
-		"carreta": Transform3D(base, p + Vector3(13.0, 1.32, 7.0)),
+		"carretas": [Transform3D(base, p + Vector3(13.0, 1.32, 7.0)), Transform3D(base, p + Vector3(13.0, 1.32, 0.0))],
 		"caminhoes": [Transform3D(base, p + Vector3(-12.0, 1.2, -7.0)), Transform3D(base, p + Vector3(6.0, 1.2, -7.0))],
 	}
 

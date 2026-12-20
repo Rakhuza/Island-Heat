@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carretas/bitrem_graneleiro_dianteira.glb" id="2"]
 [ext_resource type="PackedScene" path="res://veiculos/dados/carretas/bitrem_graneleiro_dianteira_colisao.tscn" id="3"]
+[ext_resource type="Resource" path="res://veiculos/dados/carretas/bitrem_graneleiro_traseira.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 nome = "Bitrem graneleiro, da frente"
 fabricante = "Araponga"
 descricao = "A primeira carreta do bitrem graneleiro, de dois eixos: 17 t de soja e, atrás da caixa, a quinta roda em que a segunda engata. Sozinha, qualquer cavalo puxa; com a segunda, só um 6x4."
+frequencia = 1
 massa = 5600.0
 freio = 90000.0
 arrasto = 2.3
@@ -41,3 +43,4 @@ cor = Color(0.03, 0.125, 0.065, 1)
 quinta_roda = Vector3(0, 0, 6.5)
 caixa_carga = Vector2(-0.47, 4.77)
 apoio_lateral = 0.6
+par = ExtResource("4")

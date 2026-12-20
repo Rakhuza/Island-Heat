@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carretas/bitrem_tanque_dianteira.glb" id="2"]
 [ext_resource type="PackedScene" path="res://veiculos/dados/carretas/bitrem_tanque_dianteira_colisao.tscn" id="3"]
+[ext_resource type="Resource" path="res://veiculos/dados/carretas/bitrem_tanque_traseira.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 nome = "Bitrem tanque, da frente"
 fabricante = "Portomar"
 descricao = "O primeiro tanque do bitrem, de dois eixos: 17 t de gasolina e, atrás, a quinta roda em que o segundo engata. Sozinho, qualquer cavalo puxa; com o segundo, só um 6x4."
+frequencia = 1
 massa = 5600.0
 freio = 90000.0
 arrasto = 1.7
@@ -40,3 +42,4 @@ cena_colisao = ExtResource("3")
 cor = Color(0.026, 0.062, 0.13, 1)
 apoio_lateral = 0.6
 quinta_roda = Vector3(0, 0, 6.5)
+par = ExtResource("4")

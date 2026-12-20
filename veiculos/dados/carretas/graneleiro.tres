@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Graneleiro"
 fabricante = "Araponga"
 descricao = "Semirreboque de três eixos para grãos, de tábuas e lona. Enche por cima, com a lona enrolada, e esvazia pelas duas bocas do fundo, em cima da moega. A carreta simples mais pesada quando cheia: 26 t de soja."
+frequencia = 3
 massa = 7500.0
 freio = 130000.0
 arrasto = 3.6

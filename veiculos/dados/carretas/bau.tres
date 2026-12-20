@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Baú"
 fabricante = "Transilha"
 descricao = "Furgão de três eixos para carga geral. Carrega e descarrega de ré na doca, com as portas abertas: 22 paletes de uma tonelada. Alto e fechado, é a carreta que o ar mais segura e a que mais inclina."
+frequencia = 3
 massa = 7000.0
 freio = 115000.0
 arrasto = 5.0

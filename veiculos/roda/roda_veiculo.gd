@@ -82,6 +82,10 @@ class Quadro:
 	var altura_forca_lateral := ALTURA_FORCA_LATERAL
 	## Parado e freado: as rodas se agarram ao ponto do chão em que estão.
 	var parado := false
+	## A mola empurra na direção do chão, não na do corpo: inclinado uma fração de
+	## grau pela carga, um corpo pesado ganhava um empurrão para a frente ou para
+	## trás, e parado ia andando.
+	var mola_pelo_chao := false
 
 
 var posicao := Vector3.ZERO
@@ -172,9 +176,10 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 		amortecimento *= sqrt(rigidez / p.rigidez_mola)
 	var f_mola := rigidez * compressao - amortecimento * vel_mola
 	f_mola = clampf(f_mola, 0.0, q.massa * GRAVIDADE * MOLA_MAXIMA)
-	corpo.apply_force(up * f_mola, offset)
+	var empurra := (hit["normal"] as Vector3 if q.mola_pelo_chao else up) * f_mola
+	corpo.apply_force(empurra, offset)
 	if corpo_chao != null:
-		corpo_chao.apply_force(-up * f_mola, ponto - corpo_chao.global_position)
+		corpo_chao.apply_force(-empurra, ponto - corpo_chao.global_position)
 
 	# Direção da roda
 	var frente_roda := q.frente
@@ -187,7 +192,7 @@ func simular(q: Quadro, forca_motor: float, forca_freio: float, excesso_vizinha:
 	# Aderência disponível nesta roda
 	var freio_mao := q.freio_de_mao and not dianteira
 	var mu := p.aderencia_no(piso) * (p.aderencia_frente if dianteira else p.aderencia_tras)
-	if freio_mao:
+	if freio_mao and not q.parado:
 		mu *= p.aderencia_freio_de_mao
 	var limite := mu * f_mola
 

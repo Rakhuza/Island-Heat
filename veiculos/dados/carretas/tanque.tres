@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Tanque"
 fabricante = "Portomar"
 descricao = "Tanque de aço de três eixos para combustível. Enche por cima, embaixo do braço de enchimento, e esvazia pela mangueira, do lado direito, na descarga de um posto. Redondo, fura bem o ar; com 25 t de gasolina, é pesado e previsível."
+frequencia = 2
 massa = 7500.0
 freio = 125000.0
 arrasto = 2.6

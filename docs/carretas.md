@@ -214,7 +214,19 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem florestal Araponga](imagens/carretas/bitrem_florestal.png)
 
    ![Bitrem florestal na grua do depósito](imagens/bitrem-florestal-grua.jpg)
-9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
+9. ✅ **Tráfego e IA** (20 de dezembro de 2026):
+   - **Sorteio:** as onze carretas do catálogo rodam pela rodovia, cada uma com a sua frequência (`ModeloCarreta.frequencia`): graneleiro e baú, muito comuns; tanque e porta-contêiner, comuns; cegonha, florestal e os bitrens graneleiro e tanque, pouco comuns; prancha e os bitrens baú e florestal, raros. Uma carreta nova entra sozinha (`ModeloCarreta.carregar_todos()`).
+   - **Bitrem:** sai inteiro, com o par dele (`ModeloCarreta.par`), e só com um cavalo 6x4.
+   - **Carga:** 30% rodam vazias, 50% cheias e o resto com uma parte: grãos, paletes, gasolina, toras, um contêiner, carros na cegonha, um caminhão ou carro na prancha.
+   - **Mais variedade:** duas carretas por faixa, e não uma. No fim da faixa, voltam outro cavalo e outra carreta; se o jogador pôs algo dele nela, é a mesma que volta. A troca pesa até 8 ms num quadro.
+   - **Parada de caminhões:** uma segunda vaga, com uma carreta sorteada, ao lado da cegonha.
+   - **O motorista freia a tempo:** ele olhava 45 m à frente, e um bitrem cheio precisa de quase 60 m para parar. Agora olha e freia conforme a velocidade, na inclinação da pista (a carga levanta o bico do cavalo, e ele olhava por cima dos carros). Todas param a uns 18 m da origem do carro parado, sem encostar.
+   - **Corrigido no caminho:** parado e cheio, um bitrem engatado dobrava sozinho, até 32° em 15 s no do tanque, também com o jogador. O cavalo parado agora segura o lugar com a carreta (`Carro.segurando`), como as soltas já faziam: em 20 s, muda no máximo 0,2°.
+   - **Custo:** uns 0,2 ms a mais por quadro de física, dos 8,3 disponíveis.
+   - **Testes:** `testes/trafego_carretas.tscn`, novo, roda as onze cheias, com a parada atrás de um carro e a troca no fim da faixa; `testes/trafego.tscn` confere o sorteio; `testes/parada.tscn`, os bitrens engatados.
+   - **Na ilha:** o tráfego dela ainda não tem caminhões nem carretas; entram quando o desenho de longe deles for mais leve.
+
+   ![Bitrem tanque e graneleiro no tráfego da rodovia](imagens/trafego-carretas.jpg)
 
 ## Fica para depois
 

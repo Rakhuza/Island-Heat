@@ -169,6 +169,9 @@ var nitro_ligado := false
 var nitro_bloqueado := false
 ## Freio pedido neste quadro, de 0 a 1 (a carreta engatada freia junto).
 var freio_pedido := 0.0
+## Parado com carreta, sem acelerar nem dar ré: as rodas do conjunto seguram o
+## lugar delas (a carreta lê).
+var segurando := false
 ## Carreta engatada na quinta roda (Carreta.engatar()); null = sem carreta.
 var carreta: Carreta
 ## O implemento do caminhão (ModeloCarro.implemento); null = não tem.
@@ -517,6 +520,13 @@ func _physics_process(delta: float) -> void:
 	q.freio_de_mao = freio_mao
 	q.largando = largando
 	q.altura_forca_lateral = modelo.altura_forca_lateral
+	segurando = carreta != null and absf(vel_kmh) < Carreta.VELOCIDADE_PARADA and not acel_apertado and not dando_re
+	q.parado = segurando
+	if segurando:
+		# Como na carreta: com a conta inteira, a soma corrigia demais, e o
+		# conjunto parado ia andando.
+		q.massa_roda *= Carreta.CORRECAO_PARADA
+	q.mola_pelo_chao = segurando
 	q.freio_motor = 0.0 if acel_apertado or dando_re else _massa * GRAVIDADE * _freio_motor() / 4.0
 	rodas_no_chao = 0
 	var pisos := {}

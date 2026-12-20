@@ -5,7 +5,7 @@ extends Resource
 ## a marca dele à mostra. Um arquivo por contêiner em
 ## veiculos/dados/conteineres/; o id é o nome do arquivo, e existe um de cada.
 ##
-## Contrato: buscar(id) (null = não existe); visual() (um nó novo, com a origem
+## Contrato: ids(); buscar(id) (null = não existe); visual() (um nó novo, com a origem
 ## no centro do fundo, o comprimento em Z e as portas em +Z); descrever();
 ## TAMANHO e colisao() servem à carreta, à pilha e ao pórtico.
 
@@ -29,6 +29,16 @@ var _tinta: Dictionary = {}
 
 func id() -> String:
 	return resource_path.get_file().get_basename()
+
+
+## Os ids de todos, em ordem.
+static func ids() -> Array[String]:
+	var lista: Array[String] = []
+	for arquivo: String in ResourceLoader.list_directory(PASTA):
+		if arquivo.ends_with(".tres") or arquivo.ends_with(".res"):
+			lista.append(arquivo.get_basename())
+	lista.sort()
+	return lista
 
 
 static func buscar(id_conteiner: String) -> ModeloConteiner:

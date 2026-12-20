@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Prancha"
 fabricante = "Transilha"
 descricao = "Prancha rebaixada de três eixos, para caminhões e carros. Eles sobem pelas rampas de trás, dirigindo, e ficam a 62 cm do chão: é a carreta de carga mais baixa. É também a mais comprida: abra bem as curvas fechadas."
+frequencia = 0
 massa = 9000.0
 freio = 125000.0
 arrasto = 3.2

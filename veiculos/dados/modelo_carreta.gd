@@ -103,8 +103,11 @@ const NOMES_RAMPAS := {
 @export var angulos_rampa_traseira: PackedFloat32Array = PackedFloat32Array([-90.0, 20.5, 20.5])
 @export var angulos_secao_superior: PackedFloat32Array = PackedFloat32Array([0.0, 18.1, 0.0])
 
-## Quanto aparece no mundo (estacionada): Frequencia.Nivel.
+## Quanto aparece no mundo (na parada e no tráfego): Frequencia.Nivel. Num
+## bitrem, vale a da carreta da frente.
 @export var frequencia: Frequencia.Nivel = Frequencia.Nivel.COMUM
+## Na carreta da frente de um bitrem, a que vai atrás dela no mundo.
+@export var par: ModeloCarreta
 
 @export_group("Carga a granel")
 ## Peso máximo, em kg (0 = não leva).
@@ -188,6 +191,24 @@ const NOMES_RAMPAS := {
 ## Identificador estável (o nome do arquivo .tres), usado no save.
 func id() -> String:
 	return resource_path.get_file().get_basename()
+
+
+## As carretas que aparecem no mundo, sozinhas ou puxando o par: todas as da
+## pasta, menos as que só vão atrás de outra.
+static func carregar_todos(pasta := "res://veiculos/dados/carretas") -> Array[ModeloCarreta]:
+	var lista: Array[ModeloCarreta] = []
+	for arquivo: String in ResourceLoader.list_directory(pasta):
+		if not arquivo.ends_with(".tres") and not arquivo.ends_with(".res"):
+			continue
+		var m := load(pasta.path_join(arquivo)) as ModeloCarreta
+		if m != null and not m.serve_de_segunda:
+			lista.append(m)
+	return lista
+
+
+## Do pino-rei à traseira, com o par.
+func comprimento_com_par() -> float:
+	return quinta_roda.z + par.traseira if par != null else traseira
 
 
 ## Posições das rodas no corpo, eixo a eixo, esquerda e direita.
