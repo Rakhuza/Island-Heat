@@ -51,11 +51,28 @@ Y_SAIA = 0.50                       # topo da saia de alumínio frisado
 Y_TOPO = 2.80                       # topo das laterais (4,10 m do chão)
 CANTO = 0.17                        # raio dos cantos da frente
 X_FORRO = W - 0.055                 # face de dentro das paredes
-DOBRADICA = (W + 0.030, Z_T + 0.034)  # (x, z) do pino das portas
 ABERTURA = 267.0
 FILEIRAS = 11
 PASSO_PALETE = 1.115
 PAINEL = 1.2                        # largura de cada chapa
+NERVURAS = 10                       # as do teto
+Z_DOBRA = 8.35                      # onde as faixas sobem; None: correm até o fim
+CAUDA = False                       # a lateral atrás das faixas, azul-escura
+PASSAGEM_F = False                  # a frente aberta, com uma porta de enrolar
+MEIO_VAO = X_FORRO - 0.03           # meia largura dos vãos
+
+
+def medir(**novas):
+    """Troca as medidas acima, pelo nome, e refaz a que sai delas: o (x, z) do
+    pino das portas."""
+    g = globals()
+    for nome, valor in novas.items():
+        assert nome in g, nome
+        g[nome] = valor
+    g["DOBRADICA"] = (W + 0.030, Z_T + 0.034)
+
+
+medir()
 
 
 # ================================================================ texturas
@@ -164,7 +181,7 @@ def tex_engradado():
     return img
 
 
-def materiais():
+def materiais(placa="IHB-1988"):
     pasta = pasta_temporaria()
     png = lambda n, t: salvar_png("bau_" + n, t, pasta)
     M = materiais_basicos(AZUL, metal_pintura=0.08, aspereza_pintura=0.40)
@@ -191,7 +208,7 @@ def materiais():
         "lanterna": material("lanterna", (1, 1, 1), 0.1, 0.2, png("lanterna", caminhao.tex_lanterna()), emissao=0.3),
         "ambar": material("ambar", (0.92, 0.36, 0.03), 0.1, 0.2, emissao=0.4),
         "vermelho": material("luz_vermelha", (0.60, 0.02, 0.02), 0.1, 0.2, emissao=0.3),
-        "placa": material("placa", (1, 1, 1), 0.2, 0.6, png("placa", tex_placa("IHB-1988"))),
+        "placa": material("placa", (1, 1, 1), 0.2, 0.6, png("placa", tex_placa(placa))),
         "roda": material("roda", (1, 1, 1), 0.3, 0.45, png("roda", caminhao.tex_roda((0.78, 0.79, 0.80), 0.30, 6, fina=True))),
         "pneu": material("pneu", (1, 1, 1), 0.0, 0.9, png("pneu", tex_pneu())),
         "flanco": material("flanco", (1, 1, 1), 0.0, 0.8, png("flanco", tex_flanco("ASFALTEC CARGA 1100-22"))),
@@ -207,16 +224,16 @@ def materiais():
 
 # ================================================================ a caixa
 
-def contorno(sai=0.0, z_t=Z_T):
+def contorno(sai=0.0):
     """O contorno da caixa visto de cima, da porta direita à esquerda pela
     frente: lista de (x, z, comprimento percorrido). `sai` afasta para fora."""
-    pts = [(W + sai, z_t)]
+    pts = [(W + sai, Z_T)]
     cz = Z_F + CANTO
     for lado in (1, -1):
         for k in range(6):
             g = math.radians(90 * k / 5) if lado == 1 else math.radians(90 - 90 * k / 5)
             pts.append((lado * (W - CANTO + (CANTO + sai) * math.cos(g)), cz - (CANTO + sai) * math.sin(g)))
-    pts.append((-W - sai, z_t))
+    pts.append((-W - sai, Z_T))
     s, saida = 0.0, []
     for i, p in enumerate(pts):
         if i:
@@ -225,11 +242,14 @@ def contorno(sai=0.0, z_t=Z_T):
     return saida
 
 
-def parede(malha, y0, y1, m, esc_u, esc_v, sai=0.0, v0=None, por_dentro=False, z_t=Z_T):
-    """Faixa da parede entre y0 e y1 acompanhando o contorno."""
-    pts = contorno(sai, z_t)
+def parede(malha, y0, y1, m, esc_u, esc_v, sai=0.0, v0=None, por_dentro=False, vao=False):
+    """Faixa da parede entre y0 e y1 acompanhando o contorno. Com `vao`, sem o
+    trecho reto da frente."""
+    pts = contorno(sai)
     base = y0 if v0 is None else v0
     for (xa, za, sa), (xb, zb, sb) in zip(pts, pts[1:]):
+        if vao and xa > 0 > xb:
+            continue
         q = [(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)]
         uv = [(sa / esc_u, (y0 - base) / esc_v), (sb / esc_u, (y0 - base) / esc_v), (sb / esc_u, (y1 - base) / esc_v), (sa / esc_u, (y1 - base) / esc_v)]
         if por_dentro:
@@ -237,38 +257,43 @@ def parede(malha, y0, y1, m, esc_u, esc_v, sai=0.0, v0=None, por_dentro=False, z
         malha.face([bl(*p) for p in q], m, uv)
 
 
-def trilho(malha, y0, y1, sai, m, entra=0.03):
+def trilho(malha, y0, y1, sai, m, entra=0.03, vao=False):
     """Perfil que contorna a caixa, saindo `sai` da chapa."""
-    parede(malha, y0, y1, m, 1, 1, sai)
+    parede(malha, y0, y1, m, 1, 1, sai, vao=vao)
     fora, dentro = contorno(sai), contorno(-entra)
     for i in range(len(fora) - 1):
         (xa, za, _), (xb, zb, _) = fora[i], fora[i + 1]
         (xc, zc, _), (xd, zd, _) = dentro[i], dentro[i + 1]
+        if vao and xa > 0 > xb:
+            continue
         malha.face([bl(*p) for p in ((xa, y1, za), (xb, y1, zb), (xd, y1, zd), (xc, y1, zc))], m)
         malha.face([bl(*p) for p in ((xc, y0, zc), (xd, y0, zd), (xb, y0, zb), (xa, y0, za))], m)
 
 
 def faixas(M, malha):
-    """As três faixas: contornam a frente, correm a lateral e sobem em
-    diagonal até o teto."""
+    """As três faixas: contornam a frente, correm a lateral e, em Z_DOBRA,
+    sobem em diagonal até o teto."""
     g = math.radians(52)
-    z_dobra, y_base, y_fim = 8.35, 0.60, Y_TOPO - 0.085
+    y_base, y_fim = 0.60, Y_TOPO - 0.085
     sobe = (math.cos(g) / math.sin(g))
     sai = 0.0035
     d = 0.0
     for largura, folga, m in ((0.30, 0.05, "faixa_escura"), (0.17, 0.05, "faixa_azul"), (0.09, 0.0, "faixa_laranja")):
         ya, yb = y_base + d, y_base + d + largura
-        za, zb = [z_dobra - v * math.tan(g / 2) for v in (d, d + largura)]
+        za, zb = [Z_T - 0.07 if Z_DOBRA is None else Z_DOBRA - v * math.tan(g / 2) for v in (d, d + largura)]
         # A frente e os cantos: até o começo do trecho reto de cada lado.
         pts = contorno(sai)[1:-1]
         for (xa, z0, _), (xb, z1, _) in zip(pts, pts[1:]):
+            if PASSAGEM_F and xa > 0 > xb:
+                continue
             malha.face([bl(*p) for p in ((xa, ya, z0), (xb, ya, z1), (xb, yb, z1), (xa, yb, z0))], M[m])
         z0 = Z_F + CANTO
         for lado in (1, -1):
             x = lado * (W + sai)
             reto = [(x, ya, za), (x, ya, z0), (x, yb, z0), (x, yb, zb)]
             diag = [(x, y_fim, za + (y_fim - ya) * sobe), (x, ya, za), (x, yb, zb), (x, y_fim, zb + (y_fim - yb) * sobe)]
-            for q in (reto, diag):
+            cauda = [(x, y_fim, Z_T - 0.07), (x, ya, Z_T - 0.07), (x, ya, za), (x, y_fim, za + (y_fim - ya) * sobe)]
+            for q in [reto] + [diag] * (Z_DOBRA is not None) + [cauda] * (CAUDA and d == 0.0):
                 malha.face([bl(*p) for p in (q if lado == 1 else q[::-1])], M[m])
         d += largura + folga
 
@@ -283,13 +308,13 @@ def quad_lateral(malha, lado, z0, z1, y0, y1, m, sai=0.005):
     malha.face([bl(*p) for p in q], m, [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def caixa_do_bau(M, det):
+def caixa_do_bau(M):
     partes = []
     m = Malha("chapas")
-    parede(m, Y_SAIA, Y_TOPO, M["chapa"], PAINEL, 0.6)
-    parede(m, Y_PISO, Y_SAIA, M["frisos"], 0.4, Y_SAIA - Y_PISO, sai=0.004)
+    parede(m, Y_SAIA, Y_TOPO, M["chapa"], PAINEL, 0.6, vao=PASSAGEM_F)
+    parede(m, Y_PISO, Y_SAIA, M["frisos"], 0.4, Y_SAIA - Y_PISO, sai=0.004, vao=PASSAGEM_F)
     trilho(m, Y_QUADRO - 0.03, Y_PISO + 0.03, 0.014, M["pintura"])
-    trilho(m, Y_SAIA - 0.02, Y_SAIA + 0.02, 0.012, M["aluminio"])
+    trilho(m, Y_SAIA - 0.02, Y_SAIA + 0.02, 0.012, M["aluminio"], vao=PASSAGEM_F)
     trilho(m, Y_TOPO - 0.085, Y_TOPO + 0.02, 0.016, M["aluminio"], entra=0.05)
     partes.append(m.objeto(angulo_suave=40))
     adesivos = Malha("faixas")
@@ -311,8 +336,8 @@ def caixa_do_bau(M, det):
         teto.face([bl(*p) for p in ((xa, Y_TOPO - 0.02, Z_T - 0.02), (xb, Y_TOPO - 0.02, Z_T - 0.02), (xb, alt(b), Z_T - 0.02), (xa, alt(a), Z_T - 0.02))], M["aluminio"])
         teto.face([bl(*p) for p in ((xb, Y_TOPO - 0.02, z_frente(xb)), (xa, Y_TOPO - 0.02, z_frente(xa)), (xa, alt(a), z_frente(xa)), (xb, alt(b), z_frente(xb)))], M["aluminio"])
     partes.append(teto.objeto(angulo_suave=40))
-    for i in range(1, 11):
-        z = Z_F + (Z_T - Z_F) * i / 11
+    for i in range(1, NERVURAS + 1):
+        z = Z_F + (Z_T - Z_F) * i / (NERVURAS + 1)
         partes.append(tubo_corpo("nervura", [(u * (W - 0.03), alt(u) + 0.004, z) for u in us], 0.014, M["aluminio"], 4, plano=(0, 1, 0)))
 
     # Forro: as duas paredes, o fundo (a parede da frente) e o assoalho.
@@ -324,7 +349,8 @@ def caixa_do_bau(M, det):
         x = lado * X_FORRO
         q = [(x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0)]
         f.face([bl(*p) for p in (q if lado == 1 else q[::-1])], M["forro"], [(0, 0), (n, 0), (n, 1), (0, 1)] if lado == 1 else [(0, 1), (n, 1), (n, 0), (0, 0)])
-    f.face([bl(*p) for p in ((-X_FORRO, y0, z0), (X_FORRO, y0, z0), (X_FORRO, y1, z0), (-X_FORRO, y1, z0))], M["forro"], [(0, 0), (2, 0), (2, 1), (0, 1)])
+    if not PASSAGEM_F:
+        f.face([bl(*p) for p in ((-X_FORRO, y0, z0), (X_FORRO, y0, z0), (X_FORRO, y1, z0), (-X_FORRO, y1, z0))], M["forro"], [(0, 0), (2, 0), (2, 1), (0, 1)])
     q = [(-X_FORRO, Y_PISO + 0.012, z1), (X_FORRO, Y_PISO + 0.012, z1), (X_FORRO, Y_PISO + 0.012, z0), (-X_FORRO, Y_PISO + 0.012, z0)]
     f.face([bl(*p) for p in q], M["piso"], [(0, 0), (0, 3), (5, 3), (5, 0)])
     q = [(-W + 0.02, Y_PISO - 0.03, z0), (W - 0.02, Y_PISO - 0.03, z0), (W - 0.02, Y_PISO - 0.03, z1), (-W + 0.02, Y_PISO - 0.03, z1)]
@@ -332,14 +358,19 @@ def caixa_do_bau(M, det):
     partes.append(f.objeto())
 
     # Quadro da porta: dois montantes, a soleira e a verga.
-    partes += dos_dois_lados("montante_porta", X_FORRO - 0.03, W + 0.019, Y_QUADRO - 0.034, Y_TOPO + 0.024, Z_T - 0.09, Z_T - 0.004, M["aluminio"], 0.008, 2)
-    partes.append(caixa_corpo("soleira", (-X_FORRO + 0.03, Y_QUADRO - 0.03, Z_T - 0.09), (X_FORRO - 0.03, Y_PISO + 0.016, Z_T + 0.006), M["aco"], 0.006))
-    partes.append(caixa_corpo("verga", (-X_FORRO + 0.03, Y_TOPO - 0.11, Z_T - 0.09), (X_FORRO - 0.03, Y_TOPO + 0.012, Z_T - 0.006), M["aluminio"], 0.006))
-    # Batentes de borracha, que encostam na doca.
-    for x in (-0.88, 0.88):
-        partes.append(caixa_corpo("batente", (x - 0.14, Y_QUADRO - 0.07, Z_T - 0.004), (x + 0.14, Y_QUADRO + 0.07, Z_T + 0.085), M["borracha"], 0.014, 2))
+    partes += dos_dois_lados("montante_porta", MEIO_VAO, W + 0.019, Y_QUADRO - 0.034, Y_TOPO + 0.024, Z_T - 0.09, Z_T - 0.004, M["aluminio"], 0.008, 2)
+    partes.append(caixa_corpo("soleira", (-MEIO_VAO, Y_QUADRO - 0.03, Z_T - 0.09), (MEIO_VAO, Y_PISO + 0.016, Z_T + 0.006), M["aco"], 0.006))
+    partes.append(caixa_corpo("verga", (-MEIO_VAO, Y_TOPO - 0.11, Z_T - 0.09), (MEIO_VAO, Y_TOPO + 0.012, Z_T - 0.006), M["aluminio"], 0.006))
+    return partes
 
-    # Nome e emblema.
+
+def batentes(M):
+    """Os batentes de borracha, que encostam na doca."""
+    return [caixa_corpo("batente", (x - 0.14, Y_QUADRO - 0.07, Z_T - 0.004), (x + 0.14, Y_QUADRO + 0.07, Z_T + 0.085), M["borracha"], 0.014, 2)
+            for x in (-0.88, 0.88)]
+
+
+def nome_e_emblemas(M, det):
     alt_nome = 1.12
     comp = alt_nome * M["proporcao_nome"]
     z0 = 0.10
@@ -347,13 +378,17 @@ def caixa_do_bau(M, det):
         quad_lateral(det, lado, z0, z0 + comp, 1.42, 1.42 + alt_nome, M["nome"])
         quad_lateral(det, lado, 10.45, 10.45 + 1.30, 0.86, 0.86 + 1.30, M["emblema"])
     print("nome: %.2f m" % comp)
+    emblema_da_frente(M, det)
+
+
+def emblema_da_frente(M, det):
     a, b = bl(-0.62, 1.42, Z_F - 0.005), bl(0.62, 2.66, Z_F - 0.005)
     det.quad_frontal(a[0], b[0], a[2], b[2], a[1], M["emblema"])
-    return partes
 
 
-def porta(M, lado):
-    """Uma porta, com a origem no pino da dobradiça."""
+def porta(M, lado, folha="branco", placa=None):
+    """Uma porta, com a origem no pino da dobradiça. `placa` é o material de
+    uma placa de 48 × 24 cm, embaixo, entre os varões."""
     det = Malha("det_porta")
     partes = []
     y0, y1 = Y_PISO + 0.024, Y_TOPO - 0.118
@@ -361,7 +396,7 @@ def porta(M, lado):
     z0, z1 = Z_T - 0.052, Z_T - 0.004
     cx = lambda a, b: sorted((lado * a, lado * b))
     a, b = cx(xa, xb)
-    partes.append(caixa_corpo("folha", (a + 0.004, y0 + 0.004, z0), (b - 0.004, y1 - 0.004, z1 - 0.008), M["branco"], 0.0))
+    partes.append(caixa_corpo("folha", (a + 0.004, y0 + 0.004, z0), (b - 0.004, y1 - 0.004, z1 - 0.008), M[folha], 0.0))
     # Moldura em volta da folha e duas travessas.
     for pa, pb, qa, qb in ((xa, xa + 0.05, y0, y1), (xb - 0.05, xb, y0, y1)):
         a, b = cx(pa, pb)
@@ -398,6 +433,10 @@ def porta(M, lado):
     else:
         p, q = bl(-0.76, 1.50, z1 - 0.003), bl(-0.28, 1.98, z1 - 0.003)
         det.quad_traseiro(p[0], q[0], p[2], q[2], p[1], M["emblema"])
+    if placa is not None:
+        p, q = sorted((lado * 0.28, lado * 0.76))
+        p, q = bl(p, 0.31, z1 - 0.003), bl(q, 0.55, z1 - 0.003)
+        det.quad_traseiro(p[0], q[0], p[2], q[2], p[1], placa)
     partes.append(det.objeto())
     ob = unir("porta_" + ("d" if lado == 1 else "e"), partes)
     h = bl(lado * DOBRADICA[0], 0.0, DOBRADICA[1])
@@ -457,15 +496,14 @@ def palete(M, malha, x, z, tipo, rng):
     return partes
 
 
-def paletes(M):
-    rng = np.random.default_rng(21)
-    tipos = ["papelao", "sacos", "papelao", "engradado", "tambor"]
+def paletes(M, tipos=("papelao", "sacos", "papelao", "engradado", "tambor"), semente=21):
+    rng = np.random.default_rng(semente)
     for i in range(FILEIRAS):
         z = Z_F + 0.12 + PASSO_PALETE * (i + 0.5)
         m = Malha("carga_palete")
         partes = []
         for k, x in enumerate((-0.59, 0.59)):
-            partes += palete(M, m, x, z + 0.02 * (k - 0.5), tipos[(i * 2 + k * 3 + i // 3) % 5], rng)
+            partes += palete(M, m, x, z + 0.02 * (k - 0.5), tipos[(i * 2 + k * 3 + i // 3) % len(tipos)], rng)
         if m.bm.faces:
             partes.append(m.objeto())
         unir("paletes_%d" % (i + 1), partes)
@@ -473,26 +511,35 @@ def paletes(M):
 
 # ================================================================ chassi
 
-def embaixo(M):
-    """Caixas de ferramentas, tanques de ar, estepe e mangueiras."""
+def ferramentas(M, lado, za, zb):
+    """Uma caixa de ferramentas pendurada no quadro."""
     partes = []
-    for lado, za, zb in ((1, 2.95, 4.15), (-1, 2.95, 3.85)):
-        a, b = sorted((lado * 0.66, lado * 1.19))
-        partes.append(caixa_corpo("ferramentas", (a, -0.55, za), (b, -0.03, zb), M["pintura"], 0.02, 2))
-        a, b = sorted((lado * 1.185, lado * 1.205))
-        partes.append(caixa_corpo("tampa_ferramentas", (a, -0.50, za + 0.05), (b, -0.08, zb - 0.05), M["pintura"], 0.006, 2))
-        a, b = sorted((lado * 1.20, lado * 1.222))
-        zc = (za + zb) / 2
-        partes.append(caixa_corpo("fecho", (a, -0.31, zc - 0.05), (b, -0.25, zc + 0.05), M["aco"], 0.004))
-        for z in (za + 0.15, zb - 0.15):
-            a, b = sorted((lado * 0.72, lado * 1.12))
-            partes.append(caixa_corpo("suporte_caixa", (a, -0.05, z - 0.03), (b, Y_QUADRO + 0.02, z + 0.03), M["chassi_pintado"]))
-    for z in (4.75, 5.55):
+    a, b = sorted((lado * 0.66, lado * 1.19))
+    partes.append(caixa_corpo("ferramentas", (a, -0.55, za), (b, -0.03, zb), M["pintura"], 0.02, 2))
+    a, b = sorted((lado * 1.185, lado * 1.205))
+    partes.append(caixa_corpo("tampa_ferramentas", (a, -0.50, za + 0.05), (b, -0.08, zb - 0.05), M["pintura"], 0.006, 2))
+    a, b = sorted((lado * 1.20, lado * 1.222))
+    zc = (za + zb) / 2
+    partes.append(caixa_corpo("fecho", (a, -0.31, zc - 0.05), (b, -0.25, zc + 0.05), M["aco"], 0.004))
+    for z in (za + 0.15, zb - 0.15):
+        a, b = sorted((lado * 0.72, lado * 1.12))
+        partes.append(caixa_corpo("suporte_caixa", (a, -0.05, z - 0.03), (b, Y_QUADRO + 0.02, z + 0.03), M["chassi_pintado"]))
+    return partes
+
+
+def tanques_de_ar(M, zs):
+    partes = []
+    for z in zs:
         partes.append(cilindro_corpo("tanque_ar", (-0.86, -0.20, z), 0.125, 0.66, "Z", M["aluminio"], 18))
         for dz in (-0.18, 0.18):
             partes.append(caixa_corpo("suporte_ar", (-0.89, -0.10, z + dz - 0.02), (-0.83, Y_QUADRO + 0.02, z + dz + 0.02), M["chassi_pintado"]))
-    # Dois estepes deitados sob o quadro, num berço de tubo.
-    for z in (5.15, 6.35):
+    return partes
+
+
+def estepes(M, zs):
+    """Estepes deitados sob o quadro, cada um num berço de tubo."""
+    partes = []
+    for z in zs:
         estepe = comum.roda("estepe", Vector((0, 0, 0)), 1, mat_roda=M["roda"], mat_pneu=M["pneu"], mat_borracha=M["borracha"],
                             mat_interno=M["chassi"], largura=0.24, raio_aro=0.30, lados=20, mat_flanco=M["flanco"])
         estepe.rotation_euler = (0, math.radians(90), 0)
@@ -503,33 +550,62 @@ def embaixo(M):
     return partes
 
 
+def travessas(M, n):
+    """As travessas do assoalho, da frente até perto do fim da caixa."""
+    partes = []
+    for i in range(n):
+        z = Z_F + 0.22 + (Z_T - Z_F - 0.40) * i / (n - 1)
+        partes.append(caixa_corpo("travessa", (-W + 0.02, Y_QUADRO, z - 0.03), (W - 0.02, Y_PISO - 0.035, z + 0.03), M["chassi_pintado"]))
+    return partes
+
+
+def luzes_laterais(M, zs):
+    partes = []
+    for z in zs:
+        partes += dos_dois_lados("luz_lateral", W + 0.006, W + 0.030, Y_PISO - 0.085, Y_PISO - 0.025, z - 0.05, z + 0.05, M["ambar"], 0.006)
+    return partes
+
+
+def luzes_do_alto(M, frente=True, tras=True):
+    partes = []
+    for x in (-0.95, -0.16, 0.0, 0.16, 0.95):
+        if frente:
+            partes.append(caixa_corpo("luz_frente", (x - 0.05, Y_TOPO - 0.06, Z_F - 0.034), (x + 0.05, Y_TOPO - 0.01, Z_F - 0.004), M["ambar"], 0.006))
+        if tras:
+            partes.append(caixa_corpo("luz_tras", (x - 0.05, Y_TOPO - 0.075, Z_T - 0.012), (x + 0.05, Y_TOPO - 0.025, Z_T + 0.014), M["vermelho"], 0.006))
+    return partes
+
+
+def tomadas(M):
+    """As tomadas de ar e de luz na frente."""
+    return [cilindro_corpo("tomada", (x, 0.13, Z_F - 0.03), 0.028, 0.05, "Z", M[m], 10)
+            for x, m in ((-0.30, "vermelho"), (-0.18, "pintura"), (0.22, "aco"))]
+
+
+def placa_de_tras(M, det):
+    partes = [caixa_corpo("suporte_placa", (-0.21, -0.26, Z_T - 0.085), (0.21, -0.09, Z_T - 0.065), M["chassi"], 0.004)]
+    a, b = bl(-0.20, -0.245, Z_T - 0.061), bl(0.20, -0.11, Z_T - 0.061)
+    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["placa"])
+    return partes
+
+
 def construir():
     M = materiais()
     det = Malha("detalhes")
     partes = []
     partes += carreta.longarinas(M, Z_F + 0.05, Z_T - 0.10, Y_QUADRO, 0.0, Y_VIGA)
     partes += carreta.pino_rei(M, Z_F + 0.06)
-    for i in range(25):
-        z = Z_F + 0.22 + (Z_T - Z_F - 0.40) * i / 24
-        partes.append(caixa_corpo("travessa", (-W + 0.02, Y_QUADRO, z - 0.03), (W - 0.02, Y_PISO - 0.035, z + 0.03), M["chassi_pintado"]))
-    partes += caixa_do_bau(M, det)
-    partes += embaixo(M)
+    partes += travessas(M, 25)
+    partes += caixa_do_bau(M) + batentes(M)
+    nome_e_emblemas(M, det)
+    partes += ferramentas(M, 1, 2.95, 4.15) + ferramentas(M, -1, 2.95, 3.85)
+    partes += tanques_de_ar(M, (4.75, 5.55)) + estepes(M, (5.15, 6.35))
     partes += carreta.eixos(M, EIXOS, Y_RODA, Y_VIGA)
     partes += carreta.para_lamas(M, EIXOS, Y_RODA)
     partes += carreta.traseira(M, det, Z_T, Y_QUADRO - 0.01)
-    partes.append(caixa_corpo("suporte_placa", (-0.21, -0.26, Z_T - 0.085), (0.21, -0.09, Z_T - 0.065), M["chassi"], 0.004))
-    a, b = bl(-0.20, -0.245, Z_T - 0.061), bl(0.20, -0.11, Z_T - 0.061)
-    det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["placa"])
-
-    # Luzes: âmbar ao longo do trilho de baixo e, no alto, na frente e atrás.
-    for z in (0.6, 3.0, 5.4, 7.8, 10.2):
-        partes += dos_dois_lados("luz_lateral", W + 0.006, W + 0.030, Y_PISO - 0.085, Y_PISO - 0.025, z - 0.05, z + 0.05, M["ambar"], 0.006)
-    for x in (-0.95, -0.16, 0.0, 0.16, 0.95):
-        partes.append(caixa_corpo("luz_frente", (x - 0.05, Y_TOPO - 0.06, Z_F - 0.034), (x + 0.05, Y_TOPO - 0.01, Z_F - 0.004), M["ambar"], 0.006))
-        partes.append(caixa_corpo("luz_tras", (x - 0.05, Y_TOPO - 0.075, Z_T - 0.012), (x + 0.05, Y_TOPO - 0.025, Z_T + 0.014), M["vermelho"], 0.006))
-    # Tomadas de ar e de luz na frente.
-    for x, m in ((-0.30, "vermelho"), (-0.18, "pintura"), (0.22, "aco")):
-        partes.append(cilindro_corpo("tomada", (x, 0.13, Z_F - 0.03), 0.028, 0.05, "Z", M[m], 10))
+    partes += placa_de_tras(M, det)
+    partes += luzes_laterais(M, (0.6, 3.0, 5.4, 7.8, 10.2)) + luzes_do_alto(M)
+    partes += tomadas(M)
 
     partes.append(det.objeto())
     unir("carroceria", partes)

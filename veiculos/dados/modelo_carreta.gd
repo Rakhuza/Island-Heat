@@ -134,6 +134,11 @@ const NOMES_RAMPAS := {
 ## entre elas, em metros. Cheias, o meio delas fica em carga_base.
 @export var fileiras: int = 0
 @export var passo_fileira: float = 1.1
+## Num bitrem baú, as duas têm uma porta de enrolar ("porta_enrolar", com a
+## origem em cima) de frente uma para a outra, e a da frente uma chapa ("ponte")
+## que liga os assoalhos: os paletes dela passam por dentro da de trás, que é a
+## que encosta na doca.
+@export var tem_passagem: bool = false
 
 @export_group("Tanque")
 ## O meio de cada boca de cima, por onde enche, e quanto as tampas giram (graus).

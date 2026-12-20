@@ -173,6 +173,8 @@ func _montar_carretas() -> void:
 		var c := Carreta.criar(load(caminho) as ModeloCarreta)
 		add_child(c)
 		c.restaurar(dados)
+		if trecho.patio_cargas.na_vaga_antiga(c.modelo.id(), c.global_position):
+			c.teleportar(iniciais[c.modelo.id()])
 		carretas.append(c)
 		segundas.append(int(dados.get("segunda", -1)))
 	# Os bitrens deixados engatados, depois que todas estão no lugar.

@@ -96,6 +96,9 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 85.96 bitrem_tanque_dianteira+bitrem_tanque_traseira:0"
 	"asfalto harlan_grizzly - - 124.15 bitrem_tanque_dianteira+bitrem_tanque_traseira:cheia"
 	"asfalto tetsuyama_kabuto - - 109.73 bitrem_tanque_dianteira:cheia"
+	"asfalto harlan_grizzly - - 91.25 bitrem_bau_dianteira+bitrem_bau_traseira:0"
+	"asfalto harlan_grizzly - - 126.25 bitrem_bau_dianteira+bitrem_bau_traseira:cheia"
+	"asfalto tetsuyama_kabuto - - 110.84 bitrem_bau_dianteira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
 	"asfalto imbuia_angico - - 71.60"
@@ -333,6 +336,15 @@ if grep -q "BITREM TANQUE OK (embaixo" <<<"$saida"; then
 	echo "ok     bitrem tanque: formar de ré, encher pelas quatro bocas, as duas mangueiras no posto e o save"
 else
 	echo "FALHA  bitrem tanque"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/bitrem_bau.tscn 2>&1)
+if grep -q "BITREM BAU OK (volta" <<<"$saida"; then
+	echo "ok     bitrem baú: formar e encostar de ré, a passagem entre os dois, embarcar, desembarcar e o save"
+else
+	echo "FALHA  bitrem baú"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

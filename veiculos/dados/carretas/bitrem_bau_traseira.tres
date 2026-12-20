@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carretas/bitrem_bau_traseira.glb" id="2"]
+[ext_resource type="PackedScene" path="res://veiculos/dados/carretas/bitrem_bau_traseira_colisao.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Bitrem baú, de trás"
+fabricante = "Transilha"
+descricao = "O segundo baú do bitrem, de dois eixos: 12 paletes pesados, 21 t. Encosta de ré na doca, e os paletes do primeiro passam por dentro dele. O conjunto leva 38 t."
+massa = 5400.0
+freio = 95000.0
+arrasto = 3.2
+centro_massa = Vector3(0, 0.3, 3.4)
+traseira = 6.54
+eixos = PackedFloat32Array(4.4, 5.65)
+meia_bitola = 0.95
+altura_forca_lateral = 0.25
+raio_roda = 0.5
+altura_rodas = -0.6
+curso = 0.25
+rigidez_mola = 435000.0
+amortecimento = 30000.0
+pes_z = 2.1
+pes_x = 0.9
+pes_altura = -0.45
+pes_curso = 0.8
+tem_rampas = false
+carga_maxima = 21000.0
+materiais = PackedStringArray("carga_geral")
+carga_base = Vector3(0, 0.2, 2.915)
+carga_altura = 1.75
+abertura_portas = 267.0
+fileiras = 6
+passo_fileira = 1.115
+tem_passagem = true
+cena_modelo = ExtResource("2")
+cena_colisao = ExtResource("3")
+cor = Color(0.8, 0.8, 0.77, 1)
+apoio_lateral = 0.6
+serve_de_segunda = true
