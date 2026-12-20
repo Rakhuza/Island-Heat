@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carretas/prancha.glb" id="2"]
+[ext_resource type="PackedScene" path="res://veiculos/dados/carretas/prancha_colisao.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Prancha"
+fabricante = "Transilha"
+descricao = "Prancha rebaixada de três eixos, para caminhões e carros. Eles sobem pelas rampas de trás, dirigindo, e ficam a 62 cm do chão: é a carreta de carga mais baixa. É também a mais comprida: abra bem as curvas fechadas."
+massa = 9000.0
+freio = 125000.0
+arrasto = 3.2
+centro_massa = Vector3(0, -0.55, 6.5)
+traseira = 13.6
+eixos = PackedFloat32Array(10.6, 11.7, 12.8)
+meia_bitola = 0.95
+altura_forca_lateral = 0.25
+raio_roda = 0.42
+altura_rodas = -0.68
+curso = 0.25
+rigidez_mola = 430000.0
+amortecimento = 30000.0
+pes_z = 1.05
+pes_x = 0.78
+pes_altura = -0.45
+pes_curso = 0.8
+angulos_rampa_traseira = PackedFloat32Array(-90, 19.2, 19.2)
+tem_andar_de_cima = false
+leva_caminhoes = true
+andar_baixo = Vector3(-0.68, 2.25, 13.5)
+perfil_piso = PackedVector2Array(2.22, -0.68, 8.7, -0.68, 10, -0.28, 13.6, -0.28)
+carga_maxima = 25000.0
+carga_base = Vector3(0, -0.68, 6)
+carga_altura = 2.0
+cena_modelo = ExtResource("2")
+cena_colisao = ExtResource("3")
+cor = Color(0.18, 0.32, 0.58, 1)

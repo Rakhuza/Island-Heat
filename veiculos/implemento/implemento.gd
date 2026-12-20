@@ -63,6 +63,11 @@ func parado() -> bool:
 	return true
 
 
+## Parado na posição de andar na estrada.
+func recolhido() -> bool:
+	return parado()
+
+
 func ocupado() -> bool:
 	return false
 

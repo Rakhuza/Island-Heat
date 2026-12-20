@@ -86,7 +86,7 @@ func estacionar_carreta(modelo: ModeloCarreta, destino: Transform3D, carros := 0
 		var m := sortear("carro")
 		if m == null:
 			break
-		var andar := ModeloCarreta.Andar.BAIXO if i % 2 == 0 else ModeloCarreta.Andar.CIMA
+		var andar := ModeloCarreta.Andar.BAIXO if i % 2 == 0 or not modelo.tem_andar_de_cima else ModeloCarreta.Andar.CIMA
 		var piso := modelo.piso_do_andar(andar)
 		var corpo := Carreta.corpo_do_modelo(m)
 		var z: float = proximo[andar]

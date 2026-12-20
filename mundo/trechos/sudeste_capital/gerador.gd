@@ -667,6 +667,7 @@ func carretas_iniciais() -> Dictionary:
 		"tanque": patio_cargas.vaga("tanque"),
 		"florestal": patio_cargas.vaga("florestal"),
 		"porta_conteiner": patio_cargas.vaga("porta_conteiner"),
+		"prancha": patio_obras.vaga_prancha(),
 	}
 
 

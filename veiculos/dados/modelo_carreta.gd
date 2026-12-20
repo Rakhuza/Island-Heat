@@ -156,6 +156,13 @@ const NOMES_RAMPAS := {
 ## depende do comprimento deles.
 @export var andar_baixo: Vector3 = Vector3(-0.25, 1.4, 13.2)
 @export var andar_cima: Vector3 = Vector3(1.35, 0.5, 13.2)
+## Tem os dois andares da cegonha. Sem o de cima, K só abre e fecha as rampas.
+@export var tem_andar_de_cima: bool = true
+## Caminhões também sobem, dirigindo, e travam nela.
+@export var leva_caminhoes: bool = false
+## O piso do andar de baixo quando ele não é plano: pontos (Z, altura), da
+## frente para trás. Vazio = plano, na altura de andar_baixo.
+@export var perfil_piso: PackedVector2Array = PackedVector2Array()
 ## Dobradiça da seção basculante do andar de cima, em Z: um carro travado
 ## depois dela sobe e desce com a seção.
 @export var inicio_secao: float = 8.2
@@ -236,7 +243,21 @@ func centro_da_carga(kg: float) -> Vector3:
 	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
 
 
+## A altura do piso do andar em `z`.
+func altura_do_piso(andar: Andar, z: float) -> float:
+	if andar == Andar.CIMA or perfil_piso.is_empty():
+		return piso_do_andar(andar).x
+	var antes := perfil_piso[0]
+	for p in perfil_piso:
+		if z <= p.x:
+			return lerpf(antes.y, p.y, inverse_lerp(antes.x, p.x, z)) if p.x > antes.x and z > antes.x else p.y
+		antes = p
+	return antes.y
+
+
 func nome_rampas(estado: Rampas) -> String:
+	if not tem_andar_de_cima and estado == Rampas.BAIXO:
+		return "abertas"
 	return NOMES_RAMPAS.get(estado, "")
 
 

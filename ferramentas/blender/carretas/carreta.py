@@ -33,8 +33,10 @@ LARGURA_PNEU = 0.26
 W = 1.25            # meia largura da carroceria
 VIGA = (0.39, 0.52)  # abas das longarinas (dentro, fora)
 
-# Caixas de colisão: (nome, centro, tamanho), no corpo.
+# Caixas de colisão: (nome, centro, tamanho, pivô ou None, giro em X em graus), no
+# corpo; e os pivôs que a Carreta gira: nome → dobradiça.
 COLISAO = []
+PIVOS = {}
 
 
 def bl(x, y, z):
@@ -42,9 +44,10 @@ def bl(x, y, z):
     return (x, -z, y + ALTURA_PINO)
 
 
-def colisao(nome, a, b):
-    """Guarda a caixa de colisão entre os cantos a e b."""
-    COLISAO.append((nome, tuple((a[i] + b[i]) / 2 for i in range(3)), tuple(abs(a[i] - b[i]) for i in range(3))))
+def colisao(nome, a, b, pivo=None, giro=0.0):
+    """Guarda a caixa de colisão entre os cantos a e b, girada `giro` graus em X
+    em torno do centro. Com `pivo` (em PIVOS), ela gira com a dobradiça dele."""
+    COLISAO.append((nome, tuple((a[i] + b[i]) / 2 for i in range(3)), tuple(abs(a[i] - b[i]) for i in range(3)), pivo, giro))
 
 
 def caixa_corpo(nome, a, b, m, chanfro=0.0, segmentos=1):
@@ -247,9 +250,10 @@ def pes_de_apoio(M, z, x=0.9, y_topo=0.10):
     return comum.unir("pes", pes)
 
 
-def traseira(M, det, z_t, y_quadro, meia_lanterna=(0.62, 1.10)):
-    """Para-choque zebrado, caixas de lanterna, placa e para-barros. Devolve
-    as peças e cria o objeto "lanternas" (a luz de freio)."""
+def traseira(M, det, z_t, y_quadro, meia_lanterna=(0.62, 1.10), parabarro=(-0.24, 0.43)):
+    """Para-choque zebrado, caixas de lanterna, placa e para-barros (o topo
+    dele e a distância até z_t). Devolve as peças e cria o objeto "lanternas"
+    (a luz de freio)."""
     partes = [caixa_corpo("parachoque_t", (-1.18, -0.86, z_t - 0.12), (1.18, -0.70, z_t - 0.04), M["zebrado"], 0.0)]
     # A zebra só cobre a face de trás; o resto da barra é aço.
     partes[0].data.materials[0] = M["chassi_pintado"]
@@ -271,22 +275,34 @@ def traseira(M, det, z_t, y_quadro, meia_lanterna=(0.62, 1.10)):
     # Para-barros atrás do último eixo, com a marca.
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.56, lado * 1.22))
-        partes.append(caixa_corpo("parabarro", (x0, -1.08, z_t - 0.44), (x1, -0.24, z_t - 0.43), M["borracha"]))
-        a, b = bl(x0 + 0.07, -0.62, z_t - 0.426), bl(x1 - 0.07, -0.49, z_t - 0.426)
+        partes.append(caixa_corpo("parabarro", (x0, -1.08, z_t - parabarro[1] - 0.01), (x1, parabarro[0], z_t - parabarro[1]), M["borracha"]))
+        a, b = bl(x0 + 0.07, -0.62, z_t - parabarro[1] + 0.004), bl(x1 - 0.07, -0.49, z_t - parabarro[1] + 0.004)
         det.quad_traseiro(a[0], b[0], a[2], b[2], a[1], M["parabarro"])
     return partes
 
 
 def gravar_colisao(nome, caminho):
-    """Escreve a cena de colisão (caixas fixas) para a Godot."""
+    """Escreve a cena de colisão para a Godot: as caixas fixas e, em cada pivô,
+    as que giram com ele."""
     linhas = ["[gd_scene load_steps=%d format=3]\n" % (len(COLISAO) + 1)]
-    for i, (_, _, t) in enumerate(COLISAO):
+    for i, (_, _, t, _, _) in enumerate(COLISAO):
         linhas.append('[sub_resource type="BoxShape3D" id="forma_%d"]\nsize = Vector3(%.4f, %.4f, %.4f)\n' % (i, *t))
     linhas.append('[node name="Colisao%s" type="Node3D"]\n' % nome.title().replace("_", ""))
-    for i, (n, c, _) in enumerate(COLISAO):
-        linhas.append('[node name="%s_%d" type="CollisionShape3D" parent="."]\n'
-                      "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.4f, %.4f, %.4f)\n"
-                      'shape = SubResource("forma_%d")\n' % (n, i, *c, i))
+    def no(i, n, c, giro, pai):
+        g = math.radians(giro)
+        base = "1, 0, 0, 0, 1, 0, 0, 0, 1" if giro == 0.0 else "1, 0, 0, 0, %.5f, %.5f, 0, %.5f, %.5f" % (math.cos(g), -math.sin(g), math.sin(g), math.cos(g))
+        return ('[node name="%s_%d" type="CollisionShape3D" parent="%s"]\n'
+                "transform = Transform3D(%s, %.4f, %.4f, %.4f)\n"
+                'shape = SubResource("forma_%d")\n' % (n, i, pai, base, *c, i))
+    for i, (n, c, _, pivo, giro) in enumerate(COLISAO):
+        if pivo is None:
+            linhas.append(no(i, n, c, giro, "."))
+    for nome_pivo, h in PIVOS.items():
+        linhas.append('[node name="%s" type="Node3D" parent="."]\n'
+                      "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.4f, %.4f, %.4f)\n" % (nome_pivo, *h))
+        for i, (n, c, _, pivo, giro) in enumerate(COLISAO):
+            if pivo == nome_pivo:
+                linhas.append(no(i, n, tuple(c[k] - h[k] for k in range(3)), giro, nome_pivo))
     with open(caminho, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(linhas))
     print("Colisão:", caminho, len(COLISAO), "caixas")

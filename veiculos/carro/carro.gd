@@ -65,6 +65,15 @@ signal troca_pedida
 ## Fração da massa da carreta engatada que conta nas rodas do cavalo, para
 ## segurar o conjunto de lado.
 const MASSA_CARRETA_NAS_RODAS := 0.5
+## A rampa que um caminhão sobe sem bater as pontas (graus), e o vão embaixo
+## delas no plano, com a suspensão afundada (m).
+const ANGULO_DE_ENTRADA := 22.0
+const VAO_CAMINHAO := 0.3
+## Na rampa e em cima de uma carreta, o caminhão usa a marcha reduzida, também na
+## ré: força em fração do peso, inteira até a primeira velocidade (km/h) e
+## nenhuma a partir da segunda. Sem ela, carregado, ele não vencia a rampa.
+const FORCA_REDUZIDA := 0.5
+const VELOCIDADES_REDUZIDA := Vector2(8.0, 16.0)
 ## Teto dessa massa (a do cavalo e a parte da carreta), em massas do cavalo. A
 ## roda anula 85% do deslize em cada quadro (RodaVeiculo.CORRECAO_LATERAL): com
 ## mais de umas 2 vezes a massa do corpo em que empurra, passa do ponto, o
@@ -271,13 +280,14 @@ func _ajustar_preparacao() -> void:
 	preparacao_final = m.preparacao_para(modelo, personalizacao).ajustada_para(modelo)
 	# A redução de peso muda a massa do carro.
 	_massa = preparacao_final.massa
-	_atualizar_massa()
+	contar_implemento()
 
 
 ## Massa, centro de massa e inércia do carro com o que o implemento soma (e a
 ## colisão dele, que se mexe). _massa continua a do carro vazio: é ela que o
-## freio e o freio motor usam.
-func _atualizar_massa() -> void:
+## freio e o freio motor usam. O carro refaz a conta quando o implemento muda;
+## chame depois de mexer nele com o carro travado numa carreta, que não a faz.
+func contar_implemento() -> void:
 	mass = _massa
 	center_of_mass = _centro_massa()
 	if implemento != null:
@@ -370,7 +380,11 @@ func _physics_process(delta: float) -> void:
 		_alternar_engate()
 	_engatar_antes = comando.engatar
 	if comando.rampas and not _rampas_antes:
-		if implemento != null:
+		# Junto da prancha, com a caçamba recolhida, o K é das rampas dela.
+		var prancha := Carreta.prancha_perto(self) if implemento != null and implemento.recolhido() else null
+		if prancha != null:
+			_mudar_rampas(prancha)
+		elif implemento != null:
 			Eventos.aviso.emit(implemento.usar(self))
 		else:
 			_mudar_rampas()
@@ -381,7 +395,7 @@ func _physics_process(delta: float) -> void:
 	if implemento != null:
 		implemento.atualizar(self, delta)
 		if implemento.mudou:
-			_atualizar_massa()
+			contar_implemento()
 	_dica_engate -= delta
 	if _dica_engate <= 0.0:
 		_dica_engate = 0.5
@@ -466,6 +480,10 @@ func _physics_process(delta: float) -> void:
 	elif freio_apertado:
 		# Freando, ou parado esperando a ré engatar (segura o carro).
 		intensidade_freio = freio
+	if forca_total != 0.0 and modelo.eh_caminhao() and rodas.any(func(r: RodaVeiculo) -> bool: return r.em_carreta):
+		var reduzida := mass * GRAVIDADE * FORCA_REDUZIDA * (freio if dando_re else acel) \
+			* clampf(inverse_lerp(VELOCIDADES_REDUZIDA.y, VELOCIDADES_REDUZIDA.x, veloc), 0.0, 1.0)
+		forca_total = signf(forca_total) * maxf(absf(forca_total), reduzida)
 	if em_re:
 		marcha = -1
 	var aplicando_freio := intensidade_freio > 0.0
@@ -620,9 +638,9 @@ func _alternar_segunda() -> void:
 
 
 ## Muda as rampas (ou as bocas, a mangueira ou as portas, ou chama o pórtico) da
-## carreta engatada ou da que está parada perto.
-func _mudar_rampas() -> void:
-	var alvo := carreta
+## carreta engatada ou da que está parada perto (ou de `esta`).
+func _mudar_rampas(esta: Carreta = null) -> void:
+	var alvo := esta if esta != null else carreta
 	if alvo == null:
 		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS, true)
 	if alvo == null:
@@ -672,7 +690,12 @@ func _dar_dica_engate() -> void:
 
 func _montar_colisao() -> void:
 	var m := modelo if modelo != null else ModeloCarro.new()
-	_caixa_colisao(m.tamanho_carroceria, m.posicao_carroceria)
+	if m.eh_caminhao():
+		var col := CollisionShape3D.new()
+		col.shape = _forma_caminhao(m)
+		add_child(col)
+	else:
+		_caixa_colisao(m.tamanho_carroceria, m.posicao_carroceria)
 	_caixa_colisao(m.tamanho_cabine, m.posicao_cabine)
 	implemento = m.implemento.criar() if m.implemento != null else null
 	_forma_implemento = null
@@ -681,6 +704,31 @@ func _montar_colisao() -> void:
 		_forma_implemento.shape = implemento.colisao()
 		_forma_implemento.transform = implemento.transform_colisao()
 		add_child(_forma_implemento)
+
+
+## A carroceria de um caminhão: a caixa do modelo com o fundo subindo nas
+## pontas, à frente e atrás das rodas, para o que fica em balanço não bater numa
+## rampa (os ângulos de entrada e de saída).
+func _forma_caminhao(m: ModeloCarro) -> ConvexPolygonShape3D:
+	var meio := m.tamanho_carroceria * 0.5
+	var frente := m.posicao_carroceria.z - meio.z
+	var tras := m.posicao_carroceria.z + meio.z
+	var fundo := m.posicao_carroceria.y - meio.y
+	var topo := m.posicao_carroceria.y + meio.y
+	# Pontos do contorno, de lado: (Z, altura).
+	var perfil := [Vector2(frente, topo), Vector2(tras, topo)]
+	for ponta: Vector2 in [Vector2(frente, -m.eixo_dianteiro - m.raio_roda), Vector2(tras, m.eixo_traseiro + m.raio_roda)]:
+		var balanco := absf(ponta.x - ponta.y) + m.raio_roda
+		var sobe := clampf(balanco * tan(deg_to_rad(ANGULO_DE_ENTRADA)) - VAO_CAMINHAO, 0.0, m.tamanho_carroceria.y * 0.7)
+		perfil.append(Vector2(ponta.x, fundo + sobe))
+		perfil.append(Vector2(clampf(ponta.y, frente, tras), fundo))
+	var pontos := PackedVector3Array()
+	for p: Vector2 in perfil:
+		for lado: float in [-1.0, 1.0]:
+			pontos.append(Vector3(m.posicao_carroceria.x + lado * meio.x, p.y, p.x))
+	var forma := ConvexPolygonShape3D.new()
+	forma.points = pontos
+	return forma
 
 
 func _caixa_colisao(tamanho: Vector3, posicao: Vector3) -> void:

@@ -8,8 +8,10 @@ extends Patio
 ## Contrato:
 ##   recebe   carro (o do jogador; só ele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), bicas ({id do material: posição no
-##            mundo do ponto de carga, no chão}), carregando e
-##            cacambas_iniciais() (as de entulho de um jogo novo)
+##            mundo do ponto de carga, no chão}), carregando,
+##            cacambas_iniciais() (as de entulho de um jogo novo) e
+##            vaga_prancha() (onde a prancha começa, com espaço atrás para os
+##            caminhões subirem)
 
 ## Tamanho do terreno (X, Z), em metros.
 const TAMANHO := Vector2(84, 76)
@@ -32,6 +34,9 @@ const SEGUNDOS_CHEIO := 9.0
 ## Entulho (kg) das caçambas de um jogo novo.
 const CACAMBAS := [0.0, 3200.0, 5500.0]
 
+## O pino-rei da prancha num jogo novo, junto da mureta sul, virada para a saída.
+const VAGA_PRANCHA := Vector3(34, 1.32, 32.5)
+
 const COR_TERRENO := Color(0.55, 0.42, 0.28)
 
 var carro: Carro
@@ -52,7 +57,9 @@ func _ready() -> void:
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 7.5, 0), "PÁTIO DE OBRAS", Color(1, 0.75, 0.35), 110)
 	_placa(Vector3(20, 3.6, 0), "DESPEJO", Color(1, 0.95, 0.8), 72)
 	_placa_cacambas(Vector3(9, 0, -TAMANHO.y * 0.5 - 0.3))
-	for z: float in [-30.0, 30.0]:
+	for dz: float in [-2.0, 2.0]:
+		_caixa(VAGA_PRANCHA + Vector3(-6.4, 0.012 - VAGA_PRANCHA.y, dz), Vector3(15.5, 0.02, 0.15), Color(0.95, 0.9, 0.75), false)
+	for z: float in [-30.0, 28.0]:
 		_poste(Vector3(26, 0, z))
 		_poste(Vector3(-30, 0, z))
 
@@ -66,6 +73,10 @@ func cacambas_iniciais() -> Array:
 		var p := global_transform * Vector3(4.0 + 5.0 * i, 0.05, -TAMANHO.y * 0.5 + 3.4)
 		lista.append({"entulho": CACAMBAS[i], "posicao": [p.x, p.y, p.z], "giro": [q.x, q.y, q.z, q.w]})
 	return lista
+
+
+func vaga_prancha() -> Transform3D:
+	return global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), VAGA_PRANCHA)
 
 
 # ------------------------------------------------------------------ carga
@@ -132,6 +143,8 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de obras: pare com a caçamba embaixo de um silo para carregar terra, areia ou pedra.")
 		elif carro.implemento is Poliguindaste:
 			Eventos.aviso.emit("Pátio de obras: as caçambas de entulho ficam junto da mureta norte, à direita.")
+		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
+			Eventos.aviso.emit("Pátio de obras: a prancha rebaixada espera junto da mureta sul, se ninguém a levou.")
 	_dentro = dentro
 
 

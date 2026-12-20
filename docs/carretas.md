@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 6 feitas; a próxima é a prancha.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; a próxima é o bitrem.
 
 ## Decidido por Thomas
 
@@ -40,7 +40,7 @@ Um **pátio de cargas** perto da garagem, como o pátio de obras. Porto, zona ru
 | Baú | de ré na baia de embarque da doca, com as portas abertas (K) | na baia de desembarque |
 | Graneleiro | embaixo do silo, como o Jatobá | K abre as bocas do fundo, sobre a moega |
 | Tanque | embaixo do braço de enchimento | K liga a mangueira, na descarga do Posto do Trevo |
-| Prancha | o veículo sobe dirigindo pela rampa e trava (F), como na cegonha; leva também um caminhão | desce dirigindo |
+| Prancha | o veículo sobe dirigindo pela rampa (K abre) e trava (F), como na cegonha; leva também um caminhão, carregado ou não | F volta para ele, e ele desce de ré |
 | Porta-contêiner | parada embaixo do pórtico, K | K no pórtico |
 | Florestal | ao lado da grua do depósito, que põe os feixes | ao lado da grua da serraria, que os tira |
 
@@ -135,7 +135,24 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
 
    ![Porta-contêiner Portomar e os contêineres](imagens/carretas/porta_conteiner.png)
    **Corrigido depois da etapa 6:** solta do cavalo e carregada, a carreta andava sozinha uns 10 cm por minuto, porque o pneu só respondia à velocidade e o corpo fica um pouco inclinado sobre os pés; e todas balançavam sem parar, pouco para se ver. Agora, parada, cada roda e cada pé se agarram ao ponto do chão em que estão (`RodaVeiculo`, `Quadro.parado`). Em 5 minutos, a que mais anda muda 1 cm. Teste: `testes/parada.tscn`.
-7. **Prancha** (aproveita a rampa e a trava da cegonha).
+7. ✅ **Prancha rebaixada Transilha** (19 de dezembro de 2026), com a prévia aprovada por Thomas:
+   - **Modelo:** azul da cegonha, com o assoalho de tábuas a 62 cm do chão, 6,5 m de comprimento e 2,6 m de largura. Na frente, o pescoço alto, mais estreito para livrar a cabine nas curvas, com o estepe, a caixa das correntes, dois giroflex, TRANSILHA e o emblema da ilha. Atrás, uma ladeira curta sobe à plataforma de chapa xadrez sobre as três rodas baixas. A placa CARGA ESPECIAL aparece com as rampas fechadas, e a frase é "LEVO ATÉ QUEM LEVA". 11,3 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_prancha.py`; a marca, comum ao baú, em `transilha.py`.
+   - **Rampas:** `rampa_traseira` é o mesmo pivô da cegonha, com duas rampas de 3,1 m: -90° fecha, 19,2° chega ao chão.
+   - **Vão livre:** 33 cm. Na Estrada antiga, ela raspa o assoalho na beira de dentro de um grampo, sem ficar presa.
+   - **Um andar só:** `ModeloCarreta.tem_andar_de_cima` falso, e K só abre e fecha as rampas. `perfil_piso` diz a altura do piso ao longo dela (assoalho, ladeira e plataforma), para pôr as rodas no lugar certo no engate assistido.
+   - **Leva caminhões** (`leva_caminhoes`): qualquer veículo do catálogo que não esteja puxando uma carreta. A carga dele (a areia do Jatobá, a caçamba do Angico) vai junto e conta no peso. A cegonha continua só para carros.
+   - **K atrás dela:** com um basculante ou um poliguindaste, K perto da prancha mexe nas rampas dela, não na caçamba, desde que o implemento esteja recolhido.
+   - **O corpo dos caminhões** agora sobe nas pontas (para-choque e traseira), para não raspar ao entrar na rampa. Em cima de uma carreta, eles usam uma **marcha reduzida**, para a frente e de ré, até 16 km/h: sem ela, o Jatobá com 21 t parava no meio da rampa. Fora dali, nada muda.
+   - **Vaga:** no pátio de obras, junto da mureta sul, virada para a saída, com espaço atrás para subir. Um save de antes ganha a prancha nessa vaga.
+   - **Estabilidade:** 1,85 vazia, a maior de todas, e 0,67 com o Jatobá de 21,4 t em cima.
+   - **Medido, Estrada antiga** (vazia e com 25 t): Älg 88,60 e 108,94 s; Amboss 90,84 e 112,28 s; Kabuto 89,68 e 110,74 s; Grizzly 88,82 e 106,75 s. Vazia e comprida, ela balança a traseira nos grampos: com o Kabuto, dobra até 77°, como a cegonha. Com o centro de massa 90 cm mais atrás, fechava em L, e por isso ele fica em 6,5 m.
+   - **Corrigido no caminho:** travar um veículo podia arremessar o conjunto, se a troca viesse antes da física da carreta no quadro. O lugar novo agora chega à física na hora.
+   - **Peso dos carros travados:** contava na origem de cada um, mais alta que o centro de massa. Agora conta no lugar certo, e a cegonha com quatro carros fica mais firme e de 1 a 2,5 s mais rápida na Estrada antiga: Älg 90,48 s, Amboss 94,19 s, Kabuto 93,15 s e Grizzly 89,62 s. Os outros tempos não mudaram.
+   - **Teste novo** (`testes/prancha.tscn`): o Jatobá com 13 t de areia sobe, trava, viaja com o Grizzly e desce de ré, com ela engatada e solta. Outros três caminhões, o Älg e o Sabiá também sobem e descem. Todo veículo do catálogo acha vaga no assistido, e o save guarda quem está em cima.
+
+   ![Prancha rebaixada Transilha](imagens/carretas/prancha.png)
+
+   ![Jatobá com areia subindo na prancha](imagens/prancha-embarque.jpg)
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 

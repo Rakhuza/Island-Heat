@@ -62,19 +62,19 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kame - - 66.99"
 	"terra tetsuyama_kame - - 71.68"
 	"asfalto norrvik_alg - - 86.52 cegonha:0"
-	"asfalto norrvik_alg - - 92.58 cegonha:4"
+	"asfalto norrvik_alg - - 90.48 cegonha:4"
 	"asfalto harlan_grizzly - - 63.64"
 	"terra harlan_grizzly - - 69.22"
 	"asfalto harlan_grizzly - - 87.07 cegonha:0"
-	"asfalto harlan_grizzly - - 92.11 cegonha:4"
+	"asfalto harlan_grizzly - - 89.62 cegonha:4"
 	"asfalto eisenhardt_amboss - - 63.71"
 	"terra eisenhardt_amboss - - 68.68"
 	"asfalto eisenhardt_amboss - - 88.61 cegonha:0"
-	"asfalto eisenhardt_amboss - - 95.92 cegonha:4"
+	"asfalto eisenhardt_amboss - - 94.19 cegonha:4"
 	"asfalto tetsuyama_kabuto - - 63.00"
 	"terra tetsuyama_kabuto - - 69.07"
 	"asfalto tetsuyama_kabuto - - 87.13 cegonha:0"
-	"asfalto tetsuyama_kabuto - - 94.18 cegonha:4"
+	"asfalto tetsuyama_kabuto - - 93.15 cegonha:4"
 	"asfalto harlan_grizzly - - 117.18 simples_33t:cheia"
 	"asfalto tetsuyama_kabuto - - 122.58 simples_33t:cheia"
 	"asfalto harlan_grizzly - - 115.10 graneleiro:cheia"
@@ -86,6 +86,9 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 118.08 florestal:cheia"
 	"asfalto harlan_grizzly - - 84.78 porta_conteiner:0"
 	"asfalto harlan_grizzly - - 116.54 porta_conteiner:cheia"
+	"asfalto harlan_grizzly - - 88.82 prancha:0"
+	"asfalto harlan_grizzly - - 106.75 prancha:cheia"
+	"asfalto tetsuyama_kabuto - - 89.68 prancha:0"
 	"asfalto harlan_grizzly - - 119.56 bitrem_dianteira+bitrem_traseira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
@@ -297,6 +300,15 @@ if grep -q "CONTEINER OK" <<<"$saida"; then
 	echo "ok     porta-contêiner: o pórtico põe e tira, sair no meio, a pilha e reabrir com a carga"
 else
 	echo "FALHA  porta-contêiner e pórtico"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/prancha.tscn 2>&1)
+if grep -q "PRANCHA OK (engatada" <<<"$saida"; then
+	echo "ok     prancha: caminhões sobem, travam, viajam e descem, engatada e solta"
+else
+	echo "FALHA  prancha rebaixada e embarque"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi
