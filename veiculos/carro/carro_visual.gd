@@ -52,7 +52,8 @@ var _pecas_montadas: Dictionary = {}
 ## posição de repouso dos que giram.
 var _nos_implemento: Dictionary = {}
 var _pistao_base := Transform3D.IDENTITY
-## O material do monte agora, e o que cai da caçamba erguida.
+## O material do monte agora, e o que cai da caçamba erguida (ou a água da
+## barra do caminhão-pipa).
 var _material_monte := ""
 var _caindo: CPUParticles3D
 ## A caçamba de entulho em cima do caminhão (null = não há).
@@ -240,11 +241,21 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 		_caindo.position = (b.dados as ModeloBasculante).ponto_despejo + Vector3(0, 0.35, -0.35)
 		_caindo.direction = Vector3(0, -1, 0.6)
 		add_child(_caindo)
+	var pipa := _carro.implemento as Pipa
+	if pipa != null:
+		# A água sai dos bicos em leque, para baixo e para trás, da largura da barra.
+		var mp := pipa.dados as ModeloPipa
+		_caindo = AguaCaindo.criar(Vector3(mp.largura_barra * 0.42, 0.02, 0.04), 0.45, Vector3(0, -1, 0.9), 3.5)
+		_caindo.position = mp.ponto_barra + Vector3(0, -0.06, 0.12)
+		add_child(_caindo)
 
 
 func _mover_implemento() -> void:
 	if _carro.implemento is Poliguindaste:
 		_mover_bracos(_carro.implemento as Poliguindaste)
+	elif _carro.implemento is Pipa:
+		if _caindo != null:
+			_caindo.emitting = (_carro.implemento as Pipa).aspergindo
 	else:
 		_mover_cacamba()
 

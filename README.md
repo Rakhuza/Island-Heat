@@ -149,6 +149,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 ![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
 
+**Caminhão-pipa:** o Imbuia Ingá leva 12 mil litros de água. Para encher, pare com a boca do tanque (em cima, logo atrás da cabine) embaixo da bica da caixa d'água, ao norte dos silos do pátio de obras: ele enche em uns 15 segundos, e dá para sair antes. K abre e fecha a barra de trás, parado ou andando: a água sai em leque, o chão fica molhado (e seca sozinho em pouco mais de um minuto) e o caminhão fica mais leve a cada metro. O tanque cheio se esvazia em um minuto. A água fica salva no caminhão.
+
+![Imbuia Ingá molhando o pátio de obras](docs/imagens/pipa.jpg)
+
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
 ### Acerto de fábrica e tunagem

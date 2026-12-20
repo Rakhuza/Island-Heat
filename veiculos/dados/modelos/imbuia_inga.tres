@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/imbuia_inga.glb" id="3"]
+[ext_resource type="Script" path="res://veiculos/dados/modelo_pipa.gd" id="4"]
+
+[sub_resource type="Resource" id="tanque"]
+script = ExtResource("4")
+carga_maxima = 12000.0
+volume = 12.0
+centro_carga = Vector3(0, 1.15, 2.35)
+fundo = 0.41
+segundos_esvaziar = 60.0
+ponto_barra = Vector3(0, -0.37, 4.8)
+largura_barra = 2.3
+boca = Vector3(0, 2.02, 1.05)
+tamanho_caixa = Vector3(2.36, 1.48, 4.24)
+posicao_caixa = Vector3(0, 1.15, 2.34)
+
+[resource]
+script = ExtResource("1")
+nome = "Ingá"
+marca = "Imbuia Diesel"
+tipo = 1
+frequencia = 2
+ano = 1980
+ordem = 109
+deslocamento_aro = 0.125
+descricao = "Caminhão-pipa trucado 6x2, da família do Peroba: 12 mil litros de água num tanque oval. Cheio, pesa quase 20 toneladas: demora a embalar e freia longe. K abre a barra de trás, parado ou andando: ela molha o chão e o caminhão fica mais leve a cada metro. Enche na caixa d'água do pátio de obras."
+massa = 7400.0
+potencia = 175.0
+velocidade_maxima = 85.0
+tracao = 0
+aderencia = 0.86
+aderencia_terra = 1.02
+agilidade = 0.86
+freios = 0.48
+potencial = 25
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 520000.0
+amortecimento = 40000.0
+marchas = 10
+centro_massa = Vector3(0, 0.3, -0.05)
+freio_motor = 0.27
+comprimento_inercia = 7.4
+implemento = SubResource("tanque")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.77
+cor = Color(0.84, 0.85, 0.82, 1)
+eixo_dianteiro = 2.4
+eixo_traseiro = 2.15
+altura_forca_lateral = 0.25
+meia_bitola = 0.96
+raio_roda = 0.5
+tamanho_carroceria = Vector3(2.44, 1.3, 8.04)
+posicao_carroceria = Vector3(0, 0.22, 0.6)
+tamanho_cabine = Vector3(2.12, 0.98, 1.8)
+posicao_cabine = Vector3(0, 1.34, -0.9)

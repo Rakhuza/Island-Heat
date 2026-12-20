@@ -65,6 +65,8 @@ var trafego: Trafego
 var montes: MontesMundo
 ## As caçambas de entulho no chão.
 var cacambas: CacambasMundo
+## O chão molhado pelo caminhão-pipa.
+var rastro: RastroMolhado
 
 
 func _ready() -> void:
@@ -223,6 +225,12 @@ func _montar_obras() -> void:
 	carro.despejou.connect(montes.despejar)
 	# Quem desceu no meio do despejo deixa o caminhão terminando.
 	frota.despejou.connect(montes.despejar)
+	# A água do caminhão-pipa molha o chão.
+	rastro = RastroMolhado.new()
+	rastro.name = "RastroMolhado"
+	add_child(rastro)
+	carro.despejou.connect(rastro.despejar)
+	frota.despejou.connect(rastro.despejar)
 
 
 func _gravar_obras() -> void:
