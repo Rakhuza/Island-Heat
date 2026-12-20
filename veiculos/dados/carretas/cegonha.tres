@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Cegonha"
 fabricante = "Transilha"
 descricao = "Semirreboque de três eixos e dois andares, para seis carros. Os carros sobem pela rampa traseira: com a seção de trás do andar de cima abaixada, vão para cima; com ela no lugar, ficam embaixo."
+frequencia = 1
 massa = 8000.0
 freio = 40000.0
 arrasto = 3.0

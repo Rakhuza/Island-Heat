@@ -5,8 +5,9 @@ extends ControladorPiloto
 ## fim da faixa, onde para e marca `chegou`. Olha à frente com uma caixa da
 ## largura de um carro, na altura dos para-choques.
 ##
-## Com carreta engatada, deixa mais espaço e freia mais cedo (o conjunto
-## pesa o dobro e a carreta freia com força fixa).
+## Com carreta engatada, deixa mais espaço, olha mais longe e freia mais cedo,
+## conforme a velocidade: um bitrem cheio precisa de quase 60 m para parar de
+## 60 km/h.
 ##
 ## Contrato: recebe faixa (PackedVector3Array), velocidade (km/h) e espera
 ## (s parado antes de sair); oferece reiniciar(indice) e chegou; preenche o
@@ -20,9 +21,15 @@ const ALCANCE := 45.0
 const FOLGA := 8.0
 ## Quanto da velocidade (km/h) cada metro livre permite ao chegar perto.
 const KMH_POR_METRO := 2.2
-## Com carreta: a folga e os km/h por metro livre mudam nestas proporções.
+## Quantos km/h acima da velocidade desejada pedem o freio todo.
+const KMH_FREIO_TODO := 20.0
+const KMH_FREIO_TODO_COM_CARRETA := 8.0
+## Com carreta: quanto a folga cresce, a desaceleração (m/s²) com que ele planeja
+## parar, menos da metade da que o conjunto mais pesado consegue, e quanto a mais
+## (m) ele olha além da distância dessa parada.
 const FOLGA_COM_CARRETA := 1.6
-const KMH_COM_CARRETA := 0.65
+const DESACEL_COM_CARRETA := 1.1
+const OLHAR_COM_CARRETA := 15.0
 
 var faixa := PackedVector3Array()
 var velocidade := 70.0
@@ -64,17 +71,42 @@ func preencher(comando: ComandoPiloto, carro: Carro, delta: float) -> void:
 	var local := carro.global_transform.affine_inverse() * faixa[indice]
 	comando.direcao = clampf(atan2(local.x, -local.z) * 2.0, -1.0, 1.0)
 	var com_carreta := carro.carreta != null
-	var kmh_por_metro := KMH_POR_METRO * (KMH_COM_CARRETA if com_carreta else 1.0)
 	var folga := FOLGA * (FOLGA_COM_CARRETA if com_carreta else 1.0)
-	var desejada := minf(velocidade, maxf(ate_fim - 4.0, 0.0) * kmh_por_metro)
-	var livre := espaco_a_frente(carro)
-	desejada = minf(desejada, maxf(livre - folga, 0.0) * kmh_por_metro)
+	var desejada := minf(velocidade, _para_parar_em(ate_fim - 4.0, com_carreta))
+	desejada = minf(desejada, _para_parar_em(espaco_a_frente(carro) - folga, com_carreta))
 	if desejada < 1.0 and v < 2.0:
 		comando.freio_de_mao = true
 	elif v < desejada:
 		comando.acelerar = clampf((desejada - v) / 15.0, 0.2, 1.0)
-	elif v > desejada + 3.0:
-		comando.frear = clampf((v - desejada) / 20.0, 0.1, 1.0)
+	elif v > desejada + (1.0 if com_carreta else 3.0):
+		comando.frear = clampf((v - desejada) / (KMH_FREIO_TODO_COM_CARRETA if com_carreta else KMH_FREIO_TODO), 0.1, 1.0)
+
+
+## A velocidade (km/h) da qual ele ainda para, com calma, nestes metros.
+static func _para_parar_em(metros: float, com_carreta: bool) -> float:
+	var livres := maxf(metros, 0.0)
+	return sqrt(2.0 * DESACEL_COM_CARRETA * livres) * 3.6 if com_carreta else livres * KMH_POR_METRO
+
+
+## Para onde ele olha. Com carreta, na inclinação da faixa: o peso levanta o bico
+## do cavalo, e a 100 m o olhar passaria por cima de um carro.
+func _rumo(carro: Carro) -> Vector3:
+	var frente := -carro.global_basis.z
+	if carro.carreta == null or faixa.size() < 2:
+		return frente
+	var trecho := faixa[indice] - faixa[indice - 1]
+	var plano := Vector2(trecho.x, trecho.z).length()
+	frente.y = 0.0
+	frente = frente.normalized()
+	return (frente + Vector3.UP * (trecho.y / plano if plano > 0.1 else 0.0)).normalized()
+
+
+## Até onde (m) ele olha: com carreta, o bastante para parar.
+static func _alcance(carro: Carro) -> float:
+	if carro.carreta == null:
+		return ALCANCE
+	var v := maxf(carro.velocidade_kmh(), 0.0) / 3.6
+	return maxf(ALCANCE, v * v / (2.0 * DESACEL_COM_CARRETA) + FOLGA * FOLGA_COM_CARRETA + OLHAR_COM_CARRETA)
 
 
 ## Metros até o fim da faixa (em linha reta, no plano).
@@ -85,14 +117,15 @@ func _ate_o_fim(carro: Carro) -> float:
 ## Metros livres à frente do para-choque (INF se não há nada até o alcance).
 func espaco_a_frente(carro: Carro) -> float:
 	var m := carro.modelo
-	var frente := -carro.global_basis.z
+	var frente := _rumo(carro)
 	var bico := minf(m.posicao_carroceria.z - m.tamanho_carroceria.z * 0.5, m.posicao_cabine.z - m.tamanho_cabine.z * 0.5)
 	var caixa := BoxShape3D.new()
 	caixa.size = Vector3(1.6, 0.8, 0.4)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = caixa
 	q.transform = Transform3D(carro.global_basis, carro.global_transform * Vector3(0, 0.1, bico - 0.4))
-	q.motion = frente * ALCANCE
+	var alcance := _alcance(carro)
+	q.motion = frente * alcance
 	var excluir: Array[RID] = [carro.get_rid()]
 	if carro.carreta != null:
 		for u in carro.carreta.unidades():
@@ -102,7 +135,7 @@ func espaco_a_frente(carro: Carro) -> float:
 	var r := carro.get_world_3d().direct_space_state.cast_motion(q)
 	if r.is_empty() or r[0] >= 1.0:
 		return INF
-	return r[0] * ALCANCE
+	return r[0] * alcance
 
 
 static func _no_plano(a: Vector3, b: Vector3) -> float:

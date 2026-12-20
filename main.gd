@@ -328,24 +328,25 @@ func _on_garagem_fechada() -> void:
 	Eventos.aviso.emit("%s pronto. Saia da garagem para começar a corrida." % garagem.modelo_atual().nome_completo())
 
 
-## A parada de caminhões (uma cegonha com carros dos outros e dois caminhões,
-## sorteados pela frequência) e os caminhões na rodovia.
+## A parada de caminhões (uma cegonha com carros dos outros, outra carreta
+## qualquer e dois caminhões, sorteados pela frequência) e os caminhões na rodovia.
 func _montar_mundo() -> void:
 	mundo = VeiculosMundo.new()
 	mundo.name = "VeiculosMundo"
 	mundo.modelos = garagem.modelos
+	mundo.modelos_carreta = ModeloCarreta.carregar_todos()
 	if semente_mundo != 0:
 		mundo.rng.seed = semente_mundo
 	add_child(mundo)
 	var vagas := trecho.vagas_parada()
-	mundo.estacionar_carreta(CARRETA_INICIAL, vagas["carreta"], 3)
+	mundo.estacionar_carreta(CARRETA_INICIAL, vagas["carretas"][0], VeiculosMundo.CARROS_NA_CEGONHA)
+	mundo.carregar_carreta(mundo.estacionar_carreta(mundo.sortear_carreta(), vagas["carretas"][1], 0, true), vagas["carretas"][1])
 	for t: Transform3D in vagas["caminhoes"]:
 		mundo.estacionar(mundo.sortear("caminhao"), t)
 	trafego = Trafego.new()
 	trafego.name = "Trafego"
 	trafego.mundo = mundo
 	trafego.faixas = trecho.faixas_rodovia()
-	trafego.carretas = [CARRETA_INICIAL]
 	add_child(trafego)
 	trafego.iniciar()
 

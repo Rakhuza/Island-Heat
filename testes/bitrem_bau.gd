@@ -160,7 +160,9 @@ func _rodar() -> void:
 	_piloto.modo = PilotoBitrem.Modo.PARADO
 	await _quadros(120 * 2)
 	_medidas.append("volta até a doca: dobra até %.0f°; na linha, %.1f° e a %.2f m dela" % [dobra, f.articulacao_maxima(), _no_patio(t).z - 33.0])
-	_conferir(_no_patio(carro).x > 12.0 and not caiu and dobra < 75.0 and f.articulacao_maxima() < 6.0, "dá a volta e endireita na linha (em %s, dobra de até %.0f e agora %.1f graus)" % [_no_patio(carro), dobra, f.articulacao_maxima()])
+	# Parado, o conjunto fica como parou (não se endireita mais sozinho): a ré
+	# termina de endireitar.
+	_conferir(_no_patio(carro).x > 12.0 and not caiu and dobra < 75.0 and f.articulacao_maxima() < 7.0, "dá a volta e endireita na linha (em %s, dobra de até %.0f e agora %.1f graus)" % [_no_patio(carro), dobra, f.articulacao_maxima()])
 
 	# Abre as portas e encosta de ré, com a tolerância do realista.
 	await _apertar()

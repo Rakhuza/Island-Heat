@@ -363,7 +363,7 @@ fi
 
 saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/parada.tscn 2>&1)
 if grep -q "PARADA OK" <<<"$saida"; then
-	echo "ok     carretas paradas: soltas, cheias ou vazias, ficam onde foram deixadas"
+	echo "ok     carretas paradas: soltas, ficam onde foram deixadas, e os bitrens engatados não dobram"
 else
 	echo "FALHA  carretas paradas"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
@@ -375,6 +375,15 @@ if grep -q "TRAFEGO OK" <<<"$saida"; then
 	echo "ok     veículos do mundo: frequência das marcas, parada de caminhões e tráfego na rodovia"
 else
 	echo "FALHA  veículos do mundo"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/trafego_carretas.tscn 2>&1)
+if grep -q "TRAFEGO CARRETAS OK" <<<"$saida"; then
+	echo "ok     carretas no tráfego: todas andam cheias, param atrás de um carro e são trocadas no fim da faixa"
+else
+	echo "FALHA  carretas no tráfego"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

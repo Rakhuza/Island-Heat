@@ -200,6 +200,7 @@ res://
     carreta.*              cegonha: engate realista e assistido, puxar, desengatar e carros nos dois andares
     carga.*                carros travados na cegonha: travar, puxar, descer, assistido, save e garagem
     trafego.*              veículos do mundo: frequência, parada de caminhões e tráfego na rodovia
+    trafego_carretas.*     cada carreta do catálogo no tráfego: andar cheia, parar atrás de um carro e ser trocada
     camera.*               modos de câmera, enquadramento e câmera livre
     ilha.*                 relevo no Terrain3D, vias, construções, pisos, colisão e o carro andando na ilha
     trafego_ilha.*         rede das vias, mão da rodovia e o tráfego rodando pela ilha, na pista

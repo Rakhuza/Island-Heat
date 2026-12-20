@@ -118,6 +118,8 @@ const PIVO_SECAO := "secao_superior"
 const MASCARA_CARRO := 1 | 2
 ## Solta, quanto do deslizamento os pneus e os pés tentam anular num quadro.
 const CORRECAO_PARADA := 0.5
+## Engatada, conta como parada com o cavalo abaixo desta velocidade (km/h).
+const VELOCIDADE_PARADA := 1.0
 ## Válvula sensível à carga: o freio não passa desta fração do peso atual.
 const LIMITE_FREIO := 0.55
 ## Fração da massa da segunda carreta que conta nas rodas da primeira, para
@@ -717,12 +719,19 @@ func _physics_process(delta: float) -> void:
 	q.preparacao = _prep_rodas
 	q.massa = mass
 	q.massa_roda = massa_puxada() / rodas.size()
-	q.parado = not preso and velocidade_kmh() < VELOCIDADE_MANOBRA
+	# Engatada, as rodas também se agarram ao chão enquanto o cavalo está parado:
+	# um bitrem cheio esperando num ponto de carga ia dobrando sozinho.
+	var cavalo := cavalo_do_conjunto()
+	var intensidade := cavalo.freio_pedido if cavalo != null else 1.0
+	q.parado = cavalo.segurando if cavalo != null else velocidade_kmh() < VELOCIDADE_MANOBRA
+	q.mola_pelo_chao = q.parado and preso
 	if not preso:
 		# Os pés também seguram, e cada apoio responde por menos: com a conta das
 		# rodas sozinhas, a soma corrigia demais a cada quadro, e a carreta parada
 		# balançava de um lado para o outro e andava.
 		q.massa_roda = massa_puxada() / (rodas.size() + pes.size()) * CORRECAO_PARADA
+	elif q.parado:
+		q.massa_roda *= CORRECAO_PARADA
 	q.angulo_direcao = 0.0
 	q.altura_forca_lateral = modelo.altura_forca_lateral
 	q.freio_de_mao = false
@@ -730,8 +739,6 @@ func _physics_process(delta: float) -> void:
 	q.freio_motor = 0.0
 	# Com um cavalo na frente, freia junto com ele; sem, fica freada
 	# (estacionamento).
-	var cavalo := cavalo_do_conjunto()
-	var intensidade := cavalo.freio_pedido if cavalo != null else 1.0
 	var freio_roda := freio_maximo() * intensidade / rodas.size()
 	rodas_no_chao = 0
 	for roda in rodas:

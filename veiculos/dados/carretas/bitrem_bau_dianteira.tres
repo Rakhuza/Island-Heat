@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carretas/bitrem_bau_dianteira.glb" id="2"]
 [ext_resource type="PackedScene" path="res://veiculos/dados/carretas/bitrem_bau_dianteira_colisao.tscn" id="3"]
+[ext_resource type="Resource" path="res://veiculos/dados/carretas/bitrem_bau_traseira.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 nome = "Bitrem baú, da frente"
 fabricante = "Transilha"
 descricao = "O primeiro baú do bitrem, de dois eixos: 10 paletes pesados, 17 t, e atrás a quinta roda em que o segundo engata. A doca só o alcança por dentro do segundo. Sozinho, qualquer cavalo puxa; com o segundo, só um 6x4."
+frequencia = 0
 massa = 5600.0
 freio = 90000.0
 arrasto = 3.3
@@ -39,3 +41,4 @@ cena_colisao = ExtResource("3")
 cor = Color(0.8, 0.8, 0.77, 1)
 apoio_lateral = 0.6
 quinta_roda = Vector3(0, 0, 6.5)
+par = ExtResource("4")

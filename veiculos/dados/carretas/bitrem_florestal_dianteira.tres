@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ModeloCarreta" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://veiculos/dados/modelo_carreta.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/modelos/carretas/bitrem_florestal_dianteira.glb" id="2"]
 [ext_resource type="PackedScene" path="res://veiculos/dados/carretas/bitrem_florestal_dianteira_colisao.tscn" id="3"]
+[ext_resource type="Resource" path="res://veiculos/dados/carretas/bitrem_florestal_traseira.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 nome = "Bitrem florestal, da frente"
 fabricante = "Araponga"
 descricao = "A primeira carreta do bitrem, de dois eixos: quatro feixes de toras, 17 t, e atrás a quinta roda em que a segunda engata. Sozinha, qualquer cavalo puxa; com a segunda, só um 6x4."
+frequencia = 0
 massa = 5000.0
 freio = 90000.0
 arrasto = 2.1
@@ -40,3 +42,4 @@ cena_colisao = ExtResource("3")
 cor = Color(0.2, 0.39, 0.28, 1)
 apoio_lateral = 0.6
 quinta_roda = Vector3(0, 0, 6.5)
+par = ExtResource("4")

@@ -9,6 +9,7 @@ script = ExtResource("1")
 nome = "Porta-contêiner"
 fabricante = "Portomar"
 descricao = "Só o esqueleto, de três eixos, com uma trava em cada canto. O pórtico do terminal põe e tira o contêiner por cima. Vazio, é a carreta mais leve e mais rápida; carregado, o peso depende do contêiner, de 3,8 a 24 t, e ele fica alto: alivie antes da curva."
+frequencia = 2
 massa = 5500.0
 freio = 115000.0
 arrasto = 2.2
