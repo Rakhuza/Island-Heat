@@ -35,6 +35,7 @@ curso_bocas = 0.42
 vazao = 1700.0
 carga_base = Vector3(0, 0.26, 5.75)
 carga_altura = 1.25
+caixa_carga = Vector2(-0.47, 11.97)
 cena_modelo = ExtResource("2")
 cena_colisao = ExtResource("3")
 cor = Color(0.03, 0.125, 0.065, 1)

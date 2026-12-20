@@ -40,9 +40,10 @@ extends RigidBody3D
 ##            articulacao_maxima(),
 ##            comprimento_do_conjunto(), peso_carga, material_carga,
 ##            definir_peso_carga(kg, material), aceita(material), encher(kg,
-##            material), descrever_carga(), feixes_postos(), abrir_lona(),
-##            lona_livre(),
-##            usar_bocas(), bocas_abertas, no_descarregador,
+##            material), descrever_carga(), descrever_carga_do_conjunto(),
+##            feixes_postos(), abrir_lona(), lona_livre(),
+##            usar_bocas(), usar_bocas_do_conjunto(), bocas_abertas,
+##            no_descarregador,
 ##            mangueira_ligada() (de 0 a 1), usar_portas(),
 ##            portas_abertas, portas_livres(), na_doca, paletes_parados(),
 ##            conteiner, conteiner_virado, definir_conteiner(id, virado),
@@ -89,6 +90,12 @@ const FOLGA_ROLAGEM := 5.0
 const RAIO_PE := 0.08
 const RIGIDEZ_PES := 600000.0
 const AMORTECIMENTO_PES := 60000.0
+## Com muito peso em cima, os pés endurecem para não afundar mais do que isto
+## (m): senão, uma carreta curta e cheia ficava de nariz no chão.
+const AFUNDA_PES := 0.08
+## Quanto a carreta se inclina no prato da quinta roda até ele segurar tudo o
+## que pode (graus; ver ModeloCarreta.apoio_lateral).
+const INCLINA_NO_PRATO := 2.5
 const PIVOS := ["rampa_traseira", "secao_superior"]
 ## Até onde (m) o carro alcança as rampas de uma carreta parada, e até onde o
 ## cavalo ganha a dica de engate.
@@ -279,9 +286,7 @@ func massa_puxada() -> float:
 ## Peso que a carreta apoia em quem a puxa, parada, em N: o que os eixos dela
 ## (contados no do meio) não seguram, com a parte que vem da segunda.
 func peso_na_quinta_roda() -> float:
-	var apoio := 0.0
-	for z in modelo.eixos:
-		apoio += z / modelo.eixos.size()
+	var apoio := modelo.apoio_das_rodas()
 	if apoio <= 0.0:
 		return 0.0
 	var momento := mass * RodaVeiculo.GRAVIDADE * (apoio - center_of_mass.z)
@@ -333,7 +338,13 @@ func velocidade_kmh() -> float:
 ## carga; ver Carro.estabilidade()). Carregada no andar de cima, fica bem menor.
 func estabilidade() -> float:
 	var h := altura_sobre_chao(self, global_transform * center_of_mass)
-	return modelo.meia_bitola / maxf(h - modelo.altura_forca_lateral, 0.1)
+	var apoio := modelo.meia_bitola
+	if modelo.apoio_lateral > 0.0 and engatada():
+		# A parte do peso que vai na quinta roda é segurada pelo prato, mais estreito.
+		var total := mass * RodaVeiculo.GRAVIDADE + (segunda.peso_na_quinta_roda() if is_instance_valid(segunda) else 0.0)
+		var no_prato := clampf(peso_na_quinta_roda() / total, 0.0, 1.0)
+		apoio = lerpf(modelo.meia_bitola, modelo.apoio_lateral, no_prato)
+	return apoio / maxf(h - modelo.altura_forca_lateral, 0.1)
 
 
 ## Ângulo (graus, no plano) entre a carreta e quem a puxa (o cavalo ou a
@@ -495,21 +506,27 @@ static func _procurar(resposta: Dictionary, puxador: RigidBody3D, quinta_local: 
 
 
 ## A carreta mais perto da posição (pelo pino-rei), até o raio; null se não há.
-## Com `so_com_comando`, só conta a que tem o que o K mexe.
+## Com `so_com_comando`, só conta a que tem o que o K mexe, e uma parada num
+## ponto de carga ou de descarga vem antes das outras.
 static func mais_proxima(posicao: Vector3, raio: float, so_com_comando := false) -> Carreta:
 	var arvore := Engine.get_main_loop() as SceneTree
 	var melhor: Carreta = null
 	var menor := raio
+	var achou_no_ponto := false
 	for no in arvore.get_nodes_in_group(GRUPO):
 		var c := no as Carreta
 		if c == null or (so_com_comando and not c.modelo.tem_comando()):
 			continue
+		var no_ponto := so_com_comando and (c.no_portico or c.no_descarregador or c.na_doca)
+		if achou_no_ponto and not no_ponto:
+			continue
 		var d := c.pino_rei().distance_to(posicao)
 		# Mede também até a traseira, onde ficam as rampas.
 		d = minf(d, (c.global_transform * Vector3(0, 0, c.modelo.traseira)).distance_to(posicao))
-		if d < menor:
+		if d < (raio if no_ponto and not achou_no_ponto else menor):
 			menor = d
 			melhor = c
+			achou_no_ponto = no_ponto
 	return melhor
 
 
@@ -697,6 +714,8 @@ func _physics_process(delta: float) -> void:
 		q.preparacao = _prep_pes
 		for pe in pes:
 			pe.simular(q, 0.0, mass * RodaVeiculo.GRAVIDADE, 0.0)
+	elif modelo.apoio_lateral > 0.0:
+		_apoiar_no_prato()
 	var v := linear_velocity
 	var arrasto := modelo.arrasto + (modelo.arrasto_conteiner if conteiner != "" else 0.0)
 	apply_central_force(-v * v.length() * arrasto)
@@ -725,6 +744,22 @@ func _physics_process(delta: float) -> void:
 			mudou = true
 	if mudou:
 		_aplicar_pivos()
+
+
+## O prato da quinta roda segura a carreta de lado: cede INCLINA_NO_PRATO até o
+## peso passar todo para uma borda; dali em diante, ela levanta da outra.
+func _apoiar_no_prato() -> void:
+	var puxador: RigidBody3D = trator if trator != null else dianteira
+	if puxador == null or not is_instance_valid(puxador):
+		return
+	var eixo := puxador.global_basis.z.normalized()
+	var inclina := -asin(clampf(global_basis.y.dot(puxador.global_basis.x.normalized()), -1.0, 1.0))
+	var limite := peso_na_quinta_roda() * modelo.apoio_lateral
+	var rigidez := limite / deg_to_rad(INCLINA_NO_PRATO)
+	var giro := (angular_velocity - puxador.angular_velocity).dot(eixo)
+	var torque := clampf(-inclina * rigidez - giro * rigidez * 0.15, -limite, limite)
+	apply_torque(eixo * torque)
+	puxador.apply_torque(-eixo * torque)
 
 
 func _angulo_extremo(nome: String) -> float:
@@ -781,6 +816,25 @@ func descrever_carga() -> String:
 	if conteiner != "":
 		return ModeloConteiner.buscar(conteiner).descrever()
 	return MaterialCarga.descrever(peso_carga, material_carga) if peso_carga > 0.0 and material_carga != "" else ""
+
+
+## O que o conjunto leva: somado, se for tudo do mesmo material.
+func descrever_carga_do_conjunto() -> String:
+	var total := 0.0
+	var materiais: Array[String] = []
+	var textos: Array[String] = []
+	for c in unidades():
+		var texto := c.descrever_carga()
+		if texto == "":
+			continue
+		textos.append(texto)
+		total += c.peso_carga
+		var id := c.material_carga if c.conteiner == "" else c.conteiner
+		if not id in materiais:
+			materiais.append(id)
+	if textos.size() > 1 and materiais.size() == 1 and MaterialCarga.buscar(materiais[0]) != null:
+		return MaterialCarga.descrever(total, materiais[0])
+	return " e ".join(textos)
 
 
 func _por_peso(kg: float, material := "") -> bool:
@@ -885,6 +939,32 @@ func usar_bocas() -> String:
 		return "Pare com as bocas do fundo em cima da moega para descarregar."
 	bocas_abertas = true
 	return "Descarregando %s." % descrever_carga()
+
+
+## O K de um bitrem: abre as bocas de todas as carretas que estão na moega com
+## carga, ou fecha as abertas. Devolve o texto para o jogador.
+func usar_bocas_do_conjunto() -> String:
+	var lista := unidades()
+	if lista.size() == 1:
+		return usar_bocas()
+	var abertas := lista.filter(func(c: Carreta) -> bool: return c.bocas_abertas)
+	if not abertas.is_empty():
+		for c: Carreta in abertas:
+			c.usar_bocas()
+		return "Bocas fechadas."
+	if velocidade_kmh() > VELOCIDADE_MANOBRA:
+		return "Pare para abrir as bocas do bitrem."
+	var cheias := lista.filter(func(c: Carreta) -> bool: return c.peso_carga > 0.0)
+	if cheias.is_empty():
+		return "O bitrem está vazio."
+	var prontas := cheias.filter(func(c: Carreta) -> bool: return c.no_descarregador)
+	if prontas.is_empty():
+		return "Pare com as bocas do fundo em cima da moega para descarregar."
+	for c: Carreta in prontas:
+		c.usar_bocas()
+	if prontas.size() == cheias.size():
+		return "Descarregando %s." % descrever_carga_do_conjunto()
+	return "Descarregando só a carreta %s: a boca da outra está fora da moega." % ("da frente" if prontas[0] == self else "de trás")
 
 
 func _usar_mangueira() -> String:
@@ -1164,6 +1244,10 @@ func _atualizar_massa() -> void:
 	mass = total
 	center_of_mass = momento / total
 	inertia = modelo.inercia if conteiner == "" else Vector3.ZERO
+	var apoio := modelo.apoio_das_rodas()
+	var nos_pes := mass * RodaVeiculo.GRAVIDADE * clampf((apoio - center_of_mass.z) / maxf(apoio - modelo.pes_z, 0.1), 0.0, 1.0)
+	_prep_pes.rigidez_mola = maxf(RIGIDEZ_PES, nos_pes / 2.0 / AFUNDA_PES)
+	_prep_pes.amortecimento = AMORTECIMENTO_PES * _prep_pes.rigidez_mola / RIGIDEZ_PES
 
 
 ## Leva os carros travados junto, já onde a carreta vai estar no fim do

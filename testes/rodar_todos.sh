@@ -90,6 +90,9 @@ REFERENCIAS=(
 	"asfalto harlan_grizzly - - 106.75 prancha:cheia"
 	"asfalto tetsuyama_kabuto - - 89.68 prancha:0"
 	"asfalto harlan_grizzly - - 119.56 bitrem_dianteira+bitrem_traseira:cheia"
+	"asfalto harlan_grizzly - - 86.13 bitrem_graneleiro_dianteira+bitrem_graneleiro_traseira:0"
+	"asfalto harlan_grizzly - - 126.48 bitrem_graneleiro_dianteira+bitrem_graneleiro_traseira:cheia"
+	"asfalto tetsuyama_kabuto - - 111.09 bitrem_graneleiro_dianteira:cheia"
 	"asfalto imbuia_jatoba - - 75.83"
 	"terra imbuia_jatoba - - 71.50"
 	"asfalto imbuia_angico - - 71.60"
@@ -309,6 +312,15 @@ if grep -q "PRANCHA OK (engatada" <<<"$saida"; then
 	echo "ok     prancha: caminhões sobem, travam, viajam e descem, engatada e solta"
 else
 	echo "FALHA  prancha rebaixada e embarque"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/bitrem.tscn 2>&1)
+if grep -q "BITREM OK (embaixo" <<<"$saida"; then
+	echo "ok     bitrem graneleiro: formar de ré, encher e esvaziar as duas juntas, o save e o 4x2"
+else
+	echo "FALHA  bitrem graneleiro"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

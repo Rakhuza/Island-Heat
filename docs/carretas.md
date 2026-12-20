@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o modelo do bitrem graneleiro espera a aprovação de Thomas.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o bitrem graneleiro está pronto; faltam o tanque, o baú e o florestal.
 
 ## Decidido por Thomas
 
@@ -154,12 +154,23 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
 
    ![Jatobá com areia subindo na prancha](imagens/prancha-embarque.jpg)
 8. **Bitrem:** graneleiro primeiro, depois tanque, baú e florestal.
-   - **Graneleiro Araponga, modelo feito, à espera da aprovação:** o contrário do simples, de tábuas verdes com faixas e fueiros creme. O nome só se lê inteiro com as duas engatadas: ARA e PONGA à esquerda, ARAPO e NGA à direita. O pássaro vai no primeiro vão. Atrás, a placa VEÍCULO LONGO e a frase "QUEM MANDA É A DA FRENTE".
+   - ✅ **Graneleiro Araponga** (20 de dezembro de 2026), com a prévia aprovada por Thomas: o contrário do simples, de tábuas verdes com faixas e fueiros creme. O nome só se lê inteiro com as duas engatadas: ARA e PONGA à esquerda, ARAPO e NGA à direita. O pássaro vai no primeiro vão. Atrás, a placa VEÍCULO LONGO e a frase "QUEM MANDA É A DA FRENTE".
    - **Medidas:** caixas de 5,4 m (a da frente) e 7,0 m, mais altas que a do simples (4,0 m do chão, contra 3,7). Cabem 17 t na da frente e 21 t na de trás, as 38 t do plano. Atrás da caixa, o chassi da frente desce e leva a quinta roda entre os dois eixos.
    - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual ao graneleiro simples: só as mangueiras, a partir de 54°.
    - 15,8 e 16,6 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_graneleiro.py`, com as peças do `gerar_graneleiro.py`.
+   - **Formar:** as duas esperam em fila no terminal de contêineres, com 4,5 m entre elas. T engata a da frente; de ré até a de trás, T forma o bitrem. T solta a de trás e, avançando, a da frente. Um save de antes ganha as duas nas vagas delas.
+   - **Tulha:** com o meio do conjunto embaixo dela (até 1,6 m), as duas enchem juntas em 15 s. Só despejam as bicas que estão em cima de uma caixa (`ModeloCarreta.caixa_carga`). Também dá para encher uma de cada vez, com o meio dela embaixo da tulha.
+   - **Moega:** cada carreta tem uma boca, a 6,45 m uma da outra. A grade cresceu de 6,8 para 8,4 m, e as duas cabem em cima dela: K abre as duas (`Carreta.usar_bocas_do_conjunto()`) e as 38 t escoam em 15 s. Com uma só em cima da grade, abre só essa.
+   - **O prato segura de lado** (`ModeloCarreta.apoio_lateral`): a da frente leva mais da metade do peso na quinta roda, e só as rodas dela não a seguravam: cheia e sozinha com o Kabuto ou o Amboss, tombava numa curva. O fator de estabilidade conta essa parte, e a IA alivia. Nas outras carretas, nada muda.
+   - **Os pés endurecem com o peso** (`AFUNDA_PES`, 8 cm): cheia e solta, a da frente ficava de nariz no chão. Vale para todas.
+   - **K a pé do ponto de carga:** um caminhão sem carreta mexe primeiro na que está no pórtico, na moega ou na doca, e não numa estacionada mais perto.
+   - **Estabilidade:** 0,71 vazio e 0,41 com 38 t; a da frente sozinha, 0,38 cheia. É o conjunto que mais pede calma nas curvas.
+   - **Medido, Estrada antiga** (vazio e cheio): Grizzly com as duas, 86,13 e 126,48 s, com 49 t de carreta e carga e dobra de até 36°. Só com a da frente: Grizzly 83,69 e 110,58 s; Älg 82,36 e 110,68 s; Amboss 82,94 e 112,38 s; Kabuto 81,83 e 111,09 s.
+   - **Teste novo** (`testes/bitrem.tscn`): o Grizzly forma o bitrem de ré, dá a volta até a tulha, enche, vai à moega e esvazia, dobrando no máximo 46°. O conjunto e a carga voltam do save, e um 4x2 não puxa as duas.
 
    ![Bitrem graneleiro Araponga](imagens/carretas/bitrem_graneleiro.png)
+
+   ![Bitrem graneleiro no pátio de cargas](imagens/bitrem-graneleiro-patio.jpg)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois

@@ -4,8 +4,9 @@ extends Patio
 ## descarregam. Os grãos: a tulha, uma caixa comprida com quatro bicas sobre a
 ## pista do norte, que enche o graneleiro de soja de ponta a ponta sem ele
 ## andar; e a moega, a grade no chão da pista do meio, coberta, em que ele abre
-## as bocas do fundo. As duas pistas correm ao longo do eixo X e se atravessam
-## nos dois sentidos. A carga geral: o armazém, a oeste, com
+## as bocas do fundo. O bitrem carrega e descarrega as duas carretas de uma vez,
+## com o meio dele no meio da tulha e da moega. As duas pistas correm ao longo
+## do eixo X e se atravessam nos dois sentidos. A carga geral: o armazém, a oeste, com
 ## duas baias na doca, uma de embarque e outra de desembarque, em que o baú
 ## encosta de ré com as portas abertas; os paletes entram ou saem uma fileira
 ## por vez, e a carreta pode ficar lá sem o cavalo. O combustível: o braço de
@@ -31,7 +32,8 @@ const MATERIAL := "soja"
 const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
-const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53)}
+const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53),
+	"bitrem_graneleiro_dianteira": Vector3(-8, 1.32, -60), "bitrem_graneleiro_traseira": Vector3(-19, 1.32, -60)}
 ## O meio do braço de enchimento do tanque.
 const BRACO := Vector3(-8, 0, 14)
 ## O meio da pista em cada grua de toras: a que carrega e a que descarrega.
@@ -46,8 +48,9 @@ const ALTURA_BICA := 4.35
 ## O meio da carga a até isto do meio da tulha (ao longo e de lado) carrega.
 const FOLGA_AO_LONGO := 1.6
 const FOLGA_DE_LADO := 1.0
-## Meio tamanho da grade da moega (X, Z): as bocas têm de ficar em cima dela.
-const MEIA_MOEGA := Vector2(3.4, 1.3)
+## Meio tamanho da grade da moega (X, Z): as bocas têm de ficar em cima dela, e
+## as do bitrem ficam a 6,45 m uma da outra.
+const MEIA_MOEGA := Vector2(4.2, 1.3)
 ## Só carrega parado (km/h). A lona enrola antes.
 const VELOCIDADE := 2.0
 ## Segundos para encher uma carreta vazia.
@@ -87,7 +90,10 @@ var gruas: Array[GruaToras] = []
 var portico: PorticoConteineres
 
 var _caindo: Array[CPUParticles3D] = []
-var _aberta: Carreta
+## As carretas com a lona enrolada embaixo da tulha, e se o jogador já ouviu que
+## encheram.
+var _abertas: Array[Carreta] = []
+var _avisou_cheia := false
 var _dentro := false
 ## Por baia: a carreta encostada, o que o jogador já ouviu sobre ela, o tempo da
 ## fileira que está passando, a niveladora (a chapa que vai até o assoalho) e o
@@ -154,18 +160,16 @@ func _physics_process(delta: float) -> void:
 		var c := no as Carreta
 		if c != null and c.modelo.tem_bocas():
 			c.no_descarregador = _na_moega(c)
-	var antes := carregando
-	carregando = ""
+	var enchendo: Array[Carreta] = []
 	if carro != null and not carro.freeze:
 		_avisar_entrada()
 		if carro.carreta != null:
-			for c in carro.carreta.unidades():
-				if _embaixo_da_tulha(c):
-					carregando = _carregar(c, delta)
-					break
-	if carregando != antes:
-		for p in _caindo:
-			p.emitting = carregando != ""
+			enchendo = _encher(_embaixo_da_tulha(carro.carreta), delta)
+	carregando = MATERIAL if not enchendo.is_empty() else ""
+	for i in _caindo.size():
+		var cai := enchendo.any(func(c: Carreta) -> bool: return _sob_a_bica(c, i))
+		if _caindo[i].emitting != cai:
+			_caindo[i].emitting = cai
 
 
 ## Todas as bocas da carreta em cima da grade.
@@ -177,29 +181,67 @@ func _na_moega(c: Carreta) -> bool:
 	return true
 
 
-func _embaixo_da_tulha(c: Carreta) -> bool:
-	if not MATERIAL in c.modelo.materiais:
-		return false
-	var d := global_basis.inverse() * (c.global_transform * c.modelo.carga_base - tulha)
+## As carretas do conjunto que a tulha enche onde ele está: as duas do bitrem,
+## com o meio dele no meio dela, ou a que estiver com o meio da carga lá.
+func _embaixo_da_tulha(primeira: Carreta) -> Array[Carreta]:
+	var graneleiras: Array[Carreta] = []
+	for c in primeira.unidades():
+		if MATERIAL in c.modelo.materiais:
+			graneleiras.append(c)
+	if graneleiras.size() > 1:
+		var a := graneleiras[0]
+		var b := graneleiras[-1]
+		var meio := (a.global_transform * Vector3(0, a.modelo.carga_base.y, a.modelo.caixa_carga.x) + b.global_transform * Vector3(0, b.modelo.carga_base.y, b.modelo.caixa_carga.y)) * 0.5
+		if _na_tulha(meio) and graneleiras.all(func(c: Carreta) -> bool: return absf(_ate_a_tulha(c.global_transform * c.modelo.carga_base).z) < FOLGA_DE_LADO):
+			return graneleiras
+	return graneleiras.filter(func(c: Carreta) -> bool: return _na_tulha(c.global_transform * c.modelo.carga_base))
+
+
+func _ate_a_tulha(ponto: Vector3) -> Vector3:
+	return global_basis.inverse() * (ponto - tulha)
+
+
+func _na_tulha(ponto: Vector3) -> bool:
+	var d := _ate_a_tulha(ponto)
 	return absf(d.x) < FOLGA_AO_LONGO and absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0
 
 
-## Enrola a lona e enche um pouco a carreta. Devolve o material que cai.
-func _carregar(c: Carreta, delta: float) -> String:
-	if c.velocidade_kmh() > VELOCIDADE or c.bocas_abertas:
-		_aberta = null
-		return ""
-	if c.peso_carga >= c.modelo.carga_maxima or not c.aceita(MATERIAL):
-		return ""
-	if _aberta != c:
-		_aberta = c
-		c.abrir_lona()
-		Eventos.aviso.emit("Enrolando a lona para carregar %s. Dá para sair antes de encher." % MaterialCarga.buscar(MATERIAL).nome)
-	if not c.lona_livre():
-		return ""
-	if not c.encher(c.modelo.carga_maxima / SEGUNDOS_CHEIA * delta, MATERIAL):
-		Eventos.aviso.emit("Carreta cheia: %s. A lona fecha quando você andar." % c.descrever_carga())
-	return MATERIAL
+## A bica `i` fica em cima da caixa desta carreta.
+func _sob_a_bica(c: Carreta, i: int) -> bool:
+	var caixa := c.modelo.caixa_carga
+	if caixa.x == caixa.y:
+		return true
+	var z := (c.global_transform.affine_inverse() * (global_transform * (TULHA + Vector3(BICAS[i], 0, 0)))).z
+	return z > caixa.x + 0.2 and z < caixa.y - 0.2
+
+
+## Enrola as lonas e enche um pouco as carretas paradas. Devolve as que estão
+## recebendo.
+func _encher(embaixo: Array[Carreta], delta: float) -> Array[Carreta]:
+	var enchendo: Array[Carreta] = []
+	_abertas = _abertas.filter(func(c: Carreta) -> bool: return is_instance_valid(c) and c in embaixo and c.velocidade_kmh() <= VELOCIDADE and not c.bocas_abertas)
+	if _abertas.is_empty():
+		_avisou_cheia = false
+	for c in embaixo:
+		if c.velocidade_kmh() > VELOCIDADE or c.bocas_abertas or c.peso_carga >= c.modelo.carga_maxima or not c.aceita(MATERIAL):
+			continue
+		if not c in _abertas:
+			if _abertas.is_empty():
+				Eventos.aviso.emit("Enrolando a lona para carregar %s. Dá para sair antes de encher." % MaterialCarga.buscar(MATERIAL).nome)
+			_abertas.append(c)
+			c.abrir_lona()
+		if c.lona_livre():
+			c.encher(c.modelo.carga_maxima / SEGUNDOS_CHEIA * delta, MATERIAL)
+			enchendo.append(c)
+	if not enchendo.is_empty() and not _avisou_cheia and embaixo.all(func(c: Carreta) -> bool: return c.peso_carga >= c.modelo.carga_maxima):
+		_avisou_cheia = true
+		if carro.carreta.unidades().size() == 1:
+			Eventos.aviso.emit("Carreta cheia: %s. A lona fecha quando você andar." % carro.carreta.descrever_carga())
+		elif embaixo.size() > 1:
+			Eventos.aviso.emit("Bitrem cheio: %s. As lonas fecham quando você andar." % carro.carreta.descrever_carga_do_conjunto())
+		else:
+			Eventos.aviso.emit("Carreta %s cheia: %s. Pare com o meio da outra embaixo da tulha." % ["da frente" if embaixo[0] == carro.carreta else "de trás", embaixo[0].descrever_carga()])
+	return enchendo
 
 
 ## Em cada baia, passa os paletes da carreta que encostou (com ou sem cavalo).
@@ -288,7 +330,9 @@ func _avisar_entrada() -> void:
 	var norte := PORTICO.z - PorticoConteineres.FUNDO
 	var dentro := absf(p.x) < TAMANHO.x * 0.5 and p.z < TAMANHO.y * 0.5 and p.z > norte and absf(p.y) < 6.0
 	if dentro and not _dentro:
-		if carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
+		if carro.carreta != null and carro.carreta.unidades().size() > 1 and MATERIAL in carro.carreta.modelo.materiais:
+			Eventos.aviso.emit("Pátio de cargas: pare com o meio do bitrem embaixo da tulha para carregar soja; na moega, K abre as bocas das duas.")
+		elif carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
 		elif carro.carreta != null and carro.carreta.ultima().modelo.tem_portas():
 			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
