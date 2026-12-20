@@ -4,18 +4,23 @@ extends Patio
 ## tanques enterrados, numa ilha à direita da via de serviço. Com o tanque
 ## parado ao lado dela e os engates dele (do lado direito) perto das bocas, K
 ## liga a mangueira e a gasolina desce. A via passa a oeste (-X), para o norte
-## (-Z), e a origem é a primeira boca, no chão.
+## (-Z), e a origem é a primeira boca, no chão. Num bitrem, a carreta da frente
+## usa a última boca, e a de trás, a primeira: com os engates da frente na linha
+## azul, as duas mangueiras alcançam.
 ##
 ## Contrato:
 ##   oferece  luzes (do Patio)
 ##   faz      diz às carretas com mangueira se elas estão na descarga
-##            (Carreta.no_descarregador) e desenha a mangueira de quem a ligou
+##            (Carreta.no_descarregador) e desenha as mangueiras de quem as ligou
 
 ## Da boca à lateral direita da carreta (m), e quanto o engate pode ficar à
 ## frente ou atrás dela.
 const ALCANCE := Vector2(0.3, 5.0)
 const FOLGA_AO_LONGO := 3.0
 const ALTURA_BOCA := 0.34
+const ENTRE_BOCAS := 0.7
+## Onde param os engates da carreta da frente de um bitrem (Z).
+const LINHA_BITREM := -3.45
 const RAIO_MANGUEIRA := 0.055
 const LADOS := 8
 
@@ -23,21 +28,40 @@ const COR_ZARCAO := Color(0.8, 0.15, 0.12)
 const COR_AMARELO := Color(0.95, 0.75, 0.1)
 const CORES_BOCAS: Array[Color] = [Color(0.75, 0.08, 0.06), Color(0.9, 0.68, 0.1), Color(0.1, 0.42, 0.2), Color(0.1, 0.25, 0.6)]
 
-var _mangueira := MeshInstance3D.new()
-var _ligada: Carreta
-## Quanto da mangueira está desenhado, e onde estava o engate.
-var _feito := 0.0
-var _engate := Vector3.ZERO
+## Uma boca com a mangueira dela: quem a ligou, quanto dela está desenhado e
+## onde estava o engate.
+class Saida:
+	var boca: Vector3
+	var mangueira := MeshInstance3D.new()
+	var ligada: Carreta
+	var feito := 0.0
+	var engate := Vector3.ZERO
+
+
+## A da carreta sozinha (ou a de trás de um bitrem) e a da frente de um bitrem.
+var _saidas: Array[Saida] = []
 
 
 func _ready() -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.05, 0.05, 0.055)
 	m.roughness = 0.7
-	_mangueira.material_override = m
-	_mangueira.visible = false
-	add_child(_mangueira)
+	for i: int in [0, CORES_BOCAS.size() - 1]:
+		var s := Saida.new()
+		s.boca = _boca(i)
+		s.mangueira.material_override = m
+		s.mangueira.visible = false
+		add_child(s.mangueira)
+		_saidas.append(s)
 	_montar()
+
+
+func _boca(i: int) -> Vector3:
+	return Vector3(0, 0, -ENTRE_BOCAS * i)
+
+
+func _saida(c: Carreta) -> Saida:
+	return _saidas[1 if is_instance_valid(c.segunda) and c.segunda.modelo.tem_mangueira() else 0]
 
 
 func _physics_process(_delta: float) -> void:
@@ -45,37 +69,46 @@ func _physics_process(_delta: float) -> void:
 		var c := no as Carreta
 		if c == null or not c.modelo.tem_mangueira():
 			continue
-		c.no_descarregador = _alcanca(c)
+		var s := _saida(c)
+		c.no_descarregador = _alcanca(c, s.boca)
 		if c.bocas_abertas and c.no_descarregador:
-			_ligada = c
+			s.ligada = c
 
 
 func _process(_delta: float) -> void:
-	if _ligada == null:
+	for s in _saidas:
+		_esticar(s)
+
+
+func _esticar(s: Saida) -> void:
+	if s.ligada == null:
 		return
-	var quanto := _ligada.mangueira_ligada() if is_instance_valid(_ligada) else 0.0
-	if quanto <= 0.0 and not (is_instance_valid(_ligada) and _ligada.bocas_abertas):
-		_ligada = null
-		_mangueira.visible = false
-		_feito = 0.0
+	var vale := is_instance_valid(s.ligada)
+	var quanto := s.ligada.mangueira_ligada() if vale else 0.0
+	if quanto <= 0.0 and not (vale and s.ligada.bocas_abertas):
+		s.ligada = null
+		s.mangueira.visible = false
+		s.feito = 0.0
 		return
-	var engate := to_local(_ligada.global_transform * _ligada.modelo.engate_descarga)
-	if quanto > 0.0 and (quanto != _feito or engate.distance_to(_engate) > 0.02):
-		_feito = quanto
-		_engate = engate
-		_mangueira.mesh = _malha(_caminho(engate, (global_basis.inverse() * _ligada.global_basis.x).normalized()), quanto)
-		_mangueira.visible = true
+	var engate := to_local(s.ligada.global_transform * s.ligada.modelo.engate_descarga)
+	if quanto > 0.0 and (quanto != s.feito or engate.distance_to(s.engate) > 0.02):
+		s.feito = quanto
+		s.engate = engate
+		s.mangueira.position = s.boca
+		s.mangueira.mesh = _malha(_caminho(engate - s.boca, (global_basis.inverse() * s.ligada.global_basis.x).normalized()), quanto)
+		s.mangueira.visible = true
 
 
 ## A boca do lado direito da carreta, ao alcance da mangueira.
-func _alcanca(c: Carreta) -> bool:
-	var p := c.global_transform.affine_inverse() * global_position
+func _alcanca(c: Carreta, boca: Vector3) -> bool:
+	var p := c.global_transform.affine_inverse() * to_global(boca)
 	var engate := c.modelo.engate_descarga
 	var de_lado := p.x - engate.x
 	return de_lado > ALCANCE.x and de_lado < ALCANCE.y and absf(p.z - engate.z) < FOLGA_AO_LONGO and absf(p.y) < 3.0
 
 
-## Da boca do posto ao engate do tanque, pelo chão, com uma folga em S.
+## Da boca do posto (na origem) ao engate do tanque, pelo chão, com uma folga
+## em S.
 func _caminho(engate: Vector3, fora: Vector3) -> PackedVector3Array:
 	var chao := RAIO_MANGUEIRA + 0.02
 	var curva := Curve3D.new()
@@ -120,7 +153,7 @@ func _montar() -> void:
 	# A ilha, com as quatro bocas: a da gasolina fica na origem.
 	_caixa(Vector3(0.15, 0.06, -1.0), Vector3(1.1, 0.12, 3.6), COR_CONCRETO, false)
 	for i in CORES_BOCAS.size():
-		var p := Vector3(0, 0, -0.7 * i)
+		var p := _boca(i)
 		_cilindro(p + Vector3(0, 0.16, 0), 0.17, 0.1, COR_ACO)
 		_cilindro(p + Vector3(0, 0.25, 0), 0.085, 0.16, COR_ACO)
 		_cilindro(p + Vector3(0, 0.33, 0), 0.11, 0.05, CORES_BOCAS[i])
@@ -139,6 +172,7 @@ func _montar() -> void:
 	for x: float in [-6.45, -2.95]:
 		_caixa(Vector3(x, 0.032, 0.5), Vector3(0.14, 0.02, 15.0), COR_AMARELO, false)
 	_caixa(Vector3(-2.1, 0.034, 0), Vector3(1.5, 0.02, 0.35), CORES_BOCAS[0], false)
+	_caixa(Vector3(-2.1, 0.034, LINHA_BITREM), Vector3(1.5, 0.02, 0.35), CORES_BOCAS[-1], false)
 	var luz := OmniLight3D.new()
 	luz.position = Vector3(0.6, 5.0, -1.0)
 	luz.light_color = Color(0.95, 0.97, 1.0)

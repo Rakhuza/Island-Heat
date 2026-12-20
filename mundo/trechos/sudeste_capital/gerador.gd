@@ -670,6 +670,8 @@ func carretas_iniciais() -> Dictionary:
 		"prancha": patio_obras.vaga_prancha(),
 		"bitrem_graneleiro_dianteira": patio_cargas.vaga("bitrem_graneleiro_dianteira"),
 		"bitrem_graneleiro_traseira": patio_cargas.vaga("bitrem_graneleiro_traseira"),
+		"bitrem_tanque_dianteira": patio_cargas.vaga("bitrem_tanque_dianteira"),
+		"bitrem_tanque_traseira": patio_cargas.vaga("bitrem_tanque_traseira"),
 	}
 
 

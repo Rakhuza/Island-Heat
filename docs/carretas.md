@@ -1,6 +1,6 @@
 # Island Heat — plano das carretas
 
-Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, o bitrem graneleiro está pronto, e o modelo do bitrem tanque espera a aprovação de Thomas; faltam o baú e o florestal.
+Quarta leva do plano dos caminhões ([caminhoes.md](caminhoes.md)), iniciada em 19 de dezembro de 2026. Plano aprovado por Thomas no mesmo dia. Andamento: etapas 1 a 7 feitas; na 8, os bitrens graneleiro e tanque estão prontos; faltam o baú e o florestal.
 
 ## Decidido por Thomas
 
@@ -171,12 +171,20 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem graneleiro Araponga](imagens/carretas/bitrem_graneleiro.png)
 
    ![Bitrem graneleiro no pátio de cargas](imagens/bitrem-graneleiro-patio.jpg)
-   - **Tanque Portomar, modelo feito, à espera da aprovação:** pintado como um cargueiro, azul-marinho em cima, zarcão embaixo e a linha-d'água branca. O nome se parte em PORTO e MAR, nos dois lados, e só se completa com as duas engatadas; a âncora vai do lado do MAR e nas pontas. Atrás, a placa VEÍCULO LONGO, o painel 33/1203 e a frase "DOIS CASCOS E UM CAPITÃO".
+   - ✅ **Tanque Portomar** (20 de dezembro de 2026), com a prévia aprovada por Thomas: pintado como um cargueiro, azul-marinho em cima, zarcão embaixo e a linha-d'água branca. O nome se parte em PORTO e MAR, nos dois lados, e só se completa com as duas engatadas; a âncora vai do lado do MAR e nas pontas. Atrás, a placa VEÍCULO LONGO, o painel 33/1203 e a frase "DOIS CASCOS E UM CAPITÃO".
    - **Medidas:** tanques de 5,5 m (o da frente) e 7,0 m, com o oval mais alto que o do simples (2,0 m, contra 1,64). Cabem 17 t de gasolina no da frente e 21 t no de trás. Cada um tem duas bocas de visita em cima e dois engates de descarga à direita; as quatro bocas, juntas, ficam perto dos quatro braços de enchimento.
    - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, só encostam a partir de 80°, como o tanque simples.
    - 12,8 e 11,8 mil triângulos. Gerador em `ferramentas/blender/carretas/gerar_bitrem_tanque.py`, com as peças do `gerar_tanque.py`; o que é comum aos bitrens (quinta roda, chassi da frente, eixos) fica em `bitrem.py`.
+   - **Encher:** com o meio das quatro bocas no meio da pista (até 1,2 m), os quatro braços descem, um em cada boca, e os dois tanques enchem juntos em 15 s. Também dá para encher um de cada vez, com o meio dele no meio da pista: descem só os dois braços mais perto.
+   - **Posto do Trevo:** cada tanque tem a sua mangueira, o de trás na primeira boca e o da frente na última (`DescargaPosto.Saida`). Uma linha azul nova na via marca onde param os engates do da frente; a vermelha continua a do tanque simples. K liga as duas e as 38 t descem em 15 s. Com um só ao alcance, liga só a dele.
+   - **Vagas:** no terminal, ao norte do bitrem graneleiro, com 4,5 m entre os dois. Um save de antes ganha os dois nelas.
+   - **Estabilidade:** 0,71 vazio e 0,43 com 38 t; o da frente sozinho, 0,40 cheio. Um pouco mais firme que o graneleiro.
+   - **Medido, Estrada antiga** (vazio e cheio): Grizzly com os dois, 85,96 e 124,15 s. Só com o da frente: Grizzly 83,66 e 108,74 s; Älg 82,28 e 108,93 s; Amboss 82,88 e 110,82 s; Kabuto 81,75 e 109,73 s. Cheio, é uns 2 s mais rápido que o graneleiro, pelo ar e pelo centro de massa.
+   - **Teste novo** (`testes/bitrem_tanque.tscn`): o Grizzly forma o bitrem de ré, enche no pátio, descarrega no posto e dá a volta na via de serviço dirigindo; do pátio à avenida ele é posto no lugar.
 
    ![Bitrem tanque Portomar](imagens/carretas/bitrem_tanque.png)
+
+   ![Bitrem tanque no pátio e no posto](imagens/bitrem-tanque-posto.jpg)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois

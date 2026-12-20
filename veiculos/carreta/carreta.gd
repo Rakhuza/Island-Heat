@@ -941,8 +941,9 @@ func usar_bocas() -> String:
 	return "Descarregando %s." % descrever_carga()
 
 
-## O K de um bitrem: abre as bocas de todas as carretas que estão na moega com
-## carga, ou fecha as abertas. Devolve o texto para o jogador.
+## O K de um bitrem: abre as bocas (ou liga as mangueiras) de todas as carretas
+## que estão no ponto de descarga com carga, ou fecha as abertas. Devolve o texto
+## para o jogador.
 func usar_bocas_do_conjunto() -> String:
 	var lista := unidades()
 	if lista.size() == 1:
@@ -951,20 +952,25 @@ func usar_bocas_do_conjunto() -> String:
 	if not abertas.is_empty():
 		for c: Carreta in abertas:
 			c.usar_bocas()
-		return "Bocas fechadas."
+		return "Recolhendo as mangueiras." if modelo.tem_mangueira() else "Bocas fechadas."
 	if velocidade_kmh() > VELOCIDADE_MANOBRA:
-		return "Pare para abrir as bocas do bitrem."
+		return "Pare para ligar as mangueiras do bitrem." if modelo.tem_mangueira() else "Pare para abrir as bocas do bitrem."
 	var cheias := lista.filter(func(c: Carreta) -> bool: return c.peso_carga > 0.0)
 	if cheias.is_empty():
 		return "O bitrem está vazio."
 	var prontas := cheias.filter(func(c: Carreta) -> bool: return c.no_descarregador)
 	if prontas.is_empty():
-		return "Pare com as bocas do fundo em cima da moega para descarregar."
+		return "Pare com os engates da carreta da frente, do lado direito, na linha azul da descarga de um posto." if modelo.tem_mangueira() else "Pare com as bocas do fundo em cima da moega para descarregar."
 	for c: Carreta in prontas:
 		c.usar_bocas()
+	var qual := "da frente" if prontas[0] == self else "de trás"
+	if modelo.tem_mangueira():
+		if prontas.size() == cheias.size():
+			return "Ligando %s para descarregar %s." % ["as duas mangueiras" if prontas.size() > 1 else "a mangueira", descrever_carga_do_conjunto()]
+		return "Ligando só a mangueira do tanque %s: a outra não alcança." % qual
 	if prontas.size() == cheias.size():
 		return "Descarregando %s." % descrever_carga_do_conjunto()
-	return "Descarregando só a carreta %s: a boca da outra está fora da moega." % ("da frente" if prontas[0] == self else "de trás")
+	return "Descarregando só a carreta %s: a boca da outra está fora da moega." % qual
 
 
 func _usar_mangueira() -> String:
@@ -1032,7 +1038,11 @@ func _escoar(delta: float) -> void:
 	if peso_carga <= 0.0:
 		bocas_abertas = false
 		estado_mudou.emit()
-		Eventos.aviso.emit("Tanque vazio. Pode sair." if modelo.tem_mangueira() else "Carreta vazia.")
+		var todas := (dianteira if is_instance_valid(dianteira) else self).unidades()
+		if todas.size() == 1 or todas.any(func(c: Carreta) -> bool: return c.peso_carga > 0.0 and not c.bocas_abertas):
+			Eventos.aviso.emit("Tanque vazio. Pode sair." if modelo.tem_mangueira() else "Carreta vazia.")
+		elif todas.all(func(c: Carreta) -> bool: return c.peso_carga <= 0.0):
+			Eventos.aviso.emit("Bitrem vazio. Pode sair.")
 
 
 ## A superfície da carga, a lona, as tampas e as gavetas seguem o estado.

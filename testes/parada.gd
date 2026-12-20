@@ -48,7 +48,7 @@ func _medir(cheia: bool, na_vaga: bool) -> void:
 			c.definir_conteiner("portomar" if cheia else "")
 		else:
 			c.definir_peso_carga(c.modelo.carga_maxima if cheia else 0.0)
-		c.teleportar(iniciais[c.modelo.id()] if na_vaga else Transform3D(Basis(Vector3.UP, 0.3 + i), Vector3(-160 + i * 28, 1.4, -260)))
+		c.teleportar(iniciais[c.modelo.id()] if na_vaga else Transform3D(Basis(Vector3.UP, 0.3 + i), Vector3(-160 + (i % 8) * 28, 1.4, -260 + (i / 8) * 32)))
 	await _quadros(240)
 	var antes: Array = carretas.map(func(c: Carreta) -> Transform3D: return c.global_transform)
 	await _quadros(120 * SEGUNDOS)

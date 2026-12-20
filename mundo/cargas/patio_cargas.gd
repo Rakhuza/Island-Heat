@@ -33,7 +33,8 @@ const TULHA := Vector3(-2, 0, -32)
 const MOEGA := Vector3(2, 0, 2)
 ## Onde cada carreta começa: o pino-rei, com a frente para leste.
 const VAGAS := {"graneleiro": Vector3(18, 1.32, 25), "bau": Vector3(4, 1.32, 33), "tanque": Vector3(27, 1.32, 41), "florestal": Vector3(32, 1.32, -42), "porta_conteiner": Vector3(22, 1.32, -53),
-	"bitrem_graneleiro_dianteira": Vector3(-8, 1.32, -60), "bitrem_graneleiro_traseira": Vector3(-19, 1.32, -60)}
+	"bitrem_graneleiro_dianteira": Vector3(-8, 1.32, -60), "bitrem_graneleiro_traseira": Vector3(-19, 1.32, -60),
+	"bitrem_tanque_dianteira": Vector3(-2, 1.32, -67), "bitrem_tanque_traseira": Vector3(-13, 1.32, -67)}
 ## O meio do braço de enchimento do tanque.
 const BRACO := Vector3(-8, 0, 14)
 ## O meio da pista em cada grua de toras: a que carrega e a que descarrega.
@@ -336,6 +337,8 @@ func _avisar_entrada() -> void:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
 		elif carro.carreta != null and carro.carreta.ultima().modelo.tem_portas():
 			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
+		elif carro.carreta != null and carro.carreta.unidades().size() > 1 and carro.carreta.modelo.tem_mangueira():
+			Eventos.aviso.emit("Pátio de cargas: pare com o meio do bitrem embaixo dos braços de enchimento para carregar gasolina. Ela é entregue no Posto do Trevo.")
 		elif carro.carreta != null and carro.carreta.modelo.tem_mangueira():
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo do braço de enchimento para carregar gasolina. Ela é entregue no Posto do Trevo.")
 		elif carro.carreta != null and carro.carreta.modelo.feixes > 0:
