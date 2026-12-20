@@ -201,6 +201,13 @@ Cada etapa é uma branch curta com pull request; cada modelo tem prévia aprovad
    ![Bitrem baú Transilha](imagens/carretas/bitrem_bau.png)
 
    ![Bitrem baú na doca, com a passagem aberta](imagens/bitrem-bau-doca.jpg)
+   - **Florestal Araponga** (modelo pronto, esperando a aprovação de Thomas): o contrário da simples, de fueiros creme e tábuas verdes embaixo das toras. O nome só se lê inteiro com as duas engatadas, partido como no graneleiro: ARA e PONGA à esquerda, ARAPO e NGA à direita, com o pássaro na ponta da frente. Atrás, a placa VEÍCULO LONGO e a frase "UMA PUXA A OUTRA".
+   - **Medidas:** 5,4 m de mesas na da frente e 7,0 m na de trás, com fueiros a 3,8 m do chão (os da simples, 3,7). Cada uma leva quatro feixes, em duas baias de duas camadas: 4,25 t cada na da frente e 5,25 t na de trás, para as 17 e 21 t do plano. 326 toras.
+   - **Proposta para as gruas:** com o meio do conjunto ao lado dela, a mesma grua alcança os oito feixes das duas (9,5 m no pior caso, para 11,4 m de lança). Enche primeiro a da frente e esvazia primeiro a de trás, uns 30 s, sem andar. Também serve uma de cada vez, parada ao lado dela.
+   - **Folga:** as duas dobram até 90° sem se tocar, também com 3° de inclinação entre elas. Na cabine do Grizzly, igual à florestal simples: só as mangueiras, a partir de 56°. Na simples, dois esquadros da primeira mesa atravessavam a quinta roda do cavalo; saíram do modelo.
+   - 14,1 mil triângulos cada. Gerador em `ferramentas/blender/carretas/gerar_bitrem_florestal.py`, com as peças do `gerar_florestal.py`.
+
+   ![Bitrem florestal Araponga](imagens/carretas/bitrem_florestal.png)
 9. **Tráfego e IA:** as carretas novas no sorteio da rodovia e da parada de caminhões; bitrem só com 6x4.
 
 ## Fica para depois
