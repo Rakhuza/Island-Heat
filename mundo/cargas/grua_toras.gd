@@ -3,11 +3,12 @@ extends Patio
 ## Uma grua de toras do pátio de cargas (docs/carretas.md), ao lado da pista. A
 ## de carga (poe = true) pega os feixes numa mesa de roletes, que os traz do
 ## depósito, e os põe um a um na florestal; a de descarga tira os feixes dela e
-## os deixa na mesa, que os leva para a serraria. Trabalha sozinha com a
-## carreta parada ao lado, com ou sem cavalo, virada para qualquer um dos dois
-## sentidos; se a carreta anda, devolve o que leva e volta ao lugar. A pista
-## corre ao longo do eixo X e a origem é o meio dela, no chão; a grua fica ao
-## norte (-Z).
+## os deixa na mesa, que os leva para a serraria. Com o meio de um bitrem ao
+## lado, alcança as duas carretas: enche primeiro a da frente e esvazia primeiro
+## a de trás. Trabalha sozinha com a carreta parada ao lado, com ou sem cavalo,
+## virada para qualquer um dos dois sentidos; se a carreta anda, devolve o que
+## leva e volta ao lugar. A pista corre ao longo do eixo X e a origem é o meio
+## dela, no chão; a grua fica ao norte (-Z).
 ##
 ## Contrato:
 ##   recebe   poe (antes de entrar na árvore)
@@ -69,6 +70,7 @@ var _vez := 0
 ## Quanto falta para o feixe da mesa chegar (carga) ou quanto já correu (descarga).
 var _mesa := 0.0
 var _aberta := 1.0
+## Com quem ela já falou (a primeira das que está atendendo).
 var _avisou: Carreta
 
 var _giro: Node3D
@@ -78,6 +80,10 @@ var _garra: Node3D
 var _dentes: Array[Node3D] = []
 var _feixe_garra: Node3D
 var _feixe_mesa: Node3D
+## De que modelo de carreta é o feixe que está na mesa, e o que ela vai buscar
+## lá dentro, se não serve para a da vez.
+var _na_mesa: ModeloCarreta = MODELO
+var _trocar_por: Carreta
 
 
 func _ready() -> void:
@@ -88,14 +94,16 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_mesa = move_toward(_mesa, 0.0 if poe else CURSO_MESA, VELOCIDADE_MESA * delta)
-	var c := _ao_lado()
-	if c == null:
+	_mesa = move_toward(_mesa, 0.0 if poe and _trocar_por == null else CURSO_MESA, VELOCIDADE_MESA * delta)
+	if _trocar_por != null and _mesa >= CURSO_MESA:
+		_por_na_mesa(_trocar_por, 0)
+	var lista := _ao_lado()
+	if lista.is_empty():
 		_avisou = null
 	if _passo == Passo.PARADA:
-		_comecar(c)
+		_comecar(lista)
 	else:
-		if c != _carreta and _passo in [Passo.LEVANDO, Passo.BUSCANDO]:
+		if not _carreta in lista and _passo in [Passo.LEVANDO, Passo.BUSCANDO]:
 			_viajar(Passo.DESISTINDO, MESA)
 		_tempo = minf(_tempo + delta, _duracao)
 		if _tempo >= _duracao:
@@ -105,50 +113,108 @@ func _physics_process(delta: float) -> void:
 	_por_no_lugar()
 
 
-## A florestal parada ao lado da grua, que ainda tem feixe para pôr ou tirar.
-func _ao_lado() -> Carreta:
+## As florestais paradas ao lado da grua, da frente para trás: as duas de um
+## bitrem, com o meio das cargas dele no meio da pista, ou a que estiver com o
+## meio da carga lá.
+func _ao_lado() -> Array[Carreta]:
 	for no in get_tree().get_nodes_in_group(Carreta.GRUPO):
 		var c := no as Carreta
-		if c == null or c.modelo.feixes <= 0 or not MATERIAL in c.modelo.materiais or c.velocidade_kmh() > VELOCIDADE:
+		if c == null or is_instance_valid(c.dianteira) or c.velocidade_kmh() > VELOCIDADE:
 			continue
-		var d := to_local(c.global_transform * c.modelo.carga_base)
-		var tras := global_basis.inverse() * c.global_basis.z
-		if absf(d.x) < FOLGA_AO_LONGO and absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0 \
-				and absf(rad_to_deg(atan2(tras.z, absf(tras.x)))) < ANGULO:
-			return c
+		var lista: Array[Carreta] = []
+		for u in c.unidades():
+			if u.modelo.feixes > 0 and MATERIAL in u.modelo.materiais:
+				lista.append(u)
+		if lista.size() > 1 and lista.all(_alinhada):
+			var a := lista[0].global_transform * lista[0].modelo.lugar_do_feixe(0)
+			var b := lista[-1].global_transform * lista[-1].modelo.lugar_do_feixe(lista[-1].modelo.baias - 1)
+			if absf(to_local((a + b) * 0.5).x) < FOLGA_AO_LONGO:
+				return lista
+		for u in lista:
+			if _alinhada(u) and absf(to_local(u.global_transform * u.modelo.carga_base).x) < FOLGA_AO_LONGO:
+				return [u]
+	return []
+
+
+## Na pista, ao longo dela, virada para qualquer um dos dois lados.
+func _alinhada(c: Carreta) -> bool:
+	var d := to_local(c.global_transform * c.modelo.carga_base)
+	var tras := global_basis.inverse() * c.global_basis.z
+	return absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0 and absf(rad_to_deg(atan2(tras.z, absf(tras.x)))) < ANGULO
+
+
+## A carreta que recebe (a primeira com lugar) ou entrega (a última com carga) o
+## próximo feixe; null se acabou. `contando` conta um feixe a mais nessa carreta:
+## o que está na garra.
+func _da_vez(lista: Array[Carreta], contando: Carreta = null) -> Carreta:
+	if poe:
+		for c in lista:
+			if c.feixes_postos() + (1 if c == contando else 0) < c.modelo.feixes:
+				return c
+		return null
+	for i in range(lista.size() - 1, -1, -1):
+		if lista[i].feixes_postos() > 0:
+			return lista[i]
 	return null
 
 
-func _comecar(c: Carreta) -> void:
+func _comecar(lista: Array[Carreta]) -> void:
+	if lista.is_empty():
+		_carreta = null
+		return
+	var c := _da_vez(lista)
 	if c == null:
+		if _avisou != lista[0]:
+			_avisou = lista[0]
+			var qual := "O bitrem já está cheio" if lista.size() > 1 else "A florestal já está cheia"
+			var vazia := "O bitrem está vazio" if lista.size() > 1 else "A florestal está vazia"
+			Eventos.aviso.emit("%s. Para descarregar, pare na grua da serraria." % qual if poe else "%s. Para carregar, pare na grua do depósito de toras." % vazia)
+		elif _carreta != null:
+			Eventos.aviso.emit(_acabou(lista))
+		_carreta = null
 		return
-	var postos := c.feixes_postos()
-	var acabou := postos >= c.modelo.feixes if poe else postos <= 0
-	if acabou:
-		if _avisou == null:
-			_avisou = c
-			Eventos.aviso.emit("A florestal já está cheia. Para descarregar, pare na grua da serraria." if poe else "A florestal está vazia. Para carregar, pare na grua do depósito de toras.")
-		elif _carreta == c:
-			_carreta = null
-			Eventos.aviso.emit("Florestal cheia: %s. As cintas prendem quando você andar." % c.descrever_carga() if poe else "Florestal vazia. Pode sair.")
-		return
-	if not c.lona_livre():
-		c.abrir_lona()
-	if _avisou != c:
-		_avisou = c
+	for u in lista:
+		if not u.lona_livre():
+			u.abrir_lona()
+	if _avisou != lista[0]:
+		_avisou = lista[0]
 		Eventos.aviso.emit("A grua vai pôr as toras, um feixe por vez. Dá para sair antes de encher." if poe else "A grua vai tirar as toras, um feixe por vez.")
+	if poe and _na_mesa != c.modelo and _trocar_por == null:
+		# O feixe que espera na mesa não é do comprimento desta: volta para dentro.
+		_trocar_por = c
 	# A mesa precisa ter um feixe para pegar, ou estar livre para o próximo.
-	var pronta := _mesa <= 0.0 if poe else _mesa >= CURSO_MESA * 0.5
+	var pronta := _mesa <= 0.0 and _trocar_por == null if poe else _mesa >= CURSO_MESA * 0.5
 	if not c.lona_livre() or not pronta:
 		return
 	_carreta = c
-	_vez = postos if poe else postos - 1
+	_vez = c.feixes_postos() if poe else c.feixes_postos() - 1
+	_vestir(_feixe_garra, c, _vez)
 	if poe:
 		levando = true
 		_mesa = CURSO_MESA
+		var proxima := _da_vez(lista, c)
+		if proxima != null:
+			_por_na_mesa(proxima, _vez + 1 if proxima == c else proxima.feixes_postos())
 		_viajar(Passo.LEVANDO, _lugar())
 	else:
 		_viajar(Passo.BUSCANDO, _lugar())
+
+
+## O que dizer quando a última que ela atendia encheu ou esvaziou.
+func _acabou(lista: Array[Carreta]) -> String:
+	var conjunto := (lista[0].dianteira if is_instance_valid(lista[0].dianteira) else lista[0]).unidades()
+	if lista.size() > 1:
+		return "Bitrem cheio: %s. As cintas prendem quando você andar." % lista[0].descrever_carga_do_conjunto() if poe else "Bitrem vazio. Pode sair."
+	if conjunto.size() > 1:
+		var qual := "da frente" if lista[0] == conjunto[0] else "de trás"
+		return "Carreta %s cheia: %s. Para a outra, pare com o meio dela ao lado da grua." % [qual, lista[0].descrever_carga()] if poe else "Carreta %s vazia. Para a outra, pare com o meio dela ao lado da grua." % qual
+	return "Florestal cheia: %s. As cintas prendem quando você andar." % lista[0].descrever_carga() if poe else "Florestal vazia. Pode sair."
+
+
+func _por_na_mesa(c: Carreta, qual: int) -> void:
+	_trocar_por = null
+	_na_mesa = c.modelo
+	_vestir(_feixe_mesa, c, qual)
 
 
 func _viajar(passo: Passo, para: Vector3) -> void:
@@ -172,11 +238,13 @@ func _chegar() -> void:
 		Passo.TRAZENDO:
 			levando = false
 			_mesa = 0.0
+			_por_na_mesa(_carreta, _vez)
 			_passo = Passo.PARADA
 		Passo.DESISTINDO:
 			# Na carga, o feixe volta para a mesa.
 			if levando:
 				_mesa = 0.0
+				_por_na_mesa(_carreta, _vez)
 			levando = false
 			_carreta = null
 			_passo = Passo.PARADA
@@ -334,6 +402,22 @@ func _montar_mesa() -> void:
 	luz.omni_range = 16.0
 	luzes.append(luz)
 	add_child(luz)
+
+
+## Troca o feixe mostrado em `no` por uma cópia do feixe `qual` da carreta, do
+## jeito que ela está virada.
+func _vestir(no: Node3D, c: Carreta, qual: int) -> void:
+	var de := c.find_child("feixe_%d" % (qual + 1), true, false) as Node3D
+	if de == null:
+		return
+	for velho in no.get_children():
+		no.remove_child(velho)
+		velho.queue_free()
+	var copia := de.duplicate() as Node3D
+	copia.position = Vector3.ZERO
+	copia.rotation.y = PI / 2.0 if (global_basis.inverse() * c.global_basis.z).x > 0.0 else -PI / 2.0
+	copia.visible = true
+	no.add_child(copia)
 
 
 ## Uma cópia de um dos feixes da camada de baixo da florestal, com a origem no

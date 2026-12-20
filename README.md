@@ -137,6 +137,10 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 ![Bitrem baú na doca, com a passagem aberta](docs/imagens/bitrem-bau-doca.jpg)
 
+**Bitrem florestal:** duas carretas Araponga de fueiros creme, que juntas levam 38 t de toras em oito feixes. Esperam no canto oeste do terminal, ao lado do bitrem graneleiro, e se formam e se soltam como as outras. Na grua do depósito, pare com o meio do conjunto ao lado dela, na marca verde: ela enche as duas sem você andar, primeiro a da frente, em uns 30 segundos. A grua da serraria descarrega, primeiro a de trás. Cheio e alto, é o bitrem que tomba mais fácil. Um save antigo ganha as duas nas vagas delas.
+
+![Bitrem florestal na grua do depósito](docs/imagens/bitrem-florestal-grua.jpg)
+
 **Poliguindaste e caçambas de entulho:** o Imbuia Angico pega caçambas de entulho do chão e as larga onde você quiser. Um jogo novo tem três no pátio de obras, uma vazia e duas com entulho. Dê ré até a caçamba ficar sob os braços e aperte K: o aviso diz quanto falta e para que lado. Com o **Engate** assistido (menu inicial), basta parar perto, e ela se alinha. A manobra leva uns 12 segundos, com o caminhão travado nas sapatas. K de novo larga a caçamba, se houver espaço atrás. Com ela cheia, o caminhão pesa quase o dobro. As caçambas ficam salvas onde você as deixar.
 
 ![Imbuia Angico pegando uma caçamba de entulho](docs/imagens/poliguindaste.jpg)
@@ -177,7 +181,7 @@ camera/                       câmeras: perseguição, interna, frontal, capô e
 ui/                           menu inicial, showroom, palco de vitrine, HUD, painel de resultado e menu da garagem
 passeio_ilha.tscn / .gd       passeio livre pela ilha inteira, com tráfego comum e corredores
 addons/terrain_3d/            plugin Terrain3D 1.1.0
-testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, florestal e gruas de toras, porta-contêiner e pórtico, prancha e embarque de caminhões, bitrem graneleiro, bitrem tanque e mangueiras, bitrem baú e a passagem na doca, carretas paradas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
+testes/                       piloto automático, rival, peças, nitro, largada, turbo, garagem, menu e showroom, cegonha e engate, carga na cegonha, peso das carretas, graneleiro e pátio de cargas, baú e doca, tanque, braço de enchimento e descarga no posto, florestal e gruas de toras, porta-contêiner e pórtico, prancha e embarque de caminhões, bitrem graneleiro, bitrem tanque e mangueiras, bitrem baú e a passagem na doca, bitrem florestal, carretas paradas, a IA puxando a cegonha, veículos do mundo, câmeras, trevo, fluxo da corrida, ilha, tráfego da ilha e ferramentas
 assets/modelos/               carros/ (um .glb por carro) e personalizacao/<categoria>/ (peças de estilo)
 assets/terreno/               relevo, pisos, cores, vias, viadutos e construções da ilha (gerados por ferramentas/mapa/)
 ferramentas/blender/          geradores do Blender: comum.py, carros/ e pecas/ (fora do projeto Godot)
