@@ -94,7 +94,7 @@ func _carga() -> String:
 	var i := carro.implemento
 	var texto := i.descrever_carga() if i != null else ""
 	if carro.carreta != null:
-		texto = carro.carreta.descrever_carga()
+		texto = carro.carreta.descrever_carga_do_conjunto()
 	return "Carga: %s   " % texto if texto != "" else ""
 
 

@@ -645,7 +645,10 @@ func _mudar_rampas(esta: Carreta = null) -> void:
 		alvo = Carreta.mais_proxima(global_position, Carreta.RAIO_RAMPAS, true)
 	if alvo == null:
 		return
-	if alvo.modelo.tem_bocas() or alvo.modelo.tem_mangueira():
+	if alvo.modelo.tem_bocas():
+		Eventos.aviso.emit(alvo.usar_bocas_do_conjunto())
+		return
+	if alvo.modelo.tem_mangueira():
 		Eventos.aviso.emit(alvo.usar_bocas())
 		return
 	if alvo.modelo.tem_portas():

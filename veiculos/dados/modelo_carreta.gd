@@ -81,6 +81,10 @@ const NOMES_RAMPAS := {
 @export var quinta_roda: Vector3 = Vector3.ZERO
 ## Pode ser a segunda carreta de um bitrem (engata na quinta roda de outra).
 @export var serve_de_segunda: bool = false
+## Meia largura do prato da quinta roda que segura esta carreta de lado (m): o
+## peso apoiado nele, vezes isto, é o quanto quem puxa a ajuda a não tombar.
+## 0 = só as rodas dela a seguram.
+@export var apoio_lateral: float = 0.0
 
 @export_group("Pés de apoio")
 ## Distância do pino-rei aos pés (para trás), meia distância entre eles e a
@@ -119,6 +123,9 @@ const NOMES_RAMPAS := {
 ## metade, o centro de massa fica mais baixo.
 @export var carga_base: Vector3 = Vector3(0, 0.1, 5.5)
 @export var carga_altura: float = 1.6
+## Onde a caixa aberta em cima começa e acaba por dentro, em Z: só as bicas em
+## cima dela despejam (igual = todas).
+@export var caixa_carga: Vector2 = Vector2.ZERO
 
 @export_group("Baú")
 ## Quanto cada porta de trás gira para abrir, em graus (0 = não tem portas).
@@ -241,6 +248,14 @@ func centro_da_carga(kg: float) -> Vector3:
 		# A caixa é sempre da mesma altura, com a carga mais para baixo.
 		return carga_base + Vector3.UP * carga_altura * 0.5
 	return carga_base + Vector3.UP * carga_altura * cheia * 0.5
+
+
+## O meio dos eixos, em Z: onde as rodas seguram o peso.
+func apoio_das_rodas() -> float:
+	var soma := 0.0
+	for z in eixos:
+		soma += z
+	return soma / eixos.size() if not eixos.is_empty() else 0.0
 
 
 ## A altura do piso do andar em `z`.
