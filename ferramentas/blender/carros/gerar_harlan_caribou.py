@@ -379,6 +379,10 @@ def construir():
     yg = Y_FRENTE + 0.03
     partes.append(caixa("moldura_grade", (-0.72, Y_FRENTE - 0.04, 0.98), (0.72, yg, 1.66), M["cromo"], 0.02))
     det.quad_frontal(-0.66, 0.66, 1.02, 1.62, yg + 0.002, M["grade"])
+    # barras deitadas em relevo, sobre as da figura
+    for gy in range(40, 154, 14):
+        z = 1.62 - 0.60 * (gy + 3) / 160
+        partes.append(caixa("barra_grade", (-0.63, yg - 0.004, z - 0.009), (0.63, yg + 0.020, z + 0.009), M["cromo"], 0.0))
     far = Malha("farois")
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.76, lado * 1.12))
@@ -389,11 +393,14 @@ def construir():
     # para-choque cromado e o letreiro
     yp = Y_FRENTE + 0.18
     partes.append(solido_extrudado("parachoque_d", [(Y_FRENTE - 0.02, 0.48), (yp - 0.03, 0.48), (yp, 0.53), (yp, 0.78), (yp - 0.03, 0.82), (Y_FRENTE - 0.02, 0.82)],
-                                   -1.22, 1.22, M["cromo"], chanfro=0.02, segmentos=2))
+                                   -1.22, 1.22, M["cromo"], chanfro=0.03, segmentos=3, tampas_retas=True, limitar=False))
+    for x in (-1.02, -0.50, 0.50, 1.02):
+        for z in (0.56, 0.75):
+            partes.append(cilindro_s("parafuso", (x, yp + 0.002, z), 0.014, 0.012, "Y", M["aco"], 10))
     partes.append(caixa("suporte_placa", (-0.215, yp - 0.01, 0.56), (0.215, yp + 0.008, 0.71), M["plastico"], 0.003))
     det.quad_frontal(-0.20, 0.20, 0.57, 0.70, yp + 0.011, M["placa"])
     for lado in (1, -1):
-        partes.append(cilindro_s("gancho", (lado * 0.48, yp + 0.02, 0.65), 0.045, 0.06, "Y", M["chassi"], 16))
+        partes.append(tubo("gancho", [(lado * 0.48, yp - 0.08, 0.50), (lado * 0.48, yp - 0.06, 0.42), (lado * 0.48, yp - 0.01, 0.385), (lado * 0.48, yp + 0.04, 0.40), (lado * 0.48, yp + 0.055, 0.445)], 0.020, M["chassi"], 8))
 
     # ---------------------------------------------- cabine simples
     baixa = solido_extrudado("cabine_baixa", [(Y_CAB_T, Z_CAB_B), (Y_CAB_F, Z_CAB_B), (Y_CAB_F, Z_CINT), (Y_CAB_T, Z_CINT)],
@@ -402,7 +409,13 @@ def construir():
     sup_baixa = Superficie(baixa)
     cab = Cabine(Z_CINT, Z_TETO, W_CAB - 0.02, W_CAB - 0.10)
     para_brisa = [(Y_CAB_F - 0.03, Z_CINT), (Y_CAB_F - 0.16, 2.68)]
-    alta = cab.solido(para_brisa + [(Y_CAB_F - 0.26, Z_TETO), (Y_CAB_T + 0.02, Z_TETO), (Y_CAB_T, Z_CINT)], M["pintura"], chanfro=0.07)
+    # a frente do teto vira em curva
+    y, z = para_brisa[1]
+    curva_teto = []
+    for g in (30, 50, 70, 84):
+        y, z = y - 0.0614 * math.sin(math.radians(g)), z + 0.0614 * math.cos(math.radians(g))
+        curva_teto.append((y, z))
+    alta = cab.solido(para_brisa + curva_teto + [(Y_CAB_T + 0.02, Z_TETO), (Y_CAB_T, Z_CINT)], M["pintura"], chanfro=0.06, limitar=False)
     partes.append(alta)
     sup_alta = Superficie(alta)
     vid = Malha("vidros")
@@ -415,23 +428,34 @@ def construir():
     cab.vidro_inclinado(vid, (Y_CAB_T, Z_CINT), (Y_CAB_T + 0.02, Z_TETO), 0.30, 0.40, M["vidro"], 0.008, False)
     partes.append(vid.objeto())
     partes.append(caminhao.cinta_cabine(W_CAB + 0.004, Y_CAB_T - 0.004, Y_CAB_F + 0.004, 0.06, Z_CINT, M["pintura"], sobe=0.014, desce=0.016))
-    partes.append(caixa("coluna_parabrisa", (-0.03, Y_CAB_F - 0.16, 2.00), (0.03, Y_CAB_F - 0.02, 2.67), M["pintura"], 0.008))
+    y_vid = lambda z: Y_CAB_F - 0.03 - 0.13 * (z - Z_CINT) / (2.68 - Z_CINT)
+    partes.append(solido_extrudado("coluna_parabrisa", [(y_vid(1.97) + 0.012, 1.97), (y_vid(2.66) + 0.012, 2.66), (y_vid(2.66) - 0.07, 2.66), (y_vid(1.97) - 0.07, 1.97)],
+                                   -0.03, 0.03, M["pintura"], chanfro=0.008, segmentos=2))
     sup_baixa.friso_lateral(det, [(0.14, 1.92), (0.14, 1.06), (1.28, 1.06), (1.28, 1.92)], 0.010, M["junta"], desloc=0.002, passos=5)
     sup_alta.friso_lateral(det, [(0.14, 1.98), (0.14, 2.68), (1.14, 2.68)], 0.010, M["junta"], desloc=0.002, passos=4)
     sup_baixa.placa_lateral(det, Y_CAB_T + 0.065, Y_CAB_F - 0.065, 1.30, 1.42, M["faixas"], desloc=0.0012, divisoes=(2, 1))
-    partes += caixa_lados("macaneta", W_CAB + 0.012, W_CAB + 0.03, 0.24, 0.44, 1.78, 1.82, M["cromo"], 0.008)
+    partes += sup_baixa.peca_lateral("macaneta", 0.24, 0.44, 1.78, 1.82, 0.024, M["cromo"], 0.008)
     pala = [(Y_CAB_F - 0.28, 2.68), (Y_CAB_F - 0.28, 2.72), (Y_CAB_F - 0.10, 2.72), (Y_CAB_F + 0.04, 2.68), (Y_CAB_F + 0.07, 2.63), (Y_CAB_F + 0.055, 2.62), (Y_CAB_F + 0.02, 2.66), (Y_CAB_F - 0.12, 2.68)]
     partes.append(solido_extrudado("pala", pala, -0.93, 0.93, M["cromo"], chanfro=0.0))
+    for lado in (1, -1):
+        a, b = sorted((lado * 0.922, lado * 0.938))
+        partes.append(solido_extrudado("aba_pala", [(Y_CAB_F - 0.10, 2.72), (Y_CAB_F + 0.04, 2.68), (Y_CAB_F + 0.07, 2.63), (Y_CAB_F + 0.03, 2.60), (Y_CAB_F - 0.10, 2.62)], a, b, M["cromo"], chanfro=0.0))
+    # limpadores: pivô, braço e palheta, deitados no vidro
+    for x in (-0.54, 0.06):
+        partes.append(cilindro_s("pivo_limpador", (x, y_vid(1.985) + 0.012, 1.985), 0.019, 0.05, "Y", M["chassi"], 10))
+        partes.append(tubo("braco_limpador", [(x, y_vid(1.985) + 0.034, 1.985), (x + 0.20, y_vid(2.035) + 0.032, 2.035), (x + 0.30, y_vid(2.05) + 0.026, 2.050)], 0.008, M["chassi"], 5))
+        partes.append(tubo("palheta", [(x + 0.04, y_vid(2.045) + 0.018, 2.045), (x + 0.44, y_vid(2.060) + 0.018, 2.060)], 0.010, M["chassi"], 5))
+    for lado in (1, -1):      # pega-mão atrás da porta
+        xx = lambda z: lado * cab.meia(z)
+        partes.append(tubo("pega_mao", [(xx(2.05), 0.07, 2.05), (xx(2.06) + lado * 0.05, 0.07, 2.06), (xx(2.10) + lado * 0.058, 0.07, 2.10),
+                                        (xx(2.50) + lado * 0.058, 0.07, 2.50), (xx(2.54) + lado * 0.05, 0.07, 2.54), (xx(2.55), 0.07, 2.55)], 0.012, M["cromo"], 8))
     for x in (-0.66, -0.33, 0.0, 0.33, 0.66):
         partes.append(caixa("base_luz_teto", (x - 0.06, Y_CAB_F - 0.48, Z_TETO - 0.01), (x + 0.06, Y_CAB_F - 0.36, Z_TETO + 0.012), M["chassi"], 0.0))
         partes.append(solido_extrudado("luz_teto", [(Y_CAB_F - 0.47, Z_TETO), (Y_CAB_F - 0.45, Z_TETO + 0.045), (Y_CAB_F - 0.40, Z_TETO + 0.055), (Y_CAB_F - 0.37, Z_TETO + 0.03), (Y_CAB_F - 0.365, Z_TETO)],
                                        x - 0.045, x + 0.045, M["ambar"], chanfro=0.0))
-    for x in (-0.54, 0.06):
-        partes.append(caixa("limpador", (x, Y_CAB_F - 0.025, Z_CINT + 0.07), (x + 0.44, Y_CAB_F + 0.005, Z_CINT + 0.09), M["chassi"], 0.0))
     for lado in (1, -1):
-        a, b = sorted((lado * (W_CAB - 0.06), lado * (W_CAB + 0.24)))
-        for z in (2.06, 2.56):
-            partes.append(caixa("braco_retrovisor", (a, Y_CAB_F - 0.18, z), (b, Y_CAB_F - 0.16, z + 0.025), M["cromo"], 0.0))
+        for z in (2.07, 2.57):
+            partes.append(cilindro_s("braco_retrovisor", (lado * (W_CAB + 0.09), Y_CAB_F - 0.17, z), 0.014, 0.30, "X", M["cromo"], 10))
         a, b = sorted((lado * (W_CAB + 0.12), lado * (W_CAB + 0.32)))
         partes.append(caixa("retrovisor", (a, Y_CAB_F - 0.22, 2.04), (b, Y_CAB_F - 0.15, 2.60), M["cromo"], 0.024))
         a, b = sorted((lado * (W_CAB + 0.135), lado * (W_CAB + 0.305)))
@@ -440,6 +464,8 @@ def construir():
         a, b = sorted((lado * 0.62, lado * 1.16))
         for z in (0.50, 0.78):
             partes.append(caixa("degrau", (a, 0.82, z), (b, 1.36, z + 0.04), M["aco"], 0.006))
+            for k in range(4):
+                partes.append(caixa("friso_degrau", (a + 0.02, 0.87 + 0.12 * k, z + 0.036), (b - 0.02, 0.92 + 0.12 * k, z + 0.046), M["chassi"], 0.0))
 
     # ---------------------------------------------- chaminé, filtro e tanque
     x, y = 0.98, -0.07
@@ -452,7 +478,7 @@ def construir():
         partes.append(caixa("suporte_chamine", (0.86, y - 0.02, z), (x, y + 0.02, z + 0.04), M["aco"], 0.0))
     partes.append(cilindro_s("filtro_ar", (-0.88, 1.48, 1.70), 0.16, 0.56, "Z", M["cromo"], 20))
     partes.append(cilindro_s("tampa_filtro", (-0.88, 1.48, 2.00), 0.18, 0.05, "Z", M["cromo"], 20))
-    partes.append(caixa("duto_filtro", (-0.88, 1.42, 1.62), (-0.60, 1.54, 1.74), M["chassi"], 0.02))
+    partes.append(tubo("duto_filtro", [(-0.88, 1.48, 1.62), (-0.80, 1.48, 1.58), (-0.68, 1.48, 1.58), (-0.58, 1.48, 1.62)], 0.055, M["chassi"], 12, plano=(0, 1, 0)))
     partes.append(cilindro_s("tanque", (-0.86, -1.00, 0.74), 0.30, 1.30, "Y", M["tanque"], 24))
     for yy in (-1.655, -0.345):
         partes.append(cilindro_s("fundo_tanque", (-0.86, yy, 0.74), 0.275, 0.03, "Y", M["tanque"], 24))
@@ -496,6 +522,7 @@ def construir():
         dentro_t = [(EIXO_TRAS + 0.60 * math.cos(math.radians(g)), RAIO_RODA + 0.60 * math.sin(math.radians(g))) for g in range(162, 17, -12)]
         partes.append(solido_extrudado("paralama_t", arco_t + dentro_t, a, b, M["plastico"], chanfro=0.0))
         partes.append(caixa("parabarro", (a, EIXO_TRAS - 0.66, 0.16), (b, EIXO_TRAS - 0.63, 0.86), M["borracha"], 0.0))
+        partes.append(caixa("friso_parabarro", (a - 0.004, EIXO_TRAS - 0.665, 0.155), (b + 0.004, EIXO_TRAS - 0.625, 0.20), M["aco"], 0.0))
         a, b = sorted((lado * (W_BAU - 0.08), lado * (W_BAU - 0.03)))
         for z in (0.48, 0.72):
             partes.append(caixa("protetor_lateral", (a, EIXO_TRAS + 0.70, z), (b, -1.75, z + 0.07), M["aluminio"], 0.006))
@@ -533,7 +560,7 @@ def construir():
 
     # ---------------------------------------------- traseira
     ypc = Y_BAU_T + 0.10
-    partes.append(caixa("parachoque_t", (-1.15, ypc - 0.10, 0.44), (1.15, ypc, 0.62), M["zebrado"], 0.008))
+    partes.append(caixa("parachoque_t", (-1.15, ypc - 0.10, 0.44), (1.15, ypc, 0.62), M["chassi"], 0.008))   # a faixa zebrada só na face de trás
     det.quad_traseiro(-1.14, 1.14, 0.45, 0.61, ypc - 0.102, M["zebrado"])
     for lado in (1, -1):
         partes.append(caixa("suporte_parachoque", (lado * 0.46 - 0.04, ypc - 0.08, 0.50), (lado * 0.46 + 0.04, ypc + 0.24, 0.98), M["chassi"], 0.0))
@@ -542,6 +569,7 @@ def construir():
         x0, x1 = sorted((lado * 0.72, lado * 1.10))
         partes.append(caixa("caixa_lanterna", (x0 - 0.02, ypc - 0.06, 0.66), (x1 + 0.02, ypc + 0.04, 0.84), M["chassi"], 0.008))
         lan.quad_traseiro(x0, x1, 0.68, 0.82, ypc - 0.064, M["lanterna"], espelhar_uv=(lado < 0))
+        aro_retangular(det, x0, x1, 0.68, 0.82, ypc - 0.064, 0.010, 0.010, M["cromo"], frente=False)
     partes.append(caixa("suporte_placa_t", (-0.215, ypc - 0.05, 0.66), (0.215, ypc - 0.04, 0.81), M["chassi"], 0.004))
     det.quad_traseiro(-0.20, 0.20, 0.67, 0.80, ypc - 0.054, M["placa"])
     partes.append(caixa("degrau_t", (-0.35, Y_BAU_T + 0.02, 0.86), (0.35, Y_BAU_T + 0.18, 0.90), M["aco"], 0.004))
