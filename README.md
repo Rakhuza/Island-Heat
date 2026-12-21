@@ -155,6 +155,8 @@ Para mudar o relevo, as cores ou a largura das vias, edite as constantes do `ger
 
 **Baú refrigerado pequeno:** o Tetsuyama Raichō leva quatro paletes, até 3 t, como o baú da carreta. Parado, com uns 2 m livres atrás, K abre as portas; dê ré até a doca de embarque do pátio de cargas e os paletes entram, uma fileira por vez. A chapa da doca desce inclinada até o assoalho dele, que é mais baixo. Na baia de desembarque, eles saem. Andando para a frente, as portas fecham sozinhas. Com 4,8 m, é o menor caminhão da ilha e o que vira mais fechado; cheio, cuidado com as curvas fechadas, que ele tomba.
 
+**Baú refrigerado médio:** o Harlan Caribou leva dez paletes, até 8 t, e usa a doca do mesmo jeito que o Raichō. Vazio, os caminhões leves arrancam mais que ele; carregado, é o mais forte dos caminhões de entrega.
+
 **Freio e ré:** segurando S em movimento, o carro freia até parar. Se você continuar segurando, a ré engata 1 segundo depois. Se soltar e apertar S de novo com o carro parado, a ré engata na hora. W andando de ré freia antes de ir para a frente. O tempo de espera fica em `ATRASO_RE`, no `veiculos/carro/carro.gd`.
 
 ### Acerto de fábrica e tunagem

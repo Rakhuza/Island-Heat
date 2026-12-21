@@ -1,6 +1,6 @@
 extends Node3D
 ## Teste do baú de caminhão (docs/caminhoes.md, quinta leva), com o Tetsuyama
-## Raichō, no jogo inteiro: K abre as portas parado e com espaço atrás, e não
+## Raichō e o Harlan Caribou, um depois do outro, no jogo inteiro: K abre as portas parado e com espaço atrás, e não
 ## andando; ele dá ré dirigindo até a doca de embarque, a chapa niveladora
 ## desce até o assoalho dele, e as duas fileiras entram, 3 t; o centro de
 ## massa vai para a frente com uma fileira só; as portas fecham sozinhas
@@ -107,15 +107,24 @@ func _rodar() -> void:
 	_main.com_veiculos_mundo = false
 	add_child(_main)
 	_piloto = PilotoReto.new()
-	var carro: Carro = _main.carro
-	carro.definir_controlador(_piloto)
+	_main.carro.definir_controlador(_piloto)
 	await _quadros(30)
 	_patio = _main.trecho.patio_cargas
-	_main._on_carro_escolhido(_main.garagem.indice_de("tetsuyama_raicho"))
+	for id: String in ["tetsuyama_raicho", "harlan_caribou"]:
+		var antes := _falhas.size()
+		await _rodar_modelo(id)
+		for i in range(antes, _falhas.size()):
+			_falhas[i] = "%s: %s" % [id, _falhas[i]]
+
+
+func _rodar_modelo(id: String) -> void:
+	var carro: Carro = _main.carro
+	_piloto.modo = PilotoReto.Modo.PARADO
+	_main._on_carro_escolhido(_main.garagem.indice_de(id))
 	await _quadros(4)
 	var bau := carro.implemento as BauCaminhao
 	var m := carro.modelo.implemento as ModeloBauCaminhao
-	_conferir(bau != null and bau.carga == 0.0 and not bau.portas_abertas, "o Raichō começa vazio e de portas fechadas")
+	_conferir(bau != null and bau.carga == 0.0 and not bau.portas_abertas, "começa vazio e de portas fechadas")
 	var visual := carro.get_node("Visual") as CarroVisual
 	_conferir(visual._paletes != null and visual._ventoinha != null, "o modelo tem as portas, os paletes e a hélice")
 
@@ -141,17 +150,19 @@ func _rodar() -> void:
 	# Ré até a doca: a chapa desce e os paletes entram.
 	await _re_ate(PatioCargas.Baia.EMBARQUE)
 	var d := _ate_a_doca(PatioCargas.Baia.EMBARQUE)
-	_medidas.append("de ré, a %.2f m da doca e %.2f m de lado" % [d.x, d.z])
+	_medidas.append("%s de ré a %.2f m da doca e %.2f m de lado" % [id, d.x, d.z])
 	_conferir(bau.na_doca, "chega de ré e encosta (a %.2f m, %.2f m de lado)" % [d.x, d.z])
 	await _quadros(120)
 	var inclinacao: float = _patio._inclinacao[PatioCargas.Baia.EMBARQUE]
+	var piso := _patio.global_transform.affine_inverse() * (carro.global_transform * Vector3(0, m.piso, 0))
+	var esperada := rad_to_deg(atan2(PatioCargas.ALTURA_DOCA - piso.y, PatioCargas.COMPRIMENTO_NIVELADORA))
 	_medidas.append("chapa a %.0f graus" % inclinacao)
-	_conferir(inclinacao > 12.0, "a chapa niveladora desce até o assoalho (%.0f graus)" % inclinacao)
+	_conferir(inclinacao > 5.0 and absf(inclinacao - esperada) < 2.0, "a chapa niveladora desce até o assoalho (%.0f graus, esperado %.0f)" % [inclinacao, esperada])
 	_conferir(bau.carga > 0.0, "os paletes começam a entrar (%.0f kg)" % bau.carga)
-	_conferir(is_equal_approx(bau.carga, m.carga_maxima * 0.5), "uma fileira de cada vez (%.0f kg)" % bau.carga)
+	_conferir(is_equal_approx(bau.carga, bau.peso_da_fileira()), "uma fileira de cada vez (%.0f kg)" % bau.carga)
 	var com_uma := carro.center_of_mass
-	await _quadros(120 * 3)
-	_conferir(is_equal_approx(bau.carga, m.carga_maxima), "as duas fileiras entram: 3 t (%.0f kg)" % bau.carga)
+	await _quadros(int(120 * (PatioCargas.SEGUNDOS_FILEIRA * m.fileiras + 1.0)))
+	_conferir(is_equal_approx(bau.carga, m.carga_maxima), "todas as fileiras entram (%.0f kg)" % bau.carga)
 	_conferir(is_equal_approx(carro.mass, carro.modelo.massa + m.carga_maxima), "o caminhão pesa mais")
 	_conferir(com_uma.z < carro.center_of_mass.z - 0.2, "com uma fileira, o peso fica na frente")
 	_conferir(_avisos.any(func(a: String) -> bool: return a.contains("Baú cheio")), "a doca avisa que encheu")
@@ -168,7 +179,7 @@ func _rodar() -> void:
 
 	# A carga segue o caminhão pela garagem.
 	_main._on_carro_escolhido(0)
-	_main._on_carro_escolhido(_main.garagem.indice_de("tetsuyama_raicho"))
+	_main._on_carro_escolhido(_main.garagem.indice_de(id))
 	bau = carro.implemento as BauCaminhao
 	_conferir(is_equal_approx(bau.carga, m.carga_maxima), "a garagem guarda a carga")
 
@@ -180,7 +191,7 @@ func _rodar() -> void:
 	await _apertar()
 	await _quadros(int(120 * (CargaPaletes.DURACAO_PORTAS + 0.3)))
 	await _re_ate(PatioCargas.Baia.DESEMBARQUE)
-	await _quadros(120 * 4)
+	await _quadros(int(120 * (PatioCargas.SEGUNDOS_FILEIRA * m.fileiras + 1.0)))
 	_conferir(bau.carga == 0.0, "no desembarque, os paletes saem (%.0f kg)" % bau.carga)
 	_conferir(is_equal_approx(carro.mass, carro.modelo.massa), "vazio, volta ao peso de fábrica")
 	_conferir(carro.global_basis.y.y > 0.99, "o caminhão fica de pé")

@@ -299,6 +299,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Imbuia Diesel | Ingá | 1980 | 7400 kg (19.400 kg cheio) | 175 cv | 85 km/h | traseira | 0,86 | 1,02 | 0,86 | 0,48 | 25 |
 | Harlan | Coyote | 1978 | 3600 kg | 120 cv | 110 km/h | traseira | 0,88 | 1,05 | 0,95 | 0,55 | 24 |
 | Harlan | Grizzly | 1979 | 8600 kg | 430 cv (turbo) | 130 km/h | traseira | 0,88 | 1,00 | 0,70 | 0,35 | 26 |
+| Harlan | Caribou | 1984 | 6400 kg (14.400 kg cheio) | 190 cv (turbo) | 105 km/h | traseira | 0,86 | 1,00 | 0,85 | 0,50 | 25 |
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
 | Eisenhardt | Amboss | 1985 | 6800 kg | 330 cv (turbo) | 115 km/h | traseira | 0,88 | 1,00 | 0,92 | 0,62 | 12 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
@@ -313,6 +314,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Imbuia Ingá (vazio) | — | 22,7 s | 84 km/h | 29,1 m (de 84) | 72,63 s | 77,84 s |
 | Harlan Coyote | 19,2 s | 19,6 s | 110 km/h | 44,1 m (de 100) | 64,27 s | 68,23 s |
 | Harlan Grizzly | 10,4 s | 17,3 s | 130 km/h | 50,2 m (de 100) | 63,64 s | 69,22 s |
+| Harlan Caribou (vazio) | 25,7 s | 20,4 s | 105 km/h | 42,4 m (de 100) | 67,50 s | 72,83 s |
 | Norrvik Älg | 10,9 s | 17,6 s | 120 km/h | 48,7 m (de 100) | 63,70 s | 70,83 s |
 | Eisenhardt Amboss | 12,2 s | 17,8 s | 115 km/h | 42,9 m (de 100) | 63,71 s | 68,68 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
@@ -356,6 +358,10 @@ Americana montada no Brasil, de bicudos com motores grandes a gasolina e diesel.
 ![Harlan Grizzly](imagens/carros/harlan-grizzly.png)
 
 **Harlan Grizzly**, o cavalo mecânico 6x4 da Harlan, do fim dos anos 70: nariz longo com radiador alto de moldura cromada, um urso de bronze em cima e HARLAN em creme sobre vermelho, para-lamas soltos de linha corrida, faróis redondos duplos em suportes, para-choque cromado alto, filtros de ar cromados ao lado do capô, cabine estreita de para-brisa dividido com pala, cinco luzes e buzinas no teto, leito separado, duas chaminés, tanques polidos e dois eixos atrás com rodado duplo (o segundo é só visual). Seis cilindros turbodiesel de 430 cv, com turbo de série (35%, enche em 2,2 s) e treze marchas. Sai de fábrica marrom, com faixas creme e laranja. Entre-eixos de 4,90 m (até o meio dos dois eixos de trás) e roda de 0,53 m. Na linha Aerofólio, ganha a **carenagem alta** (−5% de arrasto) ou o **kit comboio** (quebra-mato cromado, fileiras de luzes âmbar e antenas de rádio: +3%); nos faróis, **retangulares** ou **milha**; nas lanternas, **redondas** ou **aletas**.
+
+![Harlan Caribou](imagens/carros/harlan-caribou.png)
+
+**Harlan Caribou**, o baú refrigerado médio de 1984, toco 4x2 de nariz longo: capô de fibra numa peça só com os para-lamas, grade larga preta de barras cromadas com HARLAN em vermelho, quatro faróis retangulares em molduras cromadas, para-choque cromado, cabine simples de para-brisa dividido com pala, cinco luzes no teto, chaminé cromada, filtro de ar e tanque polido. Sai de fábrica vermelho, com as faixas creme. Atrás, o baú frigorífico branco alto, de cantoneiras de alumínio, a faixa azul-marinho com TRANSPORTE FRIGORÍFICO e o filete vermelho, a galhada do caribu na porta, a máquina de frio sobre o teto da cabine e duas portas de inox com varões. Leva dez paletes, até 8 t, que carrega de ré na doca do pátio de cargas: parado, **K** abre e fecha as portas ([caminhoes.md](caminhoes.md#o-pipa-e-os-refrigerados)). Seis cilindros com turbo de série e dez marchas. Vazio, os leves (Coyote e Raichō) arrancam mais; carregado, é o mais forte dos caminhões de entrega. Entre-eixos de 5,60 m e roda de 0,50 m.
 
 ## Norrvik (Suécia)
 
