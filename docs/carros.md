@@ -303,6 +303,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Eisenhardt | Amboss | 1985 | 6800 kg | 330 cv (turbo) | 115 km/h | traseira | 0,88 | 1,00 | 0,92 | 0,62 | 12 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
 | Tetsuyama | Kabuto | 1989 | 6200 kg | 310 cv | 112 km/h | traseira | 0,88 | 1,00 | 1,00 | 0,58 | 22 |
+| Tetsuyama | Raichō | 1988 | 3100 kg (6100 kg cheio) | 105 cv (turbo) | 110 km/h | traseira | 0,86 | 1,00 | 1,00 | 0,55 | 16 |
 
 | Caminhão | 0–100 km/h | 400 m | Vel. alcançada | Frenagem até parar | Estrada antiga | Atalho de terra |
 |---|---|---|---|---|---|---|
@@ -316,6 +317,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Eisenhardt Amboss | 12,2 s | 17,8 s | 115 km/h | 42,9 m (de 100) | 63,71 s | 68,68 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 | Tetsuyama Kabuto | 12,4 s | 17,8 s | 112 km/h | 48,5 m (de 100) | 63,00 s | 69,07 s |
+| Tetsuyama Raichō (vazio) | 19,2 s | 19,5 s | 110 km/h | 46,7 m (de 100) | 66,39 s | 69,83 s |
 
 Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 86,53 s vazia e em 90,48 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
 
@@ -382,6 +384,10 @@ Cara-chatas econômicos e confiáveis, importados e raros na ilha. Os modelos t�
 ![Tetsuyama Kabuto](imagens/carros/tetsuyama-kabuto.png)
 
 **Tetsuyama Kabuto** (*kabuto* é o besouro-rinoceronte, em japonês), o cavalo mecânico 4x2 do fim dos anos 80: cabine leito de cantos arredondados, janela da porta que desce para a frente e janelinha de segurança no pé dela, três luzes verdes no teto, pala cromada curva, cinta cromada na cintura, máscara cromada de barras em relevo com quatro faróis retangulares, TETSUYAMA e o chifre do besouro na frente, para-choque cromado alto, espelho de manobra num braço curvo, armação de tubos de aço com luzes, mangueiras de ar em espiral e escape vertical atrás da cabine, grades laterais de tubo, luzes âmbar ao longo do chassi e para-lamas de inox. V8 diesel aspirado de 310 cv e dez marchas. Sai de fábrica amarelo-ouro, com faixa branca e vermelha. Entre-eixos de 3,15 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor de teto** (−5% de arrasto) ou o **kit dekotora**, o caminhão japonês enfeitado: para-choque de proa, viseira e painéis cromados, letreiro luminoso KABUTO no teto e fileiras de luzes coloridas que acendem com os faróis (+6%); nos faróis, **redondos** ou **amarelos**; nas lanternas, **fileira** ou **blocos**.
+
+![Tetsuyama Raichō](imagens/carros/tetsuyama-raicho.png)
+
+**Tetsuyama Raichō** (*raichō* é o lagópode dos Alpes japoneses, o pássaro que fica branco no inverno), o baú refrigerado pequeno de 1988, o caminhão de entrega da cidade: cabine avançada estreita, de cantos arredondados, azul-gelo, com o painel preto de TETSUYAMA entre os faróis retangulares, espelhos de ponta nos cantos e o para-choque preto. Atrás, o baú frigorífico branco de paredes grossas, com cantoneiras de alumínio, a faixa celeste, REFRIGERADO e um floco de neve em cada ponta, a máquina de frio em cima da cabine (a hélice gira) e duas portas de inox com varões. Leva quatro paletes, até 3 t, que carrega de ré na doca do pátio de cargas: parado, **K** abre e fecha as portas ([caminhoes.md](caminhoes.md#o-pipa-e-os-refrigerados)). Diesel de quatro cilindros com turbo de série e cinco marchas. Com 4,8 m, é o menor caminhão da ilha e o que vira mais fechado: 12,8 m de diâmetro a 20 km/h (o Kabuto, 14,4). Entre-eixos de 2,85 m e roda de 0,35 m.
 
 ## Como os modelos são feitos
 

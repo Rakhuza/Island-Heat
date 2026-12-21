@@ -9,7 +9,8 @@ extends RefCounted
 ## visual: o peso e o estado das portas são da Carreta.
 ##
 ## Contrato:
-##   recebe   o modelo 3D da carreta e o ModeloCarreta (criar())
+##   recebe   o modelo 3D da carreta e o ModeloCarreta (criar()), ou o de um
+##            caminhão com baú e as medidas dele (criar_para())
 ##   oferece  atualizar(delta, abertas, passagem_aberta, cheias, deslizando) a
 ##            cada quadro, definir_fim(z), abertura (das portas: 0 = fechadas,
 ##            1 = encostadas na lateral), passagem (0 a 1) e parada()
@@ -44,24 +45,36 @@ var _fim := 0.0
 static func criar(visual: Node3D, modelo: ModeloCarreta) -> CargaPaletes:
 	if modelo.fileiras <= 0:
 		return null
+	var lugares: Array[float] = []
+	for i in modelo.fileiras:
+		lugares.append(modelo.lugar_da_fileira(i))
+	return criar_para(visual, lugares, modelo.abertura_portas, modelo.traseira)
+
+
+## O mesmo, para quem não é carreta (o baú de um caminhão, ModeloBauCaminhao):
+## o meio de cada fileira em Z, quanto as portas giram (graus) e onde o baú
+## termina atrás.
+static func criar_para(visual: Node3D, lugares: Array[float], abertura_portas: float, traseira: float) -> CargaPaletes:
+	if lugares.is_empty():
+		return null
 	var c := CargaPaletes.new()
-	c._angulo = deg_to_rad(modelo.abertura_portas)
-	c._fim = modelo.traseira
+	c._angulo = deg_to_rad(abertura_portas)
+	c._fim = traseira
 	for par: Array in [["porta_d", 1.0], ["porta_e", -1.0]]:
 		var no := visual.find_child(par[0], true, false) as Node3D
 		if no != null:
 			c._portas.append([no, par[1]])
 	c._enrolar = visual.find_child("porta_enrolar", true, false) as Node3D
 	c._ponte = visual.find_child("ponte", true, false) as Node3D
-	for i in modelo.fileiras:
+	for i in lugares.size():
 		var no := visual.find_child("paletes_%d" % (i + 1), true, false) as Node3D
 		if no == null:
 			continue
-		var fora := c._fim - modelo.lugar_da_fileira(i) + RECUO
+		var fora := c._fim - lugares[i] + RECUO
 		no.visible = false
 		c._fileiras.append(no)
 		c._lugares.append(no.position)
-		c._meios.append(modelo.lugar_da_fileira(i))
+		c._meios.append(lugares[i])
 		c._fora.append(fora)
 		c._falta.append(fora)
 	return c

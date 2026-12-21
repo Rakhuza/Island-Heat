@@ -141,7 +141,7 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
 | Potencial | 25 | 16 | 25 |
 | Frequência | comum | pouco comum (o Tetsuyama mais visto na cidade) | comum |
 | Peculiaridade | fica mais leve conforme molha | o menor caminhão da ilha, faz a curva mais fechada de todos, mas sofre na serra carregado | o mais rápido dos caminhões sem carreta na rodovia; o baú alto pega vento e inclina nas curvas |
-| Estado | modelo em prévia; pronto: enche, molha e seca | a fazer | a fazer |
+| Estado | pronto, no PR #142 | modelo em prévia; pronto: portas e doca | a fazer |
 
 **Rivalidades:** Raichō × Caribou (o refrigerado japonês, pequeno e ágil, contra o americano, grande e forte) e Caribou × Peroba (os médios). O Ingá fica sem rival até chegar outro pipa.
 
@@ -156,13 +156,18 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
 
 **Ordem:**
 1. ✅ **Pipa** (20 de dezembro de 2026): o implemento `Pipa` (`ModeloPipa`, `veiculos/implemento/pipa.gd`). A água é um `MaterialCarga` líquido (`agua.tres`, `liquido`; a gasolina também passou a ser): ela soma na massa e o centro dela desce com o tanque pela metade. K abre e fecha a barra; aberta, ela sai na vazão do modelo (`segundos_esvaziar`) e cada punhado vai por `Carro.despejou`, um a cada 1,6 m andados ou meio segundo parado. O `MontesMundo` ignora os líquidos, e quem cuida deles é o `RastroMolhado` (`mundo/obras/`): decalques escuros e brilhantes de 2,4 m de largura, que secam a partir de 25 s e somem em 70 s, até 220 ao mesmo tempo, fora do save; ligado também no passeio pela ilha. A água saindo é a `AguaCaindo` (`veiculos/implemento/`), que o `CarroVisual` liga na barra e o pátio de obras na bica.
-2. ✅ **Ingá e a caixa d'água** (20 de dezembro de 2026), com a prévia mandada a Thomas:
+2. ✅ **Ingá e a caixa d'água** (20 de dezembro de 2026, PR #142), com a prévia aprovada por Thomas:
    - **Modelo:** cabine e frente do Peroba, branca com a faixa azul; tanque oval de 12 m³ (2,36 × 1,48 m) sobre contrachassi e três berços azuis com cintas, a faixa ÁGUA NÃO POTÁVEL dos dois lados, boca de visita, passarela de grade e corrimão em cima, escada atrás. Do lado direito, o porta-mangote; do esquerdo, a bomba d'água tocada pela tomada de força. Atrás, a saída com tampa, o registro de volante vermelho e a barra galvanizada com sete bicos em leque. 6x2: só o eixo da frente tem diferencial. 14,8 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_imbuia_inga.py`.
    - **Caixa d'água** (`PatioObras._caixa_agua()`), ao norte do silo de terra, na mesma fila: tanque azul sobre quatro pés, com a bica em cotovelo a 3,3 m do chão. Parado, com a boca a até 1 m ao longo e 0,8 m de lado da bica, enche em 15 s; dá para sair antes. Um basculante ali não carrega nada.
    - **Medido:** vazio, Estrada antiga em 72,63 s e Atalho de terra em 77,84 s, 400 m em 22,7 s, 84 km/h, de 84 km/h para em 29,1 m, 40 km/h em 3,0 s e 60 em 7,2 s. Cheio (19,4 t), chega a 42 km/h em 12 s (vazio, 71) e a 60 em 37,6 s, e de 60 km/h para em 35 m (vazio, 15). Fator de estabilidade 1,11 vazio e 0,75 cheio (o Jatobá cheio de pedra, 0,84).
    - **Teste novo** (`testes/pipa.tscn`): o basculante não carrega água; o pipa enche na caixa d'água, só no lugar; a água segue pela garagem; andando, a barra abre, a água aparece, ele fica mais leve, o chão molha e não sai monte; pela metade, o centro de massa desce; vazio, a barra fecha sozinha; o chão seca.
-3. **Base do baú de caminhão:** paletes, portas e a doca para um caminhão sem carreta (hoje só a carreta encosta), com o Raichō.
-4. **Raichō**, com prévia.
+3. ✅ **Base do baú de caminhão** (20 de dezembro de 2026): o implemento `BauCaminhao` (`ModeloBauCaminhao`), o baú da carreta num caminhão. K abre e fecha as portas, parado e com espaço atrás; andando para a frente acima de 8 km/h, elas fecham sozinhas. A carga são fileiras de paletes de `carga_geral`, carregadas da frente para trás: pela metade, o peso fica na frente. A `CargaPaletes` ganhou `criar_para()`, para mover as portas e os paletes do modelo de um caminhão, e o `CarroVisual` gira a `ventoinha` da máquina de frio. A doca do `PatioCargas` passou a atender o caminhão do jogador, além das carretas: encostado (`BauCaminhao.na_doca`), as fileiras passam uma a cada 1,5 s, e a chapa niveladora desce inclinada até o assoalho dele (até 30°).
+4. ✅ **Raichō** (20 de dezembro de 2026), com a prévia mandada a Thomas:
+   - **Modelo:** cabine avançada estreita, azul-gelo, de cantos arredondados, com o painel de TETSUYAMA entre os faróis retangulares e espelhos de ponta. Baú frigorífico branco de 3,0 m, de paredes de 7 cm, com cantoneiras, a faixa celeste, REFRIGERADO e os flocos; a máquina de frio em cima da cabine, com a hélice (`ventoinha`) atrás da grade; portas de inox com varões; dois paletes por fileira, de papelão e de isopor. 8,5 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_tetsuyama_raicho.py`.
+   - **Medido:** vazio, Estrada antiga em 66,39 s e Atalho de terra em 69,83 s, 0 a 100 km/h em 19,2 s, 400 m em 19,5 s, 110 km/h; de 100 km/h para em 46,7 m. Vira em 12,8 m de diâmetro a 20 km/h, o mais fechado da ilha (Kabuto 14,4, Kame 14,7, Ingá 23,0). Cheio (6,1 t), chega a 60 km/h em 11,5 s (vazio, 4,8) e de 60 km/h para em 28 m (vazio, 18). Fator de estabilidade 1,04 vazio. Cheio, com a bitola estreita e a carga alta, tomba se virar tudo a 20 km/h; a 15 km/h, não.
+   - **A chapa niveladora** desce 23° até o assoalho dele, que fica a 1,00 m do chão (a doca, a 1,48 m).
+   - **Som:** a hélice da máquina de frio gira, mas não faz barulho, porque o jogo ainda não tem som.
+   - **Teste novo** (`testes/bau_caminhao.tscn`): as portas abrem só parado, a hélice gira, ele dá ré dirigindo até a doca, a chapa desce, as duas fileiras entram (o peso fica na frente com uma só), as portas fecham sozinhas andando, a carga segue pela garagem, a doca avisa das portas fechadas e o desembarque esvazia.
 5. **Caribou**, com prévia.
 6. **Peças de estilo dos três** (duas de aerofólio, duas de faróis e duas de lanternas) e a entrada deles no tráfego.
 

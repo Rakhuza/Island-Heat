@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/tetsuyama_raicho.glb" id="3"]
+[ext_resource type="Script" path="res://veiculos/dados/modelo_bau_caminhao.gd" id="4"]
+
+[sub_resource type="Resource" id="bau"]
+script = ExtResource("4")
+carga_maxima = 3000.0
+fileiras = 2
+passo_fileira = 1.3
+carga_base = Vector3(0, 0.46, 0.805)
+carga_altura = 1.3
+traseira = 2.3
+piso = 0.45
+abertura_portas = 267.0
+tamanho_caixa = Vector3(2.0, 2.0, 3.0)
+posicao_caixa = Vector3(0, 1.31, 0.8)
+
+[resource]
+script = ExtResource("1")
+nome = "Raichō"
+marca = "Tetsuyama"
+tipo = 1
+frequencia = 1
+ano = 1988
+ordem = 110
+deslocamento_aro = 0.1
+descricao = "Baú refrigerado pequeno de cabine avançada, o caminhão de entrega da cidade: estreito, curto e o que faz a curva mais fechada da ilha. Leva quatro paletes, até 3 toneladas, que carrega de ré na doca do pátio de cargas. O turbo ajuda na reta, mas carregado ele sofre na serra."
+massa = 3100.0
+potencia = 105.0
+velocidade_maxima = 110.0
+tracao = 0
+aderencia = 0.86
+aderencia_terra = 1.0
+agilidade = 1.0
+freios = 0.55
+potencial = 16
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.22
+rigidez_mola = 120000.0
+amortecimento = 10000.0
+marchas = 5
+turbo = 0.15
+atraso_turbo = 1.0
+centro_massa = Vector3(0, 0.4, -0.15)
+freio_motor = 0.18
+implemento = SubResource("bau")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.55
+cor = Color(0.58, 0.74, 0.86, 1)
+eixo_dianteiro = 1.45
+eixo_traseiro = 1.4
+altura_forca_lateral = 0.25
+meia_bitola = 0.74
+raio_roda = 0.35
+tamanho_carroceria = Vector3(1.84, 0.94, 4.5)
+posicao_carroceria = Vector3(0, 0.28, 0.06)
+tamanho_cabine = Vector3(1.72, 0.76, 1.28)
+posicao_cabine = Vector3(0, 1.13, -1.44)

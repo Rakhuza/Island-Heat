@@ -15,6 +15,8 @@ const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
 ## Segundo eixo de trás dos caminhões 6x4 (opcional): nó -> roda da física que
 ## ele acompanha. A física tem um eixo só, no meio dos dois.
 const RODAS_TANDEM := {"roda_te2": 2, "roda_td2": 3}
+## Giro da hélice da máquina de frio (rad/s).
+const GIRO_VENTOINHA := 25.0
 ## Material do modelo que recebe a cor do carro.
 const MATERIAL_PINTURA := "pintura"
 ## Faróis escamoteáveis no modelo 3D (opcionais).
@@ -56,6 +58,10 @@ var _pistao_base := Transform3D.IDENTITY
 ## barra do caminhão-pipa).
 var _material_monte := ""
 var _caindo: CPUParticles3D
+## As portas e os paletes do baú de um caminhão (BauCaminhao), e a hélice da
+## máquina de frio (null = não há), que gira enquanto o caminhão existe.
+var _paletes: CargaPaletes
+var _ventoinha: Node3D
 ## A caçamba de entulho em cima do caminhão (null = não há).
 var _visual_cacamba: Node3D
 ## Chama do nitro, atrás do carro (aparece com o nitro ligado).
@@ -83,6 +89,8 @@ func _remontar() -> void:
 	_recuos.clear()
 	_nos_implemento.clear()
 	_visual_cacamba = null
+	_paletes = null
+	_ventoinha = null
 	_escamoteaveis.clear()
 	_farois.clear()
 	_lentes.clear()
@@ -115,7 +123,9 @@ func _process(delta: float) -> void:
 		if i < 2:
 			pivo.rotation.y = -deg_to_rad(_carro.angulo_direcao)
 		_giros[k].rotation.x = -_carro.giro_rodas[i]
-	_mover_implemento()
+	_mover_implemento(delta)
+	if _ventoinha != null:
+		_ventoinha.rotate_object_local(Vector3.BACK, GIRO_VENTOINHA * delta)
 	# Luz projetada, brilho das lentes e tampas usam o mesmo estado.
 	var acesos := farois_acesos()
 	_luz_freio.emission_energy_multiplier = 4.0 if _carro.freando else (0.6 if acesos else 0.0)
@@ -241,6 +251,11 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 		_caindo.position = (b.dados as ModeloBasculante).ponto_despejo + Vector3(0, 0.35, -0.35)
 		_caindo.direction = Vector3(0, -1, 0.6)
 		add_child(_caindo)
+	_ventoinha = modelo_3d.find_child("ventoinha", true, false) as Node3D
+	var bau := _carro.implemento as BauCaminhao
+	if bau != null:
+		var mb := bau.dados as ModeloBauCaminhao
+		_paletes = CargaPaletes.criar_para(modelo_3d, mb.lugares(), mb.abertura_portas, mb.traseira)
 	var pipa := _carro.implemento as Pipa
 	if pipa != null:
 		# A água sai dos bicos em leque, para baixo e para trás, da largura da barra.
@@ -250,8 +265,12 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 		add_child(_caindo)
 
 
-func _mover_implemento() -> void:
-	if _carro.implemento is Poliguindaste:
+func _mover_implemento(delta: float) -> void:
+	if _carro.implemento is BauCaminhao:
+		var bau := _carro.implemento as BauCaminhao
+		if _paletes != null:
+			_paletes.atualizar(delta, bau.portas_abertas, false, bau.cheias(), bau.na_doca and bau.portas_abertas)
+	elif _carro.implemento is Poliguindaste:
 		_mover_bracos(_carro.implemento as Poliguindaste)
 	elif _carro.implemento is Pipa:
 		if _caindo != null:
