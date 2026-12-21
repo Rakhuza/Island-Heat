@@ -174,7 +174,12 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
    - **A peculiaridade, medida:** vazio, os leves arrancam mais (Coyote e Raichō fazem 0 a 100 em 19,2 s); carregado, é o mais rápido dos caminhões sem carreta. O vento no baú alto aparece no arrasto, calibrado pela velocidade máxima; o jogo não tem vento lateral.
    - **A chapa niveladora** desce 10° até o assoalho dele, a 1,26 m do chão.
    - **Teste:** `testes/bau_caminhao.tscn` passou a rodar com os dois, um depois do outro.
-6. **Peças de estilo dos três** (duas de aerofólio, duas de faróis e duas de lanternas) e a entrada deles no tráfego.
+6. ✅ **Peças de estilo dos três** (20 de dezembro de 2026), seis para cada um ([carros.md](carros.md)):
+   - **Ingá:** kit estradeiro (lábio sob o para-choque, saias entre a cabine e os eixos de trás e abas até o tanque, −4%) e canhão d'água com plataforma, guarda-corpo e o cano de recalque (+3%); faróis duplos redondos e amarelos; lanternas redondas cromadas e em blocos.
+   - **Raichō:** saias laterais com a faixa azul (−3%) e quebra-mato de tubo com faróis de milha (+3%); faróis quatro retangulares e amarelos; lanternas em blocos e redondas.
+   - **Caribou:** saias sob o baú com o filete vermelho (−4%) e kit comboio (quebra-mato cromado, luzes âmbar no para-choque e régua de luzes sobre a pala, +4%); quatro faróis redondos e amarelos; lanternas redondas grandes e em faixa cromada. Em vez do defletor de teto dos outros caminhões, as saias: o defletor ficaria na frente da máquina de frio e a esconderia.
+   - **Tráfego:** os três já entram pela frequência (Ingá e Caribou 2, Raichō 1), sem mudança no código: no tráfego, o pipa não molha o chão e os baús andam de portas fechadas. Na ilha, o tráfego comum continua só de carros.
+   - **Teste:** o `testes/garagem.tscn` passou a conferir que todo modelo tem ao menos duas peças próprias de aerofólio, faróis e lanternas.
 
 ## Carretas
 

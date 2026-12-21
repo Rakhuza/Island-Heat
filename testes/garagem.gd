@@ -147,6 +147,16 @@ func _rodar() -> void:
 	_conferir(outra.personalizacao_atual().peca("aros") == "colmeia_bronze", "save carrega as peças")
 	_conferir(outra.montagem_atual().esta_vazia(), "cada carro tem a sua montagem")
 
+	# Catálogo: todo modelo tem ao menos duas peças próprias de aerofólio, faróis e lanternas.
+	var catalogo := PecaVisual.carregar_todas()
+	for m: ModeloCarro in ModeloCarro.carregar_todos():
+		for cat: String in ["aerofolio", "farois", "lanternas"]:
+			var proprias := 0
+			for p: PecaVisual in catalogo[cat]:
+				if not p.carros.is_empty() and p.serve_em(m):
+					proprias += 1
+			_conferir(proprias >= 2, "%s tem duas peças de %s (%d)" % [m.id(), cat, proprias])
+
 	if _falhas.is_empty():
 		print("GARAGEM OK")
 		get_tree().quit(0)

@@ -1693,6 +1693,133 @@ def asa_pista_taka():
 
 
 DESTINO.mkdir(parents=True, exist_ok=True)
+# --- Imbuia Ingá: caminhão-pipa -------------------------------------------------
+
+def kit_estradeiro_inga():
+    """Kit estradeiro: lábio sob o para-choque, saias entre a cabine e os eixos
+    de trás e a aba que fecha o vão entre a cabine e o tanque."""
+    fibra = material("pintura", (0.84, 0.85, 0.82), 0.08, 0.40)
+    azul = material("estradeiro_azul", (0.07, 0.20, 0.46), 0.05, 0.40)
+    preto = material("estradeiro_preto", (0.035, 0.037, 0.040), 0.2, 0.55)
+    solido_extrudado("labio", [(3.12, 0.40), (3.36, 0.40), (3.42, 0.44), (3.40, 0.505), (3.12, 0.505)],
+                     -1.12, 1.12, azul, 0.012)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.10, lado * 1.15))
+        solido_extrudado("saia", [(-0.92, 0.42), (-0.98, 0.80), (-0.98, 1.08), (-0.02, 1.08), (-0.02, 0.42)], a, b, fibra, 0.012)
+        a, b = sorted((lado * 1.145, lado * 1.16))
+        caixa("faixa_saia", (a, -0.95, 0.88), (b, -0.05, 0.95), azul, 0.0)
+        a, b = sorted((lado * 1.095, lado * 1.162))
+        caixa("borda_saia", (a, -0.97, 0.36), (b, -0.01, 0.43), preto, 0.006)
+        # aba vertical atrás da cabine, até a altura do tanque
+        a, b = sorted((lado * 1.02, lado * 1.07))
+        solido_extrudado("aba", [(0.02, 1.10), (-0.22, 1.30), (-0.30, 1.60), (-0.30, 2.40), (-0.18, 2.52), (0.02, 2.52)], a, b, fibra, 0.012)
+
+
+def canhao_inga():
+    """Canhão d'água na frente do tanque, com a plataforma e o guarda-corpo do
+    operador e o cano que desce até a bomba."""
+    tubo = material("canhao_galvanizado", (0.62, 0.63, 0.64), 0.8, 0.35)
+    vermelho = material("canhao_vermelho", (0.62, 0.05, 0.04), 0.1, 0.4)
+    preto = material("canhao_preto", (0.035, 0.037, 0.040), 0.3, 0.5)
+    z = 2.66
+    caixa("plataforma", (-0.42, -0.70, z), (0.42, -0.20, z + 0.04), preto, 0.004)
+    for x in (-0.38, 0.38):
+        cilindro("pe_plataforma", (x, -0.45, z - 0.05), 0.02, 0.12, "Z", preto, 8)
+    cilindro("coluna", (0, -0.38, z + 0.20), 0.07, 0.36, "Z", tubo, 16)
+    cilindro("giro", (0, -0.38, z + 0.40), 0.10, 0.06, "Z", vermelho, 18)
+    cilindro("corpo", (0, -0.20, z + 0.48), 0.07, 0.40, "Y", tubo, 16)
+    cilindro("bocal", (0, 0.06, z + 0.48), 0.05, 0.14, "Y", vermelho, 16)
+    cilindro("ponta", (0, 0.15, z + 0.48), 0.065, 0.04, "Y", tubo, 16)
+    for x in (-0.12, 0.12):
+        cilindro("manopla", (x, -0.40, z + 0.48), 0.018, 0.16, "X", preto, 8)
+    for lado in (-1, 1):
+        cilindro("guarda_corpo", (lado * 0.42, -0.45, z + 0.40), 0.018, 0.80, "Z", tubo, 8)
+    cilindro("travessa_guarda", (0, -0.70, z + 0.78), 0.018, 0.84, "X", tubo, 8)
+    for y in (-0.70, -0.20):
+        cilindro("travessa_lado", (0, y, z + 0.42), 0.016, 0.84, "X", tubo, 8)
+    # o cano de recalque sobe pela frente do tanque, do lado direito
+    cilindro("cano", (0.62, -0.30, 1.70), 0.045, 1.98, "Z", tubo, 12)
+    cilindro("curva", (0.31, -0.30, z + 0.02), 0.045, 0.62, "X", tubo, 12)
+
+
+# --- Tetsuyama Raichō: baú refrigerado pequeno ---------------------------------
+
+def saias_raicho():
+    """Saias de fibra entre as rodas, por fora dos protetores, com a faixa azul."""
+    fibra = material("pintura", (0.58, 0.74, 0.86), 0.08, 0.40)
+    azul = material("saias_azul", (0.06, 0.24, 0.52), 0.05, 0.40)
+    preto = material("saias_preto", (0.035, 0.037, 0.040), 0.2, 0.55)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.99, lado * 1.03))
+        solido_extrudado("saia", [(-0.96, 0.38), (-1.00, 0.62), (-1.00, 0.86), (1.03, 0.86), (1.03, 0.62), (1.00, 0.38)], a, b, fibra, 0.012)
+        a, b = sorted((lado * 1.025, lado * 1.036))
+        caixa("faixa_saia", (a, -0.94, 0.70), (b, 0.98, 0.75), azul, 0.0)
+        a, b = sorted((lado * 0.985, lado * 1.038))
+        caixa("borda_saia", (a, -0.98, 0.33), (b, 1.02, 0.39), preto, 0.005)
+
+
+def quebra_mato_raicho():
+    """Quebra-mato de tubo preto na frente da cabine, com dois faróis de milha."""
+    tubo = material("quebra_mato_preto", (0.035, 0.037, 0.040), 0.4, 0.4)
+    lente = material("lente_quebra_mato", (0.95, 0.85, 0.55), 0.1, 0.15, emissao=0.6)
+    cromo = material("quebra_mato_cromo", (0.80, 0.80, 0.82), 1.0, 0.18)
+    y = 2.32
+    for lado in (-1, 1):
+        cilindro("montante", (lado * 0.36, y, 0.86), 0.030, 0.84, "Z", tubo, 12)
+        a, b = sorted((lado * 0.32, lado * 0.40))
+        caixa("pe_quebra_mato", (a, 2.16, 0.46), (b, y + 0.02, 0.54), tubo, 0.006)
+        cilindro("alca", (lado * 0.57, y, 0.72), 0.026, 0.42, "X", tubo, 12)
+        cilindro("alca", (lado * 0.57, y, 1.12), 0.026, 0.42, "X", tubo, 12)
+        cilindro("montante_fora", (lado * 0.78, y, 0.92), 0.024, 0.42, "Z", tubo, 12)
+        cilindro("caixa_milha", (lado * 0.20, y + 0.02, 1.22), 0.075, 0.10, "Y", tubo, 18)
+        cilindro("aro_milha", (lado * 0.20, y + 0.075, 1.22), 0.075, 0.012, "Y", cromo, 18)
+        cilindro("lente_milha", (lado * 0.20, y + 0.082, 1.22), 0.064, 0.010, "Y", lente, 18)
+    for z in (0.72, 1.12):
+        cilindro("travessa", (0, y, z), 0.030, 0.72, "X", tubo, 12)
+    cilindro("barra_milha", (0, y + 0.01, 1.22), 0.022, 0.62, "X", tubo, 10)
+
+
+# --- Harlan Caribou: baú refrigerado médio --------------------------------------
+
+def saias_caribou():
+    """Saias sob o baú, entre a cabine e o eixo de trás, com o filete vermelho:
+    o defletor de teto ficaria na frente da máquina de frio."""
+    branco = material("saias_branco", (0.80, 0.81, 0.80), 0.05, 0.40)
+    vermelho = material("saias_vermelho", (0.50, 0.06, 0.04), 0.05, 0.40)
+    preto = material("saias_preto", (0.035, 0.037, 0.040), 0.2, 0.55)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.29, lado * 1.33))
+        solido_extrudado("saia", [(-2.62, 0.42), (-2.66, 0.70), (-2.66, 1.10), (-0.24, 1.10), (-0.24, 0.42)], a, b, branco, 0.012)
+        a, b = sorted((lado * 1.325, lado * 1.336))
+        caixa("filete_saia", (a, -2.62, 0.92), (b, -0.28, 0.97), vermelho, 0.0)
+        a, b = sorted((lado * 1.285, lado * 1.338))
+        caixa("borda_saia", (a, -2.64, 0.36), (b, -0.22, 0.43), preto, 0.005)
+
+
+def kit_comboio_caribou():
+    """Kit comboio: quebra-mato cromado, luzes âmbar no para-choque e uma
+    régua de luzes sobre a pala."""
+    cromo = material("comboio_cromo", (0.82, 0.83, 0.85), 1.0, 0.15)
+    ambar = material("lente_comboio_ambar", (0.95, 0.45, 0.05), 0.1, 0.2, emissao=0.8)
+    preto = material("comboio_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    y = 3.56
+    for lado in (-1, 1):
+        cilindro("montante", (lado * 0.44, y, 1.18), 0.035, 0.80, "Z", cromo, 12)
+        cilindro("montante_fora", (lado * 1.14, y, 1.22), 0.030, 0.56, "Z", cromo, 12)
+        a, b = sorted((lado * 0.40, lado * 0.48))
+        caixa("pe_quebra_mato", (a, 3.36, 0.62), (b, y + 0.02, 0.76), preto, 0.006)
+        for z in (0.96, 1.50):
+            cilindro("alca", (lado * 0.79, y, z), 0.028, 0.70, "X", cromo, 12)
+    for z in (0.96, 1.26, 1.58):
+        cilindro("travessa", (0, y, z), 0.032, 0.88, "X", cromo, 12)
+    for x in (-0.95, -0.75, 0.75, 0.95):
+        cilindro("luz_parachoque", (x, 3.385, 0.66), 0.035, 0.02, "Y", ambar, 14)
+    caixa("regua", (-0.80, 1.26, 2.74), (0.80, 1.36, 2.80), preto, 0.006)
+    for i in range(7):
+        x = -0.66 + i * 0.22
+        cilindro("luz_regua", (x, 1.37, 2.77), 0.032, 0.02, "Y", ambar, 12)
+
+
 for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("montana_tropeiro_spoiler", spoiler_tropeiro),
                         ("kaizen_hayate_asa_gt", asa_hayate),
@@ -1761,6 +1888,12 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("harlan_grizzly_kit_comboio", kit_comboio_grizzly),
                         ("eisenhardt_amboss_defletor_teto", defletor_amboss),
                         ("eisenhardt_amboss_saias", saias_amboss),
+                        ("imbuia_inga_kit_estradeiro", kit_estradeiro_inga),
+                        ("imbuia_inga_canhao", canhao_inga),
+                        ("tetsuyama_raicho_saias", saias_raicho),
+                        ("tetsuyama_raicho_quebra_mato", quebra_mato_raicho),
+                        ("harlan_caribou_saias", saias_caribou),
+                        ("harlan_caribou_kit_comboio", kit_comboio_caribou),
                         ("tetsuyama_kame_giroflex", giroflex_kame),
                         ("tetsuyama_kame_defletor_teto", defletor_kame),
                         ("tetsuyama_kabuto_defletor_teto", defletor_kabuto),
