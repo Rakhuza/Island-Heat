@@ -22,7 +22,8 @@
 # e freios); e os outros três caminhões (Harlan Coyote, Norrvik Älg, com turbo
 # de série, e Tetsuyama Kame) e os cavalos Harlan Grizzly (6x4), Eisenhardt
 # Amboss e Tetsuyama Kabuto, o basculante Imbuia Jatobá (vazio), o poliguindaste
-# Imbuia Angico (vazio) e o pipa Imbuia Ingá (vazio), de fábrica nas duas rotas. "-" = de fábrica.
+# Imbuia Angico (vazio), o pipa Imbuia Ingá (vazio) e o baú refrigerado Tetsuyama
+# Raichō (vazio), de fábrica nas duas rotas. "-" = de fábrica.
 # A cegonha cheia leva quatro carros sorteados (semente fixa) entre todos os
 # carros do jogo, pela frequência de cada um: um carro novo ou uma frequência
 # mudada muda o sorteio e esse tempo, que deve ser medido de novo.
@@ -109,6 +110,8 @@ REFERENCIAS=(
 	"terra imbuia_angico - - 76.01"
 	"asfalto imbuia_inga - - 72.63"
 	"terra imbuia_inga - - 77.84"
+	"asfalto tetsuyama_raicho - - 66.39"
+	"terra tetsuyama_raicho - - 69.83"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -243,6 +246,15 @@ if grep -q "PIPA OK" <<<"$saida"; then
 	echo "ok     pipa: encher na caixa d'água, molhar o chão andando, ficar mais leve e secar"
 else
 	echo "FALHA  pipa"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/bau_caminhao.tscn 2>&1)
+if grep -q "BAU CAMINHAO OK" <<<"$saida"; then
+	echo "ok     baú de caminhão: portas, ré até a doca, chapa inclinada, carregar, descarregar e a garagem"
+else
+	echo "FALHA  baú de caminhão"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

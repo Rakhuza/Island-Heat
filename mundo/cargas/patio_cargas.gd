@@ -77,6 +77,10 @@ const FOLGA_DOCA: Array[Vector3] = [Vector3(0.7, 0.5, 6.0), Vector3(1.5, 0.9, 12
 const ALTURA_DOCA := 1.48
 ## Segundos para passar uma fileira de paletes.
 const SEGUNDOS_FILEIRA := 1.5
+## Até onde a chapa niveladora desce para o assoalho mais baixo de um caminhão
+## (graus) e a parte dela que fica para fora da doca, que a conta usa (m).
+const NIVELADORA_MAXIMA := 30.0
+const COMPRIMENTO_NIVELADORA := 1.2
 
 const COR_PISO := Color(0.34, 0.34, 0.335)
 const COR_ZINCO := Color(0.68, 0.71, 0.73)
@@ -111,6 +115,8 @@ var _dito := {Baia.EMBARQUE: "", Baia.DESEMBARQUE: ""}
 var _tempo := {Baia.EMBARQUE: 0.0, Baia.DESEMBARQUE: 0.0}
 var _niveladoras: Dictionary = {}
 var _sinais: Dictionary = {}
+## Quanto cada niveladora desce (graus), até o assoalho mais baixo de um caminhão.
+var _inclinacao := {Baia.EMBARQUE: 0.0, Baia.DESEMBARQUE: 0.0}
 
 
 func _ready() -> void:
@@ -260,7 +266,8 @@ func _encher(embaixo: Array[Carreta], delta: float) -> Array[Carreta]:
 	return enchendo
 
 
-## Em cada baia, passa os paletes da carreta que encostou (com ou sem cavalo).
+## Em cada baia, passa os paletes da carreta que encostou (com ou sem cavalo)
+## ou do caminhão com baú (BauCaminhao) do jogador.
 func _usar_doca(delta: float) -> void:
 	var antes := _encostada.duplicate()
 	for baia: Baia in DOCAS:
@@ -274,34 +281,81 @@ func _usar_doca(delta: float) -> void:
 			if _encostou(c, baia):
 				c.na_doca = true
 				_encostada[baia] = c
+	var bau := _bau_do_carro()
+	if bau != null:
+		bau.na_doca = false
+		for baia: Baia in DOCAS:
+			if _encostou_ponto(_traseira(carro), carro.global_basis.z, baia):
+				bau.na_doca = true
+				_encostada[baia] = carro
 	for baia: Baia in DOCAS:
-		var c := _encostada[baia] as Carreta
-		if c != antes[baia]:
+		var no: Node3D = _encostada[baia]
+		if no != antes[baia]:
 			_dito[baia] = ""
 			_tempo[baia] = 0.0
-			(_sinais[baia] as StandardMaterial3D).emission = Color(0.1, 0.9, 0.2) if c != null else Color(0.9, 0.08, 0.05)
-		var pronta := c != null and c.portas_livres()
+			(_sinais[baia] as StandardMaterial3D).emission = Color(0.1, 0.9, 0.2) if no != null else Color(0.9, 0.08, 0.05)
+		var pronta := false
+		var descer := 0.0
+		if no is Carreta:
+			pronta = (no as Carreta).portas_livres()
+		elif no is Carro:
+			pronta = ((no as Carro).implemento as BauCaminhao).portas_livres()
+			# O assoalho do caminhão fica abaixo da doca: a chapa desce até ele.
+			var piso := global_transform.affine_inverse() * (no.global_transform * Vector3(0, (((no as Carro).implemento as BauCaminhao).dados as ModeloBauCaminhao).piso, 0))
+			descer = rad_to_deg(atan2(maxf(ALTURA_DOCA - piso.y, 0.0), COMPRIMENTO_NIVELADORA))
 		# A chapa corre sobre o piso da doca até entrar meio metro no baú.
 		var sai := 0.0
 		if pronta:
-			sai = clampf(_ate_a_doca(c, baia).x, 0.0, 1.5) + 0.5
+			sai = clampf(_ate_a_doca_ponto(_traseira(no), baia).x, 0.0, 1.5) + 0.5
+		_inclinacao[baia] = move_toward(float(_inclinacao[baia]), minf(descer, NIVELADORA_MAXIMA) if pronta else 0.0, delta * 20.0)
 		var chapa := _niveladoras[baia] as Node3D
 		chapa.position.x = move_toward(chapa.position.x, (DOCAS[baia] as Vector3).x - 0.95 + sai, delta * 2.0)
-		if c != null:
-			_passar_paletes(c, baia, delta)
+		# Desce em volta da borda da doca: só a parte para fora dela inclina.
+		var fora := maxf(chapa.position.x + 0.85 - (DOCAS[baia] as Vector3).x, 0.0)
+		var a := deg_to_rad(float(_inclinacao[baia]))
+		chapa.rotation.z = -a
+		chapa.position.y = ALTURA_DOCA + 0.03 - tan(a) * fora * 0.5
+		if no is Carreta:
+			_passar_paletes(no as Carreta, baia, delta)
+		elif no is Carro:
+			_passar_paletes_caminhao(no as Carro, baia, delta)
+
+
+## O baú do caminhão do jogador, se ele tem um.
+func _bau_do_carro() -> BauCaminhao:
+	if carro == null or carro.freeze:
+		return null
+	return carro.implemento as BauCaminhao
+
+
+## Onde termina, atrás, a carreta ou o baú do caminhão, no mundo.
+func _traseira(no: Node3D) -> Vector3:
+	if no is Carreta:
+		return no.global_transform * Vector3(0, 0, (no as Carreta).modelo.traseira)
+	var bau := (no as Carro).implemento as BauCaminhao
+	return no.global_transform * Vector3(0, 0, (bau.dados as ModeloBauCaminhao).traseira)
 
 
 ## Da doca à traseira da carreta, no pátio: quanto falta (X) e o desvio (Z).
 func _ate_a_doca(c: Carreta, baia: Baia) -> Vector3:
-	return global_transform.affine_inverse() * (c.global_transform * Vector3(0, 0, c.modelo.traseira)) - (DOCAS[baia] as Vector3)
+	return _ate_a_doca_ponto(_traseira(c), baia)
+
+
+func _ate_a_doca_ponto(traseira: Vector3, baia: Baia) -> Vector3:
+	return global_transform.affine_inverse() * traseira - (DOCAS[baia] as Vector3)
 
 
 func _encostou(c: Carreta, baia: Baia) -> bool:
+	return _encostou_ponto(_traseira(c), c.global_basis.z, baia)
+
+
+## A traseira (no mundo), com a parte de trás virada para `tras`, encostou.
+func _encostou_ponto(traseira: Vector3, tras_mundo: Vector3, baia: Baia) -> bool:
 	var folga := FOLGA_DOCA[1 if Carreta.engate_assistido else 0]
-	var d := _ate_a_doca(c, baia)
+	var d := _ate_a_doca_ponto(traseira, baia)
 	if d.x < -0.6 or d.x > folga.x or absf(d.z) > folga.y or absf(d.y) > 2.5:
 		return false
-	var tras := global_basis.inverse() * c.global_basis.z
+	var tras := global_basis.inverse() * tras_mundo
 	return tras.x < 0.0 and absf(rad_to_deg(atan2(tras.z, -tras.x))) < folga.z
 
 
@@ -334,6 +388,35 @@ func _passar_paletes(c: Carreta, baia: Baia, delta: float) -> void:
 		_tempo[baia] = 0.001
 		var fileira := alvo.modelo.carga_maxima / alvo.modelo.fileiras
 		alvo.definir_peso_carga(alvo.peso_carga + (fileira if entra else -fileira), CARGA_DOCA)
+
+
+## O mesmo para o caminhão com baú: uma fileira a cada SEGUNDOS_FILEIRA.
+func _passar_paletes_caminhao(c: Carro, baia: Baia, delta: float) -> void:
+	var bau := c.implemento as BauCaminhao
+	if absf(c.velocidade_kmh()) > VELOCIDADE:
+		_tempo[baia] = 0.0
+		return
+	if not bau.portas_abertas:
+		_dizer(baia, "Encostou com as portas fechadas. Avance uns 2 m, pare e aperte K para abrir.")
+		return
+	if not bau.portas_livres():
+		return
+	var entra := baia == Baia.EMBARQUE
+	var cheio := bau.carga >= (bau.dados as ModeloBauCaminhao).carga_maxima - 0.5
+	if (entra and cheio) or (not entra and bau.carga <= 0.0):
+		if _dito[baia] == "" or str(_dito[baia]).begins_with("Na doca"):
+			if _dito[baia] == "":
+				_dizer(baia, "O baú já está cheio. Para descarregar, encoste na baia de desembarque." if entra else "O baú está vazio. Para carregar, encoste na baia de embarque.")
+			else:
+				_dizer(baia, "Baú cheio: %s. Pode sair; as portas fecham andando." % bau.descrever_carga() if entra else "Baú vazio. Pode sair; as portas fecham andando.")
+		return
+	if _tempo[baia] <= 0.0:
+		_dizer(baia, "Na doca: carregando os paletes. Dá para sair antes de encher." if entra else "Na doca: descarregando %s." % bau.descrever_carga())
+	_tempo[baia] += delta
+	if _tempo[baia] >= SEGUNDOS_FILEIRA:
+		_tempo[baia] = 0.001
+		var kg := bau.peso_da_fileira()
+		bau.carregar(bau.carga + (kg if entra else -kg), CARGA_DOCA)
 
 
 ## A carreta que recebe ou entrega a próxima fileira (null = acabou). Com uma
@@ -379,7 +462,9 @@ func _avisar_entrada() -> void:
 	var norte := PORTICO.z - PorticoConteineres.FUNDO
 	var dentro := absf(p.x) < TAMANHO.x * 0.5 and p.z < TAMANHO.y * 0.5 and p.z > norte and absf(p.y) < 6.0
 	if dentro and not _dentro:
-		if carro.carreta != null and carro.carreta.unidades().size() > 1 and MATERIAL in carro.carreta.modelo.materiais:
+		if carro.implemento is BauCaminhao:
+			Eventos.aviso.emit("Pátio de cargas: pare, abra as portas do baú com K e encoste de ré na doca do armazém.")
+		elif carro.carreta != null and carro.carreta.unidades().size() > 1 and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare com o meio do bitrem embaixo da tulha para carregar soja; na moega, K abre as bocas das duas.")
 		elif carro.carreta != null and MATERIAL in carro.carreta.modelo.materiais:
 			Eventos.aviso.emit("Pátio de cargas: pare embaixo da tulha para carregar soja; na moega, K abre as bocas do fundo.")
