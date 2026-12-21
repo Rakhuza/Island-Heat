@@ -77,6 +77,11 @@ func _montar() -> void:
 	carro.nome_piloto = "Você"
 	add_child(carro)
 	carro.global_transform = ilha.transform_largada()
+	# A água do caminhão-pipa molha o chão também aqui.
+	var rastro := RastroMolhado.new()
+	rastro.name = "RastroMolhado"
+	add_child(rastro)
+	carro.despejou.connect(rastro.despejar)
 	carro.definir_controlador(ControladorJogador.new())
 
 	resgate = Resgate.new()

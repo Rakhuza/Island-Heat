@@ -1,8 +1,10 @@
 class_name MaterialCarga
 extends Resource
-## Um material que um caminhão leva, a granel (terra, areia, pedra, soja) ou em
-## paletes (carga geral): o peso por metro cúbico e a aparência. Um arquivo por material em
-## veiculos/dados/materiais/; o id é o nome do arquivo.
+## Um material que um caminhão leva, a granel (terra, areia, pedra, soja), em
+## paletes (carga geral) ou líquido (gasolina, água): o peso por metro cúbico e
+## a aparência. Um arquivo por material em veiculos/dados/materiais/; o id é o
+## nome do arquivo. Um líquido não vira monte no chão: o que cai dele molha
+## (RastroMolhado).
 
 const PASTA := "res://veiculos/dados/materiais/"
 
@@ -15,6 +17,8 @@ static var _todos: Dictionary = {}
 ## Cor das placas e do material caindo.
 @export var cor := Color(0.5, 0.35, 0.2)
 @export var textura: Texture2D
+## Escorre em vez de amontoar.
+@export var liquido := false
 
 
 func id() -> String:

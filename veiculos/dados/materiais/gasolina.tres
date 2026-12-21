@@ -7,3 +7,4 @@ script = ExtResource("1")
 nome = "gasolina"
 densidade = 740.0
 cor = Color(0.85, 0.62, 0.18, 1)
+liquido = true

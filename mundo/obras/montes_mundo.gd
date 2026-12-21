@@ -5,7 +5,8 @@ extends Node3D
 ## quando ninguém está em cima nem colado nele. Passando de MAXIMO, o mais
 ## antigo some.
 ##
-## Contrato: despejar(material, kg, ponto) (ligado a Carro.despejou);
+## Contrato: despejar(material, kg, ponto) (ligado a Carro.despejou; um
+## material líquido não vira monte, e quem cuida dele é o RastroMolhado);
 ## veiculos (função que dá os carros a esperar); para_lista() e restaurar()
 ## (o save, seção "obras"); mudou (um monte ficou pronto: hora de gravar).
 
@@ -25,6 +26,9 @@ var _t := 0.0
 
 
 func despejar(material: String, kg: float, ponto: Vector3) -> void:
+	var dele := MaterialCarga.buscar(material)
+	if dele == null or dele.liquido:
+		return
 	for m in montes:
 		if m.material == material and not m.solido and _no_plano(m.global_position, ponto) < m.raio() + FOLGA_MESMO:
 			m.somar(kg)

@@ -1,14 +1,15 @@
 class_name PatioObras
 extends Patio
 ## O pátio de obras: um terreno de terra com três silos (terra, areia e
-## pedra), onde um basculante para embaixo da bica e carrega, e espaço para
-## despejar. O chão fica em y = 0 do nó, com a entrada a leste (+X); passa-se
-## por baixo dos silos ao longo do eixo X.
+## pedra), onde um basculante para embaixo da bica e carrega, a caixa d'água,
+## onde o caminhão-pipa para com a boca do tanque embaixo da bica e enche, e
+## espaço para despejar. O chão fica em y = 0 do nó, com a entrada a leste
+## (+X); passa-se por baixo dos silos e da caixa d'água ao longo do eixo X.
 ##
 ## Contrato:
 ##   recebe   carro (o do jogador; só ele carrega)
 ##   oferece  luzes (do Patio, para o ciclo do dia), bicas ({id do material: posição no
-##            mundo do ponto de carga, no chão}), carregando,
+##            mundo do ponto de carga, no chão}; a da água é a da caixa d'água), carregando,
 ##            cacambas_iniciais() (as de entulho de um jogo novo) e
 ##            vaga_prancha() (onde a prancha começa, com espaço atrás para os
 ##            caminhões subirem)
@@ -30,6 +31,16 @@ const VELOCIDADE := 2.0
 const ESPERA := 0.6
 ## Segundos para encher uma caçamba vazia.
 const SEGUNDOS_CHEIO := 9.0
+
+## A caixa d'água: ao norte do silo de terra, na mesma fila. A bica fica
+## mais baixa que a dos silos, porque desce até a boca do tanque.
+const Z_CAIXA_AGUA := -31.0
+const ALTURA_BICA_AGUA := 3.3
+## A boca do tanque a até isto da bica (ao longo e de lado) enche.
+const FOLGA_BOCA_AO_LONGO := 1.0
+const FOLGA_BOCA_DE_LADO := 0.8
+## Segundos para encher um tanque vazio.
+const SEGUNDOS_AGUA := 15.0
 
 ## Entulho (kg) das caçambas de um jogo novo.
 const CACAMBAS := [0.0, 3200.0, 5500.0]
@@ -54,6 +65,7 @@ func _ready() -> void:
 	_terreno()
 	for i in MATERIAIS.size():
 		_silo(MATERIAIS[i], Vector3(X_SILOS, 0, (i - 1) * DISTANCIA_SILOS))
+	_caixa_agua(Vector3(X_SILOS, 0, Z_CAIXA_AGUA))
 	_placa(Vector3(TAMANHO.x * 0.5 - 3.0, 7.5, 0), "PÁTIO DE OBRAS", Color(1, 0.75, 0.35), 110)
 	_placa(Vector3(20, 3.6, 0), "DESPEJO", Color(1, 0.95, 0.8), 72)
 	_placa_cacambas(Vector3(9, 0, -TAMANHO.y * 0.5 - 0.3))
@@ -92,8 +104,10 @@ func _physics_process(delta: float) -> void:
 			(_caindo[id] as CPUParticles3D).emitting = id == carregando
 
 
-## Enche um pouco a caçamba, se ela está no lugar. Devolve o material.
+## Enche um pouco a caçamba (ou o tanque), se ela está no lugar. Devolve o material.
 func _carregar(delta: float) -> String:
+	if carro.implemento is Pipa:
+		return _encher_pipa(carro.implemento as Pipa, delta)
 	var b := carro.implemento as Basculante
 	var aqui := _bica_em_cima(b)
 	if aqui == "":
@@ -123,12 +137,38 @@ func _carregar(delta: float) -> String:
 	return aqui
 
 
+## Enche o tanque do caminhão-pipa parado com a boca embaixo da bica da caixa d'água.
+func _encher_pipa(p: Pipa, delta: float) -> String:
+	var boca := carro.global_transform * (p.dados as ModeloPipa).boca
+	var d := global_basis.inverse() * (boca - (bicas[Pipa.MATERIAL] as Vector3))
+	if absf(d.x) > FOLGA_BOCA_AO_LONGO or absf(d.z) > FOLGA_BOCA_DE_LADO or absf(d.y) > 4.0:
+		_espera = 0.0
+		return ""
+	if absf(carro.velocidade_kmh()) > VELOCIDADE or p.aspergindo:
+		_espera = 0.0
+		return ""
+	var cabe := p.capacidade(Pipa.MATERIAL)
+	if p.carga >= cabe - 0.5:
+		return ""
+	if _espera == 0.0:
+		Eventos.aviso.emit("Enchendo o tanque. Dá para sair antes de encher.")
+	_espera += delta
+	if _espera < ESPERA:
+		return ""
+	p.carregar(p.carga + cabe / SEGUNDOS_AGUA * delta, Pipa.MATERIAL)
+	if p.carga >= cabe - 0.5:
+		Eventos.aviso.emit("Tanque cheio: %s. K abre a barra de aspersão, parado ou andando." % MaterialCarga.descrever(p.carga, Pipa.MATERIAL))
+	return Pipa.MATERIAL
+
+
 ## O silo com a bica sobre o meio da caçamba, ou "".
 func _bica_em_cima(b: Basculante) -> String:
 	if b == null:
 		return ""
 	var meio := carro.global_transform * (b.dados as ModeloBasculante).centro_carga
 	for id: String in bicas:
+		if id == Pipa.MATERIAL:
+			continue
 		var d := global_basis.inverse() * (meio - (bicas[id] as Vector3))
 		if absf(d.x) < FOLGA_AO_LONGO and absf(d.z) < FOLGA_DE_LADO and absf(d.y) < 4.0:
 			return id
@@ -141,6 +181,8 @@ func _avisar_entrada() -> void:
 	if dentro and not _dentro:
 		if carro.implemento is Basculante:
 			Eventos.aviso.emit("Pátio de obras: pare com a caçamba embaixo de um silo para carregar terra, areia ou pedra.")
+		elif carro.implemento is Pipa:
+			Eventos.aviso.emit("Pátio de obras: pare com a boca do tanque embaixo da bica da caixa d'água, ao norte dos silos, para encher.")
 		elif carro.implemento is Poliguindaste:
 			Eventos.aviso.emit("Pátio de obras: as caçambas de entulho ficam junto da mureta norte, à direita.")
 		elif carro.modelo.tem_quinta_roda() and carro.carreta == null:
@@ -205,6 +247,39 @@ func _silo(id: String, p: Vector3) -> void:
 	caindo.position = p + Vector3(0, ALTURA_BICA, 0)
 	add_child(caindo)
 	_caindo[id] = caindo
+
+
+## A caixa d'água: um tanque redondo sobre quatro pés, com a bica em cotovelo
+## descendo no meio do corredor, e as faixas no chão, como nos silos.
+func _caixa_agua(p: Vector3) -> void:
+	var azul := Color(0.12, 0.30, 0.55)
+	for dx: float in [-2.2, 2.2]:
+		for dz: float in [-MEIO_VAO - 0.2, MEIO_VAO + 0.2]:
+			_caixa(p + Vector3(dx, 3.6, dz), Vector3(0.35, 7.2, 0.35), COR_ACO, true)
+			_caixa(p + Vector3(dx, 0.5, dz), Vector3(0.7, 1.0, 0.7), Color(0.95, 0.75, 0.1), true)
+	for dz: float in [-MEIO_VAO - 0.2, MEIO_VAO + 0.2]:
+		_caixa(p + Vector3(0, 6.9, dz), Vector3(4.8, 0.35, 0.3), COR_ACO, false)
+	_caixa(p + Vector3(0, 7.15, 0), Vector3(5.2, 0.25, 6.2), COR_ACO, true)
+	_cilindro(p + Vector3(0, 8.8, 0), 2.8, 3.0, azul, 24)
+	_tronco(p + Vector3(0, 10.55, 0), 0.4, 2.9, 0.5, 24, azul.darkened(0.2))
+	for dx: float in [-1.0, 1.0]:
+		_placa(p + Vector3(dx * 2.85, 8.8, 0), "ÁGUA", Color.WHITE, 90, dx)
+	# a bica: um cano que desce do fundo do tanque e vira para o corredor
+	_caixa(p + Vector3(0, (7.0 + ALTURA_BICA_AGUA + 0.5) * 0.5, -1.4), Vector3(0.22, 7.0 - ALTURA_BICA_AGUA - 0.5, 0.22), azul.darkened(0.3), false)
+	_caixa(p + Vector3(0, ALTURA_BICA_AGUA + 0.5, -0.7), Vector3(0.22, 0.22, 1.6), azul.darkened(0.3), false)
+	_caixa(p + Vector3(0, ALTURA_BICA_AGUA + 0.25, 0), Vector3(0.3, 0.5, 0.3), Color(0.2, 0.2, 0.22), false)
+	# registro vermelho no cano
+	_cilindro(p + Vector3(0, 5.0, -1.4), 0.2, 0.08, Color(0.62, 0.05, 0.04), 10).rotation.z = PI / 2.0
+	for dz: float in [-1.75, 1.75]:
+		_caixa(p + Vector3(0, 0.012, dz), Vector3(15.0, 0.02, 0.16), Color(0.95, 0.85, 0.3), false)
+	_caixa(p + Vector3(0, 0.014, 0), Vector3(0.5, 0.02, 3.4), Color(0.45, 0.65, 0.85), false)
+
+	bicas[Pipa.MATERIAL] = global_transform * p
+	var caindo := AguaCaindo.criar(Vector3(0.08, 0.02, 0.08), 0.35, Vector3.DOWN, 2.5)
+	caindo.amount = 160
+	caindo.position = p + Vector3(0, ALTURA_BICA_AGUA, 0)
+	add_child(caindo)
+	_caindo[Pipa.MATERIAL] = caindo
 
 
 ## Placa de chapa em dois postes, atrás da mureta, virada para o pátio.

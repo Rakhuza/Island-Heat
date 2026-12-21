@@ -12,7 +12,7 @@ extends Node
 ## em testes/trafego_carretas.tscn.
 ## Uso: godot --headless --path . --fixed-fps 120 res://testes/trafego.tscn
 
-const CAMINHOES := ["imbuia_peroba", "imbuia_jatoba", "imbuia_angico", "harlan_coyote", "harlan_grizzly", "norrvik_alg", "eisenhardt_amboss", "tetsuyama_kame", "tetsuyama_kabuto"]
+const CAMINHOES := ["imbuia_peroba", "imbuia_jatoba", "imbuia_angico", "imbuia_inga", "harlan_coyote", "harlan_grizzly", "norrvik_alg", "eisenhardt_amboss", "tetsuyama_kame", "tetsuyama_kabuto"]
 const CARRETAS := ["cegonha", "graneleiro", "bau", "tanque", "florestal", "porta_conteiner", "prancha", "bitrem_graneleiro_dianteira", "bitrem_tanque_dianteira", "bitrem_bau_dianteira", "bitrem_florestal_dianteira"]
 
 

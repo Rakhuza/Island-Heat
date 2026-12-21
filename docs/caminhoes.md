@@ -123,6 +123,49 @@ Aprovados por Thomas em 17 de dezembro de 2026, os dois da Imbuia Diesel. As car
 
 **Angico, medido:** vazio, faz a Estrada antiga em 71,60 s e o Atalho de terra em 76,01 s, 400 m em 22,1 s e 60 km/h em 6,8 s. Com a caçamba cheia, pesa 12,6 t, chega a 60 km/h em 15,5 s, faz 400 m em 27,5 s, passa pouco de 80 km/h e de 60 km/h para em 26 m (vazio, 16). O fator de estabilidade cai de 1,15 para 0,86.
 
+## O pipa e os refrigerados
+
+Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da Imbuia, um baú refrigerado pequeno da Tetsuyama e um médio da Harlan. Ordem: Ingá, Raichō, Caribou, com uma prévia aprovada por Thomas antes de passar ao próximo.
+
+| | Imbuia Ingá | Tetsuyama Raichō | Harlan Caribou |
+|---|---|---|---|
+| Nome | árvore da beira dos rios | o pássaro dos Alpes japoneses que fica branco no inverno | o caribu, a rena da América do Norte |
+| Tipo | pipa (tanque de água) | baú refrigerado pequeno | baú refrigerado médio |
+| Ano | 1980 | 1988 | 1984 |
+| Cabine | bicuda, da família do Peroba | cara-chata leve, estreita | bicuda de nariz longo |
+| Eixos | 6x2 trucado (o terceiro eixo só carrega peso) | 4x2 | 4x2 toco |
+| Motor | diesel 6 cil., 175 cv | diesel 4 cil. turbo, 105 cv | diesel 6 cil. turbo, 190 cv |
+| Peso vazio | 7.400 kg | 3.100 kg | 6.400 kg |
+| Carga | 12 mil litros (12 t) | 4 paletes, até 3 t | 10 paletes, até 8 t |
+| Vel. máx. | 85 km/h | 110 km/h | 105 km/h |
+| Potencial | 25 | 16 | 25 |
+| Frequência | comum | pouco comum (o Tetsuyama mais visto na cidade) | comum |
+| Peculiaridade | fica mais leve conforme molha | o menor caminhão da ilha, faz a curva mais fechada de todos, mas sofre na serra carregado | o mais rápido dos caminhões sem carreta na rodovia; o baú alto pega vento e inclina nas curvas |
+| Estado | modelo em prévia; pronto: enche, molha e seca | a fazer | a fazer |
+
+**Rivalidades:** Raichō × Caribou (o refrigerado japonês, pequeno e ágil, contra o americano, grande e forte) e Caribou × Peroba (os médios). O Ingá fica sem rival até chegar outro pipa.
+
+**Decidido por Thomas:**
+- O rastro molhado do pipa é **só visual**: não muda a aderência. A aderência no molhado entra com a chuva, se ela entrar no jogo.
+- O frio dos refrigerados é **só visual** nesta leva (a máquina de frio gira e faz barulho com o motor ligado). A temperatura da carga entra com os fretes.
+- A água do pipa conta só pelo peso, como a gasolina do tanque: não balança.
+
+**Ingá.** Enche na caixa d'água do pátio de obras: parado, com a boca do tanque embaixo da bica, o tanque enche em uns 15 s. K abre a barra de aspersão de trás, parado ou andando, e os 12 t saem em uns 60 s; atrás dele fica um rastro de asfalto ou terra molhada, que seca aos poucos.
+
+**Raichō e Caribou.** O baú leva paletes, como o baú da carreta: K abre as portas de trás, ele encosta de ré na doca do pátio de cargas e carrega ou descarrega. O piso dos dois é mais baixo que a doca, então a chapa niveladora desce inclinada até eles. A máquina de frio fica em cima do baú, na frente.
+
+**Ordem:**
+1. ✅ **Pipa** (20 de dezembro de 2026): o implemento `Pipa` (`ModeloPipa`, `veiculos/implemento/pipa.gd`). A água é um `MaterialCarga` líquido (`agua.tres`, `liquido`; a gasolina também passou a ser): ela soma na massa e o centro dela desce com o tanque pela metade. K abre e fecha a barra; aberta, ela sai na vazão do modelo (`segundos_esvaziar`) e cada punhado vai por `Carro.despejou`, um a cada 1,6 m andados ou meio segundo parado. O `MontesMundo` ignora os líquidos, e quem cuida deles é o `RastroMolhado` (`mundo/obras/`): decalques escuros e brilhantes de 2,4 m de largura, que secam a partir de 25 s e somem em 70 s, até 220 ao mesmo tempo, fora do save; ligado também no passeio pela ilha. A água saindo é a `AguaCaindo` (`veiculos/implemento/`), que o `CarroVisual` liga na barra e o pátio de obras na bica.
+2. ✅ **Ingá e a caixa d'água** (20 de dezembro de 2026), com a prévia mandada a Thomas:
+   - **Modelo:** cabine e frente do Peroba, branca com a faixa azul; tanque oval de 12 m³ (2,36 × 1,48 m) sobre contrachassi e três berços azuis com cintas, a faixa ÁGUA NÃO POTÁVEL dos dois lados, boca de visita, passarela de grade e corrimão em cima, escada atrás. Do lado direito, o porta-mangote; do esquerdo, a bomba d'água tocada pela tomada de força. Atrás, a saída com tampa, o registro de volante vermelho e a barra galvanizada com sete bicos em leque. 6x2: só o eixo da frente tem diferencial. 14,8 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_imbuia_inga.py`.
+   - **Caixa d'água** (`PatioObras._caixa_agua()`), ao norte do silo de terra, na mesma fila: tanque azul sobre quatro pés, com a bica em cotovelo a 3,3 m do chão. Parado, com a boca a até 1 m ao longo e 0,8 m de lado da bica, enche em 15 s; dá para sair antes. Um basculante ali não carrega nada.
+   - **Medido:** vazio, Estrada antiga em 72,63 s e Atalho de terra em 77,84 s, 400 m em 22,7 s, 84 km/h, de 84 km/h para em 29,1 m, 40 km/h em 3,0 s e 60 em 7,2 s. Cheio (19,4 t), chega a 42 km/h em 12 s (vazio, 71) e a 60 em 37,6 s, e de 60 km/h para em 35 m (vazio, 15). Fator de estabilidade 1,11 vazio e 0,75 cheio (o Jatobá cheio de pedra, 0,84).
+   - **Teste novo** (`testes/pipa.tscn`): o basculante não carrega água; o pipa enche na caixa d'água, só no lugar; a água segue pela garagem; andando, a barra abre, a água aparece, ele fica mais leve, o chão molha e não sai monte; pela metade, o centro de massa desce; vazio, a barra fecha sozinha; o chão seca.
+3. **Base do baú de caminhão:** paletes, portas e a doca para um caminhão sem carreta (hoje só a carreta encosta), com o Raichō.
+4. **Raichō**, com prévia.
+5. **Caribou**, com prévia.
+6. **Peças de estilo dos três** (duas de aerofólio, duas de faróis e duas de lanternas) e a entrada deles no tráfego.
+
 ## Carretas
 
 A primeira é a **cegonha**. As outras (baú, graneleiro, tanque, prancha, porta-contêiner, florestal e os bitrens) estão em [carretas.md](carretas.md); os fretes vêm quando a economia entrar.
