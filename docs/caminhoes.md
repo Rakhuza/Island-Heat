@@ -200,19 +200,19 @@ Sexta leva, aprovada por Thomas em 21 de dezembro de 2026: uma ambulância da Mo
 | Potencial | 24 | 14 |
 | Frequência | pouco comum | rara |
 | Peculiaridade | o carro mais alto da ilha e um dos mais pesados: rápido na reta, inclina e balança nas curvas | o cara-chata alemão freia bem, mas a água no alto o deixa instável cheio |
-| Estado | modelo em prévia; pronto | modelo em prévia; pronto |
+| Estado | pronto, no PR #148 | pronto, no PR #148 |
 
 **Decidido por Thomas:**
 - **Giroflex que pisca:** uma tecla liga as luzes de emergência das duas viaturas, só no visual. O jogo ainda não tem som, então a sirene fica para quando ele tiver; o tráfego ainda não abre caminho.
 - **Canhão no teto:** o Löschtrog enche na caixa d'água do pátio de obras, como o pipa, e K liga o jato do canhão monitor, que joga a água para a frente e molha o chão onde ela cai (`RastroMolhado`).
 
 **Ordem:**
-1. ✅ **Vaqueano** (21 de dezembro de 2026), com a prévia mandada a Thomas:
+1. ✅ **Vaqueano** (21 de dezembro de 2026), com a prévia aprovada por Thomas:
    - **Modelo:** a frente do Boiadeiro (grade cromada larga e um farol redondo de cada lado), perua de quatro portas com entre-eixos de 2,90 m e roda de 0,35 m, teto alto de fibra da coluna do meio para trás, vidros de trás jateados e duas portas atrás. Branca, com a faixa vermelha dos lados, AMBULÂNCIA no teto alto, na porta de trás e espelhado no capô, e HOSPITAL DA ILHA / RESGATE 24H na porta da frente (sem a cruz vermelha, que é emblema protegido). 7,1 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_montana_vaqueano.py`.
    - **Ficha:** é um carro (`tipo` carro), com o centro de massa de sempre dos carros e a mola mais mole que a dos sedãs, para a carroceria alta balançar.
    - **Medido:** 0 a 100 km/h em 7,0 s, 60 a 120 em 8,1 s, 400 m em 15,5 s, 149 km/h, de 100 km/h para em 28,5 m; Estrada antiga em 53,88 s e Atalho de terra em 60,73 s (o Boiadeiro, 52,26 e 57,52).
 2. ✅ **Giroflex** (21 de dezembro de 2026): J (ou o clique do analógico esquerdo) liga e desliga. O `CarroVisual` acende, alternando a cada 0,3 s, as superfícies dos materiais `giroflex_a` e `giroflex_b` do modelo (as duas fases do pisca, cruzadas entre a frente e a traseira); um veículo sem esses materiais não tem giroflex e a tecla não faz nada. Fica ligado ao remontar o visual e desliga ao trocar por um veículo sem giroflex. Os giroflex das peças de estilo (o de polícia do Capataz, o âmbar do Kame) continuam acendendo com os faróis; passam a piscar se o material deles for renomeado.
-3. ✅ **Löschtrog e o canhão** (21 de dezembro de 2026), com a prévia mandada a Thomas:
+3. ✅ **Löschtrog e o canhão** (21 de dezembro de 2026), com a prévia aprovada por Thomas:
    - **Modelo:** cabine dupla cara-chata da família do Amboss (grade preta de lâminas com EISENHARDT, faróis retangulares, defletores nos cantos), vermelha com o para-choque e as faixas brancas, BOMBEIROS na frente e 193 / ABT 12 nas portas. No teto da cabine, os dois domos do giroflex com o luminoso BOMBEIROS no meio e as cornetas da sirene. Atrás, a carroceria com três armários de persiana de alumínio de cada lado, o tanque por dentro, a boca de visita, o carretel de mangueira, a escada de alumínio e o canhão monitor de latão, virado para a frente por cima da cabine; na traseira, o painel da bomba com os manômetros, as saídas de latão, o estribo zebrado da guarnição e uma luz do giroflex em cada canto. Entre-eixos de 4,15 m e roda de 0,50 m. 9,5 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_eisenhardt_loschtrog.py`.
    - **Canhão** (`CanhaoAgua`, dados em `ModeloCanhao`): é um `Pipa` que joga a água para a frente. Enche na caixa d'água do pátio de obras como o pipa (o `PatioObras` vê um `Pipa`), em uns 15 s. K liga e desliga o jato, parado ou andando; a água sai em 120 s (uns 33 kg/s) e cai `alcance` metros à frente do bico (16 m no chão plano), onde o `RastroMolhado` molha o chão; o ponto é achado com um raio, para cair no chão de verdade numa subida ou descida. O jato é um `AguaCaindo` com a velocidade e o tempo de voo que o `ModeloCanhao.jato()` calcula para esse alcance. O `Pipa` ganhou `ponto_agua()` e `dica_cheio()`, que o canhão troca.
    - **Medido:** vazio, 400 m em 22,0 s, 95 km/h, de 95 km/h para em 37,5 m; Estrada antiga em 70,75 s e Atalho de terra em 76,28 s (o Ingá, 72,63 e 77,84). Cheio (12,2 t), fator de estabilidade 1,02. A 23 km/h, a água cai 17 m à frente.
