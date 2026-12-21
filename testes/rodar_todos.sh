@@ -23,7 +23,9 @@
 # de série, e Tetsuyama Kame) e os cavalos Harlan Grizzly (6x4), Eisenhardt
 # Amboss e Tetsuyama Kabuto, o basculante Imbuia Jatobá (vazio), o poliguindaste
 # Imbuia Angico (vazio), o pipa Imbuia Ingá (vazio) e os baús refrigerados Tetsuyama
-# Raichō e Harlan Caribou (vazios), de fábrica nas duas rotas. "-" = de fábrica.
+# Raichō e Harlan Caribou (vazios), e as viaturas, a ambulância Montana
+# Vaqueano e o caminhão de bombeiros Eisenhardt Löschtrog (vazio), de fábrica
+# nas duas rotas. "-" = de fábrica.
 # A cegonha cheia leva quatro carros sorteados (semente fixa) entre todos os
 # carros do jogo, pela frequência de cada um: um carro novo ou uma frequência
 # mudada muda o sorteio e esse tempo, que deve ser medido de novo.
@@ -64,19 +66,19 @@ REFERENCIAS=(
 	"asfalto tetsuyama_kame - - 66.99"
 	"terra tetsuyama_kame - - 71.68"
 	"asfalto norrvik_alg - - 86.52 cegonha:0"
-	"asfalto norrvik_alg - - 90.48 cegonha:4"
+	"asfalto norrvik_alg - - 89.63 cegonha:4"
 	"asfalto harlan_grizzly - - 63.64"
 	"terra harlan_grizzly - - 69.22"
 	"asfalto harlan_grizzly - - 87.07 cegonha:0"
-	"asfalto harlan_grizzly - - 89.62 cegonha:4"
+	"asfalto harlan_grizzly - - 88.96 cegonha:4"
 	"asfalto eisenhardt_amboss - - 63.71"
 	"terra eisenhardt_amboss - - 68.68"
 	"asfalto eisenhardt_amboss - - 88.61 cegonha:0"
-	"asfalto eisenhardt_amboss - - 94.19 cegonha:4"
+	"asfalto eisenhardt_amboss - - 93.08 cegonha:4"
 	"asfalto tetsuyama_kabuto - - 63.00"
 	"terra tetsuyama_kabuto - - 69.07"
 	"asfalto tetsuyama_kabuto - - 87.13 cegonha:0"
-	"asfalto tetsuyama_kabuto - - 93.15 cegonha:4"
+	"asfalto tetsuyama_kabuto - - 92.00 cegonha:4"
 	"asfalto harlan_grizzly - - 117.18 simples_33t:cheia"
 	"asfalto tetsuyama_kabuto - - 122.58 simples_33t:cheia"
 	"asfalto harlan_grizzly - - 115.10 graneleiro:cheia"
@@ -114,6 +116,10 @@ REFERENCIAS=(
 	"terra tetsuyama_raicho - - 69.83"
 	"asfalto harlan_caribou - - 67.50"
 	"terra harlan_caribou - - 72.83"
+	"asfalto montana_vaqueano - - 53.88"
+	"terra montana_vaqueano - - 60.73"
+	"asfalto eisenhardt_loschtrog - - 70.75"
+	"terra eisenhardt_loschtrog - - 76.28"
 )
 # Tempo do rival (Dimas) com o jogador indo pela terra, sem cruzar com ele.
 REFERENCIA_RIVAL=61.40
@@ -257,6 +263,15 @@ if grep -q "BAU CAMINHAO OK" <<<"$saida"; then
 	echo "ok     baú de caminhão (Raichō e Caribou): portas, ré até a doca, chapa inclinada, carregar, descarregar e a garagem"
 else
 	echo "FALHA  baú de caminhão"
+	grep -E "FALHA|ERROR" <<<"$saida" | head -5
+	falhas=$((falhas + 1))
+fi
+
+saida=$(timeout "$LIMITE" "$GODOT" --headless --path . --fixed-fps 120 res://testes/viaturas.tscn 2>&1)
+if grep -q "VIATURAS OK" <<<"$saida"; then
+	echo "ok     viaturas: giroflex piscando, e o canhão do Löschtrog enche, joga água à frente e esvazia"
+else
+	echo "FALHA  viaturas"
 	grep -E "FALHA|ERROR" <<<"$saida" | head -5
 	falhas=$((falhas + 1))
 fi

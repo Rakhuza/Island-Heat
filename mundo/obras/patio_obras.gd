@@ -157,7 +157,7 @@ func _encher_pipa(p: Pipa, delta: float) -> String:
 		return ""
 	p.carregar(p.carga + cabe / SEGUNDOS_AGUA * delta, Pipa.MATERIAL)
 	if p.carga >= cabe - 0.5:
-		Eventos.aviso.emit("Tanque cheio: %s. K abre a barra de aspersão, parado ou andando." % MaterialCarga.descrever(p.carga, Pipa.MATERIAL))
+		Eventos.aviso.emit("Tanque cheio: %s. %s" % [MaterialCarga.descrever(p.carga, Pipa.MATERIAL), p.dica_cheio()])
 	return Pipa.MATERIAL
 
 

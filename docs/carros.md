@@ -1,6 +1,6 @@
 # Os carros do Island Heat
 
-São 34 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
+São 35 carros de 14 marcas, todos com modelo 3D (Bridger, Ashcombe, Ricci e Vernay têm por enquanto um carro cada; os outros oito estão no [planejamento](planejamento.md)). Cada um é um `ModeloCarro` em `veiculos/dados/modelos/<id>.tres` (nome, marca, ano, massa, ficha de desempenho, acerto de fábrica, cor, colisão e o `.glb`). No jogo, todos estão livres na garagem e aparecem no showroom do menu inicial. Os caminhões usam o mesmo `ModeloCarro` e estão no fim, em [Caminhões](#caminhões); o plano deles é o [caminhoes.md](caminhoes.md).
 
 Cada carro tem uma ficha de desempenho no seu `ModeloCarro` (grupo Desempenho): potência, velocidade máxima, tração e multiplicadores de aderência, aderência na terra, agilidade (ângulo de esterço) e freios. O grupo De fábrica é o acerto de série: alimentação do motor (carburador ou injeção), pneu (`veiculos/dados/pneus/`: rua ou misto), altura, mola, amortecimento e relação do câmbio. O carro parte desse acerto (`Preparacao.de_fabrica()`), a `Montagem` do dono vai somar peças e ajustes ([tunagem.md](tunagem.md)) e a ficha é aplicada por `Preparacao.ajustada_para()`; é essa versão que a física usa (`Carro.preparacao_final`).
 
@@ -22,6 +22,7 @@ Como cada número age na pilotagem:
 | Montana | Tropeiro | 1972 | 1380 kg | 150 cv | 190 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,90 | 28 |
 | Montana | Boiadeiro | 1979 | 1650 kg | 165 cv | 165 km/h | traseira | 0,90 | 1,15 | 0,85 | 0,85 | 28 |
 | Montana | Capataz | 1984 | 1420 kg | 130 cv | 175 km/h | traseira | 0,95 | 1,00 | 0,90 | 0,95 | 26 |
+| Montana | Vaqueano | 1980 | 1800 kg | 135 cv | 150 km/h | traseira | 0,90 | 1,05 | 0,85 | 0,90 | 24 |
 | Kaizen | Hayate | 1985 | 1040 kg | 130 cv | 200 km/h | traseira | 1,10 | 0,95 | 1,15 | 1,05 | 26 |
 | Kaizen | Arashi | 1990 | 980 kg | 120 cv | 190 km/h | traseira | 1,10 | 0,90 | 1,20 | 1,05 | 24 |
 | Kaizen | Kumo | 1993 | 990 kg | 60 cv | 130 km/h | traseira | 0,90 | 1,05 | 1,10 | 0,90 | 18 |
@@ -61,6 +62,7 @@ Medidas na reta plana de asfalto (`testes/ferramentas/ficha.tscn`) e tempos do p
 | Montana Tropeiro | 5,2 s | 4,5 s | 13,8 s | 188 km/h | 27,8 m | 50,73 s | 60,56 s |
 | Montana Boiadeiro | 5,7 s | 5,4 s | 14,5 s | 164 km/h | 29,0 m | 52,26 s | 57,52 s |
 | Montana Capataz | 5,8 s | 5,7 s | 14,4 s | 173 km/h | 26,9 m | 51,43 s | 68,90 s |
+| Montana Vaqueano | 7,0 s | 8,1 s | 15,5 s | 149 km/h | 28,5 m | 53,88 s | 60,73 s |
 | Kaizen Hayate | 4,5 s | 3,9 s | 13,0 s | 198 km/h | 23,8 m | 47,64 s | 57,57 s |
 | Kaizen Arashi | 4,5 s | 4,0 s | 13,2 s | 189 km/h | 23,6 m | 47,96 s | 59,51 s |
 | Kaizen Kumo | 9,1 s | 14,3 s | 16,7 s | 129 km/h | 28,0 m | 55,42 s | 61,56 s |
@@ -127,6 +129,10 @@ Sedãs e cupês de tração traseira e motor grande, fortes na arrancada.
 ![Montana Capataz](imagens/carros/montana-capataz.png)
 
 **Montana Capataz**, o sedã de frota da Montana: quatro portas e tração traseira dos anos 80, na versão simples que a polícia e os taxistas compram. Três volumes, faróis retangulares largos com a grade entre eles, para-choques cromados com faixa de borracha, lanternas que atravessam a traseira, antena no para-lama e rodas de aço com calotinha, com pneus Caiçara. Na garagem, a linha Aerofólio tem o **giroflex de polícia** (com POLÍCIA e faixa azul nas portas) e o **luminoso de táxi** (com faixa xadrez nas portas).
+
+![Montana Vaqueano](imagens/carros/montana-vaqueano.png)
+
+**Montana Vaqueano** (o vaqueano é o guia que conhece os caminhos do sertão), a perua grande de quatro portas de 1980, na versão de ambulância: a frente alta do Boiadeiro, com a grade cromada larga e um farol redondo de cada lado, seis cilindros e tração traseira, teto alto de fibra da coluna do meio para trás, vidros de trás jateados e duas portas atrás com degrau. Branca, com a faixa vermelha dos lados, AMBULÂNCIA no teto alto, na porta de trás e espelhado no capô (para quem vai na frente ler no retrovisor) e HOSPITAL DA ILHA na porta. Na frente do teto alto, dois domos vermelhos com a sirene no meio, e uma luz em cada canto de trás: **J** liga o giroflex, que pisca alternando ([caminhoes.md](caminhoes.md#as-viaturas)). É o carro mais alto da ilha e um dos mais pesados (1800 kg), de mola mole: anda bem na reta e inclina nas curvas. Entre-eixos de 2,90 m e roda de 0,35 m. Na linha Aerofólio, ganha o **quebra-mato** de tubo cromado com dois faróis de milha (+3% de arrasto) ou as **faixas de resgate** quadriculadas; nos faróis, **retangulares duplos** ou **amarelos**; nas lanternas, **blocos** ou **redondas**.
 
 ## Kaizen (Japão)
 
@@ -302,6 +308,7 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Harlan | Caribou | 1984 | 6400 kg (14.400 kg cheio) | 190 cv (turbo) | 105 km/h | traseira | 0,86 | 1,00 | 0,85 | 0,50 | 25 |
 | Norrvik | Älg | 1981 | 7200 kg | 375 cv (turbo) | 120 km/h | traseira | 0,88 | 1,00 | 0,85 | 0,50 | 18 |
 | Eisenhardt | Amboss | 1985 | 6800 kg | 330 cv (turbo) | 115 km/h | traseira | 0,88 | 1,00 | 0,92 | 0,62 | 12 |
+| Eisenhardt | Löschtrog | 1983 | 8200 kg (12.200 kg cheio) | 190 cv (turbo) | 95 km/h | traseira | 0,86 | 1,00 | 0,90 | 0,55 | 14 |
 | Tetsuyama | Kame | 1987 | 3300 kg | 100 cv | 105 km/h | traseira | 0,85 | 1,00 | 1,00 | 0,55 | 14 |
 | Tetsuyama | Kabuto | 1989 | 6200 kg | 310 cv | 112 km/h | traseira | 0,88 | 1,00 | 1,00 | 0,58 | 22 |
 | Tetsuyama | Raichō | 1988 | 3100 kg (6100 kg cheio) | 105 cv (turbo) | 110 km/h | traseira | 0,86 | 1,00 | 1,00 | 0,55 | 16 |
@@ -317,11 +324,12 @@ Os caminhões são `ModeloCarro` com `tipo` caminhão: a mesma garagem, a mesma 
 | Harlan Caribou (vazio) | 25,7 s | 20,4 s | 105 km/h | 42,4 m (de 100) | 67,50 s | 72,83 s |
 | Norrvik Älg | 10,9 s | 17,6 s | 120 km/h | 48,7 m (de 100) | 63,70 s | 70,83 s |
 | Eisenhardt Amboss | 12,2 s | 17,8 s | 115 km/h | 42,9 m (de 100) | 63,71 s | 68,68 s |
+| Eisenhardt Löschtrog (vazio) | — | 22,0 s | 95 km/h | 37,5 m (de 95) | 70,75 s | 76,28 s |
 | Tetsuyama Kame | 27,3 s | 20,3 s | 104 km/h | 43,3 m (de 100) | 66,99 s | 71,68 s |
 | Tetsuyama Kabuto | 12,4 s | 17,8 s | 112 km/h | 48,5 m (de 100) | 63,00 s | 69,07 s |
 | Tetsuyama Raichō (vazio) | 19,2 s | 19,5 s | 110 km/h | 46,7 m (de 100) | 66,39 s | 69,83 s |
 
-Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 86,53 s vazia e em 90,48 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
+Desde a etapa 8 dos caminhões, a força lateral dos pneus dos caminhões age mais baixo (0,25 m, contra 0,4 nos carros), e eles inclinam mais e podem tombar; o piloto automático respeita o tombamento nas curvas. Com a cegonha engatada, o Älg faz a Estrada antiga em 86,53 s vazia e em 89,63 s com quatro carros (sorteados entre todos os carros pela frequência, então o tempo muda quando entram carros novos ou muda a frequência de algum).
 
 O Älg, com 375 cv e turbo de série (25% com a pressão cheia, enchendo em 1,5 s), é rápido em tudo sem ser o melhor em nada; o Grizzly, mais pesado e com mais motor, passa dele na reta e perde nas curvas, e é o que mais demora a parar; o Amboss é o que mais freia e o que mais segura a carreta no freio motor; o Kabuto, com o menor motor dos cavalos, é o que vira mais fechado (14,4 m de diâmetro, contra 23,6 do Älg) e o que retoma mais rápido, por não esperar turbo: é o mais rápido sozinho na Estrada antiga, mas perde fôlego com a cegonha cheia; o Coyote, leve e ágil, vem logo atrás nas curvas; o Kame, cara-chata de guincho, manobra fácil e não corre.
 
@@ -378,6 +386,10 @@ Cara-chatas precisos, de freios e freio motor de referência. Cara e pouco comum
 ![Eisenhardt Amboss](imagens/carros/eisenhardt-amboss.png)
 
 **Eisenhardt Amboss** (*Amboss* é bigorna em alemão), o cavalo mecânico 4x2 de meados dos anos 80: cabine leito alta, reta e lisa sobre o eixo da frente, para-brisa de uma peça com pala escura, grade preta larga de lâminas em relevo com EISENHARDT, o emblema da bigorna num hexágono, para-choque de plástico cinza com faróis retangulares e degraus, defletores nos cantos, tomada de ar alta, mangueiras de ar coloridas em espiral atrás da cabine, tanque de alumínio de cantos redondos, silencioso do outro lado e para-lamas de plástico inteiros atrás. Seis cilindros turbodiesel de 330 cv, com turbo de série (20%, enche em 1 s) e dezesseis marchas. Sai de fábrica verde-petróleo, com duas faixas prateadas. Entre-eixos de 3,35 m e roda de 0,53 m. Na linha Aerofólio, ganha o **defletor alto** (−5% de arrasto) ou as **saias e extensores** (−4%); nos faróis, **projetores** ou **amarelos**; nas lanternas, **blocos** ou **redondas**.
+
+![Eisenhardt Löschtrog](imagens/carros/eisenhardt-loschtrog.png)
+
+**Eisenhardt Löschtrog** (a tina de água da forja, onde o ferreiro tempera o ferro; *löschen* também é apagar fogo), o auto bomba tanque 4x2 de 1983, o caminhão de bombeiros da ilha: cabine dupla cara-chata da guarnição, mais baixa que a do Amboss e da mesma família (grade preta de lâminas com EISENHARDT, faróis retangulares, defletores nos cantos), vermelha, com o para-choque e as faixas brancas, BOMBEIROS na frente e 193 nas portas. No teto da cabine, o giroflex com o luminoso BOMBEIROS no meio e as cornetas da sirene; atrás, a carroceria com o tanque de 4 mil litros por dentro, três armários de persiana de alumínio de cada lado, a escada, o carretel de mangueira e o canhão monitor de latão, virado para a frente por cima da cabine; na traseira, o painel da bomba e o estribo da guarnição. Enche na caixa d'água do pátio de obras, e **K** liga o canhão, parado ou andando: o jato cai uns 16 m à frente e molha o chão; **J** liga o giroflex ([caminhoes.md](caminhoes.md#as-viaturas)). Seis cilindros turbodiesel de 190 cv e oito marchas. Cheio, leva a água no alto e balança nas curvas. Entre-eixos de 4,15 m e roda de 0,50 m. Na linha Aerofólio, ganha a **torre de holofotes** de cena (+2% de arrasto) ou o **kit desfile**, com sino de bronze e frisos cromados (+1%); nos faróis, **redondos** ou **amarelos**; nas lanternas, **blocos** ou **redondas**.
 
 ## Tetsuyama (Japão)
 

@@ -21,7 +21,7 @@ const ALTURA_MAR := -1.5
 ## (CorredoresIlha, poucos, com a simulação completa do carro).
 const QUANTIDADE_TRAFEGO := 120
 const QUANTIDADE_CORREDORES := 6
-const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
+const AJUDA := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nH: esperar 1 h   R: reposicionar   G: voltar à largada   Tab: mapa\nC: câmera   L: faróis   J: giroflex   Esc: menu inicial\nControle: RT/LT, analógico, A, X, LB, Y, Back, RB"
 
 ## Liga o tráfego (os testes que não precisam dele desligam).
 @export var com_trafego := true
@@ -163,6 +163,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("farois"):
 		var visual := carro.get_node("Visual") as CarroVisual
 		Eventos.aviso.emit("Faróis acesos" if visual.alternar_farois() else "Faróis apagados")
+	elif event.is_action_pressed("giroflex"):
+		var visual_g := carro.get_node("Visual") as CarroVisual
+		if visual_g.tem_giroflex():
+			Eventos.aviso.emit("Giroflex ligado" if visual_g.alternar_giroflex() else "Giroflex desligado")
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
 		if camera.modo == CameraPerseguicao.Modo.LIVRE:

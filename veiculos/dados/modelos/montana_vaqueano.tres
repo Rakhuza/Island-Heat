@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/montana_vaqueano.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+nome = "Vaqueano"
+frequencia = 1
+marca = "Montana Motores"
+ano = 1980
+ordem = 46
+deslocamento_aro = 0.09
+descricao = "Perua grande de quatro portas e seis cilindros, na versão de ambulância: teto alto, maca e giroflex. O carro mais alto da ilha e um dos mais pesados: rápido na reta, inclina e balança nas curvas."
+massa = 1800.0
+potencia = 135.0
+velocidade_maxima = 150.0
+tracao = 0
+aderencia = 0.9
+aderencia_terra = 1.05
+agilidade = 0.85
+freios = 0.9
+potencial = 24
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 58000.0
+amortecimento = 4200.0
+cena_modelo = ExtResource("3")
+altura_modelo = -0.62
+cor = Color(0.9, 0.9, 0.88, 1)
+eixo_dianteiro = 1.5
+eixo_traseiro = 1.4
+raio_roda = 0.35
+tamanho_carroceria = Vector3(1.88, 0.7, 5.0)
+posicao_carroceria = Vector3(0, 0.02, -0.02)
+tamanho_cabine = Vector3(1.66, 0.96, 2.9)
+posicao_cabine = Vector3(0, 0.86, 1.03)

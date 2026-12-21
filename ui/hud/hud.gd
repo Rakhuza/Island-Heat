@@ -10,7 +10,7 @@ const DURACAO_AVISO := 6.0
 var carro: Carro
 var corrida: GerenciadorCorrida
 ## Ajuda de controles no canto da tela. Mude antes de pôr o HUD na árvore.
-var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nM: garagem (carro, pintura, peças)   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)\nControle: RT/LT, analógico, A, X, Start, LB, B, Y, Back, RB"
+var texto_ajuda := "W/S ou setas: acelerar/frear/ré   A/D: direção   Espaço: freio de mão   Shift: nitro\nM: garagem (carro, pintura, peças)   H: esperar 1 h   E: falar\nR: reposicionar   G: voltar à garagem   C: câmera   L: faróis (controle: ↑)   J: giroflex\nControle: RT/LT, analógico, A, X, Start, LB, B, Y, Back, RB"
 
 var _vel: Label
 var _info: Label

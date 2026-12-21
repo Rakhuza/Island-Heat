@@ -1153,6 +1153,81 @@ def saias_amboss():
                          a, b, fibra, 0.014)
 
 
+# --- Montana Vaqueano: ambulância ----------------------------------------------
+
+def quebra_mato_vaqueano():
+    """Quebra-mato de tubo cromado na frente do para-choque, com dois faróis de milha."""
+    cromo = material("quebra_mato_cromo", (0.82, 0.83, 0.85), 1.0, 0.15)
+    preto = material("quebra_mato_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    lente = material("lente_milha", (0.95, 0.90, 0.75), 0.2, 0.15, emissao=1.0)
+    y = 2.66
+    for lado in (-1, 1):
+        cilindro("montante", (lado * 0.40, y, 0.66), 0.032, 0.70, "Z", cromo, 12)
+        a, b = sorted((lado * 0.36, lado * 0.44))
+        caixa("pe_quebra_mato", (a, 2.50, 0.30), (b, y + 0.02, 0.40), preto, 0.006)
+        cilindro("alca", (lado * 0.62, y - 0.02, 0.62), 0.028, 0.46, "Z", cromo, 12)
+        cilindro("alca_cima", (lado * 0.51, y - 0.01, 0.85), 0.026, 0.24, "X", cromo, 12)
+        cilindro("milha", (lado * 0.22, y + 0.03, 1.08), 0.085, 0.08, "Y", preto, 18)
+        cilindro("lente", (lado * 0.22, y + 0.075, 1.08), 0.072, 0.012, "Y", lente, 18)
+        caixa("suporte_milha", (lado * 0.22 - 0.02, y - 0.02, 1.00), (lado * 0.22 + 0.02, y + 0.02, 1.02), preto, 0.0)
+    for z in (0.62, 1.00):
+        cilindro("travessa", (0, y, z), 0.032, 0.84, "X", cromo, 12)
+    for x in (-0.13, 0.0, 0.13):
+        cilindro("grade", (x, y, 0.81), 0.018, 0.38, "Z", cromo, 8)
+
+
+def faixas_resgate_vaqueano():
+    """Faixa quadriculada vermelha e branca de resgate, nos dois lados embaixo."""
+    vermelho = material("quadriculado_vermelho", (0.72, 0.05, 0.04), 0.0, 0.4)
+    branco = material("quadriculado_branco", (0.92, 0.92, 0.90), 0.0, 0.4)
+    lado_q = 0.075
+    for lado in (-1, 1):
+        a, b = sorted((lado * 0.921, lado * 0.925))
+        for y0, y1 in ((-2.40, -1.90), (-0.90, 1.00), (2.00, 2.36)):
+            n = int((y1 - y0) / lado_q)
+            for i in range(n):
+                for k, z in enumerate((0.46, 0.46 + lado_q)):
+                    cor = vermelho if (i + k) % 2 == 0 else branco
+                    caixa("quadrado", (a, y0 + i * lado_q, z), (b, y0 + (i + 1) * lado_q, z + lado_q), cor, 0.0)
+
+
+# --- Eisenhardt Löschtrog: caminhão de bombeiros -------------------------------
+
+def holofotes_loschtrog():
+    """Torre de iluminação de cena atrás, na esquerda: mastro e quatro holofotes."""
+    vermelho = material("pintura", (0.68, 0.045, 0.035), 0.1, 0.30)
+    aluminio = material("mastro_aluminio", (0.66, 0.67, 0.69), 0.85, 0.35)
+    preto = material("holofote_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    lente = material("lente_holofote", (0.95, 0.95, 0.90), 0.2, 0.15, emissao=1.2)
+    x, y = -0.75, -3.35
+    caixa("base_mastro", (x - 0.14, y - 0.14, 2.44), (x + 0.14, y + 0.14, 2.56), vermelho, 0.015)
+    cilindro("mastro", (x, y, 2.95), 0.055, 0.80, "Z", aluminio, 12)
+    cilindro("mastro_fino", (x, y, 3.45), 0.040, 0.30, "Z", aluminio, 12)
+    caixa("travessa_holofotes", (x - 0.42, y - 0.03, 3.58), (x + 0.42, y + 0.03, 3.62), preto, 0.006)
+    for dx in (-0.32, -0.11, 0.11, 0.32):
+        caixa("holofote", (x + dx - 0.085, y - 0.06, 3.62), (x + dx + 0.085, y + 0.08, 3.76), preto, 0.012)
+        caixa("lente_holofote", (x + dx - 0.07, y + 0.08, 3.635), (x + dx + 0.07, y + 0.09, 3.745), lente, 0.0)
+
+
+def desfile_loschtrog():
+    """Kit de desfile: sino de bronze na frente, para-choque e frisos cromados."""
+    cromo = material("desfile_cromo", (0.82, 0.83, 0.85), 1.0, 0.15)
+    bronze = material("sino_bronze", (0.78, 0.55, 0.22), 0.95, 0.25)
+    preto = material("desfile_preto", (0.035, 0.037, 0.040), 0.35, 0.45)
+    caixa("capa_parachoque", (-1.23, 3.252, 0.50), (1.23, 3.262, 0.56), cromo, 0.0)
+    caixa("capa_parachoque_b", (-1.23, 3.252, 0.88), (1.23, 3.262, 0.95), cromo, 0.0)
+    caixa("suporte_sino", (0.92, 3.10, 0.96), (0.98, 3.30, 1.00), preto, 0.004)
+    cilindro("haste_sino", (0.95, 3.28, 1.10), 0.012, 0.20, "Z", preto, 8)
+    caixa("garfo_sino", (0.85, 3.27, 1.19), (1.05, 3.29, 1.21), preto, 0.0)
+    cilindro("sino_boca", (0.95, 3.30, 1.00), 0.13, 0.04, "Z", bronze, 20)
+    cilindro("sino", (0.95, 3.30, 1.07), 0.11, 0.12, "Z", bronze, 20)
+    cilindro("sino_topo", (0.95, 3.30, 1.15), 0.07, 0.06, "Z", bronze, 16)
+    for lado in (-1, 1):
+        a, b = sorted((lado * 1.222, lado * 1.232))
+        caixa("friso_corpo", (a, -3.70, 2.33), (b, 0.40, 2.36), cromo, 0.0)
+        caixa("friso_cabine", (a - lado * 0.02, 0.60, 1.42), (b - lado * 0.02, 3.05, 1.45), cromo, 0.0)
+
+
 # --- Tetsuyama Kame: guincho de plataforma -------------------------------------
 
 def giroflex_kame():
@@ -1894,6 +1969,10 @@ for nome, construir in (("vetra_sabia_aba_de_teto", aba_sabia),
                         ("tetsuyama_raicho_quebra_mato", quebra_mato_raicho),
                         ("harlan_caribou_saias", saias_caribou),
                         ("harlan_caribou_kit_comboio", kit_comboio_caribou),
+                        ("montana_vaqueano_quebra_mato", quebra_mato_vaqueano),
+                        ("montana_vaqueano_faixas_resgate", faixas_resgate_vaqueano),
+                        ("eisenhardt_loschtrog_holofotes", holofotes_loschtrog),
+                        ("eisenhardt_loschtrog_desfile", desfile_loschtrog),
                         ("tetsuyama_kame_giroflex", giroflex_kame),
                         ("tetsuyama_kame_defletor_teto", defletor_kame),
                         ("tetsuyama_kabuto_defletor_teto", defletor_kabuto),
