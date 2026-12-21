@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ModeloCarro" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://veiculos/dados/modelo_carro.gd" id="1"]
+[ext_resource type="Resource" path="res://veiculos/dados/pneus/rua.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modelos/carros/harlan_caribou.glb" id="3"]
+[ext_resource type="Script" path="res://veiculos/dados/modelo_bau_caminhao.gd" id="4"]
+
+[sub_resource type="Resource" id="bau"]
+script = ExtResource("4")
+carga_maxima = 8000.0
+fileiras = 5
+passo_fileira = 1.12
+carga_base = Vector3(0, 0.5, 3.12)
+carga_altura = 1.65
+traseira = 6.04
+piso = 0.49
+abertura_portas = 267.0
+tamanho_caixa = Vector3(2.6, 2.8, 5.86)
+posicao_caixa = Vector3(0, 1.75, 3.11)
+
+[resource]
+script = ExtResource("1")
+nome = "Caribou"
+marca = "Harlan"
+tipo = 1
+frequencia = 2
+ano = 1984
+ordem = 111
+deslocamento_aro = 0.125
+descricao = "Baú refrigerado médio bicudo, de nariz longo, com o seis-cilindros turbo da Harlan: o caminhão de entrega mais forte da ilha, que leva dez paletes, até 8 toneladas, e carrega de ré na doca do pátio de cargas. O baú alto pega vento e inclina nas curvas."
+massa = 6400.0
+potencia = 190.0
+velocidade_maxima = 105.0
+tracao = 0
+aderencia = 0.86
+aderencia_terra = 1.0
+agilidade = 0.85
+freios = 0.5
+potencial = 25
+alimentacao = 2
+pneu = ExtResource("2")
+altura_suspensao = 0.3
+rigidez_mola = 300000.0
+amortecimento = 26000.0
+marchas = 10
+turbo = 0.2
+atraso_turbo = 1.2
+centro_massa = Vector3(0, 0.35, 0.15)
+freio_motor = 0.26
+comprimento_inercia = 9.3
+implemento = SubResource("bau")
+cena_modelo = ExtResource("3")
+altura_modelo = -0.77
+cor = Color(0.5, 0.06, 0.04, 1)
+eixo_dianteiro = 2.4
+eixo_traseiro = 3.2
+altura_forca_lateral = 0.25
+meia_bitola = 1.0
+raio_roda = 0.5
+tamanho_carroceria = Vector3(2.4, 1.56, 9.42)
+posicao_carroceria = Vector3(0, 0.43, 1.33)
+tamanho_cabine = Vector3(2.06, 0.85, 1.4)
+posicao_cabine = Vector3(0, 1.6, -0.7)

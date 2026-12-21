@@ -141,7 +141,7 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
 | Potencial | 25 | 16 | 25 |
 | Frequência | comum | pouco comum (o Tetsuyama mais visto na cidade) | comum |
 | Peculiaridade | fica mais leve conforme molha | o menor caminhão da ilha, faz a curva mais fechada de todos, mas sofre na serra carregado | o mais rápido dos caminhões sem carreta na rodovia; o baú alto pega vento e inclina nas curvas |
-| Estado | pronto, no PR #142 | modelo em prévia; pronto: portas e doca | a fazer |
+| Estado | pronto, no PR #142 | pronto, no PR #143 | modelo em prévia; pronto |
 
 **Rivalidades:** Raichō × Caribou (o refrigerado japonês, pequeno e ágil, contra o americano, grande e forte) e Caribou × Peroba (os médios). O Ingá fica sem rival até chegar outro pipa.
 
@@ -162,13 +162,18 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
    - **Medido:** vazio, Estrada antiga em 72,63 s e Atalho de terra em 77,84 s, 400 m em 22,7 s, 84 km/h, de 84 km/h para em 29,1 m, 40 km/h em 3,0 s e 60 em 7,2 s. Cheio (19,4 t), chega a 42 km/h em 12 s (vazio, 71) e a 60 em 37,6 s, e de 60 km/h para em 35 m (vazio, 15). Fator de estabilidade 1,11 vazio e 0,75 cheio (o Jatobá cheio de pedra, 0,84).
    - **Teste novo** (`testes/pipa.tscn`): o basculante não carrega água; o pipa enche na caixa d'água, só no lugar; a água segue pela garagem; andando, a barra abre, a água aparece, ele fica mais leve, o chão molha e não sai monte; pela metade, o centro de massa desce; vazio, a barra fecha sozinha; o chão seca.
 3. ✅ **Base do baú de caminhão** (20 de dezembro de 2026): o implemento `BauCaminhao` (`ModeloBauCaminhao`), o baú da carreta num caminhão. K abre e fecha as portas, parado e com espaço atrás; andando para a frente acima de 8 km/h, elas fecham sozinhas. A carga são fileiras de paletes de `carga_geral`, carregadas da frente para trás: pela metade, o peso fica na frente. A `CargaPaletes` ganhou `criar_para()`, para mover as portas e os paletes do modelo de um caminhão, e o `CarroVisual` gira a `ventoinha` da máquina de frio. A doca do `PatioCargas` passou a atender o caminhão do jogador, além das carretas: encostado (`BauCaminhao.na_doca`), as fileiras passam uma a cada 1,5 s, e a chapa niveladora desce inclinada até o assoalho dele (até 30°).
-4. ✅ **Raichō** (20 de dezembro de 2026), com a prévia mandada a Thomas:
+4. ✅ **Raichō** (20 de dezembro de 2026, PR #143), com a prévia aprovada por Thomas:
    - **Modelo:** cabine avançada estreita, azul-gelo, de cantos arredondados, com o painel de TETSUYAMA entre os faróis retangulares e espelhos de ponta. Baú frigorífico branco de 3,0 m, de paredes de 7 cm, com cantoneiras, a faixa celeste, REFRIGERADO e os flocos; a máquina de frio em cima da cabine, com a hélice (`ventoinha`) atrás da grade; portas de inox com varões; dois paletes por fileira, de papelão e de isopor. 8,5 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_tetsuyama_raicho.py`.
    - **Medido:** vazio, Estrada antiga em 66,39 s e Atalho de terra em 69,83 s, 0 a 100 km/h em 19,2 s, 400 m em 19,5 s, 110 km/h; de 100 km/h para em 46,7 m. Vira em 12,8 m de diâmetro a 20 km/h, o mais fechado da ilha (Kabuto 14,4, Kame 14,7, Ingá 23,0). Cheio (6,1 t), chega a 60 km/h em 11,5 s (vazio, 4,8) e de 60 km/h para em 28 m (vazio, 18). Fator de estabilidade 1,04 vazio. Cheio, com a bitola estreita e a carga alta, tomba se virar tudo a 20 km/h; a 15 km/h, não.
    - **A chapa niveladora** desce 23° até o assoalho dele, que fica a 1,00 m do chão (a doca, a 1,48 m).
    - **Som:** a hélice da máquina de frio gira, mas não faz barulho, porque o jogo ainda não tem som.
    - **Teste novo** (`testes/bau_caminhao.tscn`): as portas abrem só parado, a hélice gira, ele dá ré dirigindo até a doca, a chapa desce, as duas fileiras entram (o peso fica na frente com uma só), as portas fecham sozinhas andando, a carga segue pela garagem, a doca avisa das portas fechadas e o desembarque esvazia.
-5. **Caribou**, com prévia.
+5. ✅ **Caribou** (20 de dezembro de 2026), com a prévia mandada a Thomas:
+   - **Modelo:** nariz longo de 1984, com o capô de fibra numa peça só com os para-lamas, grade larga de barras cromadas com HARLAN, quatro faróis retangulares, para-choque cromado, cabine simples com pala e cinco luzes, chaminé, filtro de ar e tanque polido; vermelho com faixas creme. Baú frigorífico de 5,9 m e 2,8 m de altura, com a faixa marinho de TRANSPORTE FRIGORÍFICO, a galhada do caribu na porta, a máquina de frio sobre a cabine e as portas de inox; cinco fileiras de dois paletes, de papelão e engradados de leite. 12 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_harlan_caribou.py`. Usa o `BauCaminhao` do Raichō, sem nada novo no código.
+   - **Medido:** vazio, Estrada antiga em 67,50 s e Atalho de terra em 72,83 s, 0 a 100 km/h em 25,7 s, 400 m em 20,4 s, 105 km/h; de 100 km/h para em 42,4 m. Com 3 t, chega a 80 km/h em 16,1 s (o Raichō com as mesmas 3 t, 27,0) e passa de 100 km/h; cheio (8 t, 14,4 t ao todo), 60 km/h em 15,3 s, máximo de 86 km/h, e de 60 km/h para em 30 m. Fator de estabilidade 1,11 vazio e 0,74 cheio.
+   - **A peculiaridade, medida:** vazio, os leves arrancam mais (Coyote e Raichō fazem 0 a 100 em 19,2 s); carregado, é o mais rápido dos caminhões sem carreta. O vento no baú alto aparece no arrasto, calibrado pela velocidade máxima; o jogo não tem vento lateral.
+   - **A chapa niveladora** desce 10° até o assoalho dele, a 1,26 m do chão.
+   - **Teste:** `testes/bau_caminhao.tscn` passou a rodar com os dois, um depois do outro.
 6. **Peças de estilo dos três** (duas de aerofólio, duas de faróis e duas de lanternas) e a entrada deles no tráfego.
 
 ## Carretas
