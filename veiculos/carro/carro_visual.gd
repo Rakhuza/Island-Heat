@@ -9,6 +9,9 @@ extends Node3D
 ## Peças de estilo da Personalizacao (aerofólio, aros, faróis, lanternas) são
 ## montadas sobre o modelo, como descrito em PecaVisual. Com o nitro ligado,
 ## sai uma chama azul da traseira.
+## Giroflex: as superfícies de material giroflex_a e giroflex_b (as duas fases
+## do pisca) acendem alternando enquanto giroflex_ligado (alternar_giroflex(),
+## tecla J); só no visual.
 
 ## Nós das rodas no modelo 3D, na mesma ordem de Carro.posicoes.
 const RODAS_MODELO := ["roda_de", "roda_dd", "roda_te", "roda_td"]
@@ -31,11 +34,22 @@ const HORA_APAGAR := 6.25
 
 ## Materiais que só brilham com os faróis acesos (além dos "lente_*" das peças).
 const MATERIAIS_FAROL := ["farol", "neblina", "assinatura_clara"]
+## As duas fases do giroflex: um material de cada acende por vez.
+const MATERIAIS_GIROFLEX := ["giroflex_a", "giroflex_b"]
+## Tempo de uma volta do pisca (as duas fases), em segundos.
+const PERIODO_GIROFLEX := 0.6
+## Brilho da fase acesa.
+const BRILHO_GIROFLEX := 5.0
 
 ## -1 segue o relógio; 0 e 1 mantêm a escolha manual nesta sessão.
 var farois_manuais := -1
 var _farois: Array[SpotLight3D] = []
 var _lentes: Array[StandardMaterial3D] = []
+## Giroflex ligado (mantido ao remontar). Sem giroflex no modelo, não liga.
+var giroflex_ligado := false
+## Materiais de cada fase do giroflex (cópias, deste carro).
+var _giroflex: Array[Array] = [[], []]
+var _tempo_giroflex := 0.0
 
 var _carro: Carro
 var _pivos: Array[Node3D] = []  # pivô de esterço de cada roda
@@ -94,11 +108,14 @@ func _remontar() -> void:
 	_escamoteaveis.clear()
 	_farois.clear()
 	_lentes.clear()
+	_giroflex = [[], []]
 	_modelo_3d = null
 	_pintura_caixas = null
 	_pecas_montadas = {}
 	_chama = null
 	_montar()
+	if not tem_giroflex():
+		giroflex_ligado = false
 
 
 func _repintar() -> void:
@@ -133,6 +150,7 @@ func _process(delta: float) -> void:
 		luz.visible = acesos
 	for lente in _lentes:
 		lente.emission_enabled = acesos
+	_piscar_giroflex(delta)
 	_chama.visible = _carro.nitro_ligado
 	if _chama.visible:
 		_chama.scale = Vector3(1.0, 1.0, randf_range(0.75, 1.25))
@@ -146,6 +164,33 @@ func _process(delta: float) -> void:
 func alternar_farois() -> bool:
 	farois_manuais = 0 if farois_acesos() else 1
 	return farois_acesos()
+
+
+## Liga ou desliga o giroflex; devolve o estado (sempre falso sem giroflex).
+func alternar_giroflex() -> bool:
+	giroflex_ligado = tem_giroflex() and not giroflex_ligado
+	return giroflex_ligado
+
+
+func tem_giroflex() -> bool:
+	return not (_giroflex[0].is_empty() and _giroflex[1].is_empty())
+
+
+## Qual fase do giroflex está acesa agora (0 ou 1; -1 = apagado).
+func fase_giroflex() -> int:
+	if not giroflex_ligado:
+		return -1
+	return 0 if fmod(_tempo_giroflex, PERIODO_GIROFLEX) < PERIODO_GIROFLEX * 0.5 else 1
+
+
+func _piscar_giroflex(delta: float) -> void:
+	if not tem_giroflex():
+		return
+	_tempo_giroflex = _tempo_giroflex + delta if giroflex_ligado else 0.0
+	var fase := fase_giroflex()
+	for i in 2:
+		for mat: StandardMaterial3D in _giroflex[i]:
+			mat.emission_energy_multiplier = BRILHO_GIROFLEX if fase == i else 0.0
 
 
 ## Os carros sem escolha manual continuam acompanhando o relógio.
@@ -168,6 +213,7 @@ func _montar() -> void:
 		_pintar(modelo_3d, cor)
 		_preparar_lanternas(modelo_3d)
 		_preparar_lentes(modelo_3d)
+		_preparar_giroflex(modelo_3d)
 		_preparar_implemento(modelo_3d)
 		for nome: String in ESCAMOTEAVEIS:
 			var farol := modelo_3d.find_child(nome, true, false) as Node3D
@@ -256,8 +302,23 @@ func _preparar_implemento(modelo_3d: Node3D) -> void:
 	if bau != null:
 		var mb := bau.dados as ModeloBauCaminhao
 		_paletes = CargaPaletes.criar_para(modelo_3d, mb.lugares(), mb.abertura_portas, mb.traseira)
+	var canhao := _carro.implemento as CanhaoAgua
+	if canhao != null:
+		# O jato sai do bico para a frente e cai no chão a `alcance` metros.
+		var mc := canhao.dados as ModeloCanhao
+		var jato := mc.jato(mc.bico.y - _carro.modelo.altura_modelo)
+		var ang := deg_to_rad(mc.elevacao)
+		_caindo = AguaCaindo.criar(Vector3(0.03, 0.03, 0.03), jato.y, Vector3(0, sin(ang), -cos(ang)), jato.x)
+		_caindo.spread = 2.5
+		_caindo.amount = 320
+		_caindo.initial_velocity_min = jato.x * 0.93
+		_caindo.initial_velocity_max = jato.x * 1.02
+		_caindo.scale_amount_min = 1.4
+		_caindo.scale_amount_max = 2.4
+		_caindo.position = mc.bico
+		add_child(_caindo)
 	var pipa := _carro.implemento as Pipa
-	if pipa != null:
+	if pipa != null and canhao == null:
 		# A água sai dos bicos em leque, para baixo e para trás, da largura da barra.
 		var mp := pipa.dados as ModeloPipa
 		_caindo = AguaCaindo.criar(Vector3(mp.largura_barra * 0.42, 0.02, 0.04), 0.45, Vector3(0, -1, 0.9), 3.5)
@@ -471,6 +532,23 @@ func _preparar_lentes(raiz: Node) -> void:
 				lente.emission_enabled = farois_acesos()
 				malha.set_surface_override_material(i, lente)
 				_lentes.append(lente)
+
+
+# Duplica os materiais do giroflex (cada carro pisca por si) e os deixa
+# prontos para brilhar na própria cor.
+func _preparar_giroflex(raiz: Node) -> void:
+	for no in raiz.find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		for i in malha.get_surface_override_material_count():
+			var material := malha.get_active_material(i) as StandardMaterial3D
+			if material == null or not (material.resource_name in MATERIAIS_GIROFLEX):
+				continue
+			var luz := material.duplicate() as StandardMaterial3D
+			luz.emission_enabled = true
+			luz.emission = material.albedo_color
+			luz.emission_energy_multiplier = 0.0
+			malha.set_surface_override_material(i, luz)
+			_giroflex[MATERIAIS_GIROFLEX.find(material.resource_name)].append(luz)
 
 
 func _preparar_lanternas(raiz: Node) -> void:

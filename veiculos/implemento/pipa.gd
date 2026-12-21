@@ -7,6 +7,8 @@ extends Implemento
 ## PAUSA segundos parado), no meio da barra, para quem molha o chão
 ## (RastroMolhado). Quem enche é a caixa d'água do pátio de obras (PatioObras).
 ## Quem desenha a água saindo é o CarroVisual, que só lê aspergindo.
+## O canhão do caminhão de bombeiros (CanhaoAgua) é um Pipa que joga a água
+## para a frente: ele troca ponto_agua() e os textos.
 
 const MATERIAL := "agua"
 ## De quantos em quantos metros (ou segundos, parado) a água que caiu é avisada.
@@ -36,6 +38,16 @@ func usar(_carro: Carro) -> String:
 	return "Barra aberta: molhando o chão. K fecha."
 
 
+## O que dizer quando o tanque acaba de encher.
+func dica_cheio() -> String:
+	return "K abre a barra de aspersão, parado ou andando."
+
+
+## Onde a água que sai agora cai, no mundo.
+func ponto_agua(carro: Carro) -> Vector3:
+	return carro.global_transform * _modelo().ponto_barra
+
+
 func atualizar(carro: Carro, delta: float) -> void:
 	if not aspergindo:
 		_anterior = Vector3.INF
@@ -47,7 +59,7 @@ func atualizar(carro: Carro, delta: float) -> void:
 		kg = carga
 	carregar(carga - kg, MATERIAL)
 	_caiu += kg
-	var ponto := carro.global_transform * m.ponto_barra
+	var ponto := ponto_agua(carro)
 	if _anterior != Vector3.INF:
 		_andou += Vector2(ponto.x - _anterior.x, ponto.z - _anterior.z).length()
 	_anterior = ponto

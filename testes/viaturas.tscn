@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://testes/viaturas.gd" id="1"]
+
+[node name="Viaturas" type="Node3D"]
+script = ExtResource("1")

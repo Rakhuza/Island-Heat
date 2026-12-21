@@ -561,6 +561,31 @@ def amboss_redondas(l):
         l.disco(x,0,.041,cor,.024)
 
 
+def vaqueano_blocos(l):
+    for z in (.120,.040):
+        l.barra(0,z,.070,.070,"freio")
+    l.barra(0,-.045,.070,.080,"ambar")
+    l.barra(0,-.130,.070,.070,"cristal")
+
+
+def vaqueano_redondas(l):
+    for z, cor in ((.115,"freio"),(.015,"freio"),(-.085,"ambar")):
+        l.disco(0,z,.040,"cromo",.016)
+        l.disco(0,z,.034,cor,.024)
+    l.barra(0,-.150,.060,.030,"cristal")
+
+
+def loschtrog_blocos(l):
+    for x, cor in ((-.140,"cristal"),(-.045,"freio"),(.050,"freio"),(.145,"ambar")):
+        l.barra(x,0,.085,.110,cor)
+
+
+def loschtrog_redondas(l):
+    for x, cor in ((-.150,"cristal"),(-.050,"freio"),(.050,"freio"),(.150,"ambar")):
+        l.disco(x,0,.050,"cromo",.016)
+        l.disco(x,0,.044,cor,.024)
+
+
 def kame_blocos(l):
     for x, cor in ((-.110,"freio"),(-.020,"freio"),(.070,"ambar")):
         l.barra(x,0,.080,.100,cor)
@@ -714,6 +739,10 @@ for nome, desenho in (("redondas",coyote_redondas),("faixa",coyote_faixa)):
     gerar("harlan_coyote_"+nome, desenho, (.78,-3.128,.70),.336,.136)
 for nome, desenho in (("redondas",grizzly_redondas),("aletas",grizzly_aletas)):
     gerar("harlan_grizzly_"+nome, desenho, (.88,-3.566,.86),.376,.196)
+for nome, desenho in (("blocos",vaqueano_blocos),("redondas",vaqueano_redondas)):
+    gerar("montana_vaqueano_"+nome, desenho, (.8075,-2.486,.775),.091,.356)
+for nome, desenho in (("blocos",loschtrog_blocos),("redondas",loschtrog_redondas)):
+    gerar("eisenhardt_loschtrog_"+nome, desenho, (1.00,-3.746,.965),.416,.146)
 for nome, desenho in (("blocos",amboss_blocos),("redondas",amboss_redondas)):
     gerar("eisenhardt_amboss_"+nome, desenho, (.87,-2.286,.82),.436,.196)
 for nome, desenho in (("blocos",kame_blocos),("redondas",kame_redondas)):

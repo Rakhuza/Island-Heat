@@ -1,4 +1,4 @@
-"""Quarenta e oito pares de faróis dianteiros. +Y aponta para a frente no Blender."""
+"""Pares de faróis dianteiros. +Y aponta para a frente no Blender."""
 from pathlib import Path
 import math
 import sys
@@ -508,6 +508,28 @@ def amboss_amarelos(lado, m):
     barra("neblina",-lado*.450,-.135,.180,.080,.022,m["marfim"])
 
 
+def vaqueano_amarelos(lado, m):
+    projetor(0,.010,.130,m["marfim"],m)
+    barra("seta",0,-.135,.22,.030,.022,m["ambar"])
+
+
+def loschtrog_redondos(lado, m):
+    for x in (-.120,.040):
+        projetor(lado*x,0,.080,m["vidro"],m)
+    barra("pisca",lado*.185,0,.080,.200,.022,m["ambar"])
+    projetor(-lado*.450,-.085,.048,m["vidro"],m)
+
+
+def loschtrog_amarelos(lado, m):
+    barra("moldura",-lado*.040,0,.370,.205,.014,m["metal"])
+    barra("lente",-lado*.040,0,.345,.180,.022,m["marfim"])
+    for x in (-.115,0,.115):
+        barra("nervura",lado*(x-.040),0,.006,.180,.026,m["metal"])
+    barra("pisca",lado*.190,0,.070,.205,.022,m["ambar"])
+    barra("neblina_moldura",-lado*.450,-.085,.200,.090,.014,m["mascara"])
+    barra("neblina",-lado*.450,-.085,.180,.070,.022,m["marfim"])
+
+
 def kame_milha(lado, m):
     barra("moldura",0,.020,.26,.20,.019,m["metal"])
     projetor(0,.020,.085,m["marfim"],m)
@@ -658,6 +680,10 @@ for nome, desenho in (("retangulares",grizzly_retangulares),("milha",grizzly_mil
     gerar("harlan_grizzly_"+nome,desenho,.88,3.478,1.56,.50,.25)
 for nome, desenho in (("projetores",amboss_projetores),("amarelos",amboss_amarelos)):
     gerar("eisenhardt_amboss_"+nome,desenho,.91,3.244,.74,.536,.276)
+for nome, desenho in (("retangulares",boiadeiro_retangular),("amarelos",vaqueano_amarelos)):
+    gerar("montana_vaqueano_"+nome,desenho,.675,2.467,.70,.316,.316)
+for nome, desenho in (("redondos",loschtrog_redondos),("amarelos",loschtrog_amarelos)):
+    gerar("eisenhardt_loschtrog_"+nome,desenho,.89,3.264,.69,.496,.256)
 for nome, desenho in (("milha",kame_milha),("duplos",kame_duplos)):
     gerar("tetsuyama_kame_"+nome,desenho,.77,2.584,1.07,.30,.30)
 for nome, desenho in (("redondos",kabuto_redondos),("amarelos",kabuto_amarelos)):

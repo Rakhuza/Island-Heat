@@ -8,10 +8,10 @@ Cada peça é um `PecaVisual` (`.tres`) em `veiculos/dados/pecas_visuais/<catego
 
 | Categoria | Por carro | Peças | Nome do arquivo |
 |---|---|---|---|
-| `aerofolio` | 2 | 92 | `<id do carro>_<peça>` |
+| `aerofolio` | 2 | 96 | `<id do carro>_<peça>` |
 | `aros` | todos | 4 | `<peça>` (servem em todos) |
-| `farois` | 2 | 90 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
-| `lanternas` | 2 | 92 | `<id do carro>_<peça>` |
+| `farois` | 2 | 94 | `<id do carro>_<peça>` (a Seriema usa os do Sabiá) |
+| `lanternas` | 2 | 96 | `<id do carro>_<peça>` |
 
 **Peça nova de uma categoria que já existe:** gere o `.glb` e crie o `.tres`; não é preciso mexer em código. **Categoria nova:** precisa da regra de montagem em `CarroVisual._instalar_pecas()` e da linha no menu da garagem.
 
@@ -42,6 +42,7 @@ O deslocamento põe o fundo do aro à frente da face de fábrica e depende do pn
 | Do Izoard | 0,085 m | Izoard |
 | Do Wren | 0,0708 m | Wren |
 | Do Grillo | 0,0565 m | Grillo |
+| Da Vaqueano (roda de 0,35 m) | 0,09 m | Vaqueano |
 
 Nos carros de roda maior ou menor que a padrão (0,33 m), o aro cresce ou diminui na proporção do raio.
 
@@ -54,7 +55,7 @@ Cada `.glb` em `assets/modelos/personalizacao/farois/` tem as lentes esquerda e 
 - **Faróis fixos:** o conjunto entra como filho da raiz do modelo, com transformação identidade, e as máscaras novas cobrem os faróis de fábrica.
 - **Faróis escamoteáveis** (Hayate, Bastione, Rocca, Onça e Taka): o conjunto entra na origem do modelo e os nós `lente_e` e `lente_d` passam para dentro de `escamoteavel_e` e `escamoteavel_d`, com transformação local identidade. Assim cada lente acompanha a sua tampa ao abrir. Os cinco carros têm tampas do mesmo tamanho e na mesma inclinação, e o gerador faz as peças deles com `movel=True`.
 
-Os materiais que acendem com os faróis (tecla L, ou pelo relógio) são os listados em `CarroVisual.MATERIAIS_FAROL` e os que começam com `lente_`.
+Os materiais que acendem com os faróis (tecla L, ou pelo relógio) são os listados em `CarroVisual.MATERIAIS_FAROL` e os que começam com `lente_`. Os que se chamam `giroflex_a` e `giroflex_b` são as duas fases do giroflex (tecla J), que piscam alternando; hoje só a Vaqueano e o Löschtrog os têm, no modelo de fábrica.
 
 ![Faróis personalizados](imagens/personalizacao/farois-personalizados.jpg)
 

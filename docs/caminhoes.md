@@ -181,6 +181,47 @@ Quinta leva, aprovada por Thomas em 20 de dezembro de 2026: um caminhão-pipa da
    - **Tráfego:** os três já entram pela frequência (Ingá e Caribou 2, Raichō 1), sem mudança no código: no tráfego, o pipa não molha o chão e os baús andam de portas fechadas. Na ilha, o tráfego comum continua só de carros.
    - **Teste:** o `testes/garagem.tscn` passou a conferir que todo modelo tem ao menos duas peças próprias de aerofólio, faróis e lanternas.
 
+## As viaturas
+
+Sexta leva, aprovada por Thomas em 21 de dezembro de 2026: uma ambulância da Montana e um caminhão de bombeiros da Eisenhardt. Ordem: Vaqueano, o giroflex, Löschtrog, com uma prévia aprovada por Thomas antes de passar ao próximo.
+
+| | Montana Vaqueano | Eisenhardt Löschtrog |
+|---|---|---|
+| Nome | o guia que conhece os caminhos do sertão | a tina de têmpera da forja (*löschen* também é apagar fogo) |
+| Tipo | ambulância: perua grande de 4 portas e teto alto, com maca | auto bomba tanque (ABT): tanque, bomba, escada no teto, armários de persiana e canhão monitor |
+| Veículo | carro (`tipo` carro) | caminhão |
+| Ano | 1980 | 1983 |
+| Cabine | perua de frente alta, da família do Boiadeiro | cara-chata média, cabine dupla da guarnição |
+| Eixos / tração | traseira | 4x2 toco |
+| Motor | 6 cil. a gasolina, 135 cv | diesel 6 cil. turbo, 190 cv |
+| Massa | 1.800 kg | 8.200 kg vazio, 12.200 kg com 4 mil litros |
+| Vel. máx. | 150 km/h | 95 km/h |
+| Freios / agilidade | 0,90 / 0,85 | 0,55 / 0,90 |
+| Potencial | 24 | 14 |
+| Frequência | pouco comum | rara |
+| Peculiaridade | o carro mais alto da ilha e um dos mais pesados: rápido na reta, inclina e balança nas curvas | o cara-chata alemão freia bem, mas a água no alto o deixa instável cheio |
+| Estado | pronto, no PR #148 | pronto, no PR #148 |
+
+**Decidido por Thomas:**
+- **Giroflex que pisca:** uma tecla liga as luzes de emergência das duas viaturas, só no visual. O jogo ainda não tem som, então a sirene fica para quando ele tiver; o tráfego ainda não abre caminho.
+- **Canhão no teto:** o Löschtrog enche na caixa d'água do pátio de obras, como o pipa, e K liga o jato do canhão monitor, que joga a água para a frente e molha o chão onde ela cai (`RastroMolhado`).
+
+**Ordem:**
+1. ✅ **Vaqueano** (21 de dezembro de 2026), com a prévia aprovada por Thomas:
+   - **Modelo:** a frente do Boiadeiro (grade cromada larga e um farol redondo de cada lado), perua de quatro portas com entre-eixos de 2,90 m e roda de 0,35 m, teto alto de fibra da coluna do meio para trás, vidros de trás jateados e duas portas atrás. Branca, com a faixa vermelha dos lados, AMBULÂNCIA no teto alto, na porta de trás e espelhado no capô, e HOSPITAL DA ILHA / RESGATE 24H na porta da frente (sem a cruz vermelha, que é emblema protegido). 7,1 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_montana_vaqueano.py`.
+   - **Ficha:** é um carro (`tipo` carro), com o centro de massa de sempre dos carros e a mola mais mole que a dos sedãs, para a carroceria alta balançar.
+   - **Medido:** 0 a 100 km/h em 7,0 s, 60 a 120 em 8,1 s, 400 m em 15,5 s, 149 km/h, de 100 km/h para em 28,5 m; Estrada antiga em 53,88 s e Atalho de terra em 60,73 s (o Boiadeiro, 52,26 e 57,52).
+2. ✅ **Giroflex** (21 de dezembro de 2026): J (ou o clique do analógico esquerdo) liga e desliga. O `CarroVisual` acende, alternando a cada 0,3 s, as superfícies dos materiais `giroflex_a` e `giroflex_b` do modelo (as duas fases do pisca, cruzadas entre a frente e a traseira); um veículo sem esses materiais não tem giroflex e a tecla não faz nada. Fica ligado ao remontar o visual e desliga ao trocar por um veículo sem giroflex. Os giroflex das peças de estilo (o de polícia do Capataz, o âmbar do Kame) continuam acendendo com os faróis; passam a piscar se o material deles for renomeado.
+3. ✅ **Löschtrog e o canhão** (21 de dezembro de 2026), com a prévia aprovada por Thomas:
+   - **Modelo:** cabine dupla cara-chata da família do Amboss (grade preta de lâminas com EISENHARDT, faróis retangulares, defletores nos cantos), vermelha com o para-choque e as faixas brancas, BOMBEIROS na frente e 193 / ABT 12 nas portas. No teto da cabine, os dois domos do giroflex com o luminoso BOMBEIROS no meio e as cornetas da sirene. Atrás, a carroceria com três armários de persiana de alumínio de cada lado, o tanque por dentro, a boca de visita, o carretel de mangueira, a escada de alumínio e o canhão monitor de latão, virado para a frente por cima da cabine; na traseira, o painel da bomba com os manômetros, as saídas de latão, o estribo zebrado da guarnição e uma luz do giroflex em cada canto. Entre-eixos de 4,15 m e roda de 0,50 m. 9,5 mil triângulos. Gerador em `ferramentas/blender/carros/gerar_eisenhardt_loschtrog.py`.
+   - **Canhão** (`CanhaoAgua`, dados em `ModeloCanhao`): é um `Pipa` que joga a água para a frente. Enche na caixa d'água do pátio de obras como o pipa (o `PatioObras` vê um `Pipa`), em uns 15 s. K liga e desliga o jato, parado ou andando; a água sai em 120 s (uns 33 kg/s) e cai `alcance` metros à frente do bico (16 m no chão plano), onde o `RastroMolhado` molha o chão; o ponto é achado com um raio, para cair no chão de verdade numa subida ou descida. O jato é um `AguaCaindo` com a velocidade e o tempo de voo que o `ModeloCanhao.jato()` calcula para esse alcance. O `Pipa` ganhou `ponto_agua()` e `dica_cheio()`, que o canhão troca.
+   - **Medido:** vazio, 400 m em 22,0 s, 95 km/h, de 95 km/h para em 37,5 m; Estrada antiga em 70,75 s e Atalho de terra em 76,28 s (o Ingá, 72,63 e 77,84). Cheio (12,2 t), fator de estabilidade 1,02. A 23 km/h, a água cai 17 m à frente.
+   - **Teste novo** (`testes/viaturas.tscn`): o giroflex nos dois e a falta dele no Sabiá; o Löschtrog vazio não liga o canhão; enche na caixa d'água; andando, K liga o jato, que sai do bico, molha o chão bem à frente e deixa o caminhão mais leve; K desliga; vazio, desliga sozinho.
+4. ✅ **Peças de estilo dos dois** (21 de dezembro de 2026), seis para cada um ([carros.md](carros.md)):
+   - **Vaqueano:** quebra-mato de tubo cromado com dois faróis de milha (+3%) e faixas quadriculadas de resgate (sem efeito); faróis retangulares duplos ou amarelos; lanternas em blocos ou redondas.
+   - **Löschtrog:** torre de holofotes de cena atrás (+2%) e kit desfile, com o sino de bronze e frisos cromados (+1%); faróis redondos ou amarelos; lanternas em blocos ou redondas.
+   - **Tráfego:** os dois entram pela frequência (o Vaqueano, pouco comum, também nas cegonhas dos outros; o Löschtrog, raro, entre os caminhões), sem mudança no código: no tráfego, o giroflex fica apagado e o canhão, desligado.
+
 ## Carretas
 
 A primeira é a **cegonha**. As outras (baú, graneleiro, tanque, prancha, porta-contêiner, florestal e os bitrens) estão em [carretas.md](carretas.md); os fretes vêm quando a economia entrar.

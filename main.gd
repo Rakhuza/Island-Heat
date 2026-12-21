@@ -248,6 +248,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var visual := carro.get_node("Visual") as CarroVisual
 		var acesos := visual.alternar_farois()
 		Eventos.aviso.emit("Faróis acesos" if acesos else "Faróis apagados")
+	elif event.is_action_pressed("giroflex"):
+		var visual_g := carro.get_node("Visual") as CarroVisual
+		if visual_g.tem_giroflex():
+			Eventos.aviso.emit("Giroflex ligado" if visual_g.alternar_giroflex() else "Giroflex desligado")
 	elif event.is_action_pressed("camera"):
 		camera.alternar_modo()
 		# Na livre, o carro deixa de receber os comandos usados para mover a câmera.
