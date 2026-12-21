@@ -601,12 +601,57 @@ for nome, desenho in (("amarelos",wren_amarelos),("rali",wren_rali)):
     gerar("ashcombe_wren_"+nome,desenho,.42,1.482,.70,.156,.156)
 for nome, desenho in (("quatro",izoard_quatro),("amarelos",izoard_amarelos)):
     gerar("vernay_izoard_"+nome,desenho,.53,1.884,.6225,.426,.121)
+def inga_duplos(lado, m):
+    barra("moldura",0,0,.290,.170,.016,m["metal"])
+    for x in (-.068,.068):
+        projetor(lado*x,0,.062,m["vidro"],m)
+
+
+def inga_amarelos(lado, m):
+    projetor(0,0,.118,m["marfim"],m)
+    for d in (-.05,0,.05):
+        barra("grade_v",d,0,.010,.24,.040,m["mascara"])
+
+
+def raicho_quatro(lado, m):
+    for x in (-.068,.068):
+        barra("moldura",lado*x,0,.130,.200,.016,m["metal"])
+        barra("lente",lado*x,0,.110,.180,.024,m["vidro"])
+    barra("pisca",lado*.140,-.095,.020,.020,.022,m["ambar"])
+
+
+def raicho_amarelos(lado, m):
+    barra("moldura",-lado*.020,0,.250,.200,.016,m["metal"])
+    barra("lente",-lado*.020,0,.230,.180,.024,m["marfim"])
+    barra("nervura",-lado*.020,0,.230,.006,.028,m["metal"])
+    barra("pisca",lado*.135,0,.026,.200,.022,m["ambar"])
+
+
+def caribou_redondos(lado, m):
+    barra("moldura",0,0,.380,.520,.016,m["metal"])
+    for z in (-.12,.12):
+        projetor(0,z,.105,m["vidro"],m)
+
+
+def caribou_amarelos(lado, m):
+    barra("moldura",0,0,.380,.520,.016,m["metal"])
+    for z in (-.12,.12):
+        barra("lente",0,z,.320,.200,.024,m["marfim"])
+        barra("nervura",0,z,.320,.006,.028,m["metal"])
+
+
 for nome, desenho in (("milha",peroba_milha),("grade_protetora",peroba_grade)):
     gerar("imbuia_peroba_"+nome,desenho,.88,3.245,1.05,.30,.30)
 gerar("imbuia_jatoba_retangulares",jatoba_retangulares,.88,3.486,1.20,.350,.320)
 gerar("imbuia_jatoba_grade_pedra",jatoba_pedreira,.88,3.456,1.20,.205,.205)
 for nome, desenho in (("redondos",angico_redondos),("amarelos",angico_amarelos)):
     gerar("imbuia_angico_"+nome,desenho,.8775,3.268,1.08,.350,.236)
+for nome, desenho in (("duplos",inga_duplos),("amarelos",inga_amarelos)):
+    gerar("imbuia_inga_"+nome,desenho,.88,3.245,1.05,.30,.30)
+for nome, desenho in (("quatro",raicho_quatro),("amarelos",raicho_amarelos)):
+    gerar("tetsuyama_raicho_"+nome,desenho,.64,2.096,.96,.30,.22)
+for nome, desenho in (("redondos",caribou_redondos),("amarelos",caribou_amarelos)):
+    gerar("harlan_caribou_"+nome,desenho,.94,3.232,1.30,.40,.54)
 for nome, desenho in (("milha",coyote_milha),("duplos",coyote_duplos)):
     gerar("harlan_coyote_"+nome,desenho,.75,2.826,.98,.28,.28)
 for nome, desenho in (("retangulares",grizzly_retangulares),("milha",grizzly_milha)):

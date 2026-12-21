@@ -658,12 +658,58 @@ for nome, desenho in (("duplas",wren_duplas),("fume",wren_fume)):
     gerar("ashcombe_wren_"+nome, desenho, (.285,-1.524,.445),.096,.096)
 for nome, desenho in (("fume",izoard_fume),("faixa",izoard_faixa)):
     gerar("vernay_izoard_"+nome, desenho, (.585,-1.812,.73),.376,.146)
+def inga_redondas(l):
+    l.barra(0,0,.380,.160,"cromo",.012)
+    for x, cor in ((-.120,"freio"),(0,"freio"),(.120,"ambar")):
+        l.disco(x,0,.056,"grafite",.020)
+        l.disco(x,0,.049,cor,.026)
+
+
+def inga_blocos(l):
+    for x, cor in ((-.135,"freio"),(-.045,"freio"),(.045,"ambar"),(.135,"cristal")):
+        l.barra(x,0,.080,.130,cor)
+
+
+def raicho_blocos(l):
+    for x, cor in ((-.110,"freio"),(-.020,"freio"),(.075,"ambar")):
+        l.barra(x,0,.082,.112,cor)
+    l.barra(.142,0,.040,.112,"cristal")
+
+
+def raicho_redondas(l):
+    for x, cor in ((-.105,"freio"),(0,"ambar"),(.105,"cristal")):
+        l.disco(x,0,.050,"grafite",.018)
+        l.disco(x,0,.042,cor,.024)
+
+
+def caribou_redondas(l):
+    l.barra(0,0,.400,.160,"cromo",.012)
+    for x, cor in ((-.095,"freio"),(.095,"freio")):
+        l.disco(x,0,.068,"grafite",.020)
+        l.disco(x,0,.060,cor,.026)
+    l.barra(.185,0,.020,.120,"ambar",.020)
+
+
+def caribou_faixa(l):
+    l.barra(-.040,0,.300,.110,"freio")
+    for z in (-.030,.030):
+        l.barra(-.040,z,.306,.008,"cromo",.024)
+    l.barra(.150,.030,.085,.050,"ambar")
+    l.barra(.150,-.030,.085,.050,"cristal")
+
+
 for nome, desenho in (("redondas",peroba_redondas),("tripla",peroba_tripla)):
     gerar("imbuia_peroba_"+nome, desenho, (.85,-4.078,.79),.346,.146)
 for nome, desenho in (("gradeadas",jatoba_gradeadas),("blocos",jatoba_blocos)):
     gerar("imbuia_jatoba_"+nome, desenho, (.83,-3.048,.61),.380,.160)
 for nome, desenho in (("redondas",angico_redondas),("frisos",angico_frisos)):
     gerar("imbuia_angico_"+nome, desenho, (.905,-3.628,.70),.370,.160)
+for nome, desenho in (("redondas",inga_redondas),("blocos",inga_blocos)):
+    gerar("imbuia_inga_"+nome, desenho, (.84,-4.528,.79),.380,.160)
+for nome, desenho in (("blocos",raicho_blocos),("redondas",raicho_redondas)):
+    gerar("tetsuyama_raicho_"+nome, desenho, (.72,-2.266,.62),.340,.140)
+for nome, desenho in (("redondas",caribou_redondas),("faixa",caribou_faixa)):
+    gerar("harlan_caribou_"+nome, desenho, (.91,-6.006,.75),.400,.160)
 for nome, desenho in (("redondas",coyote_redondas),("faixa",coyote_faixa)):
     gerar("harlan_coyote_"+nome, desenho, (.78,-3.128,.70),.336,.136)
 for nome, desenho in (("redondas",grizzly_redondas),("aletas",grizzly_aletas)):
