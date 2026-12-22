@@ -20,6 +20,7 @@ Saída: assets/modelos/carros/montana_vaqueano.glb
 import math
 import os
 import sys
+from functools import partial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # comum.py
@@ -31,6 +32,8 @@ from comum import *  # noqa: E402,F403
 from comum import np  # noqa: E402
 import gerar_montana_tropeiro as tropeiro  # noqa: E402
 import gerar_montana_boiadeiro as boiadeiro  # noqa: E402
+
+cilindro_s = partial(comum.cilindro, suave=True)
 
 NOME = "montana_vaqueano"
 COR_PINTURA = (0.90, 0.90, 0.88)    # branco de frota
@@ -137,6 +140,8 @@ def construir():
         "pneu": material("pneu", (1, 1, 1), 0.0, 0.9, T["pneu"]),
         "flanco": material("flanco", (1, 1, 1), 0.0, 0.85, T["flanco"]),
         "vedacao": material("vedacao", (0.012, 0.012, 0.013), 0.0, 0.42),
+        "aco": material("aco", (0.30, 0.30, 0.32), 0.6, 0.45),
+        "branco_lente": material("lente_cena_modelo", (0.92, 0.92, 0.88), 0.2, 0.15),
         "junta": material("junta", (0.012, 0.010, 0.010), 0.0, 0.9),
         # As duas fases do giroflex: o jogo acende uma de cada vez.
         "gir_a": material("giroflex_a", (0.80, 0.04, 0.03), 0.1, 0.15),
@@ -214,14 +219,28 @@ def construir():
     partes.append(caixa("moldura_grade", (-0.86, Y_FRENTE - 0.02, 0.52), (0.86, Y_FRENTE + 0.01, 0.88),
                         M["cromo"], 0.012))
     det.quad_frontal(-0.50, 0.50, 0.55, 0.85, yf + 0.008, M["grade"])
+    # barras deitadas cromadas em relevo, sobre as da figura, e a barra do meio
+    for k in range(5):
+        z = 0.585 + 0.06 * k
+        partes.append(cilindro_s("barra_grade", (0, yf + 0.016, z), 0.009, 0.98, "X", M["cromo"], 8))
+    partes.append(caixa("barra_meio", (-0.015, yf + 0.004, 0.555), (0.015, yf + 0.030, 0.845), M["cromo"], 0.006))
     far = Malha("farois")
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.52, lado * 0.83))
         far.quad_frontal(x0, x1, 0.545, 0.855, yf + 0.008, M["farol"])
         anel_redondo(det, (lado * 0.675, Y_FRENTE + 0.01, 0.70), 0.145, 0.127, 0.011, M["cromo"])
     det.quad_frontal(-0.38, 0.38, 0.905, 0.955, yf - 0.012, M["nome"])
-    partes.append(caixa("parachoque_d", (-0.95, Y_FRENTE - 0.01, 0.32), (0.95, Y_FRENTE + 0.10, 0.49),
-                        M["cromo"], 0.04))
+    yp = Y_FRENTE + 0.10
+    perfil_pc = [(Y_FRENTE - 0.01, 0.32), (yp - 0.03, 0.32), (yp, 0.35), (yp + 0.005, 0.405), (yp, 0.46),
+                 (yp - 0.03, 0.49), (Y_FRENTE - 0.01, 0.49)]
+    partes.append(solido_extrudado("parachoque_d", perfil_pc, -0.95, 0.95, M["cromo"], chanfro=0.03, segmentos=3,
+                                   tampas_retas=True, limitar=False))
+    for x in (-0.86, -0.32, 0.32, 0.86):
+        partes.append(cilindro_s("parafuso", (x, yp + 0.004, 0.405), 0.011, 0.012, "Y", M["aco"], 10))
+    for lado in (1, -1):
+        x = lado * 0.40
+        partes.append(tubo("gancho", [(x, yp - 0.12, 0.30), (x, yp - 0.09, 0.24), (x, yp - 0.03, 0.225),
+                                      (x, yp + 0.02, 0.245), (x, yp + 0.03, 0.29)], 0.016, M["chassi"], 8))
     partes += caixa_lados("parachoque_d_lat", 0.88, 0.955, Y_FRENTE - 0.20, Y_FRENTE + 0.06, 0.33, 0.48,
                           M["cromo"], 0.02)
     partes.append(caixa("avental", (-0.86, Y_FRENTE - 0.06, 0.24), (0.86, Y_FRENTE + 0.02, 0.33),
@@ -248,15 +267,29 @@ def construir():
     for lado in (1, -1):
         x0, x1 = sorted((lado * 0.765, lado * 0.85))
         lan.quad_traseiro(x0, x1, 0.60, 0.95, yl, M["lanterna"], espelhar_uv=(lado < 0))
+        aro_retangular(det, x0, x1, 0.60, 0.95, yl, 0.008, 0.008, M["cromo"], frente=False)
     # portas de trás: junta do meio e contorno
     lataria.friso_traseiro(det, [(0.0, 0.42), (0.0, Z_CINT - 0.01)], 0.008, M["junta"], passos=4)
     for x in (0.73, -0.73):
         lataria.friso_traseiro(det, [(x, 0.42), (x, Z_CINT - 0.01)], 0.008, M["junta"], passos=4)
     det.quad_traseiro(-0.56, 0.56, 0.78, 0.89, yl, M["amb_lado"])
-    partes.append(caixa("macaneta_traseira", (0.04, yt - 0.02, 0.70), (0.20, yt + 0.005, 0.73),
-                        M["cromo"], 0.006))
-    partes.append(caixa("parachoque_t", (-0.95, yt - 0.10, 0.32), (0.95, yt + 0.01, 0.48), M["cromo"], 0.04))
+    partes.append(caixa("concha_macaneta", (0.03, yt - 0.003, 0.69), (0.21, yt + 0.01, 0.74), M["vedacao"], 0.0))
+    partes.append(caixa("macaneta_traseira", (0.05, yt - 0.022, 0.705), (0.19, yt + 0.003, 0.725), M["cromo"], 0.006))
+    for x in (-0.66, 0.66):     # pega-mão das portas de trás
+        partes.append(tubo("pega_mao_t", [(x, yt + 0.01, 0.62), (x, yt - 0.04, 0.64), (x, yt - 0.045, 0.68),
+                                          (x, yt - 0.045, 0.90), (x, yt - 0.04, 0.94), (x, yt + 0.01, 0.96)],
+                           0.011, M["cromo"], 8))
+    yq = yt - 0.10
+    perfil_pt = [(yt + 0.01, 0.32), (yq + 0.03, 0.32), (yq, 0.35), (yq - 0.005, 0.40), (yq, 0.45),
+                 (yq + 0.03, 0.48), (yt + 0.01, 0.48)]
+    partes.append(solido_extrudado("parachoque_t", perfil_pt, -0.95, 0.95, M["cromo"], chanfro=0.03, segmentos=3,
+                                   tampas_retas=True, limitar=False))
+    for x in (-0.86, -0.60, 0.60, 0.86):
+        partes.append(cilindro_s("parafuso", (x, yq - 0.009, 0.40), 0.011, 0.012, "Y", M["aco"], 10))
     partes.append(caixa("degrau", (-0.50, yt - 0.26, 0.36), (0.50, yt - 0.09, 0.39), M["borracha"], 0.01))
+    for k in range(5):
+        partes.append(caixa("friso_degrau", (-0.47, yt - 0.245 + 0.032 * k, 0.388), (0.47, yt - 0.23 + 0.032 * k, 0.397),
+                            M["chassi"], 0.0))
     for x in (-0.40, 0.40):
         partes.append(caixa("suporte_degrau", (x - 0.03, yt - 0.24, 0.30), (x + 0.03, yt - 0.08, 0.36),
                             M["chassi"], 0.004))
@@ -281,21 +314,48 @@ def construir():
         lataria.placa_lateral(det, y0 - 0.015, y0 + 0.155, 0.917, 0.963, M["junta"], 0.0015, uv=False)
         partes += lataria.peca_lateral("macaneta", y0, y0 + 0.14, 0.93, 0.95, 0.012, M["cromo"])
     partes += lataria.peca_lateral("tampa_tanque", -1.95, -1.82, 0.62, 0.70, 0.006, M["cromo"], 0.01, lados=(1,))
+    # quebra-vento na janela da frente e as luzes de cena dos lados do teto alto
+    for lado in (1, -1):
+        partes.append(tubo("quebra_vento", [(lado * (cab.meia(z) + 0.004), 0.20, z) for z in (1.05, 1.30, 1.54)],
+                           0.010, M["vedacao"], 6))
+        for y0 in (-1.05, -2.25):
+            a0, b0 = sorted((lado * 0.83, lado * 0.845))
+            partes.append(caixa("luz_cena", (a0, y0, Z_TETO + 0.10), (b0, y0 + 0.16, Z_TETO + 0.17), M["chassi"], 0.004))
+            a0, b0 = sorted((lado * 0.845, lado * 0.85))
+            partes.append(caixa("lente_cena", (a0, y0 + 0.01, Z_TETO + 0.11), (b0, y0 + 0.15, Z_TETO + 0.16), M["branco_lente"], 0.0))
     # AMBULÂNCIA nos dois lados do teto alto
     alto.placa_lateral(det, -2.15, -0.55, Z_TETO + 0.06, Z_TETO + 0.26, M["amb_lado"], 0.003,
                        divisoes=(8, 2), legivel=True)
     for lado in (1, -1):
         xb0, xb1 = sorted((lado * 0.84, lado * 1.00))
-        for z in (1.11, 1.27):
-            partes.append(caixa("retrovisor_braco", (xb0, 0.30, z), (xb1, 0.32, z + 0.02), M["cromo"], 0.004))
+        for z in (1.12, 1.28):
+            partes.append(tubo("retrovisor_braco", [(lado * 0.84, 0.31, z - 0.02), (lado * 0.90, 0.31, z),
+                                                    (lado * 0.99, 0.31, z)], 0.011, M["cromo"], 8))
         x0, x1 = sorted((lado * 0.97, lado * 1.07))
         partes.append(caixa("retrovisor", (x0, 0.27, 1.07), (x1, 0.33, 1.31), M["cromo"], 0.012))
         det.quad_traseiro(x0 + 0.008, x1 - 0.008, 1.08, 1.30, 0.267, M["vidro"])
     for yc in (EIXO_DIANT, EIXO_TRAS):
         partes += caixa_lados("paralama_int", 0.60, 0.62, yc - 0.50, yc + 0.50, 0.18, 0.86, M["chassi"], 0.0)
         partes += caixa_lados("paralama_teto", 0.60, 0.88, yc - 0.50, yc + 0.50, 0.80, 0.84, M["chassi"], 0.0)
-    for x in (-0.40, 0.10):
-        partes.append(caixa("limpador", (x, 0.38, 1.01), (x + 0.46, 0.41, 1.03), M["cromo"], 0.004))
+    # limpadores: pivô, braço e palheta deitados no para-brisa
+    y_vid = lambda z: 0.42 - 0.34 * (z - Z_CINT) / (Z_TETO - Z_CINT)
+    for x in (-0.42, 0.06):
+        partes.append(cilindro_s("pivo_limpador", (x, y_vid(1.015) + 0.012, 1.015), 0.016, 0.04, "Z", M["chassi"], 10))
+        partes.append(tubo("braco_limpador", [(x, y_vid(1.03) + 0.020, 1.03), (x + 0.16, y_vid(1.08) + 0.020, 1.08),
+                                              (x + 0.25, y_vid(1.10) + 0.016, 1.10)], 0.007, M["chassi"], 5))
+        partes.append(tubo("palheta", [(x + 0.03, y_vid(1.095) + 0.010, 1.095), (x + 0.40, y_vid(1.11) + 0.010, 1.11)],
+                           0.009, M["chassi"], 5))
+    for lado in (1, -1):
+        a, b = sorted((lado * 0.66, lado * 0.90))
+        for yc in (EIXO_DIANT, EIXO_TRAS):
+            partes.append(caixa("parabarro", (a, yc - 0.49, 0.14), (b, yc - 0.47, 0.42), M["borracha"], 0.0))
+            partes.append(caixa("friso_parabarro", (a - 0.004, yc - 0.495, 0.135), (b + 0.004, yc - 0.465, 0.17),
+                                M["aco"], 0.0))
+    # exaustor redondo e antena do rádio no teto alto
+    partes.append(cilindro_s("exaustor", (0.0, -1.55, Z_TETO_ALTO + 0.03), 0.17, 0.06, "Z", M["plastico"], 18))
+    partes.append(cilindro_s("tampa_exaustor", (0.0, -1.55, Z_TETO_ALTO + 0.075), 0.13, 0.03, "Z", M["aco"], 18))
+    partes.append(cilindro_s("base_antena", (-0.55, -2.15, Z_TETO_ALTO + 0.015), 0.03, 0.03, "Z", M["chassi"], 10))
+    partes.append(cilindro_s("antena", (-0.55, -2.15, Z_TETO_ALTO + 0.33), 0.005, 0.60, "Z", M["chassi"], 6))
     partes.append(caixa("assoalho", (-0.78, yt + 0.15, 0.24), (0.78, Y_FRENTE - 0.15, 0.29), M["chassi"], 0.0))
 
     # ---------------------------------------------- giroflex
@@ -310,6 +370,7 @@ def construir():
                                suave=True))
         partes.append(cilindro("giroflex_tampa", (lado * 0.38, -0.46, zt + 0.197), 0.07, 0.015, "Z",
                                M["plastico"], 14))
+        partes.append(cilindro_s("giroflex_anel", (lado * 0.38, -0.46, zt + 0.06), 0.095, 0.02, "Z", M["cromo"], 16))
     partes.append(caixa("sirene", (-0.12, -0.52, zt + 0.05), (0.12, -0.38, zt + 0.15), M["cromo"], 0.02))
     partes.append(caixa("sirene_grade", (-0.10, -0.355, zt + 0.065), (0.10, -0.345, zt + 0.135),
                         M["plastico"], 0.0))
